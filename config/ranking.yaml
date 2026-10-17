@@ -1,0 +1,7 @@
+# Ranking configuration.
+#
+# Not read by any code in Phase 0. The ranker introduced in Phase 3 loads this
+# file so that scoring weights can be tuned without changing code or redeploying.
+#
+# Populated in Phase 3 with: fusion weights (semantic, lexical, recency,
+# influence), the recency half-life, the MMR lambda, and top-k.

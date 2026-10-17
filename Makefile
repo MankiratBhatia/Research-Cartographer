@@ -1,0 +1,57 @@
+# research-cartographer — developer commands
+# Assumes the backend virtualenv is activated (see README).
+
+PYTHON ?= python
+BACKEND := backend
+
+.PHONY: help setup run test lint fmt typecheck check docker-up docker-down docker-build clean
+
+help:
+	@echo "setup         Install backend dependencies (dev extras included)"
+	@echo "run           Start the API with auto-reload on http://localhost:8000"
+	@echo "test          Run the test suite"
+	@echo "lint          Check code style and import order"
+	@echo "fmt           Auto-fix formatting and fixable lint errors"
+	@echo "typecheck     Run static type checking"
+	@echo "check         Run lint + typecheck + test (what CI runs)"
+	@echo "docker-build  Build the backend container image"
+	@echo "docker-up     Start the stack in Docker"
+	@echo "docker-down   Stop the Docker stack"
+	@echo "clean         Remove caches and build artefacts"
+
+setup:
+	cd $(BACKEND) && $(PYTHON) -m pip install --upgrade pip
+	cd $(BACKEND) && $(PYTHON) -m pip install -e ".[dev]"
+
+run:
+	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+test:
+	cd $(BACKEND) && $(PYTHON) -m pytest
+
+lint:
+	cd $(BACKEND) && $(PYTHON) -m ruff check .
+	cd $(BACKEND) && $(PYTHON) -m ruff format --check .
+
+fmt:
+	cd $(BACKEND) && $(PYTHON) -m ruff format .
+	cd $(BACKEND) && $(PYTHON) -m ruff check --fix .
+
+typecheck:
+	cd $(BACKEND) && $(PYTHON) -m mypy
+
+check: lint typecheck test
+
+docker-build:
+	docker compose build
+
+docker-up:
+	docker compose up --build
+
+docker-down:
+	docker compose down
+
+clean:
+	rm -rf $(BACKEND)/.pytest_cache $(BACKEND)/.mypy_cache $(BACKEND)/.ruff_cache
+	rm -rf $(BACKEND)/*.egg-info $(BACKEND)/build $(BACKEND)/dist
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +

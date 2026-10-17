@@ -1,0 +1,100 @@
+"""Application configuration.
+
+A single, validated Settings object sourced from environment variables and the
+repository-root `.env` file. Every module that needs configuration imports
+`get_settings()` from here — no module reads os.environ directly.
+
+Dependency rule: this module must not import from any other application module.
+It sits at the bottom of the dependency graph.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# /repo/backend/app/config.py -> parents[0]=app, [1]=backend, [2]=repo root
+BACKEND_DIR: Path = Path(__file__).resolve().parents[1]
+REPO_ROOT: Path = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """Typed application settings.
+
+    Fields marked for later phases are declared now so the configuration surface
+    is defined in one place, per IMPLEMENTATION_PLAN.md section 14.4. They are
+    unused until the phase that introduces them.
+    """
+
+    model_config = SettingsConfigDict(
+        # Both locations are checked; missing files are ignored silently, which is
+        # what we want in Docker/CI where configuration arrives as real env vars.
+        env_file=(REPO_ROOT / ".env", BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # ---- Application (Phase 0) ----
+    environment: Literal["local", "ci", "production"] = "local"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    api_host: str = "0.0.0.0"
+    api_port: int = Field(default=8000, ge=1, le=65535)
+    allowed_origins: str = "http://localhost:5173,http://localhost:3000"
+
+    # ---- Paths (Phase 0) ----
+    data_dir: Path = REPO_ROOT / "data"
+    cache_dir: Path = REPO_ROOT / "data" / "cache"
+
+    # ---- Database (Phase 2) ----
+    database_url: str = "sqlite:///./data/app.db"
+
+    # ---- LLM providers (Phase 4) ----
+    llm_provider: Literal["anthropic", "gemini"] = "anthropic"
+    anthropic_api_key: str = ""
+    extraction_model: str = "claude-haiku-4-5"
+    narrative_model: str = "claude-sonnet-5"
+
+    # ---- Embeddings (Phase 3) ----
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+
+    # ---- External metadata (Phase 1) ----
+    s2_api_key: str = ""
+
+    # ---- Pipeline tuning (Phase 3+) ----
+    max_candidates: int = Field(default=150, ge=1)
+    top_k: int = Field(default=40, ge=1)
+    mmr_lambda: float = Field(default=0.7, ge=0.0, le=1.0)
+    max_cost_inr_per_job: float = Field(default=25.0, ge=0.0)
+    cache_ttl_days: int = Field(default=1, ge=0)
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _uppercase_log_level(cls, value: object) -> object:
+        """Accept `info` as well as `INFO` from the environment."""
+        if isinstance(value, str):
+            return value.upper()
+        return value
+
+    @property
+    def allowed_origins_list(self) -> list[str]:
+        """ALLOWED_ORIGINS as a list.
+
+        Stored as a comma-separated string rather than a list field because
+        pydantic-settings would otherwise require JSON syntax in the .env file.
+        """
+        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the cached Settings instance.
+
+    Cached so the .env file is parsed once per process. Tests call
+    `get_settings.cache_clear()` before overriding environment variables.
+    """
+    return Settings()
