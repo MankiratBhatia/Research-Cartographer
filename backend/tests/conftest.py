@@ -8,13 +8,19 @@ from __future__ import annotations
 
 import socket
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.main import create_app
+from app.storage.db import make_engine
 
 
 @pytest.fixture(autouse=True)
@@ -58,3 +64,22 @@ def forbid_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
         raise RuntimeError("network access is forbidden in offline tests (mark with @live)")
 
     monkeypatch.setattr(socket.socket, "connect", _guarded)
+
+
+# ------------------------------------------------------------------ storage fixtures
+@pytest.fixture
+def db_engine(tmp_path: Path) -> Iterator[Engine]:
+    """A fresh SQLite file built by the real Alembic migration (not `create_all`)."""
+    url = f"sqlite:///{tmp_path / 'repo.db'}"
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+    engine = make_engine(url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db_session(db_engine: Engine) -> Iterator[Session]:
+    with Session(db_engine) as session:
+        yield session

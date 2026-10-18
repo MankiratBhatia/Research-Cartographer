@@ -1,0 +1,451 @@
+from __future__ import annotations
+
+import time
+from datetime import UTC, datetime
+
+import pytest
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.ingestion.text_clean import title_key
+from app.storage.models import Author, Job, JobStage, JobStatus, Paper, PaperAuthor, Topic
+from app.storage.repositories import (
+    ActiveJobExists,
+    InvalidJobTransition,
+    JobRepository,
+    PaperRepository,
+    TopicRepository,
+    normalise_key,
+)
+from tests.factories import make_dto, make_dtos
+
+
+def count(session: Session, model: type) -> int:
+    return session.scalar(select(func.count()).select_from(model)) or 0
+
+
+# ================================================================= normalise_key
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "  LoRA:  Low-Rank   Adaptation (of LLMs)! ",
+        "Ünïcode ＦＵＬＬ width, and 日本語",
+        "A Survey",
+        "",
+    ],
+)
+def test_normalise_key_matches_the_ingestion_title_key(title: str):
+    # Storage may not import ingestion, so it carries a copy; this pins the two together.
+    assert normalise_key(title) == title_key(title)
+
+
+# ================================================================ PaperRepository
+def test_upsert_inserts_new_papers(db_session: Session):
+    repo = PaperRepository(db_session)
+    result = repo.upsert_many(make_dtos(3))
+    db_session.commit()
+    assert (result.inserted, result.updated, result.stale) == (3, 0, 0)
+    row = db_session.get(Paper, "2401.00002")
+    assert row is not None
+    assert row.title == "Paper number 2" and row.title_norm == "paper number 2"
+    assert row.abstract == "Abstract of paper 2."
+    assert row.categories == ["cs.CL", "cs.LG"] and row.latest_version == 1
+    assert row.citation_count is None
+
+
+def test_upsert_is_idempotent_100_papers_twice(db_session: Session):
+    repo = PaperRepository(db_session)
+    papers = make_dtos(100)
+    repo.upsert_many(papers)
+    db_session.commit()
+    created = {p.id: p.created_at for p in db_session.scalars(select(Paper))}
+    updated = {p.id: p.updated_at for p in db_session.scalars(select(Paper))}
+    time.sleep(0.002)
+
+    result = repo.upsert_many(papers)
+    db_session.commit()
+
+    assert (result.inserted, result.updated) == (0, 100)
+    assert count(db_session, Paper) == 100
+    assert count(db_session, Author) == 100
+    assert count(db_session, PaperAuthor) == 100
+    db_session.expire_all()
+    for paper in db_session.scalars(select(Paper)):
+        assert paper.created_at == created[paper.id]  # never changes
+        assert paper.updated_at > updated[paper.id]  # moves on every replay
+
+
+def test_two_papers_sharing_an_author_share_one_author_row(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many(
+        [
+            make_dto(1, authors=["Patrick Lewis", "Ethan Perez"]),
+            make_dto(2, authors=["patrick  LEWIS", "Douwe Kiela"]),
+        ]
+    )
+    db_session.commit()
+    assert count(db_session, Author) == 3
+    assert count(db_session, PaperAuthor) == 4
+    lewis = db_session.scalar(select(Author).where(Author.name_norm == "patrick lewis"))
+    assert lewis is not None and lewis.name == "Patrick Lewis"  # first-seen spelling kept
+    linked = db_session.scalars(select(PaperAuthor).where(PaperAuthor.author_id == lewis.id))
+    assert {link.paper_id for link in linked} == {"2401.00001", "2401.00002"}
+
+
+def test_author_order_is_preserved_as_position(db_session: Session):
+    PaperRepository(db_session).upsert_many([make_dto(1, authors=["Zed", "Amy", "Bob"])])
+    db_session.commit()
+    paper = db_session.get(Paper, "2401.00001")
+    assert paper is not None
+    assert [a.author.name for a in paper.authors] == ["Zed", "Amy", "Bob"]
+
+
+def test_duplicate_and_blank_authors_on_one_paper_are_dropped(db_session: Session):
+    PaperRepository(db_session).upsert_many(
+        [make_dto(1, authors=["Amy Lee", "amy  lee", "  ", "Bob"])]
+    )
+    db_session.commit()
+    paper = db_session.get(Paper, "2401.00001")
+    assert paper is not None
+    assert [(a.author.name, a.position) for a in paper.authors] == [("Amy Lee", 0), ("Bob", 1)]
+
+
+def test_changed_author_list_replaces_links_but_keeps_author_rows(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(1, authors=["Amy", "Bob"])])
+    db_session.commit()
+    repo.upsert_many([make_dto(1, authors=["Bob", "Cat"], updated_days=1)])
+    db_session.commit()
+    db_session.expire_all()
+    paper = db_session.get(Paper, "2401.00001")
+    assert paper is not None
+    assert [a.author.name for a in paper.authors] == ["Bob", "Cat"]
+    assert count(db_session, Author) == 3  # Amy stays; authors outlive their links
+
+
+def test_newer_version_updates_content(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(1, title="Old title", version=1)])
+    db_session.commit()
+    result = repo.upsert_many([make_dto(1, title="New title", version=2, updated_days=5)])
+    db_session.commit()
+    assert result.updated == 1
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None
+    assert (row.title, row.title_norm, row.latest_version) == ("New title", "new title", 2)
+
+
+def test_stale_record_does_not_overwrite_newer_data(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(1, title="Newer", version=3, updated_days=10)])
+    db_session.commit()
+    before = db_session.get(Paper, "2401.00001")
+    assert before is not None
+    stamp = before.updated_at
+
+    result = repo.upsert_many([make_dto(1, title="Older", version=1, updated_days=0)])
+    db_session.commit()
+
+    assert (result.updated, result.stale) == (0, 1)
+    db_session.expire_all()
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None
+    assert (row.title, row.latest_version, row.updated_at) == ("Newer", 3, stamp)
+
+
+def test_sparse_record_never_erases_optional_fields(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(1, doi="10.1/abc", comment="NeurIPS 2020", journal_ref="J. 1")])
+    db_session.commit()
+    repo.upsert_many([make_dto(1, doi=None, comment=None, journal_ref=None, updated_days=1)])
+    db_session.commit()
+    db_session.expire_all()
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None
+    assert (row.doi, row.comment, row.journal_ref) == ("10.1/abc", "NeurIPS 2020", "J. 1")
+
+
+def test_citation_data_survives_a_re_ingest(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(1)])
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None
+    row.citation_count, row.citation_fetched_at = 42, datetime(2024, 5, 1, tzinfo=UTC)
+    db_session.commit()
+    repo.upsert_many([make_dto(1, updated_days=1)])
+    db_session.commit()
+    db_session.expire_all()
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None and row.citation_count == 42
+
+
+def test_duplicate_ids_inside_one_batch_keep_the_most_recent(db_session: Session):
+    result = PaperRepository(db_session).upsert_many(
+        [
+            make_dto(1, title="v2", version=2, updated_days=3),
+            make_dto(1, title="v1", version=1, updated_days=0),
+        ]
+    )
+    db_session.commit()
+    assert result.inserted == 1
+    row = db_session.get(Paper, "2401.00001")
+    assert row is not None and row.title == "v2"
+
+
+def test_empty_batch_is_a_noop(db_session: Session):
+    result = PaperRepository(db_session).upsert_many([])
+    assert (result.inserted, result.updated, result.stale, result.total) == (0, 0, 0, 0)
+
+
+def test_upsert_does_not_commit(db_engine):
+    with Session(db_engine) as writer:
+        PaperRepository(writer).upsert_many(make_dtos(2))
+        writer.rollback()  # the caller owns the transaction
+    with Session(db_engine) as reader:
+        assert count(reader, Paper) == 0
+
+
+def test_large_batch_exceeds_the_in_clause_chunk(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many(make_dtos(1100))
+    db_session.commit()
+    again = repo.upsert_many(make_dtos(1100))
+    db_session.commit()
+    assert (again.inserted, again.updated) == (0, 1100)
+    assert repo.count() == 1100
+
+
+def test_get_by_ids_preserves_order_and_skips_unknown(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many(make_dtos(3))
+    db_session.commit()
+    got = repo.get_by_ids(["2401.00003", "missing", "2401.00001", "2401.00003"])
+    assert [p.id for p in got] == ["2401.00003", "2401.00001", "2401.00003"]
+    assert repo.get_by_ids([]) == []
+
+
+def test_search_by_title_norm_ignores_case_and_punctuation(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many(
+        [
+            make_dto(1, title="Retrieval-Augmented Generation for NLP"),
+            make_dto(2, title="Something else"),
+        ]
+    )
+    db_session.commit()
+    hits = repo.search_by_title_norm("  retrieval augmented GENERATION for nlp!! ")
+    assert [p.id for p in hits] == ["2401.00001"]
+    assert repo.search_by_title_norm("no such title") == []
+    assert repo.search_by_title_norm("???") == []
+
+
+def test_search_by_title_norm_respects_limit(db_session: Session):
+    repo = PaperRepository(db_session)
+    repo.upsert_many([make_dto(i, title="A Survey") for i in range(1, 6)])
+    db_session.commit()
+    assert len(repo.search_by_title_norm("a survey", limit=3)) == 3
+
+
+# ================================================================ TopicRepository
+def test_get_or_create_is_idempotent(db_session: Session):
+    repo = TopicRepository(db_session)
+    first, created = repo.get_or_create("rag", "RAG", ["abs:rag"])
+    again, created_again = repo.get_or_create("rag", "retrieval augmented generation")
+    assert (created, created_again) == (True, False)
+    assert again.id == first.id and again.raw_query == "RAG"  # first spelling wins
+    assert first.expanded_queries == ["abs:rag"] and first.build_count == 0
+    assert count(db_session, Topic) == 1
+    assert repo.get_by_slug("nope") is None
+
+
+def test_record_build_bumps_count_and_timestamp(db_session: Session):
+    repo = TopicRepository(db_session)
+    topic, _ = repo.get_or_create("rag", "RAG")
+    assert topic.last_built_at is None
+    repo.record_build(topic, ["q1", "q2"])
+    repo.record_build(topic)
+    assert topic.build_count == 2 and topic.last_built_at is not None
+    assert topic.expanded_queries == ["q1", "q2"]  # untouched when not supplied
+
+
+# ================================================================== JobRepository
+@pytest.fixture
+def topic(db_session: Session) -> Topic:
+    return TopicRepository(db_session).get_or_create("rag", "RAG")[0]
+
+
+def running_job(db_session: Session, topic: Topic) -> tuple[JobRepository, Job]:
+    jobs = JobRepository(db_session)
+    job = jobs.create(topic.id)
+    jobs.start(job)
+    return jobs, job
+
+
+def test_create_starts_queued_at_search(db_session: Session, topic: Topic):
+    job = JobRepository(db_session).create(topic.id)
+    assert (job.status, job.stage, job.progress) == (JobStatus.QUEUED, JobStage.SEARCH, 0.0)
+    assert job.started_at is None and job.finished_at is None
+
+
+def test_happy_path_through_every_stage(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    assert job.status is JobStatus.RUNNING and job.started_at is not None
+    for stage, progress in [
+        (JobStage.RANK, 0.2),
+        (JobStage.EXTRACT, 0.4),
+        (JobStage.GRAPH, 0.7),
+        (JobStage.MAP, 0.9),
+    ]:
+        jobs.advance_stage(job, stage, progress=progress)
+        assert (job.stage, job.progress) == (stage, progress)
+    jobs.complete(job, cost_inr=3.5)
+    db_session.commit()
+    db_session.refresh(job)
+    assert (job.status, job.stage, job.progress) == (JobStatus.COMPLETE, JobStage.DONE, 1.0)
+    assert job.finished_at is not None and job.cost_inr == 3.5
+
+
+@pytest.mark.parametrize("terminal", ["complete", "fail", "cancel"])
+@pytest.mark.parametrize("target", ["start", "complete", "fail", "cancel"])
+def test_terminal_jobs_have_no_exit(db_session: Session, topic: Topic, terminal: str, target: str):
+    jobs, job = running_job(db_session, topic)
+    {
+        "complete": jobs.complete,
+        "fail": lambda j: jobs.fail(j, "E", "boom"),
+        "cancel": jobs.cancel,
+    }[terminal](job)
+    action = {
+        "start": jobs.start,
+        "complete": jobs.complete,
+        "fail": lambda j: jobs.fail(j, "E", "again"),
+        "cancel": jobs.cancel,
+    }[target]
+    with pytest.raises(InvalidJobTransition):
+        action(job)
+
+
+def test_complete_to_running_is_illegal(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.complete(job)
+    with pytest.raises(InvalidJobTransition, match="complete -> running"):
+        jobs.start(job)
+
+
+def test_queued_job_cannot_complete_or_advance(db_session: Session, topic: Topic):
+    jobs = JobRepository(db_session)
+    job = jobs.create(topic.id)
+    with pytest.raises(InvalidJobTransition):
+        jobs.complete(job)
+    with pytest.raises(InvalidJobTransition):
+        jobs.advance_stage(job, JobStage.RANK)
+    with pytest.raises(InvalidJobTransition):
+        jobs.start(jobs.start(job))  # running -> running
+
+
+def test_queued_job_can_be_cancelled_or_failed(db_session: Session, topic: Topic):
+    jobs = JobRepository(db_session)
+    job = jobs.create(topic.id)
+    jobs.cancel(job)
+    assert job.status is JobStatus.CANCELLED and job.finished_at is not None
+    other = jobs.create(topic.id)  # cancelled job no longer blocks
+    jobs.fail(other, "Boom", "queue rejected")
+    assert other.status is JobStatus.FAILED
+
+
+def test_stages_only_move_forward(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.advance_stage(job, JobStage.EXTRACT)
+    for bad in (JobStage.SEARCH, JobStage.RANK, JobStage.EXTRACT):
+        with pytest.raises(InvalidJobTransition):
+            jobs.advance_stage(job, bad)
+    with pytest.raises(InvalidJobTransition, match="complete"):
+        jobs.advance_stage(job, JobStage.DONE)
+
+
+def test_progress_is_validated_and_monotonic(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.update_progress(job, 0.5)
+    with pytest.raises(ValueError, match="decrease"):
+        jobs.update_progress(job, 0.4)
+    for bad in (-0.1, 1.1):
+        with pytest.raises(ValueError, match="within"):
+            jobs.update_progress(job, bad)
+    assert job.progress == 0.5
+
+
+def test_detail_and_checkpoint_are_merged_and_persisted(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.update_progress(job, 0.1, detail={"papers_found": 150}, checkpoint={"search": {"n": 150}})
+    jobs.advance_stage(
+        job, JobStage.RANK, detail={"papers_ranked": 40}, checkpoint={"rank": {"top": ["a"]}}
+    )
+    db_session.commit()
+    db_session.expire_all()
+    fresh = db_session.get(Job, job.id)
+    assert fresh is not None
+    assert fresh.stage_detail == {"papers_found": 150, "papers_ranked": 40}
+    assert fresh.checkpoint == {"search": {"n": 150}, "rank": {"top": ["a"]}}
+
+
+def test_fail_records_error_and_finish_time(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.fail(job, "ArxivHTTPError", "HTTP 503")
+    assert job.status is JobStatus.FAILED
+    assert (job.error_type, job.error_message) == ("ArxivHTTPError", "HTTP 503")
+    assert job.finished_at is not None
+    with pytest.raises(InvalidJobTransition):
+        jobs.update_progress(job, 0.9)
+
+
+def test_find_active_for_topic_blocks_a_duplicate_concurrent_job(db_session: Session, topic: Topic):
+    jobs = JobRepository(db_session)
+    assert jobs.find_active_for_topic(topic.id) is None
+    first = jobs.create(topic.id)
+    assert jobs.find_active_for_topic(topic.id) is first
+    with pytest.raises(ActiveJobExists) as excinfo:
+        jobs.create(topic.id)
+    assert excinfo.value.job is first
+    jobs.start(first)
+    with pytest.raises(ActiveJobExists):  # running still counts as active
+        jobs.create(topic.id)
+    jobs.complete(first)
+    assert jobs.find_active_for_topic(topic.id) is None
+    assert jobs.create(topic.id) is not first  # finished jobs free the topic
+
+
+def test_other_topics_are_unaffected_by_an_active_job(db_session: Session, topic: Topic):
+    other, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
+    jobs = JobRepository(db_session)
+    jobs.create(topic.id)
+    jobs.create(other.id)
+    assert count(db_session, Job) == 2
+
+
+def test_race_is_caught_by_the_unique_index_and_keeps_caller_work(db_engine):
+    """Two sessions pass the pre-check at once; the database still allows only one."""
+    with Session(db_engine) as setup:
+        topic, _ = TopicRepository(setup).get_or_create("rag", "RAG")
+        winner = JobRepository(setup).create(topic.id)
+        setup.commit()
+        topic_id, winner_id = topic.id, winner.id
+
+    with Session(db_engine) as loser_session:
+        PaperRepository(loser_session).upsert_many(make_dtos(2))  # caller's pending work
+        loser = JobRepository(loser_session)
+        real_lookup = loser.find_active_for_topic
+        lookups: list[int] = []
+
+        def blind_first_lookup(tid: int) -> Job | None:
+            lookups.append(tid)
+            return None if len(lookups) == 1 else real_lookup(tid)
+
+        loser.find_active_for_topic = blind_first_lookup  # type: ignore[method-assign]
+        with pytest.raises(ActiveJobExists) as excinfo:
+            loser.create(topic_id)
+        assert len(lookups) == 2  # pre-check was fooled; the insert itself was rejected
+        assert excinfo.value.job.id == winner_id
+        loser_session.commit()  # the savepoint undid only the failed insert
+
+    with Session(db_engine) as check:
+        assert count(check, Paper) == 2 and count(check, Job) == 1
