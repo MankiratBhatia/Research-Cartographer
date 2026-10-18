@@ -35,6 +35,7 @@ Thumbs.db
 # ---- Project data (keep folders, ignore contents) ----
 data/*
 !data/.gitkeep
+!data/topic_aliases.yaml
 !data/cache/
 data/cache/*
 !data/cache/.gitkeep

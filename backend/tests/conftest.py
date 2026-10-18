@@ -47,7 +47,14 @@ def forbid_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
     if request.node.get_closest_marker("live"):
         return
 
-    def _blocked(*args: object, **kwargs: object) -> None:
+    real_connect = socket.socket.connect
+
+    def _guarded(self: socket.socket, address: object, *args: object, **kwargs: object) -> None:
+        # Loopback is allowed: on Windows asyncio builds its event loop on a
+        # loopback socketpair, so blocking it would break every async test.
+        host = address[0] if isinstance(address, tuple) and address else None
+        if host in ("127.0.0.1", "::1", "localhost"):
+            return real_connect(self, address, *args, **kwargs)  # type: ignore[arg-type]
         raise RuntimeError("network access is forbidden in offline tests (mark with @live)")
 
-    monkeypatch.setattr(socket.socket, "connect", _blocked)
+    monkeypatch.setattr(socket.socket, "connect", _guarded)

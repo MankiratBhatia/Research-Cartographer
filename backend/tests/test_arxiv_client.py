@@ -423,4 +423,4 @@ def test_offline_guard_blocks_real_sockets():
     import socket
 
     with pytest.raises(RuntimeError, match="network access is forbidden"):
-        socket.socket().connect(("127.0.0.1", 9))
+        socket.socket().connect(("93.184.216.34", 80))

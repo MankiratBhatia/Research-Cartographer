@@ -12,10 +12,14 @@ language model is used only for the two things that genuinely require one (struc
 extraction from paper text, and natural-language synthesis of clusters). Everything else is
 ordinary code and standard ML models.
 
-> **Status: Phase 0 (Foundations) complete.**
-> The project skeleton, configuration, logging, health endpoint, test suite, container and CI
-> are in place. Paper ingestion begins in Phase 1. See `docs/IMPLEMENTATION_PLAN.md` for the
-> full roadmap.
+> **Status: Phase 1 (arXiv ingestion) complete.**
+> Phase 0 provides the skeleton, configuration, logging, health endpoint, tests, container and
+> CI. Phase 1 adds topic normalisation and alias expansion, a rate-limited arXiv client with an
+> on-disk response cache, abstract cleaning and deduplication. Storage begins in Phase 2. See
+> `docs/IMPLEMENTATION_PLAN.md` for the full roadmap.
+>
+> Try ingestion (hits arXiv; cached afterwards):
+> `cd backend && python -m scripts.search_demo "retrieval augmented generation"`
 
 ---
 
