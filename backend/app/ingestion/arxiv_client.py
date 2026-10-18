@@ -23,7 +23,8 @@ import httpx
 import structlog
 
 from app.config import Settings, get_settings
-from app.core.topic import QuerySpec, build_queries, expand_topic
+from app.core.topic import QuerySpec, build_expansion_query, build_queries, expand_topic
+from app.ingestion.acronyms import looks_like_acronym, mine_expansions
 from app.ingestion.cache import ResponseCache
 from app.ingestion.dedupe import dedupe_papers
 from app.ingestion.models import AuthorDTO, PaperDTO, SearchResult
@@ -371,6 +372,21 @@ class ArxivClient:
 
         if failures and len(failures) == len(specs):
             raise failures[-1]
+
+        # Second pass: an acronym missing from the alias table is expanded using
+        # definitions ("Long Form (ACR)") found in the papers we just fetched.
+        if expanded.acronym is None and looks_like_acronym(expanded.display):
+            learned = mine_expansions(expanded.display, dedupe_papers(collected).papers)
+            result.learned_expansions = learned
+            if learned:
+                spec = build_expansion_query([phrase for phrase, _ in learned])
+                spec = QuerySpec(spec.query, min(spec.max_results, limit))
+                result.queries.append(spec.query)
+                try:
+                    collected.extend((await self.fetch(spec)).papers)
+                except ArxivError as exc:
+                    result.warnings.append(f"expansion query failed {spec.query!r}: {exc}")
+                    log.warning("arxiv_query_failed", query=spec.query, error=str(exc))
 
         result.raw_count = len(collected)
         result.papers = dedupe_papers(collected).papers[:limit]

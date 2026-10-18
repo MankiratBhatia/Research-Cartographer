@@ -39,6 +39,8 @@ class SearchResult(BaseModel):
     slug: str
     queries: list[str] = Field(default_factory=list)
     papers: list[PaperDTO] = Field(default_factory=list)
+    # Long forms of an unknown acronym learned from the fetched abstracts: (phrase, #papers).
+    learned_expansions: list[tuple[str, int]] = Field(default_factory=list)
     raw_count: int = 0
     requests_made: int = 0
     cache_hits: int = 0

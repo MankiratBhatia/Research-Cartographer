@@ -27,6 +27,8 @@ async def main(topic: str) -> None:
         f"{result.requests_made} requests, {result.cache_hits} cache hits, "
         f"{time.monotonic() - started:.1f}s"
     )
+    for phrase, support in result.learned_expansions:
+        print(f"learned expansion: {phrase!r} (defined in {support} papers)")
     for warning in result.warnings:
         print(f"warning: {warning}")
 

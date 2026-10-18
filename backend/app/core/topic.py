@@ -119,6 +119,12 @@ def _phrase_clause(phrases: tuple[str, ...]) -> str:
     return clauses[0] if len(clauses) == 1 else "(" + " OR ".join(clauses) + ")"
 
 
+def build_expansion_query(phrases: list[str] | tuple[str, ...]) -> QuerySpec:
+    """Scoped phrase query for long forms learned from the corpus (see ingestion/acronyms)."""
+    cleaned = tuple(_WS.sub(" ", p.replace('"', " ")).strip() for p in phrases)
+    return QuerySpec(f"{_phrase_clause(cleaned)} AND {_SCOPE_CLAUSE}")
+
+
 def build_queries(topic: str, aliases: dict[str, tuple[str, ...]] | None = None) -> list[QuerySpec]:
     """Plan the arXiv requests for a topic (IMPLEMENTATION_PLAN.md section 7.1).
 
