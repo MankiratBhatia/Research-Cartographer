@@ -4,11 +4,12 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup migrate run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
 	@echo "migrate       Apply database migrations (alembic upgrade head)"
+	@echo "ingest        Search arXiv and store papers: make ingest TOPIC=\"rag\""
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
 	@echo "lint          Check code style and import order"
@@ -27,6 +28,10 @@ setup:
 
 migrate:
 	cd $(BACKEND) && $(PYTHON) -m alembic upgrade head
+
+ingest: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make ingest TOPIC="rag"' >&2; exit 2)
+	$(PYTHON) -m scripts.ingest "$(TOPIC)"
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

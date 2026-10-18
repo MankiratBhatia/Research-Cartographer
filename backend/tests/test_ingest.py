@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import asyncio
+
+import httpx
+import pytest
+from sqlalchemy import Engine, func, select
+from sqlalchemy.orm import Session
+
+from app.ingestion.arxiv_client import ArxivHTTPError, parse_atom
+from app.pipeline.ingest import ingest_topic
+from app.storage.models import Author, Job, JobStage, JobStatus, Paper, PaperAuthor, Topic
+from app.storage.repositories import (
+    ActiveJobExists,
+    JobRepository,
+    PaperRepository,
+    TopicRepository,
+)
+from tests.test_arxiv_client import RAG_XML, FakeClock, make_client, ok
+
+RAG_IDS = {p.id for p in parse_atom(RAG_XML).papers}
+
+
+def count(session: Session, model: type) -> int:
+    return session.scalar(select(func.count()).select_from(model)) or 0
+
+
+async def test_first_ingest_persists_topic_papers_authors_and_a_complete_job(
+    db_session: Session,
+):
+    report = await ingest_topic(
+        "RAG", db_session, client=make_client(ok(), FakeClock()), max_results=50
+    )
+
+    assert report.topic_slug == "rag"
+    assert (report.inserted, report.updated, report.stale) == (50, 0, 0)
+    assert {p.id for p in db_session.scalars(select(Paper))} == RAG_IDS
+    assert count(db_session, Author) > 0
+    assert count(db_session, PaperAuthor) >= count(db_session, Paper)
+
+    topic = db_session.scalar(select(Topic))
+    assert topic is not None
+    assert (topic.slug, topic.raw_query, topic.build_count) == ("rag", "RAG", 1)
+    assert (
+        topic.last_built_at is not None and len(topic.expanded_queries) == 4
+    )  # 5 requests, 4 distinct
+
+    job = db_session.get(Job, report.job_id)
+    assert job is not None
+    assert (job.status, job.stage, job.progress) == (JobStatus.COMPLETE, JobStage.DONE, 1.0)
+    assert job.started_at is not None and job.finished_at is not None
+    assert job.stage_detail == {"papers_found": 50, "papers_stored": 50}
+    search = job.checkpoint["search"]
+    assert set(search["paper_ids"]) == RAG_IDS and search["unique_count"] == 50
+    assert search["topic_id"] == topic.id and search["queries_used"] == topic.expanded_queries
+
+
+async def test_second_ingest_adds_zero_rows(db_session: Session):
+    """The plan's acceptance test: a second run for the same topic adds no rows."""
+    await ingest_topic("rag", db_session, client=make_client(ok(), FakeClock()), max_results=50)
+    before = {m: count(db_session, m) for m in (Paper, Author, PaperAuthor, Topic)}
+
+    report = await ingest_topic(
+        " RAG ",  # different spelling, same slug
+        db_session,
+        client=make_client(ok(), FakeClock()),
+        max_results=50,
+    )
+
+    assert (report.inserted, report.updated) == (0, 50)
+    after = {m: count(db_session, m) for m in (Paper, Author, PaperAuthor, Topic)}
+    assert after == before
+    topic = db_session.scalar(select(Topic))
+    assert topic is not None and topic.build_count == 2
+    # Each run keeps its own audit row; only the content tables are unchanged.
+    assert count(db_session, Job) == 2
+    assert {j.status for j in db_session.scalars(select(Job))} == {JobStatus.COMPLETE}
+
+
+async def test_failed_search_marks_job_failed_and_stores_no_papers(db_engine: Engine):
+    client = make_client(httpx.MockTransport(lambda r: httpx.Response(500)), FakeClock())
+    with Session(db_engine) as session, pytest.raises(ArxivHTTPError):
+        await ingest_topic("rag", session, client=client)
+
+    with Session(db_engine) as check:
+        job = check.scalar(select(Job))
+        assert job is not None
+        assert job.status is JobStatus.FAILED and job.finished_at is not None
+        assert job.error_type == "ArxivHTTPError" and "HTTP 500" in (job.error_message or "")
+        assert count(check, Paper) == 0
+        topic = check.scalar(select(Topic))
+        assert topic is not None and topic.build_count == 0  # never completed a build
+        # The failed job no longer blocks a retry.
+        assert JobRepository(check).find_active_for_topic(topic.id) is None
+
+
+async def test_storage_failure_rolls_back_papers_but_keeps_a_failed_job(
+    db_engine: Engine, monkeypatch: pytest.MonkeyPatch
+):
+    real_upsert = PaperRepository.upsert_many
+
+    def explode_after_writing(self: PaperRepository, papers):  # type: ignore[no-untyped-def]
+        real_upsert(self, papers)  # rows are flushed, then the step blows up
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(PaperRepository, "upsert_many", explode_after_writing)
+    with Session(db_engine) as session, pytest.raises(RuntimeError, match="disk full"):
+        await ingest_topic("rag", session, client=make_client(ok(), FakeClock()), max_results=50)
+
+    with Session(db_engine) as check:
+        assert count(check, Paper) == 0 and count(check, Author) == 0  # rolled back
+        job = check.scalar(select(Job))
+        assert job is not None and job.status is JobStatus.FAILED
+        assert (job.error_type, job.error_message) == ("RuntimeError", "disk full")
+
+
+async def test_active_job_blocks_ingest_before_any_request(db_session: Session):
+    topic, _ = TopicRepository(db_session).get_or_create("rag", "RAG")
+    jobs = JobRepository(db_session)
+    jobs.start(jobs.create(topic.id))
+    db_session.commit()
+
+    client = make_client(httpx.MockTransport(lambda r: pytest.fail("network used")), FakeClock())
+    with pytest.raises(ActiveJobExists):
+        await ingest_topic("rag", db_session, client=client)
+    assert count(db_session, Job) == 1 and count(db_session, Paper) == 0
+
+
+async def test_cancellation_marks_job_cancelled(db_engine: Engine):
+    def cancelled(request: httpx.Request) -> httpx.Response:
+        raise asyncio.CancelledError
+
+    client = make_client(httpx.MockTransport(cancelled), FakeClock())
+    with Session(db_engine) as session, pytest.raises(asyncio.CancelledError):
+        await ingest_topic("rag", session, client=client)
+
+    with Session(db_engine) as check:
+        job = check.scalar(select(Job))
+        assert job is not None and job.status is JobStatus.CANCELLED
+        assert count(check, Paper) == 0
+
+
+async def test_empty_result_still_completes_with_warning(db_session: Session):
+    empty = await _empty_body()
+    report = await ingest_topic(
+        "zzz qqq", db_session, client=make_client(ok(empty), FakeClock()), max_results=10
+    )
+    assert (report.unique_count, report.inserted) == (0, 0)
+    assert any("no papers found" in w for w in report.warnings)
+    job = db_session.get(Job, report.job_id)
+    assert job is not None and job.status is JobStatus.COMPLETE
+    assert job.checkpoint["search"]["paper_ids"] == []
+
+
+async def _empty_body() -> str:
+    from tests.test_arxiv_client import EMPTY_XML
+
+    return EMPTY_XML
