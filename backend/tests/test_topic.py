@@ -49,6 +49,39 @@ def test_alias_resolves_from_expansion_direction():
     assert "retrieval-augmented generation" in expanded.phrases
 
 
+@pytest.mark.parametrize(
+    "spelling",
+    ["RAG", "rag", "  Rag ", "retrieval augmented generation", "Retrieval-Augmented Generation"],
+)
+def test_alias_spellings_share_one_canonical_slug(spelling: str):
+    assert expand_topic(spelling, ALIASES).slug == "rag"
+
+
+def test_slug_falls_back_to_the_typed_text_without_an_alias():
+    assert expand_topic("Graph  Transformers", ALIASES).slug == "graph-transformers"
+    assert expand_topic("RAG: a survey", ALIASES).slug == "rag-a-survey"  # exact match only
+
+
+def test_distinct_alias_entries_keep_distinct_slugs():
+    table = {**ALIASES, "dpo": ("direct preference optimization",)}
+    assert expand_topic("direct preference optimization", table).slug == "dpo"
+    assert expand_topic("rag", table).slug != expand_topic("dpo", table).slug
+
+
+def test_real_alias_file_is_unambiguous_and_every_spelling_maps_to_its_key_slug():
+    aliases = load_aliases()
+    owners: dict[str, set[str]] = {}
+    for key, phrases in aliases.items():
+        for spelling in (key, *phrases):
+            owners.setdefault(spelling.casefold(), set()).add(key)
+    assert {s: o for s, o in owners.items() if len(o) > 1} == {}  # no spelling in two entries
+
+    for key, phrases in aliases.items():
+        for spelling in (key, *phrases):
+            assert expand_topic(spelling).slug == slugify(key), spelling
+    assert expand_topic("retrieval augmented generation").slug == "rag"
+
+
 def test_quotes_in_topic_cannot_break_query():
     specs = build_queries('say "hello"', {})
     assert specs[0].query == 'abs:"say hello"'

@@ -77,6 +77,17 @@ async def test_second_ingest_adds_zero_rows(db_session: Session):
     assert {j.status for j in db_session.scalars(select(Job))} == {JobStatus.COMPLETE}
 
 
+async def test_alias_spellings_ingest_into_one_topic(db_session: Session):
+    """Regression: 'RAG' and its long form used to create two topic rows."""
+    for spelling in ("RAG", "retrieval augmented generation", "Retrieval-Augmented Generation"):
+        await ingest_topic(
+            spelling, db_session, client=make_client(ok(), FakeClock()), max_results=50
+        )
+    topics = list(db_session.scalars(select(Topic)))
+    assert [(t.slug, t.raw_query, t.build_count) for t in topics] == [("rag", "RAG", 3)]
+    assert count(db_session, Paper) == 50 and count(db_session, Job) == 3
+
+
 async def test_failed_search_marks_job_failed_and_stores_no_papers(db_engine: Engine):
     client = make_client(httpx.MockTransport(lambda r: httpx.Response(500)), FakeClock())
     with Session(db_engine) as session, pytest.raises(ArxivHTTPError):

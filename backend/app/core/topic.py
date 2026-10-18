@@ -75,7 +75,7 @@ def load_aliases(path: Path | None = None) -> dict[str, tuple[str, ...]]:
 @dataclass(frozen=True)
 class ExpandedTopic:
     display: str
-    slug: str
+    slug: str  # canonical: every spelling that resolves to one alias entry shares it
     acronym: str | None  # alias key, when the topic is (or expands to) one
     phrases: tuple[str, ...]  # distinct full-text phrases, primary first
 
@@ -83,7 +83,9 @@ class ExpandedTopic:
 def expand_topic(topic: str, aliases: dict[str, tuple[str, ...]] | None = None) -> ExpandedTopic:
     """Resolve a topic against the alias table, in either direction.
 
-    `"RAG"` and `"retrieval augmented generation"` both resolve to the `rag` entry.
+    `"RAG"` and `"retrieval augmented generation"` both resolve to the `rag` entry, and so
+    share the slug `rag`. Matching is exact (after whitespace/case folding), so
+    `"RAG: a survey"` is a different topic with its own slug.
     """
     table = load_aliases() if aliases is None else aliases
     display = normalise_topic(topic)
@@ -109,9 +111,10 @@ def expand_topic(topic: str, aliases: dict[str, tuple[str, ...]] | None = None) 
         if cleaned and marker not in seen:
             seen.add(marker)
             phrases.append(cleaned)
-    return ExpandedTopic(
-        display=display, slug=slugify(display), acronym=acronym, phrases=tuple(phrases)
-    )
+    # The slug is a topic's identity (cache key, DB row), so it comes from the alias key
+    # when there is one: "RAG" and "retrieval augmented generation" are the same topic.
+    slug = slugify(acronym) if acronym else slugify(display)
+    return ExpandedTopic(display=display, slug=slug, acronym=acronym, phrases=tuple(phrases))
 
 
 def _phrase_clause(phrases: tuple[str, ...]) -> str:
