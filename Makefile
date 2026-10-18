@@ -4,10 +4,11 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
+	@echo "migrate       Apply database migrations (alembic upgrade head)"
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
 	@echo "lint          Check code style and import order"
@@ -23,6 +24,9 @@ help:
 setup:
 	cd $(BACKEND) && $(PYTHON) -m pip install --upgrade pip
 	cd $(BACKEND) && $(PYTHON) -m pip install -e ".[dev]"
+
+migrate:
+	cd $(BACKEND) && $(PYTHON) -m alembic upgrade head
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

@@ -1,0 +1,573 @@
+"""Schema tests: the migration, the models and IMPLEMENTATION_PLAN.md section 6.2 agree."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+from sqlalchemy import Engine, inspect, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.storage.db import make_engine, resolve_database_url
+from app.storage.models import (
+    Author,
+    Base,
+    Concept,
+    ConceptKind,
+    EvidenceSource,
+    EvidenceSpan,
+    GraphEdge,
+    Insight,
+    Job,
+    JobStage,
+    JobStatus,
+    Landscape,
+    LandscapePaper,
+    NodeType,
+    Paper,
+    PaperAuthor,
+    PaperEmbedding,
+    PaperRole,
+    PaperType,
+    Relation,
+    Theme,
+    Topic,
+)
+
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+
+# Section 6.2 of the plan, column names only. Deviations are called out inline.
+PLAN_COLUMNS: dict[str, set[str]] = {
+    "papers": {
+        "id",
+        "latest_version",
+        "title",
+        "abstract",
+        "primary_category",
+        "categories",
+        "published_at",
+        "updated_at_source",
+        "pdf_url",
+        "abs_url",
+        "doi",
+        "comment",
+        "journal_ref",
+        "citation_count",
+        "citation_fetched_at",
+        "title_norm",
+        "created_at",
+        "updated_at",
+    },
+    "authors": {"id", "name", "name_norm"},
+    "paper_authors": {"paper_id", "author_id", "position"},
+    "paper_embeddings": {"paper_id", "model", "dim", "vector", "text_hash", "created_at"},
+    "topics": {
+        "id",
+        "slug",
+        "raw_query",
+        "expanded_queries",
+        "first_seen_at",
+        "last_built_at",
+        "build_count",
+    },
+    "jobs": {
+        "id",
+        "topic_id",
+        "status",
+        "stage",
+        "progress",
+        "stage_detail",
+        "error_type",
+        "error_message",
+        "checkpoint",
+        "started_at",
+        "finished_at",
+        "cost_inr",
+    },
+    "insights": {
+        "id",
+        "paper_id",
+        "prompt_version",
+        "model",
+        "problem",
+        "method_name",
+        "method_summary",
+        "contributions",
+        "techniques",
+        "tasks",
+        "datasets",
+        "metrics",
+        "limitations",
+        "builds_on",
+        "paper_type",
+        "novelty_claim",
+        "confidence",
+        "verified",
+        "dropped_fields",
+        "input_tokens",
+        "output_tokens",
+        "created_at",
+    },
+    "evidence_spans": {
+        "id",
+        "insight_id",
+        "field",
+        "quote",
+        "source",
+        "char_start",
+        "char_end",
+        "match_score",
+    },
+    "concepts": {
+        "id",
+        "canonical_label",
+        "label_norm",
+        "kind",
+        "embedding",
+        "mention_count",
+        "first_seen_paper_id",
+    },
+    "concept_aliases": {"alias_norm", "concept_id", "source"},
+    "graph_edges": {
+        "id",
+        "landscape_id",
+        "src_type",
+        "src_id",
+        "dst_type",
+        "dst_id",
+        "relation",
+        "weight",
+        "insight_id",
+        "created_at",
+    },
+    "landscapes": {
+        "id",
+        "topic_id",
+        "version",
+        "status",
+        "overview_md",
+        "coverage",
+        "timeline",
+        "open_problems",
+        "model",
+        "prompt_version",
+        "embedding_model",
+        "generated_at",
+        "is_current",
+        "job_id",  # deviation: carries the JOB ||--o| LANDSCAPE relation from section 6.1
+    },
+    "themes": {
+        "id",
+        "landscape_id",
+        "rank",
+        "title",
+        "description",
+        "paper_ids",
+        "concept_ids",
+        "centroid",
+        "coherence",
+    },
+    "landscape_papers": {
+        "landscape_id",
+        "paper_id",
+        "theme_id",
+        "rank",
+        "final_score",
+        "score_breakdown",
+        "role",
+    },
+    "llm_calls": {
+        "id",
+        "job_id",
+        "purpose",
+        "model",
+        "prompt_version",
+        "input_tokens",
+        "output_tokens",
+        "latency_ms",
+        "cached",
+        "status",
+        "error",
+        "created_at",
+    },
+}
+
+
+def _upgrade(url: str) -> Config:
+    cfg = Config(str(ALEMBIC_INI))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+    return cfg
+
+
+@pytest.fixture
+def db_url(tmp_path: Path) -> str:
+    return f"sqlite:///{tmp_path / 'test.db'}"
+
+
+@pytest.fixture
+def engine(db_url: str) -> Iterator[Engine]:
+    """A fresh SQLite file built by the real Alembic migration."""
+    _upgrade(db_url)
+    eng = make_engine(db_url)
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture
+def session(engine: Engine) -> Iterator[Session]:
+    with Session(engine) as s:
+        yield s
+
+
+# ------------------------------------------------------------------------ helpers
+def make_paper(pid: str = "2005.11401", title: str = "A title") -> Paper:
+    return Paper(id=pid, title=title, abstract="An abstract.", title_norm=title.casefold())
+
+
+def make_topic(slug: str = "rag") -> Topic:
+    return Topic(slug=slug, raw_query=slug)
+
+
+def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") -> Insight:
+    return Insight(
+        paper_id=paper_id,
+        prompt_version=prompt,
+        model=model,
+        problem="p",
+        method_summary="s",
+        paper_type=PaperType.METHOD,
+    )
+
+
+# ---------------------------------------------------------- migration vs plan vs models
+def test_migration_creates_exactly_the_plan_tables(engine: Engine):
+    tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
+    assert tables == set(PLAN_COLUMNS)
+    assert len(tables) == 15
+
+
+@pytest.mark.parametrize("table", sorted(PLAN_COLUMNS))
+def test_table_columns_match_plan(engine: Engine, table: str):
+    columns = {c["name"] for c in inspect(engine).get_columns(table)}
+    assert columns == PLAN_COLUMNS[table]
+
+
+def test_models_cover_the_same_tables_as_the_plan():
+    assert set(Base.metadata.tables) == set(PLAN_COLUMNS)
+
+
+def test_migration_has_no_drift_from_models(engine: Engine):
+    with engine.connect() as conn:
+        ctx = MigrationContext.configure(conn, opts={"compare_type": True})
+        assert compare_metadata(ctx, Base.metadata) == []
+
+
+def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    assert len(inspect(engine).get_table_names()) == 16  # 15 + alembic_version
+
+    command.downgrade(cfg, "base")
+    assert inspect(engine).get_table_names() == ["alembic_version"]
+    with engine.connect() as conn:  # no leftover app indexes (alembic_version's own PK aside)
+        leftovers = conn.execute(
+            text(
+                "SELECT name FROM sqlite_master "
+                "WHERE type='index' AND tbl_name != 'alembic_version'"
+            )
+        ).all()
+        assert leftovers == []
+
+    command.upgrade(cfg, "head")
+    assert len(inspect(engine).get_table_names()) == 16
+    engine.dispose()
+
+
+def test_resolve_database_url_anchors_relative_sqlite_at_repo_root():
+    resolved = resolve_database_url("sqlite:///./data/app.db")
+    assert resolved.startswith("sqlite:////") and resolved.endswith("/data/app.db")
+    assert resolve_database_url("sqlite:///:memory:") == "sqlite:///:memory:"
+    assert resolve_database_url("sqlite:////abs/x.db") == "sqlite:////abs/x.db"
+    assert resolve_database_url("postgresql://u@h/db") == "postgresql://u@h/db"
+
+
+# --------------------------------------------------------------------- integrity
+def test_foreign_keys_are_enforced(session: Session):
+    session.add(PaperAuthor(paper_id="nope", author_id=1, position=0))
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_defaults_and_json_roundtrip(session: Session):
+    paper = make_paper()
+    paper.categories = ["cs.CL", "cs.LG"]
+    session.add(paper)
+    session.commit()
+    session.expire_all()
+    loaded = session.get(Paper, "2005.11401")
+    assert loaded is not None
+    assert loaded.categories == ["cs.CL", "cs.LG"]
+    assert loaded.created_at is not None and loaded.updated_at is not None
+    assert loaded.citation_count is None  # NULL means unknown
+
+
+def test_updated_at_changes_but_created_at_does_not(session: Session):
+    paper = make_paper()
+    session.add(paper)
+    session.commit()
+    created, updated = paper.created_at, paper.updated_at
+    paper.title = "Changed"
+    session.commit()
+    session.refresh(paper)
+    assert paper.created_at == created
+    assert paper.updated_at > updated
+
+
+def test_author_name_norm_is_unique_and_shared_across_papers(session: Session):
+    author = Author(name="Patrick Lewis", name_norm="patrick lewis")
+    p1, p2 = make_paper("1"), make_paper("2")
+    p1.authors.append(PaperAuthor(author=author, position=0))
+    p2.authors.append(PaperAuthor(author=author, position=0))
+    session.add_all([p1, p2])
+    session.commit()
+    assert session.query(Author).count() == 1
+    assert session.query(PaperAuthor).count() == 2
+
+    session.add(Author(name="P. Lewis", name_norm="patrick lewis"))
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_deleting_a_paper_cascades_to_authors_embedding_and_insights(session: Session):
+    paper = make_paper()
+    paper.authors.append(PaperAuthor(author=Author(name="A", name_norm="a"), position=0))
+    paper.embedding = PaperEmbedding(model="bge", dim=2, vector=b"\x00" * 8, text_hash="h")
+    session.add(paper)
+    session.flush()
+    insight = make_insight(paper.id)
+    insight.spans.append(
+        EvidenceSpan(
+            field="problem",
+            quote="q",
+            source=EvidenceSource.ABSTRACT,
+            char_start=0,
+            char_end=1,
+            match_score=1.0,
+        )
+    )
+    session.add(insight)
+    session.commit()
+
+    session.delete(paper)
+    session.commit()
+    for model in (PaperAuthor, PaperEmbedding, Insight, EvidenceSpan):
+        assert session.query(model).count() == 0
+    assert session.query(Author).count() == 1  # authors outlive their papers
+
+
+def test_insight_unique_per_paper_prompt_and_model(session: Session):
+    session.add(make_paper())
+    session.flush()
+    session.add(make_insight("2005.11401"))
+    session.commit()
+    session.add(make_insight("2005.11401", prompt="extract_v2"))  # different prompt: fine
+    session.commit()
+    session.add(make_insight("2005.11401"))  # same key: the LLM cache forbids a duplicate
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_evidence_span_offsets_are_checked(session: Session):
+    session.add(make_paper())
+    session.flush()
+    insight = make_insight("2005.11401")
+    session.add(insight)
+    session.flush()
+    session.add(
+        EvidenceSpan(
+            insight_id=insight.id,
+            field="problem",
+            quote="q",
+            source=EvidenceSource.TITLE,
+            char_start=10,
+            char_end=5,
+            match_score=1.0,
+        )
+    )
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_invalid_enum_value_is_rejected_by_the_database(engine: Engine):
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO topics (slug, raw_query, expanded_queries, first_seen_at, "
+                "build_count) VALUES ('t', 't', '[]', '2026-01-01', 0)"
+            )
+        )
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO jobs (id, topic_id, status, stage, progress, stage_detail, "
+                "checkpoint, cost_inr) VALUES ('a' , 1, 'bogus', 'search', 0, '{}', '{}', 0)"
+            )
+        )
+
+
+# -------------------------------------------------------------------------- jobs
+def test_only_one_active_job_per_topic(session: Session):
+    topic = make_topic()
+    session.add(topic)
+    session.flush()
+    session.add(Job(topic_id=topic.id))  # queued
+    session.commit()
+
+    session.add(Job(topic_id=topic.id))  # second queued job for the same topic
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+
+    session.add(Job(topic_id=topic.id, status=JobStatus.RUNNING))  # running also counts
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_finished_jobs_do_not_block_new_ones_and_topics_are_independent(session: Session):
+    t1, t2 = make_topic("a"), make_topic("b")
+    session.add_all([t1, t2])
+    session.flush()
+    for status in (JobStatus.COMPLETE, JobStatus.FAILED, JobStatus.CANCELLED):
+        session.add(Job(topic_id=t1.id, status=status, stage=JobStage.DONE))
+    session.add(Job(topic_id=t1.id))  # active job alongside three finished ones
+    session.add(Job(topic_id=t2.id))  # other topic unaffected
+    session.commit()
+    assert session.query(Job).count() == 5
+
+
+def test_job_defaults_and_uuid_primary_key(session: Session):
+    topic = make_topic()
+    session.add(topic)
+    session.flush()
+    job = Job(topic_id=topic.id)
+    session.add(job)
+    session.commit()
+    session.refresh(job)
+    assert isinstance(job.id, uuid.UUID)
+    assert (job.status, job.stage, job.progress) == (JobStatus.QUEUED, JobStage.SEARCH, 0.0)
+    assert job.checkpoint == {} and job.stage_detail == {}
+
+
+def test_job_progress_must_be_between_zero_and_one(session: Session):
+    topic = make_topic()
+    session.add(topic)
+    session.flush()
+    session.add(Job(topic_id=topic.id, progress=1.5))
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+# ---------------------------------------------------------- landscapes and the graph
+def _landscape(topic_id: int, version: int, current: bool = False) -> Landscape:
+    return Landscape(topic_id=topic_id, version=version, is_current=current)
+
+
+def test_one_current_landscape_per_topic(session: Session):
+    topic = make_topic()
+    session.add(topic)
+    session.flush()
+    session.add_all([_landscape(topic.id, 1, True), _landscape(topic.id, 2, False)])
+    session.commit()
+
+    session.add(_landscape(topic.id, 3, True))
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+
+    session.add(_landscape(topic.id, 2))  # (topic, version) is unique too
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_deleting_a_landscape_cascades_to_themes_papers_and_scoped_edges(session: Session):
+    topic, paper = make_topic(), make_paper()
+    session.add_all([topic, paper])
+    session.flush()
+    landscape = _landscape(topic.id, 1, True)
+    landscape.themes.append(Theme(rank=1, title="t", description="d"))
+    session.add(landscape)
+    session.flush()
+    landscape.papers.append(
+        LandscapePaper(
+            paper_id=paper.id,
+            theme_id=landscape.themes[0].id,
+            rank=1,
+            final_score=0.9,
+            role=PaperRole.CORE,
+        )
+    )
+    session.add(
+        GraphEdge(
+            landscape_id=landscape.id,
+            src_type=NodeType.PAPER,
+            src_id=paper.id,
+            dst_type=NodeType.PAPER,
+            dst_id="x",
+            relation=Relation.BUILDS_ON,
+        )
+    )
+    session.commit()
+
+    session.delete(landscape)
+    session.commit()
+    for model in (Theme, LandscapePaper, GraphEdge):
+        assert session.query(model).count() == 0
+    assert session.query(Paper).count() == 1  # papers are topic-independent
+
+
+def _edge(landscape_id: int | None) -> GraphEdge:
+    return GraphEdge(
+        landscape_id=landscape_id,
+        src_type=NodeType.PAPER,
+        src_id="1",
+        dst_type=NodeType.CONCEPT,
+        dst_id="2",
+        relation=Relation.USES,
+    )
+
+
+def test_duplicate_edges_rejected_both_scoped_and_global(session: Session):
+    topic = make_topic()
+    session.add(topic)
+    session.flush()
+    landscape = _landscape(topic.id, 1)
+    session.add(landscape)
+    session.flush()
+
+    for scope in (landscape.id, None):  # None = global edge (NULLs are distinct in SQL)
+        session.add(_edge(scope))
+        session.commit()
+        session.add(_edge(scope))
+        with pytest.raises(IntegrityError):
+            session.commit()
+        session.rollback()
+
+    session.add(_edge(None))  # same edge in a different scope is a different edge... but
+    with pytest.raises(IntegrityError):  # ...the global one already exists
+        session.commit()
+
+
+def test_concept_label_norm_unique_and_kind_enum(session: Session):
+    session.add(Concept(canonical_label="RAG", label_norm="rag", kind=ConceptKind.METHOD))
+    session.commit()
+    session.add(Concept(canonical_label="rag", label_norm="rag", kind=ConceptKind.TECHNIQUE))
+    with pytest.raises(IntegrityError):
+        session.commit()

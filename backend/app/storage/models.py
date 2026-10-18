@@ -1,0 +1,517 @@
+"""SQLAlchemy models for every table in IMPLEMENTATION_PLAN.md section 6.2.
+
+All tables are created up front, including ones later phases fill, so the schema does
+not churn mid-project. Conventions:
+
+- Enums are stored as their lowercase *values* in a VARCHAR with a CHECK constraint
+  (`native_enum=False`), so SQLite and Postgres behave the same.
+- Constraint names come from `NAMING_CONVENTION`; Alembic needs deterministic names to
+  drop or alter constraints on SQLite.
+- Timestamps are timezone-aware UTC, set in Python (`utcnow`) so they also work on SQLite.
+
+Dependency rule: no application imports.
+"""
+
+from __future__ import annotations
+
+import enum
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    MetaData,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    text,
+)
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+# ----------------------------------------------------------------------------- enums
+class JobStatus(enum.StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETE = "complete"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class JobStage(enum.StrEnum):
+    SEARCH = "search"
+    RANK = "rank"
+    EXTRACT = "extract"
+    GRAPH = "graph"
+    MAP = "map"
+    DONE = "done"
+
+
+class PaperType(enum.StrEnum):
+    METHOD = "method"
+    SURVEY = "survey"
+    BENCHMARK = "benchmark"
+    ANALYSIS = "analysis"
+    APPLICATION = "application"
+    POSITION = "position"
+
+
+class EvidenceSource(enum.StrEnum):
+    ABSTRACT = "abstract"
+    TITLE = "title"
+    FULLTEXT = "fulltext"
+
+
+class ConceptKind(enum.StrEnum):
+    METHOD = "method"
+    TECHNIQUE = "technique"
+    TASK = "task"
+    DATASET = "dataset"
+    PROBLEM = "problem"
+    ARCHITECTURE = "architecture"
+
+
+class AliasSource(enum.StrEnum):
+    SEED = "seed"
+    CLUSTER = "cluster"
+    MANUAL = "manual"
+
+
+class NodeType(enum.StrEnum):
+    PAPER = "paper"
+    CONCEPT = "concept"
+
+
+class Relation(enum.StrEnum):
+    USES = "USES"
+    ADDRESSES = "ADDRESSES"
+    EVALUATES_ON = "EVALUATES_ON"
+    INTRODUCES = "INTRODUCES"
+    BUILDS_ON = "BUILDS_ON"
+    IMPROVES = "IMPROVES"
+    CONTRASTS_WITH = "CONTRASTS_WITH"
+    SURVEYS = "SURVEYS"
+
+
+class LandscapeStatus(enum.StrEnum):
+    BUILDING = "building"
+    COMPLETE = "complete"
+    FAILED = "failed"
+
+
+class PaperRole(enum.StrEnum):
+    SEMINAL = "seminal"
+    CORE = "core"
+    RECENT = "recent"
+    SURVEY = "survey"
+    PERIPHERAL = "peripheral"
+
+
+def _enum(cls: type[enum.StrEnum], name: str) -> SAEnum:
+    return SAEnum(
+        cls,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=32,
+        values_callable=lambda members: [m.value for m in members],
+    )
+
+
+# ---------------------------------------------------------------------------- papers
+class Paper(Base):
+    """Canonical, topic-independent. `id` is the version-stripped arXiv id."""
+
+    __tablename__ = "papers"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    latest_version: Mapped[int | None] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    abstract: Mapped[str] = mapped_column(Text, nullable=False)
+    primary_category: Mapped[str | None] = mapped_column(String)
+    categories: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at_source: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pdf_url: Mapped[str | None] = mapped_column(Text)
+    abs_url: Mapped[str | None] = mapped_column(Text)
+    doi: Mapped[str | None] = mapped_column(String)
+    comment: Mapped[str | None] = mapped_column(Text)
+    journal_ref: Mapped[str | None] = mapped_column(Text)
+    citation_count: Mapped[int | None] = mapped_column(Integer)  # NULL = unknown
+    citation_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    title_norm: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    authors: Mapped[list[PaperAuthor]] = relationship(
+        back_populates="paper", order_by="PaperAuthor.position", cascade="all, delete-orphan"
+    )
+    embedding: Mapped[PaperEmbedding | None] = relationship(
+        back_populates="paper", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        Index("ix_papers_title_norm", "title_norm"),
+        Index("ix_papers_published_at", "published_at"),
+        Index("ix_papers_primary_category", "primary_category"),
+    )
+
+
+class Author(Base):
+    __tablename__ = "authors"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    # Unique: this is the author dedupe key (two papers sharing an author share one row).
+    name_norm: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+
+
+class PaperAuthor(Base):
+    __tablename__ = "paper_authors"
+
+    paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), primary_key=True
+    )
+    author_id: Mapped[int] = mapped_column(
+        ForeignKey("authors.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    paper: Mapped[Paper] = relationship(back_populates="authors")
+    author: Mapped[Author] = relationship()
+
+    __table_args__ = (
+        UniqueConstraint("paper_id", "position"),
+        Index("ix_paper_authors_author_id", "author_id"),
+    )
+
+
+class PaperEmbedding(Base):
+    __tablename__ = "paper_embeddings"
+
+    paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), primary_key=True
+    )
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    dim: Mapped[int] = mapped_column(Integer, nullable=False)
+    vector: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)  # float32 bytes
+    text_hash: Mapped[str] = mapped_column(String, nullable=False)  # detects changed abstracts
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    paper: Mapped[Paper] = relationship(back_populates="embedding")
+
+    __table_args__ = (UniqueConstraint("paper_id", "model"),)
+
+
+# --------------------------------------------------------------------- topics and jobs
+class Topic(Base):
+    __tablename__ = "topics"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    slug: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    raw_query: Mapped[str] = mapped_column(Text, nullable=False)
+    expanded_queries: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    last_built_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    build_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
+    status: Mapped[JobStatus] = mapped_column(
+        _enum(JobStatus, "job_status"), default=JobStatus.QUEUED, nullable=False
+    )
+    stage: Mapped[JobStage] = mapped_column(
+        _enum(JobStage, "job_stage"), default=JobStage.SEARCH, nullable=False
+    )
+    progress: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    stage_detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    error_type: Mapped[str | None] = mapped_column(String)
+    error_message: Mapped[str | None] = mapped_column(Text)
+    checkpoint: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cost_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("progress >= 0 AND progress <= 1", name="progress_range"),
+        Index("ix_jobs_topic_id", "topic_id"),
+        # At most one queued/running job per topic: blocks duplicate concurrent builds.
+        Index(
+            "uq_jobs_active_topic",
+            "topic_id",
+            unique=True,
+            sqlite_where=text("status IN ('queued', 'running')"),
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+    )
+
+
+# --------------------------------------------------------------------------- insights
+class Insight(Base):
+    """One per (paper, prompt_version, model); the unique key *is* the LLM cache."""
+
+    __tablename__ = "insights"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[str] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"))
+    prompt_version: Mapped[str] = mapped_column(String, nullable=False)
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    problem: Mapped[str] = mapped_column(Text, nullable=False)
+    method_name: Mapped[str | None] = mapped_column(Text)
+    method_summary: Mapped[str] = mapped_column(Text, nullable=False)
+    contributions: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    techniques: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    tasks: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    datasets: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    metrics: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
+    limitations: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    builds_on: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    paper_type: Mapped[PaperType] = mapped_column(_enum(PaperType, "paper_type"), nullable=False)
+    novelty_claim: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    dropped_fields: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    spans: Mapped[list[EvidenceSpan]] = relationship(
+        back_populates="insight", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("paper_id", "prompt_version", "model"),
+        CheckConstraint("confidence >= 0 AND confidence <= 1", name="confidence_range"),
+    )
+
+
+class EvidenceSpan(Base):
+    __tablename__ = "evidence_spans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    insight_id: Mapped[int] = mapped_column(ForeignKey("insights.id", ondelete="CASCADE"))
+    field: Mapped[str] = mapped_column(String, nullable=False)  # e.g. contributions[0]
+    quote: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[EvidenceSource] = mapped_column(
+        _enum(EvidenceSource, "evidence_source"), nullable=False
+    )
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    match_score: Mapped[float] = mapped_column(Float, nullable=False)
+
+    insight: Mapped[Insight] = relationship(back_populates="spans")
+
+    __table_args__ = (
+        CheckConstraint("char_start >= 0 AND char_end >= char_start", name="span_offsets"),
+        Index("ix_evidence_spans_insight_id", "insight_id"),
+    )
+
+
+# ------------------------------------------------------------------- concepts and graph
+class Concept(Base):
+    __tablename__ = "concepts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    canonical_label: Mapped[str] = mapped_column(Text, nullable=False)
+    label_norm: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    kind: Mapped[ConceptKind] = mapped_column(_enum(ConceptKind, "concept_kind"), nullable=False)
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary)
+    mention_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    first_seen_paper_id: Mapped[str | None] = mapped_column(
+        ForeignKey("papers.id", ondelete="SET NULL")
+    )
+
+
+class ConceptAlias(Base):
+    __tablename__ = "concept_aliases"
+
+    alias_norm: Mapped[str] = mapped_column(String, primary_key=True)
+    concept_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"))
+    source: Mapped[AliasSource] = mapped_column(_enum(AliasSource, "alias_source"), nullable=False)
+
+    __table_args__ = (Index("ix_concept_aliases_concept_id", "concept_id"),)
+
+
+class GraphEdge(Base):
+    """`insight_id` is provenance: an edge without a source is a bug (NULL only for
+    structural edges such as title-matched BUILDS_ON). `landscape_id` NULL = global edge."""
+
+    __tablename__ = "graph_edges"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    landscape_id: Mapped[int | None] = mapped_column(
+        ForeignKey("landscapes.id", ondelete="CASCADE")
+    )
+    src_type: Mapped[NodeType] = mapped_column(_enum(NodeType, "src_node_type"), nullable=False)
+    src_id: Mapped[str] = mapped_column(String, nullable=False)  # paper id or concept id
+    dst_type: Mapped[NodeType] = mapped_column(_enum(NodeType, "dst_node_type"), nullable=False)
+    dst_id: Mapped[str] = mapped_column(String, nullable=False)
+    relation: Mapped[Relation] = mapped_column(_enum(Relation, "relation"), nullable=False)
+    weight: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
+    insight_id: Mapped[int | None] = mapped_column(ForeignKey("insights.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("landscape_id", "src_type", "src_id", "dst_type", "dst_id", "relation"),
+        # SQL treats NULLs as distinct, so the constraint above cannot dedupe global
+        # edges (landscape_id IS NULL); this partial index does.
+        Index(
+            "uq_graph_edges_global",
+            "src_type",
+            "src_id",
+            "dst_type",
+            "dst_id",
+            "relation",
+            unique=True,
+            sqlite_where=text("landscape_id IS NULL"),
+            postgresql_where=text("landscape_id IS NULL"),
+        ),
+        Index("ix_graph_edges_src", "src_type", "src_id"),
+        Index("ix_graph_edges_dst", "dst_type", "dst_id"),
+    )
+
+
+# ----------------------------------------------------------------------- landscapes
+class Landscape(Base):
+    __tablename__ = "landscapes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
+    # Plan section 6.1 draws JOB ||--o| LANDSCAPE ("produces"); 6.2 lists no column for
+    # it, so this nullable link carries that relationship.
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[LandscapeStatus] = mapped_column(
+        _enum(LandscapeStatus, "landscape_status"), default=LandscapeStatus.BUILDING
+    )
+    overview_md: Mapped[str | None] = mapped_column(Text)
+    coverage: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    timeline: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
+    open_problems: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
+    model: Mapped[str | None] = mapped_column(String)
+    prompt_version: Mapped[str | None] = mapped_column(String)
+    embedding_model: Mapped[str | None] = mapped_column(String)
+    generated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    themes: Mapped[list[Theme]] = relationship(
+        back_populates="landscape", order_by="Theme.rank", cascade="all, delete-orphan"
+    )
+    papers: Mapped[list[LandscapePaper]] = relationship(
+        back_populates="landscape", order_by="LandscapePaper.rank", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("topic_id", "version"),
+        Index(
+            "uq_landscapes_current_topic",
+            "topic_id",
+            unique=True,
+            sqlite_where=text("is_current"),
+            postgresql_where=text("is_current"),
+        ),
+    )
+
+
+class Theme(Base):
+    __tablename__ = "themes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    landscape_id: Mapped[int] = mapped_column(ForeignKey("landscapes.id", ondelete="CASCADE"))
+    rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    paper_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    concept_ids: Mapped[list[int]] = mapped_column(JSON, default=list, nullable=False)
+    centroid: Mapped[bytes | None] = mapped_column(LargeBinary)
+    coherence: Mapped[float | None] = mapped_column(Float)
+
+    landscape: Mapped[Landscape] = relationship(back_populates="themes")
+
+    __table_args__ = (UniqueConstraint("landscape_id", "rank"),)
+
+
+class LandscapePaper(Base):
+    __tablename__ = "landscape_papers"
+
+    landscape_id: Mapped[int] = mapped_column(
+        ForeignKey("landscapes.id", ondelete="CASCADE"), primary_key=True
+    )
+    paper_id: Mapped[str] = mapped_column(ForeignKey("papers.id"), primary_key=True)
+    theme_id: Mapped[int | None] = mapped_column(ForeignKey("themes.id", ondelete="SET NULL"))
+    rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    final_score: Mapped[float] = mapped_column(Float, nullable=False)
+    # {semantic, lexical, recency, influence, mmr_penalty}
+    score_breakdown: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    role: Mapped[PaperRole] = mapped_column(_enum(PaperRole, "paper_role"), nullable=False)
+
+    landscape: Mapped[Landscape] = relationship(back_populates="papers")
+
+    __table_args__ = (Index("ix_landscape_papers_paper_id", "paper_id"),)
+
+
+# --------------------------------------------------------------------------- llm audit
+class LLMCall(Base):
+    __tablename__ = "llm_calls"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
+    purpose: Mapped[str] = mapped_column(String, nullable=False)
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String, nullable=False)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    cached: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (Index("ix_llm_calls_job_id", "job_id"),)
