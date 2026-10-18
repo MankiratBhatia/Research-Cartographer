@@ -64,6 +64,10 @@ class Settings(BaseSettings):
 
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
+    # arXiv asks API clients to identify themselves; a contact address goes in the UA.
+    arxiv_contact_email: str = ""
+    # NFR1: never go below 3 s between requests. Validated, not just defaulted.
+    arxiv_min_interval_seconds: float = Field(default=3.0, ge=3.0)
 
     # ---- Pipeline tuning (Phase 3+) ----
     max_candidates: int = Field(default=150, ge=1)
@@ -79,6 +83,12 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return value.upper()
         return value
+
+    @property
+    def arxiv_user_agent(self) -> str:
+        """User-Agent for arXiv requests, with a mailto contact when configured."""
+        base = "research-cartographer/0.1"
+        return f"{base} (mailto:{self.arxiv_contact_email})" if self.arxiv_contact_email else base
 
     @property
     def allowed_origins_list(self) -> list[str]:

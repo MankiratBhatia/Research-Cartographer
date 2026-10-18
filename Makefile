@@ -4,7 +4,7 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup run test lint fmt typecheck check docker-up docker-down docker-build clean
+.PHONY: help setup run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -13,6 +13,7 @@ help:
 	@echo "lint          Check code style and import order"
 	@echo "fmt           Auto-fix formatting and fixable lint errors"
 	@echo "typecheck     Run static type checking"
+	@echo "eval          Run the evaluation suite (placeholder until Phase 9)"
 	@echo "check         Run lint + typecheck + test (what CI runs)"
 	@echo "docker-build  Build the backend container image"
 	@echo "docker-up     Start the stack in Docker"
@@ -39,6 +40,10 @@ fmt:
 
 typecheck:
 	cd $(BACKEND) && $(PYTHON) -m mypy
+
+# Evaluation harness arrives in Phase 9; kept so the plan's target set is complete.
+eval:
+	@echo "No evaluation suite yet (Phase 9)."
 
 check: lint typecheck test
 
