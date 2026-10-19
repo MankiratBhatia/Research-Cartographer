@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 
 import httpx
 import pytest
@@ -9,7 +10,16 @@ from sqlalchemy.orm import Session
 
 from app.ingestion.arxiv_client import ArxivHTTPError, parse_atom
 from app.pipeline.ingest import ingest_topic
-from app.storage.models import Author, Job, JobStage, JobStatus, Paper, PaperAuthor, Topic
+from app.storage.models import (
+    Author,
+    Job,
+    JobStage,
+    JobStatus,
+    Paper,
+    PaperAuthor,
+    Topic,
+    utcnow,
+)
 from app.storage.repositories import (
     ActiveJobExists,
     JobRepository,
@@ -167,3 +177,70 @@ async def _empty_body() -> str:
     from tests.test_arxiv_client import EMPTY_XML
 
     return EMPTY_XML
+
+
+# ============================================================ stale-job recovery
+def _running_job(session: Session, minutes_ago: float) -> Job:
+    """A job as a killed process would have left it: committed `running`, never finished."""
+    topic, _ = TopicRepository(session).get_or_create("rag", "RAG")
+    jobs = JobRepository(session)
+    job = jobs.create(topic.id)
+    jobs.start(job)
+    job.started_at = utcnow() - timedelta(minutes=minutes_ago)
+    session.commit()
+    return job
+
+
+async def test_ingest_recovers_a_topic_blocked_by_a_killed_run(db_session: Session):
+    abandoned = _running_job(db_session, minutes_ago=45)
+
+    report = await ingest_topic(
+        "rag", db_session, client=make_client(ok(), FakeClock()), max_results=50
+    )
+
+    db_session.refresh(abandoned)
+    assert abandoned.status is JobStatus.FAILED and abandoned.error_type == "Abandoned"
+    fresh = db_session.get(Job, report.job_id)
+    assert fresh is not None and fresh.id != abandoned.id
+    assert fresh.status is JobStatus.COMPLETE
+    assert report.inserted == 50 and count(db_session, Paper) == 50
+    assert count(db_session, Job) == 2
+    assert JobRepository(db_session).find_active_for_topic(fresh.topic_id) is None
+
+
+async def test_ingest_refuses_while_a_recent_run_is_still_in_flight(db_session: Session):
+    live = _running_job(db_session, minutes_ago=5)
+    client = make_client(httpx.MockTransport(lambda r: pytest.fail("network used")), FakeClock())
+
+    with pytest.raises(ActiveJobExists) as excinfo:
+        await ingest_topic("rag", db_session, client=client)
+
+    assert excinfo.value.job.id == live.id
+    db_session.refresh(live)
+    assert live.status is JobStatus.RUNNING and live.error_type is None
+    assert count(db_session, Job) == 1
+
+
+async def test_recovery_only_touches_the_requested_topic(db_session: Session):
+    other_topic, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
+    jobs = JobRepository(db_session)
+    other = jobs.create(other_topic.id)
+    jobs.start(other)
+    other.started_at = utcnow() - timedelta(minutes=90)
+    db_session.commit()
+
+    await ingest_topic("rag", db_session, client=make_client(ok(), FakeClock()), max_results=50)
+
+    db_session.refresh(other)
+    assert other.status is JobStatus.RUNNING  # a different topic's job is left alone
+
+
+async def test_repeated_runs_work_after_recovery(db_session: Session):
+    _running_job(db_session, minutes_ago=30)
+    for _ in range(2):
+        report = await ingest_topic(
+            "rag", db_session, client=make_client(ok(), FakeClock()), max_results=50
+        )
+    assert report.inserted == 0 and report.updated == 50  # second run is a clean re-ingest
+    statuses = sorted(j.status.value for j in db_session.scalars(select(Job)))
+    assert statuses == ["complete", "complete", "failed"]

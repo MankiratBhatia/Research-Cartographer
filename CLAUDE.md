@@ -50,6 +50,23 @@ api → pipeline → {ingestion, ml, ranking, extraction, graph, landscape} → 
 
 Unknown single-token acronyms (not in `topic_aliases.yaml`) are expanded at search time: `app/ingestion/acronyms.py` mines `Long Form (ACR)` definitions from the first-pass abstracts (Schwartz-Hearst), keeps long forms defined in ≥3 papers, and runs one extra scoped query (`SearchResult.learned_expansions`). Semantic Scholar enrichment (§7.5) is not built, so `papers.citation_count` stays NULL.
 
+## Known Risks and Future Requirements
+
+Stale-job recovery (a process killed mid-run leaves a `running` job that blocks its topic through the unique active-job index).
+
+### Current limitations (as implemented today)
+
+- `JobRepository.fail_stale()` fails `running` jobs whose `started_at` is older than `STALE_JOB_AFTER` (20 min, plan §14.3) with `error_type="Abandoned"`. Only `ingest_topic` calls it, for its own topic, before creating a job. Nothing runs it at startup.
+- Age is time since *start*, not since last activity. A healthy job running longer than 20 min would be reaped; when it finishes, `complete()` raises `InvalidJobTransition` and the error handler's `fail()` raises again, masking the original error. Its batch is rolled back, so no bad data is saved. Harmless for `ingest` (seconds), not for long jobs.
+- `queued` jobs are never reaped: `jobs` has no `created_at`, and a NULL `started_at` never matches the age filter. None persist today because `ingest_topic` creates and starts a job in one commit.
+- Recovery is lazy: it happens only when that same topic is ingested again.
+
+### Future requirements (not built; do not implement ahead of the phase)
+
+- **Before Phase 4 (long LLM extraction):** replace the fixed age check with a heartbeat/lease. A running job renews a lease as it makes progress, and "stale" means the lease expired. This needs a new column and a new Alembic revision. The finish path must also tolerate a job that was reaped underneath it (discard its results, no masked error).
+- **Before Phase 7 (enqueue and worker):** add `jobs.created_at` (new Alembic revision, never edit `0001`) so queued jobs can be aged. Define safe queued-job recovery: reaping versus re-dispatching must not silently drop work that was legitimately enqueued.
+- **Phase 7 worker startup recovery (plan §14.3):** must work with multiple workers. Reap only jobs whose lease has expired, never "everything that is `running` at startup", because another worker's live job would be killed. Make the reap an atomic conditional update on status and lease, so two workers cannot both reap the same job or race a job that just renewed. Honour `RESUME_JOBS` (resume from `stage` versus fail).
+
 ## Testing notes
 
 `tests/conftest.py` has an autouse fixture that clears the `get_settings` cache around every test. Tests that override env vars rely on this, so call `get_settings.cache_clear()` yourself if you change env mid-test. The `client` fixture uses an in-process `TestClient` over a fresh `create_app()`. The `db_engine` / `db_session` fixtures build a fresh temp SQLite file with the real Alembic migration (not `create_all`); `tests/factories.py` builds real `PaperDTO`s (`make_dto`, `make_dtos`). Ingest tests reuse `make_client` / `ok` / `FakeClock` from `tests/test_arxiv_client.py` to mock arXiv.

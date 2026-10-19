@@ -1,15 +1,26 @@
 from __future__ import annotations
 
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ingestion.text_clean import title_key
-from app.storage.models import Author, Job, JobStage, JobStatus, Paper, PaperAuthor, Topic
+from app.storage.models import (
+    Author,
+    Job,
+    JobStage,
+    JobStatus,
+    Paper,
+    PaperAuthor,
+    Topic,
+    utcnow,
+)
 from app.storage.repositories import (
+    ABANDONED,
+    STALE_JOB_AFTER,
     ActiveJobExists,
     InvalidJobTransition,
     JobRepository,
@@ -449,3 +460,109 @@ def test_race_is_caught_by_the_unique_index_and_keeps_caller_work(db_engine):
 
     with Session(db_engine) as check:
         assert count(check, Paper) == 2 and count(check, Job) == 1
+
+
+# ============================================================ stale-job recovery
+def started_ago(job: Job, minutes: float) -> Job:
+    job.started_at = utcnow() - timedelta(minutes=minutes)
+    return job
+
+
+def test_stale_running_job_is_failed_as_abandoned_and_frees_the_topic(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    started_ago(job, 30)
+
+    reaped = jobs.fail_stale(timedelta(minutes=20))
+
+    assert reaped == [job]
+    assert job.status is JobStatus.FAILED and job.error_type == ABANDONED == "Abandoned"
+    assert "presumed dead" in (job.error_message or "") and "20" in (job.error_message or "")
+    assert job.finished_at is not None
+    assert jobs.find_active_for_topic(topic.id) is None
+    with pytest.raises(InvalidJobTransition):  # a reaped job cannot be revived
+        jobs.start(job)
+
+
+def test_fresh_running_job_stays_active_and_still_blocks_the_topic(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    started_ago(job, 5)
+
+    assert jobs.fail_stale(timedelta(minutes=20)) == []
+
+    assert job.status is JobStatus.RUNNING and job.error_type is None
+    assert jobs.find_active_for_topic(topic.id) is job
+    with pytest.raises(ActiveJobExists):  # the unique-index guard is untouched
+        jobs.create(topic.id)
+
+
+def test_default_threshold_is_twenty_minutes(db_session: Session, topic: Topic):
+    assert timedelta(minutes=20) == STALE_JOB_AFTER
+    jobs, job = running_job(db_session, topic)
+    started_ago(job, 19)
+    assert jobs.fail_stale() == []
+    started_ago(job, 21)
+    assert jobs.fail_stale() == [job]
+
+
+def test_topic_can_be_processed_again_after_recovery(db_session: Session, topic: Topic):
+    jobs, stale = running_job(db_session, topic)
+    started_ago(stale, 45)
+    jobs.fail_stale()
+    db_session.commit()
+
+    retry = jobs.create(topic.id)  # no ActiveJobExists any more
+    jobs.start(retry)
+    db_session.commit()
+
+    assert retry.id != stale.id and retry.status is JobStatus.RUNNING
+    assert jobs.find_active_for_topic(topic.id) is retry
+    with pytest.raises(ActiveJobExists):  # and the new job is protected like any other
+        jobs.create(topic.id)
+    jobs.complete(retry)
+    assert {j.status for j in db_session.scalars(select(Job))} == {
+        JobStatus.FAILED,
+        JobStatus.COMPLETE,
+    }
+
+
+@pytest.mark.parametrize("finish", ["complete", "fail", "cancel"])
+def test_finished_jobs_are_never_touched(db_session: Session, topic: Topic, finish: str):
+    jobs, job = running_job(db_session, topic)
+    {
+        "complete": jobs.complete,
+        "fail": lambda j: jobs.fail(j, "ArxivHTTPError", "HTTP 503"),
+        "cancel": jobs.cancel,
+    }[finish](job)
+    started_ago(job, 600)
+    status, error_type = job.status, job.error_type
+
+    assert jobs.fail_stale(timedelta(minutes=1)) == []
+    assert (job.status, job.error_type) == (status, error_type)
+
+
+def test_queued_jobs_are_not_reaped_because_they_have_no_timestamp(
+    db_session: Session, topic: Topic
+):
+    jobs = JobRepository(db_session)
+    queued = jobs.create(topic.id)
+    assert queued.started_at is None
+
+    assert jobs.fail_stale(timedelta(0)) == []
+    assert queued.status is JobStatus.QUEUED
+
+
+def test_sweep_can_be_scoped_to_one_topic(db_session: Session, topic: Topic):
+    other, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
+    jobs, mine = running_job(db_session, topic)
+    _, theirs = running_job(db_session, other)
+    started_ago(mine, 60)
+    started_ago(theirs, 60)
+
+    assert jobs.fail_stale(topic_id=topic.id) == [mine]
+    assert (mine.status, theirs.status) == (JobStatus.FAILED, JobStatus.RUNNING)
+
+    assert jobs.fail_stale() == [theirs]  # an unscoped sweep gets the rest

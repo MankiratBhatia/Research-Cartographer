@@ -23,6 +23,7 @@ from app.ingestion.arxiv_client import ArxivClient
 from app.ingestion.models import SearchResult
 from app.storage.models import Topic
 from app.storage.repositories import (
+    STALE_JOB_AFTER,
     JobRepository,
     PaperRepository,
     TopicRepository,
@@ -84,6 +85,12 @@ async def ingest_topic(
     topics, jobs = TopicRepository(session), JobRepository(session)
 
     topic, _ = topics.get_or_create(expanded.slug, expanded.display)
+    # A previous run killed mid-flight would otherwise block this topic forever.
+    if abandoned := jobs.fail_stale(STALE_JOB_AFTER, topic_id=topic.id):
+        session.commit()  # keep the recovery even if create() below finds a live job
+        log.warning(
+            "stale_jobs_reaped", topic=expanded.slug, job_ids=[str(j.id) for j in abandoned]
+        )
     job = jobs.create(topic.id)
     jobs.start(job)
     session.commit()  # visible to other callers before the long network call

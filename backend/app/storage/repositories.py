@@ -17,7 +17,7 @@ import re
 import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, TypeVar
 from uuid import UUID
 
@@ -316,6 +316,10 @@ class ActiveJobExists(Exception):
 
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 
+# A running job older than this is presumed dead (plan section 14.3).
+STALE_JOB_AFTER = timedelta(minutes=20)
+ABANDONED = "Abandoned"  # `error_type` recorded on jobs reaped by `fail_stale`
+
 _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.QUEUED: frozenset({JobStatus.RUNNING, JobStatus.CANCELLED, JobStatus.FAILED}),
     JobStatus.RUNNING: frozenset({JobStatus.COMPLETE, JobStatus.FAILED, JobStatus.CANCELLED}),
@@ -344,6 +348,34 @@ class JobRepository:
     def find_active_for_topic(self, topic_id: int) -> Job | None:
         stmt = select(Job).where(Job.topic_id == topic_id, Job.status.in_(ACTIVE_STATUSES))
         return self._s.scalar(stmt)
+
+    def fail_stale(
+        self, max_age: timedelta = STALE_JOB_AFTER, *, topic_id: int | None = None
+    ) -> list[Job]:
+        """Fail running jobs started more than `max_age` ago; return the jobs reaped.
+
+        A process that dies mid-run (kill -9, power loss) never records an outcome, and
+        its `running` row would block the topic through the unique active-job index
+        forever. Reaped jobs get `error_type="Abandoned"`, which frees the topic.
+
+        Age is measured from `started_at`. `queued` jobs are not reaped: they have no
+        timestamp to age (none persist today; `ingest_topic` creates and starts in one
+        commit). `topic_id` limits the sweep to one topic.
+        """
+        cutoff = utcnow() - max_age
+        stmt = select(Job).where(Job.status == JobStatus.RUNNING, Job.started_at < cutoff)
+        if topic_id is not None:
+            stmt = stmt.where(Job.topic_id == topic_id)
+        reaped = list(self._s.scalars(stmt))
+        minutes = max_age.total_seconds() / 60
+        for job in reaped:
+            self.fail(
+                job,
+                ABANDONED,
+                f"still running {minutes:g} min after start; presumed dead "
+                "(the process was likely killed before recording an outcome)",
+            )
+        return reaped
 
     def create(self, topic_id: int) -> Job:
         """Queue a job. Raises `ActiveJobExists` if the topic already has one in flight.
