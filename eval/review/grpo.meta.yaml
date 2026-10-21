@@ -1,0 +1,14 @@
+topic: GRPO
+must_include:
+- '2402.03300'
+subtopic_vocab:
+- algorithm-variant
+- theory-analysis
+- credit-assignment
+- efficiency
+- reward-design
+- multimodal-vision
+- generative-media
+- agents-tools
+- domain-application
+- empirical-study

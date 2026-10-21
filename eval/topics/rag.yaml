@@ -1,0 +1,30 @@
+# Topic profile for RAG (retrieval-augmented generation).
+topic: RAG
+kind: method            # a named method (it has an acronym and an origin paper)
+aliases:
+  - retrieval augmented generation
+  - retrieval-augmented generation
+  # Papers often say "retrieval-augmented <task>" without the acronym; those apply the idea.
+  - retrieval-augmented
+  - retrieval augmented
+
+# Subtopic tags for core and applied papers. PROPOSED: please approve or rename.
+subtopic_vocab:
+  - retrieval-method      # retrievers, indexing, reranking, query rewriting
+  - generation-method     # how the model uses retrieved text; fusion, decoding, training
+  - evaluation-benchmark  # benchmarks, metrics, evaluation studies
+  - robustness-safety     # noise, conflicts, hallucination, attacks, privacy
+  - agentic-iterative     # multi-step, agentic or adaptive retrieval
+  - knowledge-structure   # graph, structured or multimodal knowledge sources
+  - efficiency-systems    # latency, caching, compression, serving
+  - domain-application    # medical, legal, code, finance, education, other domains
+  - survey-analysis       # surveys, position papers, theory and empirical analyses
+
+# Axis B (research importance). The original RAG paper is listed so its absence from the pool
+# is visible: arXiv's keyword search returned only recent papers, so it was never retrieved.
+foundational:
+  - id: "2005.11401"
+    status: proposed
+    source: >-
+      Lewis et al. 2020, "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      the paper that introduced the term. Not in the current pool.

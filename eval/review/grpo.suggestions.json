@@ -1,0 +1,752 @@
+{
+ "2402.03300": {
+  "grade": 3,
+  "subtopic": "algorithm-variant",
+  "reason": "Introduces GRPO (the origin paper). Mostly about math pre-training, so similarity-based ranking understates it."
+ },
+ "2502.01652": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Extends GRPO and PPO with a multi-sample advantage; a direct GRPO variant."
+ },
+ "2502.18548": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Analyses the preference aggregation that the GRPO objective implements; central understanding of GRPO."
+ },
+ "2503.12937": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "StepGRPO: step-wise reward variant of GRPO for multimodal reasoning."
+ },
+ "2503.15952": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Adaptive group policy optimization aimed at stable training and token-efficient reasoning."
+ },
+ "2503.23905": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "Hint-GRPO changes GRPO training with text-debiased hints for MLLM reasoning."
+ },
+ "2504.09696": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "GRPO-LEAD adds difficulty-aware changes to GRPO for concise maths reasoning."
+ },
+ "2504.13818": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "Down-samples rollouts to speed up GRPO training (PODS)."
+ },
+ "2504.18458": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "Fast-slow thinking GRPO for large vision-language model reasoning."
+ },
+ "2505.07527": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Replaces GRPO's group-mean baseline with a Kalman-filter estimate."
+ },
+ "2505.09655": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Adjusts GRPO rewards to encourage diverse reasoning paths."
+ },
+ "2505.12366": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Replaces the GRPO objective with a discriminative constrained one after analysing GRPO's limits."
+ },
+ "2505.13973": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Applies GRPO-style RL fine-tuning to medical VQA; GRPO is a tool here."
+ },
+ "2505.15074": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Domain- and difficulty-aware GRPO variant for imbalanced data."
+ },
+ "2505.21178": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "Concise-reasoning RL recipe that uses GRPO with clip-higher as one stage."
+ },
+ "2505.22257": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Revisits GRPO in on-policy and off-policy regimes; core analysis of the algorithm."
+ },
+ "2506.02211": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Uses a code-quality reward inside GRPO; the contribution is the reward library."
+ },
+ "2506.04070": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "LaF-GRPO for navigation instructions; the task is the contribution."
+ },
+ "2506.07464": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "Difficulty-aware regressive GRPO for video reinforcement fine-tuning."
+ },
+ "2506.14821": {
+  "grade": 1,
+  "subtopic": "multimodal-vision",
+  "reason": "Trains small VLMs with GRPO to use tools; GRPO is a tool."
+ },
+ "2506.16141": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "GRPO-CARE: consistency-aware variant for multimodal reasoning."
+ },
+ "2507.02994": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Medical image grounding with GRPO and a task-specific reward."
+ },
+ "2507.12642": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Quantum code generation fine-tuned with GRPO and ORPO."
+ },
+ "2507.21848": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "EDGE-GRPO tackles identical rewards within a group (advantage collapse)."
+ },
+ "2508.04324": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "TempFlow-GRPO: timing-aware GRPO for flow models."
+ },
+ "2508.05928": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Noise-aware advantage reweighting for the think-answer mismatch in GRPO."
+ },
+ "2508.20751": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "Pref-GRPO: pairwise preference reward variant for text-to-image RL."
+ },
+ "2509.04501": {
+  "grade": 1,
+  "subtopic": "theory-analysis",
+  "reason": "Tutorial exposition of RL algorithms for instruction tuning; GRPO is one of several."
+ },
+ "2509.04518": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "Shows GRPO helps small models use tools; GRPO is a tool."
+ },
+ "2509.16889": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "Studies whether GRPO helps multimodal table understanding."
+ },
+ "2509.16990": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "GRPO-based training for speech-aware LLMs; the task is the contribution."
+ },
+ "2509.21154": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Proves GRPO with an outcome reward model is equivalent to a process-reward-aware objective."
+ },
+ "2509.21240": {
+  "grade": 2,
+  "subtopic": "agents-tools",
+  "reason": "Tree-GRPO: tree-search-based grouped RL for LLM agents."
+ },
+ "2509.22047": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "MO-GRPO mitigates reward hacking of GRPO on multi-objective problems."
+ },
+ "2509.24494": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "Tree-style branching for thought-level advantage estimation in GRPO."
+ },
+ "2510.00194": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "GRPO-lambda: credit assignment within GRPO for reasoning."
+ },
+ "2510.00977": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Shows GRPO is secretly equivalent to DPO; central understanding of GRPO."
+ },
+ "2510.04019": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "AGRPO: GRPO-style policy gradient for diffusion language models."
+ },
+ "2510.06870": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Unifies GRPO-style objectives with learnable token preferences."
+ },
+ "2510.15990": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Empirical study of whether GRPO lets LLMs go beyond their pre-training."
+ },
+ "2510.14256": {
+  "grade": 1,
+  "subtopic": "generative-media",
+  "reason": "Identity-GRPO: RL pipeline for identity-preserving video; the task is the contribution."
+ },
+ "2510.19807": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Scaf-GRPO scaffolds hard problems that give zero advantage under GRPO."
+ },
+ "2510.22319": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "GRPO-Guard: fixes implicit over-optimisation in GRPO for flow models."
+ },
+ "2510.24694": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "Search-agent supervision; GRPO is the baseline being improved on."
+ },
+ "2511.00066": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Sharpness-guided GRPO via probability shaping."
+ },
+ "2511.04439": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "CoRPO adds a correctness bias to GRPO."
+ },
+ "2511.06411": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "SofT-GRPO: GRPO-style optimisation for soft-thinking policies."
+ },
+ "2511.06722": {
+  "grade": 1,
+  "subtopic": "multimodal-vision",
+  "reason": "Data sampling for multimodal post-training; compares GRPO-only and SFT+GRPO."
+ },
+ "2511.09780": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Studies attacks and defences in decentralised GRPO."
+ },
+ "2511.12596": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "GAPO extends GRPO to reward the whole group for output diversity."
+ },
+ "2511.15256": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "GRPO-RM carries GRPO over to representation models."
+ },
+ "2511.16955": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "Neighbor GRPO: contrastive ODE policy optimisation for flow models."
+ },
+ "2511.19343": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "Syn-GRPO: self-evolving data synthesis for GRPO on MLLM perception."
+ },
+ "2512.05100": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Uses GRPO to improve structured document translation."
+ },
+ "2512.06337": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "DaGRPO rectifies gradient conflict in GRPO reasoning training."
+ },
+ "2512.15347": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "Trajectory diversity for effective GRPO in generative models."
+ },
+ "2601.03164": {
+  "grade": 2,
+  "subtopic": "agents-tools",
+  "reason": "Anchor-GRPO: two-stage GRPO for long-horizon web agents."
+ },
+ "2601.03661": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "AMIR-GRPO adds implicit preference signals to GRPO."
+ },
+ "2601.03895": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Bounded clipping that closes a blind spot in GRPO."
+ },
+ "2601.05002": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Analyses hidden objective biases in group-based RL such as GRPO."
+ },
+ "2601.05242": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "GDPO: decoupled reward normalisation when GRPO is used with multiple rewards."
+ },
+ "2601.09085": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "MMR-GRPO speeds up GRPO training with diversity-aware reward reweighting."
+ },
+ "2601.16480": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "TL-GRPO: turn-level credit for tool-integrated reasoning."
+ },
+ "2601.22582": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "MC-GRPO: median-centred baseline for small rollout groups."
+ },
+ "2602.03143": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Self-hinting to recover learning signal when GRPO groups all fail."
+ },
+ "2602.05547": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Multi-task GRPO for reliable reasoning across tasks."
+ },
+ "2602.06422": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "Models step-wise and long-term sampling effects for flow-based GRPO."
+ },
+ "2602.09000": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "iGRPO: self-feedback-driven GRPO for reasoning."
+ },
+ "2602.10048": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Fine-grained group policy optimisation for long chain-of-thought compression."
+ },
+ "2603.10009": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "Personalised GRPO for heterogeneous preference alignment."
+ },
+ "2602.17025": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "WS-GRPO: weak supervision for rollout-efficient GRPO."
+ },
+ "2602.21857": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Claim verification where GRPO optimises the decomposition step."
+ },
+ "2603.01106": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "DIVA-GRPO: difficulty-adaptive variant advantage for multimodal reasoning."
+ },
+ "2603.01162": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Shows the GRPO policy gradient is a U-statistic; explains how GRPO works."
+ },
+ "2603.13134": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Bilateral context conditioning with reward-confidence correction for GRPO."
+ },
+ "2603.18756": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Tests whether GRPO's loss complexity is needed for teaching LLMs to reason."
+ },
+ "2603.21016": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Permutation-aware GRPO against selection bias."
+ },
+ "2604.04142": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "OP-GRPO: efficient off-policy GRPO for flow-matching models."
+ },
+ "2604.06298": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Studies diminishing returns of hard samples in GRPO-tuned small models."
+ },
+ "2604.13515": {
+  "grade": 1,
+  "subtopic": "empirical-study",
+  "reason": "Studies SFT and GRPO data overlap as a hyperparameter for autoformalisation."
+ },
+ "2604.14267": {
+  "grade": 2,
+  "subtopic": "agents-tools",
+  "reason": "Contribution-weighted GRPO for LLM search agents."
+ },
+ "2604.18518": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "UDM-GRPO for uniform discrete diffusion models."
+ },
+ "2604.19060": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "SFT then GRPO for disease classification from radiology reports."
+ },
+ "2604.19404": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Multi-agent GRPO variant for underwater robot pursuit; the domain is the contribution."
+ },
+ "2605.01402": {
+  "grade": 1,
+  "subtopic": "multimodal-vision",
+  "reason": "GRPO-based RL for imbalanced regression in MLLMs; task-specific."
+ },
+ "2605.03403": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "GRPO-TTA: GRPO-driven test-time tuning for vision-language models."
+ },
+ "2605.04960": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "EP-GRPO: entropy-progress alignment with implicit process guidance."
+ },
+ "2605.06375": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "Unified Pair-GRPO family for preference-based RL alignment."
+ },
+ "2605.16342": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "DACA-GRPO: denoising-aware credit assignment for GRPO-style training."
+ },
+ "2605.08873": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "CoDistill-GRPO: co-distillation recipe for efficient GRPO."
+ },
+ "2605.11538": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Covariance-aware GRPO with Gaussian-kernel advantage reweighting."
+ },
+ "2605.17570": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "Mu-GRPO: how off-policy GRPO can be for efficient RL."
+ },
+ "2605.20555": {
+  "grade": 1,
+  "subtopic": "algorithm-variant",
+  "reason": "Logit averaging of SFT and RL policies, built into GRPO."
+ },
+ "2605.21266": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "Online RL versus offline preference optimisation; GRPO is the main online example."
+ },
+ "2605.25511": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "CRPO for role-playing agents; the domain is the contribution."
+ },
+ "2606.09871": {
+  "grade": 2,
+  "subtopic": "multimodal-vision",
+  "reason": "SD-GRPO: segment decomposition rewards for long-form vision-language generation."
+ },
+ "2606.04560": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "Rollout-level advantage-prioritised experience replay for GRPO."
+ },
+ "2606.05434": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "Asymmetric token-level discounting for GRPO."
+ },
+ "2606.06058": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "MDP-GRPO for stable multi-constraint instruction following."
+ },
+ "2606.10184": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Dropout-GRPO: stochasticity for continuous latent reasoning rollouts."
+ },
+ "2606.10768": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "N-GRPO: embedding-level neighbour mixing for exploration."
+ },
+ "2606.18487": {
+  "grade": 1,
+  "subtopic": "empirical-study",
+  "reason": "Relates the SFT checkpoint to later GRPO outcomes via entropy collapse."
+ },
+ "2606.18810": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "Self-conditioned credit assignment for RLVR methods like GRPO."
+ },
+ "2606.26872": {
+  "grade": 2,
+  "subtopic": "generative-media",
+  "reason": "SpatialFlow-GRPO: spatial credit for image editing with Flow-GRPO."
+ },
+ "2607.00152": {
+  "grade": 3,
+  "subtopic": "theory-analysis",
+  "reason": "Shows GRPO, Dr. GRPO and DAPO are three operations on one number; central understanding of GRPO."
+ },
+ "2607.23364": {
+  "grade": 2,
+  "subtopic": "theory-analysis",
+  "reason": "Impossibility result about unbiased, length-invariant policy optimisation (GRPO is the dominant algorithm)."
+ },
+ "2607.26862": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "ReCo reweights GRPO against distributional concentration."
+ },
+ "2608.03467": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "Rarity-aware credit redistribution for GRPO."
+ },
+ "2608.13698": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Large-scale study of GRPO in non-English and multilingual settings."
+ },
+ "2608.14791": {
+  "grade": 1,
+  "subtopic": "reward-design",
+  "reason": "Process-aware rewards for abductive reasoning, trained with GRPO."
+ },
+ "2608.27351": {
+  "grade": 1,
+  "subtopic": "empirical-study",
+  "reason": "Compares evolution strategies with GRPO for LLM reasoning."
+ },
+ "2609.07081": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Matching-based online SFT added to GRPO for text spotting."
+ },
+ "2609.26536": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Joint reward learning for speech translation via GRPO."
+ },
+ "2609.29050": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "SLCA-GRPO: cross-segment credit misattribution in tool-calling RL."
+ },
+ "2609.33082": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Semantic-reward video-language adaptation using GRPO on LoRA adapters."
+ },
+ "2609.36900": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "STAR-GRPO: reliability-first advantages against reward hacking."
+ },
+ "2609.39321": {
+  "grade": 2,
+  "subtopic": "empirical-study",
+  "reason": "Studies GRPO training dynamics for small language models."
+ },
+ "2610.00661": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Stepwise risk-sensitive GRPO for diffusion language models."
+ },
+ "2610.01896": {
+  "grade": 2,
+  "subtopic": "theory-analysis",
+  "reason": "Convergence bound for GRPO-style algorithms and group-mass capping for asynchronous training."
+ },
+ "2610.04132": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Persona-driven social agents trained with preference-batched GRPO."
+ },
+ "2610.09804": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "BoT-GRPO: bag-of-token aggregation for process-reward RL."
+ },
+ "2610.11502": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Fed-GRPO: federated, reward-signal-driven GRPO."
+ },
+ "2610.17623": {
+  "grade": 1,
+  "subtopic": "reward-design",
+  "reason": "Self-distillation for rubric-based RL; GRPO is the underlying method."
+ },
+ "2610.18200": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "RePara reinforces parallel decoding in diffusion LLMs with group-relative optimisation."
+ },
+ "2610.19614": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "Early-stopping controller for GRPO training on agent tasks."
+ },
+ "2610.20022": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "Memory benchmark for assistants; GRPO is mentioned once and is not the subject."
+ },
+ "2610.20089": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "Reliability-anchored preference walk inside GRPO groups for video RL."
+ },
+ "2610.20174": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "On-policy distillation for reward models; GRPO appears once as the teacher training method."
+ },
+ "2610.20334": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "Tree-aware adaptation of GRPO for agents navigating search trees."
+ },
+ "2610.20352": {
+  "grade": 1,
+  "subtopic": "multimodal-vision",
+  "reason": "Grounding-aware GRPO used for referring expression comprehension."
+ },
+ "2610.20497": {
+  "grade": 2,
+  "subtopic": "credit-assignment",
+  "reason": "Token credit from a single rollout, as an alternative to GRPO group sampling."
+ },
+ "2610.20516": {
+  "grade": 1,
+  "subtopic": "algorithm-variant",
+  "reason": "Self-distillation with privileged value estimates, combined with GRPO."
+ },
+ "2610.20597": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "Language-agent method that uses GRPO as a baseline."
+ },
+ "2610.20814": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "Off-policy RL objective that outperforms GRPO under mismatch."
+ },
+ "2610.21018": {
+  "grade": 2,
+  "subtopic": "algorithm-variant",
+  "reason": "Recovers supervision when every GRPO rollout in a group fails."
+ },
+ "2610.21060": {
+  "grade": 1,
+  "subtopic": "algorithm-variant",
+  "reason": "Bellman-consistent trajectory RL compared against GRPO on arithmetic."
+ },
+ "2610.21091": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "Memory composition for agents; GRPO appears once as part of the training framework."
+ },
+ "2610.21179": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "Rubric ensembles for rewards; GRPO appears once and is not the subject."
+ },
+ "2610.21404": {
+  "grade": 2,
+  "subtopic": "reward-design",
+  "reason": "Proves GRPO converges to auxiliary-favouring behaviour under multi-reward aggregation."
+ },
+ "2610.21450": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Aerial navigation refined with Flow-GRPO; the task is the contribution."
+ },
+ "2610.21881": {
+  "grade": 1,
+  "subtopic": "efficiency",
+  "reason": "Lean feedback evaluator that shortens GRPO training steps."
+ },
+ "2610.22124": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "Compares GRPO, DPO and GFlowNet objectives for a compliance-auditing agent."
+ },
+ "2610.22167": {
+  "grade": 1,
+  "subtopic": "domain-application",
+  "reason": "Two-stage pipeline for pragmatic understanding with GRPO."
+ },
+ "2610.22186": {
+  "grade": 1,
+  "subtopic": "multimodal-vision",
+  "reason": "Audiovisual captioning trained with SFT then GRPO."
+ },
+ "2610.22196": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "RL for long-term memory writing; GRPO is barely mentioned."
+ },
+ "2610.22264": {
+  "grade": 1,
+  "subtopic": "generative-media",
+  "reason": "GRPO-based objective for prompt engineering in text-to-image generation."
+ },
+ "2610.22282": {
+  "grade": 1,
+  "subtopic": "generative-media",
+  "reason": "Routing policy optimisation for online diffusion RL; GRPO is context."
+ },
+ "2610.22290": {
+  "grade": 2,
+  "subtopic": "efficiency",
+  "reason": "EliteReplay pairs GRPO with an elite archive to preserve diverse solutions."
+ },
+ "2610.22316": {
+  "grade": 0,
+  "subtopic": null,
+  "reason": "Steering LLM agents; GRPO is mentioned only as background."
+ },
+ "2610.22331": {
+  "grade": 1,
+  "subtopic": "agents-tools",
+  "reason": "KnowGPO is compared against outcome-only GRPO for search agents."
+ }
+}

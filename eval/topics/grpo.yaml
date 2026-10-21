@@ -1,0 +1,28 @@
+# Topic profile for GRPO (Group Relative Policy Optimization).
+topic: GRPO
+kind: method            # a named method: roles use the method wording (see eval/rubric.py)
+aliases:
+  - group relative policy optimization
+
+# Subtopic tags, applied to papers whose role is core or applied. PROPOSED: please approve
+# or rename these (it is a naming question, not a grading one).
+subtopic_vocab:
+  - algorithm-variant     # changes GRPO's objective, advantage, clipping, sampling
+  - theory-analysis       # explains or proves how GRPO behaves
+  - credit-assignment     # step-, token- or segment-level credit
+  - efficiency            # sample, rollout or compute efficiency; off-policy
+  - reward-design         # reward shaping, multi-reward, reward hacking, preferences
+  - multimodal-vision     # vision-language and video models
+  - generative-media      # diffusion and flow models, image or video generation
+  - agents-tools          # search, tool-use and memory agents
+  - domain-application    # medical, code, speech, robotics, translation, other domains
+  - empirical-study       # training dynamics and controlled studies
+
+# Axis B (research importance). A paper is listed here only with a source. It stays
+# `proposed` until a person sets status: confirmed and confirmed_by: human.
+foundational:
+  - id: "2402.03300"
+    status: proposed
+    source: >-
+      DeepSeekMath introduces GRPO ("we introduce Group Relative Policy Optimization (GRPO)");
+      later pool papers name it as GRPO's origin (for example 2603.01162).
