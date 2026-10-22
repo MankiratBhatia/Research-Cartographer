@@ -1,0 +1,3 @@
+"id","source","reasons","title"
+"arXiv:2601.18527","kv-cache-compression","in-multiple-pools","Exploring Fine-Tuning for In-Context Retrieval and Efficient KV-Caching in Long-Context Language Models"
+"arXiv:2610.06286","kv-cache-compression","watch-term:draft model","DeferKV: Rethinking Eviction Timing for One-Shot KV Cache Compression"

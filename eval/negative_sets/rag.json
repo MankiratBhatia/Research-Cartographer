@@ -1,0 +1,261 @@
+{
+ "target": "rag",
+ "seed": 0,
+ "requested": 30,
+ "selected": [
+  {
+   "id": "2305.14671",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2305.16223",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.03601",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.22376",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2506.14821",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2509.16990",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.16342",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2609.39321",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2509.00328",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2509.26235",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.30482",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2408.11850",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2506.04118",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2604.07622",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.30580",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2209.00796",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2312.13307",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2404.10763",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.26216",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.05002",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.21404",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.21881",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2309.00329",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2501.14926",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2605.17493",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2608.24482",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2606.02455",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.02251",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.22543",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.28355",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2303.02490",
+   "source": "diffusion-models",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2610.28559",
+   "source": "diffusion-models",
+   "reasons": [
+    "in-multiple-pools"
+   ]
+  },
+  {
+   "id": "2604.14267",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2610.20022",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2501.10165",
+   "source": "mi",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2505.16415",
+   "source": "mi",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "watch-term:retrieval",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2505.24650",
+   "source": "mi",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2610.20139",
+   "source": "mi",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2311.08252",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2408.15562",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2503.03434",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "watch-term:retrieval",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2505.20776",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  },
+  {
+   "id": "2610.20503",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:retrieval"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "standard"
+}

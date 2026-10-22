@@ -1,0 +1,61 @@
+# Vocabulary used only to pick and quarantine known negatives. Nothing here is a label.
+#
+#   names    the topic's own names; a rule checker reads them (`kind` sets its strictness)
+#   watch    broad terms: a candidate negative that mentions one is quarantined, not trusted
+#   context  words an LLM-style (or image-style) paper tends to share with the topic; a
+#            candidate with two or more is a "hard" negative (same research neighbourhood)
+#
+# Hard vs easy is decided from these words in the paper text, never from a ranker score.
+#
+# Close-neighbour test (eval/negatives.py `select_close_negatives`):
+#   neighbours   slugs of pools (eval/pool_neighbours/) from a neighbouring research topic,
+#                chosen in advance, never after seeing a result
+#   close_watch  a narrower watch list used only for the close test, because a neighbour
+#                legitimately shares the target's broad vocabulary ("retrieval" for RAG).
+#                Optional: the topic's `watch` list is used when it is absent. The standard
+#                30-negative sets always use `watch`, so they are unchanged.
+
+llm_context: &llm_context
+  - language model
+  - llm
+  - transformer
+  - fine-tuning
+  - reasoning
+  - inference
+  - in-context
+  - prompt
+  - attention
+
+topics:
+  grpo:
+    kind: method
+    names: [GRPO, group relative policy optimization]
+    watch: [grpo, group relative policy, policy optimization]
+    close_watch: [grpo, group relative policy]
+    neighbours: [ppo, dpo]
+    context: *llm_context
+  rag:
+    kind: method
+    names: [RAG, retrieval augmented generation, retrieval-augmented generation, retrieval-augmented]
+    watch: [rag, retrieval augmented, retrieval-augmented, retrieval, retriever]
+    close_watch: [rag, retrieval augmented, retrieval-augmented]
+    neighbours: [dense-retrieval, long-context-language-models]
+    context: *llm_context
+  mi:
+    kind: field
+    names: [mechanistic interpretability, interpretability]
+    watch: [mechanistic interpretability, interpretability, sparse autoencoder, circuit, activation patching, residual stream, probing]
+    neighbours: [model-editing, feature-attribution]
+    context: *llm_context
+  diffusion-models:
+    kind: family
+    names: [diffusion models, diffusion model, diffusion]
+    watch: [diffusion, denoising, score-based, flow matching]
+    neighbours: [gan]
+    context: [image, video, generative, generation, latent, synthesis, sampling]
+  speculative-decoding:
+    kind: method
+    names: [speculative decoding, speculative sampling]
+    watch: [speculative decoding, speculative sampling, speculative, draft model, drafter, draft token]
+    neighbours: [kv-cache-compression]
+    context: *llm_context

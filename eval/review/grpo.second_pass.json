@@ -1,0 +1,602 @@
+{
+ "2402.03300": {
+  "grade": 3,
+  "subtopic": "algorithm-variant"
+ },
+ "2502.01652": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2502.18548": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2503.12937": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2503.15952": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2503.23905": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2504.09696": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2504.13818": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2504.18458": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2505.07527": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2505.09655": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2505.12366": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2505.13973": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2505.15074": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2505.21178": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2505.22257": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2506.02211": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2506.04070": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2506.07464": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2506.14821": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2506.16141": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2507.02994": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2507.12642": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2507.21848": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2508.04324": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2508.05928": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2508.20751": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2509.04501": {
+  "grade": 1,
+  "subtopic": "theory-analysis"
+ },
+ "2509.04518": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2509.16889": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2509.16990": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2509.21154": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2509.21240": {
+  "grade": 2,
+  "subtopic": "agents-tools"
+ },
+ "2509.22047": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2509.24494": {
+  "grade": 2,
+  "subtopic": "theory-analysis"
+ },
+ "2510.00194": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2510.00977": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2510.04019": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2510.06870": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2510.15990": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2510.14256": {
+  "grade": 1,
+  "subtopic": "generative-media"
+ },
+ "2510.19807": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2510.22319": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2510.24694": {
+  "grade": 2,
+  "subtopic": "agents-tools"
+ },
+ "2511.00066": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2511.04439": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2511.06411": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2511.06722": {
+  "grade": 1,
+  "subtopic": "multimodal-vision"
+ },
+ "2511.09780": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2511.12596": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2511.15256": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2511.16955": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2511.19343": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2512.05100": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2512.06337": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2512.15347": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2601.03164": {
+  "grade": 2,
+  "subtopic": "agents-tools"
+ },
+ "2601.03661": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2601.03895": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2601.05002": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2601.05242": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2601.09085": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2601.16480": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2601.22582": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2602.03143": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2602.05547": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2602.06422": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2602.09000": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2602.10048": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2603.10009": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2602.17025": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2602.21857": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2603.01106": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2603.01162": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2603.13134": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2603.18756": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2603.21016": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2604.04142": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2604.06298": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2604.13515": {
+  "grade": 1,
+  "subtopic": "empirical-study"
+ },
+ "2604.14267": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2604.18518": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2604.19060": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2604.19404": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2605.01402": {
+  "grade": 1,
+  "subtopic": "multimodal-vision"
+ },
+ "2605.03403": {
+  "grade": 2,
+  "subtopic": "multimodal-vision"
+ },
+ "2605.04960": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2605.06375": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2605.16342": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2605.08873": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2605.11538": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2605.17570": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2605.20555": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2605.21266": {
+  "grade": 1,
+  "subtopic": "efficiency"
+ },
+ "2605.25511": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2606.09871": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2606.04560": {
+  "grade": 2,
+  "subtopic": "efficiency"
+ },
+ "2606.05434": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2606.06058": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2606.10184": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2606.10768": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2606.18487": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2606.18810": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2606.26872": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2607.00152": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2607.23364": {
+  "grade": 3,
+  "subtopic": "theory-analysis"
+ },
+ "2607.26862": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2608.03467": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2608.13698": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2608.14791": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2608.27351": {
+  "grade": 1,
+  "subtopic": "empirical-study"
+ },
+ "2609.07081": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2609.26536": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2609.29050": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2609.33082": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2609.36900": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2609.39321": {
+  "grade": 2,
+  "subtopic": "empirical-study"
+ },
+ "2610.00661": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.01896": {
+  "grade": 2,
+  "subtopic": "theory-analysis"
+ },
+ "2610.04132": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.09804": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2610.11502": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.17623": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.18200": {
+  "grade": 1,
+  "subtopic": "efficiency"
+ },
+ "2610.19614": {
+  "grade": 1,
+  "subtopic": "efficiency"
+ },
+ "2610.20022": {
+  "grade": 0,
+  "subtopic": null
+ },
+ "2610.20089": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2610.20174": {
+  "grade": 0,
+  "subtopic": null
+ },
+ "2610.20334": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.20352": {
+  "grade": 1,
+  "subtopic": "multimodal-vision"
+ },
+ "2610.20497": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ },
+ "2610.20516": {
+  "grade": 1,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.20597": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.20814": {
+  "grade": 1,
+  "subtopic": "efficiency"
+ },
+ "2610.21018": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.21060": {
+  "grade": 1,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.21091": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.21179": {
+  "grade": 1,
+  "subtopic": "reward-design"
+ },
+ "2610.21404": {
+  "grade": 2,
+  "subtopic": "reward-design"
+ },
+ "2610.21450": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2610.21881": {
+  "grade": 1,
+  "subtopic": "efficiency"
+ },
+ "2610.22124": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.22167": {
+  "grade": 1,
+  "subtopic": "domain-application"
+ },
+ "2610.22186": {
+  "grade": 1,
+  "subtopic": "multimodal-vision"
+ },
+ "2610.22196": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.22264": {
+  "grade": 2,
+  "subtopic": "generative-media"
+ },
+ "2610.22282": {
+  "grade": 1,
+  "subtopic": "generative-media"
+ },
+ "2610.22290": {
+  "grade": 2,
+  "subtopic": "algorithm-variant"
+ },
+ "2610.22316": {
+  "grade": 1,
+  "subtopic": "agents-tools"
+ },
+ "2610.22331": {
+  "grade": 2,
+  "subtopic": "credit-assignment"
+ }
+}

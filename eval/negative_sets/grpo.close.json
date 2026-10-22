@@ -1,0 +1,171 @@
+{
+ "target": "grpo",
+ "seed": 0,
+ "requested": 20,
+ "selected": [
+  {
+   "id": "2012.02439",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2111.02426",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2112.03798",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2305.08841",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2506.00700",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2506.15050",
+   "source": "ppo",
+   "tier": "hard"
+  },
+  {
+   "id": "2507.02675",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2509.20509",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2603.00129",
+   "source": "ppo",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.08112",
+   "source": "ppo",
+   "tier": "easy"
+  },
+  {
+   "id": "2404.13846",
+   "source": "dpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2406.18629",
+   "source": "dpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2408.09834",
+   "source": "dpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2502.07599",
+   "source": "dpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2504.15843",
+   "source": "dpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2505.12435",
+   "source": "dpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2601.03027",
+   "source": "dpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2605.20696",
+   "source": "dpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2605.27906",
+   "source": "dpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2607.03248",
+   "source": "dpo",
+   "tier": "easy"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2404.10719",
+   "source": "ppo",
+   "reasons": [
+    "in-multiple-pools"
+   ]
+  },
+  {
+   "id": "2505.17714",
+   "source": "ppo",
+   "reasons": [
+    "watch-term:grpo",
+    "watch-term:group relative policy"
+   ]
+  },
+  {
+   "id": "2512.17008",
+   "source": "ppo",
+   "reasons": [
+    "watch-term:grpo",
+    "watch-term:group relative policy"
+   ]
+  },
+  {
+   "id": "2604.08865",
+   "source": "ppo",
+   "reasons": [
+    "watch-term:grpo"
+   ]
+  },
+  {
+   "id": "2609.39634",
+   "source": "ppo",
+   "reasons": [
+    "watch-term:grpo"
+   ]
+  },
+  {
+   "id": "2610.13015",
+   "source": "ppo",
+   "reasons": [
+    "watch-term:grpo"
+   ]
+  },
+  {
+   "id": "2511.03317",
+   "source": "dpo",
+   "reasons": [
+    "in-multiple-pools"
+   ]
+  },
+  {
+   "id": "2603.16769",
+   "source": "dpo",
+   "reasons": [
+    "watch-term:grpo",
+    "watch-term:group relative policy",
+    "checker-relevant"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "close"
+}

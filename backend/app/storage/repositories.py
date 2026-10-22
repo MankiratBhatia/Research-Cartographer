@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, TypeVar
 from uuid import UUID
 
+import numpy as np
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -32,6 +33,7 @@ from app.storage.models import (
     JobStatus,
     Paper,
     PaperAuthor,
+    PaperEmbedding,
     Topic,
     utcnow,
 )
@@ -271,6 +273,77 @@ class PaperRepository:
         )
 
 
+# --------------------------------------------------------------------- embeddings
+@dataclass(frozen=True)
+class EmbeddingRecord:
+    paper_id: str
+    text_hash: str  # hash of the exact text that was embedded
+    vector: np.ndarray  # 1-D float32
+
+
+class EmbeddingRepository:
+    """Cache of paper embeddings, so unchanged text is never embedded twice.
+
+    `paper_embeddings` has `paper_id` as its primary key, so a paper holds exactly one
+    vector at a time: storing a vector from a different model replaces the old one
+    (and `get_current` ignores rows written by another model).
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_current(self, model: str, text_hashes: Mapping[str, str]) -> dict[str, np.ndarray]:
+        """Stored vectors that are still valid: same model and unchanged text.
+
+        `text_hashes` maps paper id -> hash of the text about to be embedded; papers with
+        no row, another model's row, or a stale hash are simply absent from the result.
+        """
+        found: dict[str, np.ndarray] = {}
+        for chunk in _chunks(list(text_hashes)):
+            stmt = select(PaperEmbedding).where(
+                PaperEmbedding.paper_id.in_(chunk), PaperEmbedding.model == model
+            )
+            for row in self._s.scalars(stmt):
+                if row.text_hash == text_hashes[row.paper_id]:
+                    found[row.paper_id] = np.frombuffer(row.vector, dtype=np.float32).copy()
+        return found
+
+    def upsert_many(self, model: str, records: Iterable[EmbeddingRecord]) -> int:
+        """Insert or replace the vector for each paper. Returns how many rows were written."""
+        batch: dict[str, EmbeddingRecord] = {}
+        for record in records:
+            if record.vector.ndim != 1 or record.vector.size == 0:
+                raise ValueError(f"embedding for {record.paper_id} must be a non-empty 1-D array")
+            batch[record.paper_id] = record
+        if not batch:
+            return 0
+
+        existing: dict[str, PaperEmbedding] = {}
+        for chunk in _chunks(list(batch)):
+            stmt = select(PaperEmbedding).where(PaperEmbedding.paper_id.in_(chunk))
+            existing.update({row.paper_id: row for row in self._s.scalars(stmt)})
+
+        for pid, record in batch.items():
+            vector = np.ascontiguousarray(record.vector, dtype=np.float32)
+            row = existing.get(pid)
+            if row is None:
+                row = PaperEmbedding(paper_id=pid)
+                self._s.add(row)
+            row.model = model
+            row.dim = int(vector.shape[0])
+            row.vector = vector.tobytes()
+            row.text_hash = record.text_hash
+            row.created_at = utcnow()
+        self._s.flush()
+        return len(batch)
+
+    def count(self, model: str | None = None) -> int:
+        stmt = select(func.count()).select_from(PaperEmbedding)
+        if model is not None:
+            stmt = stmt.where(PaperEmbedding.model == model)
+        return self._s.scalar(stmt) or 0
+
+
 # ------------------------------------------------------------------------- topics
 class TopicRepository:
     def __init__(self, session: Session) -> None:
@@ -347,6 +420,16 @@ class JobRepository:
 
     def find_active_for_topic(self, topic_id: int) -> Job | None:
         stmt = select(Job).where(Job.topic_id == topic_id, Job.status.in_(ACTIVE_STATUSES))
+        return self._s.scalar(stmt)
+
+    def latest_complete(self, topic_id: int) -> Job | None:
+        """The most recently finished successful job for a topic, if any."""
+        stmt = (
+            select(Job)
+            .where(Job.topic_id == topic_id, Job.status == JobStatus.COMPLETE)
+            .order_by(Job.finished_at.desc(), Job.started_at.desc())
+            .limit(1)
+        )
         return self._s.scalar(stmt)
 
     def fail_stale(

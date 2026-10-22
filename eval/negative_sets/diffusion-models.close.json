@@ -1,0 +1,142 @@
+{
+ "target": "diffusion-models",
+ "seed": 0,
+ "requested": 20,
+ "selected": [
+  {
+   "id": "1611.08207",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "1801.04693",
+   "source": "gan",
+   "tier": "easy"
+  },
+  {
+   "id": "1803.01837",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "1810.02936",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "1812.08352",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "1901.07838",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "1904.01748",
+   "source": "gan",
+   "tier": "easy"
+  },
+  {
+   "id": "2003.01279",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2006.03243",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2010.05646",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2101.05278",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2109.03378",
+   "source": "gan",
+   "tier": "easy"
+  },
+  {
+   "id": "2111.02316",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2201.05346",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2210.00721",
+   "source": "gan",
+   "tier": "easy"
+  },
+  {
+   "id": "2312.16471",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2401.00700",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2412.16662",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2412.16672",
+   "source": "gan",
+   "tier": "hard"
+  },
+  {
+   "id": "2512.08542",
+   "source": "gan",
+   "tier": "hard"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "1905.01907",
+   "source": "gan",
+   "reasons": [
+    "watch-term:denoising"
+   ]
+  },
+  {
+   "id": "2206.02262",
+   "source": "gan",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2402.19035",
+   "source": "gan",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2412.00381",
+   "source": "gan",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "close"
+}

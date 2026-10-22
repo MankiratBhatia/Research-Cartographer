@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 research-cartographer turns an ML topic into a cited "map of the field" (themes, key papers, idea graph) via a deterministic pipeline: search → rank → extract → map. An LLM is used only for structured extraction and cluster narrative; everything else is ordinary code. Every output claim must be span-verified against real arXiv text, and ungroundable claims are dropped, not softened.
 
-**Phase 0 (foundations)**, **Phase 1 (arXiv ingestion: `app/core/topic.py`, `app/ingestion/`, `data/topic_aliases.yaml`)** and **Phase 2 (storage: `app/storage/`, `app/pipeline/ingest.py`, Alembic)** are implemented; Phase 3 (embeddings, ranking) is next. Tests never touch the network (an autouse fixture blocks sockets); the Phase 1 live check is `python -m scripts.search_demo "<topic>"` run manually, and `make ingest TOPIC="<topic>"` is the end-to-end check (arXiv → SQLite; a second run adds zero rows). `docs/IMPLEMENTATION_PLAN.md` is the source of truth for the roadmap, and its build order is dependency-strict, so don't implement phases out of order. Many `Settings` fields and `config/ranking.yaml` are declared ahead of the phase that uses them (Phases 1–4) and are intentionally unused for now.
+**Phase 0 (foundations)**, **Phase 1 (arXiv ingestion: `app/core/topic.py`, `app/ingestion/`, `data/topic_aliases.yaml`)**, **Phase 2 (storage: `app/storage/`, `app/pipeline/ingest.py`, Alembic)** and **Phase 3 (embeddings and ranking: `app/ml/`, `app/ranking/`, `app/pipeline/rank.py`, `eval/`)** are implemented; Phase 4 (LLM extraction) is next. Phase 3 is closed as *built, evaluation inconclusive*: see `docs/PHASE_3_CLOSEOUT.md` before touching ranking weights or the two ranking fixes. Tests never touch the network (an autouse fixture blocks sockets); the Phase 1 live check is `python -m scripts.search_demo "<topic>"` run manually, and `make ingest TOPIC="<topic>"` is the end-to-end check (arXiv → SQLite; a second run adds zero rows). `docs/IMPLEMENTATION_PLAN.md` is the source of truth for the roadmap, and its build order is dependency-strict, so don't implement phases out of order. Many `Settings` fields and `config/ranking.yaml` are declared ahead of the phase that uses them (Phases 1–4) and are intentionally unused for now.
 
 ## Commands
 
@@ -15,6 +15,8 @@ Run from the repo root with the backend venv activated (the venv lives in `backe
 - `make setup` — `pip install -e ".[dev]"`
 - `make migrate` — `alembic upgrade head` (DB defaults to `data/app.db`, via `DATABASE_URL`)
 - `make ingest TOPIC="rag"` — runs migrations, then searches arXiv and stores topic/papers/authors/job (`scripts/ingest.py`; hits arXiv unless the response cache is warm)
+- `make rank TOPIC="rag"` — ranks the stored pool (local; embeds with `bge-small-en-v1.5`, cached in `paper_embeddings`) and prints the top 40 with score breakdowns
+- `python -m eval.run_eval` — baseline evaluation on gold topics; `python -m eval.run_negatives [--close]` — separate, exploratory known-negative report (needs `python -m eval.negatives [--close]` first). Evaluation commands are offline; set `HF_HUB_OFFLINE=1` so the embedder can never download. `make truth TOPIC=... WORDS=...` fetches survey/citation evidence from OpenAlex (network)
 - `make run` — uvicorn with reload on 127.0.0.1:8000 (`/api/health`, `/docs`)
 - `make test` — pytest; `make check` — lint + typecheck + test (mirrors CI)
 - `make lint` / `make fmt` / `make typecheck` — ruff check + format check / auto-fix / mypy
@@ -45,6 +47,13 @@ api → pipeline → {ingestion, ml, ranking, extraction, graph, landscape} → 
 - SQLite foreign keys are off by default; `make_engine` switches them on. Relative SQLite paths resolve against the repo root, not the CWD.
 - Schema changes need a new Alembic revision, never an edit to `0001`. When autogenerating, hand-remove the duplicate per-enum CHECK constraints it emits (and `create_constraint=True` on the enum columns). `tests/test_storage_schema.py` fails on any drift between models and migrations.
 - Topic identity is the slug. A topic that resolves to an alias entry uses the entry's key (`RAG` and `retrieval augmented generation` → `rag`). Known gap: an acronym learned from abstracts (not in the table) and its long form still get different slugs.
+
+## Ranking and evaluation (Phase 3)
+
+- `Ranker` (`app/ranking/`) is a weighted fusion of semantic, BM25, recency and influence (`config/ranking.yaml`), then MMR and role assignment. Cosine similarity is plain numpy and BM25 is a small in-repo implementation; FAISS was dropped on purpose (keep it in mind only for a future global index). A degenerate signal (all values equal, or influence with no citations) is dropped and the remaining weights renormalised. `papers.citation_count` is NULL until citation enrichment is built, so influence is currently dropped.
+- Two ranking fixes exist and are **off by default** (`foundation_slots: 0`, `mmr_center: false`). Do not enable either or change the weights without new evidence; the evidence so far is inconclusive (`docs/PHASE_3_CLOSEOUT.md`).
+- `eval/` is offline and reproducible: frozen pools (`eval/pools/`, neighbour-only pools in `eval/pool_neighbours/`), gold files generated from labelling sheets (`eval/labels/`). AI-made labels are never treated as human-approved: provenance (`human` / `evidence-verified`) is recorded and uncertain papers stay uncertain instead of being forced to a grade. Do not change `eval/run_eval.py` gates to obtain a pass.
+- Known-negative reports (`eval/run_negatives.py`) are exploratory and separate from the baseline gates; never tune weights on them, and never pick negatives using a ranker score.
 
 ## Phase 1 behaviour worth knowing
 

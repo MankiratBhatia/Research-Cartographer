@@ -18,6 +18,10 @@ dependencies = [
     "structlog>=24.4.0,<26.0.0",
     "httpx>=0.27.0,<1.0.0",
     "pyyaml>=6.0,<7.0",
+    "numpy>=1.26.0,<3.0.0",
+    # Pulls in torch. On a CPU-only machine install torch from the CPU wheel index first
+    # (`pip install torch --index-url https://download.pytorch.org/whl/cpu`) to skip CUDA.
+    "sentence-transformers>=3.0.0,<6.0.0",
     "rapidfuzz>=3.9.0,<4.0.0",
     "sqlalchemy>=2.0.30,<3.0.0",
     "alembic>=1.13.0,<2.0.0",
@@ -83,7 +87,7 @@ show_error_codes = true
 pretty = true
 
 [[tool.mypy.overrides]]
-module = ["structlog.*", "rapidfuzz.*"]
+module = ["structlog.*", "rapidfuzz.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 # -----------------------------------------------------------------------------
@@ -91,6 +95,8 @@ ignore_missing_imports = true
 # -----------------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# `..` puts the repo root on sys.path so tests can import the top-level `eval` package.
+pythonpath = [".", ".."]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-q --strict-markers"

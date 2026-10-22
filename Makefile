@@ -4,12 +4,14 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup migrate ingest run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
 	@echo "migrate       Apply database migrations (alembic upgrade head)"
 	@echo "ingest        Search arXiv and store papers: make ingest TOPIC=\"rag\""
+	@echo "truth         Fetch survey and citation evidence (network): make truth TOPIC=\"rag\""
+	@echo "rank          Rank a stored topic's papers: make rank TOPIC=\"rag\""
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
 	@echo "lint          Check code style and import order"
@@ -32,6 +34,14 @@ migrate:
 ingest: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make ingest TOPIC="rag"' >&2; exit 2)
 	$(PYTHON) -m scripts.ingest "$(TOPIC)"
+
+truth:
+	@test -n "$(TOPIC)" || (echo 'usage: make truth TOPIC="rag" [WORDS="retrieval augmented"]' >&2; exit 2)
+	$(PYTHON) -m scripts.survey_truth "$(TOPIC)" $(if $(WORDS),--name-words $(WORDS),)
+
+rank: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make rank TOPIC="rag"' >&2; exit 2)
+	$(PYTHON) -m scripts.rank "$(TOPIC)"
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

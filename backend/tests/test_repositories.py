@@ -3,6 +3,7 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime, timedelta
 
+import numpy as np
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.storage.models import (
     JobStatus,
     Paper,
     PaperAuthor,
+    PaperEmbedding,
     Topic,
     utcnow,
 )
@@ -22,6 +24,8 @@ from app.storage.repositories import (
     ABANDONED,
     STALE_JOB_AFTER,
     ActiveJobExists,
+    EmbeddingRecord,
+    EmbeddingRepository,
     InvalidJobTransition,
     JobRepository,
     PaperRepository,
@@ -544,6 +548,27 @@ def test_finished_jobs_are_never_touched(db_session: Session, topic: Topic, fini
     assert (job.status, job.error_type) == (status, error_type)
 
 
+def test_latest_complete_returns_the_newest_successful_job(db_session: Session, topic: Topic):
+    jobs = JobRepository(db_session)
+    assert jobs.latest_complete(topic.id) is None
+
+    first = jobs.create(topic.id)
+    jobs.start(first)
+    jobs.complete(first)
+    failed = jobs.create(topic.id)
+    jobs.start(failed)
+    jobs.fail(failed, "Boom", "x")
+    second = jobs.create(topic.id)
+    jobs.start(second)
+    jobs.complete(second)
+    first.finished_at = utcnow() - timedelta(hours=1)
+    db_session.flush()
+
+    assert jobs.latest_complete(topic.id) is second
+    other, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
+    assert jobs.latest_complete(other.id) is None
+
+
 def test_queued_jobs_are_not_reaped_because_they_have_no_timestamp(
     db_session: Session, topic: Topic
 ):
@@ -566,3 +591,89 @@ def test_sweep_can_be_scoped_to_one_topic(db_session: Session, topic: Topic):
     assert (mine.status, theirs.status) == (JobStatus.FAILED, JobStatus.RUNNING)
 
     assert jobs.fail_stale() == [theirs]  # an unscoped sweep gets the rest
+
+
+# ============================================================== EmbeddingRepository
+MODEL = "test-model"
+
+
+def vec(*values: float) -> np.ndarray:
+    return np.array(values, dtype=np.float32)
+
+
+@pytest.fixture
+def embeddings(db_session: Session) -> EmbeddingRepository:
+    PaperRepository(db_session).upsert_many(make_dtos(3))
+    return EmbeddingRepository(db_session)
+
+
+def test_embedding_round_trips_float32_bytes(db_session: Session, embeddings: EmbeddingRepository):
+    original = vec(0.25, -0.5, 1.0)
+    written = embeddings.upsert_many(MODEL, [EmbeddingRecord("2401.00001", "h1", original)])
+    db_session.commit()
+
+    assert written == 1
+    row = db_session.get(PaperEmbedding, "2401.00001")
+    assert row is not None and (row.model, row.dim) == (MODEL, 3)
+    got = embeddings.get_current(MODEL, {"2401.00001": "h1"})
+    assert got["2401.00001"].dtype == np.float32
+    assert np.array_equal(got["2401.00001"], original)
+
+
+def test_get_current_skips_stale_hash_other_model_and_unknown_papers(
+    embeddings: EmbeddingRepository,
+):
+    embeddings.upsert_many(
+        MODEL,
+        [
+            EmbeddingRecord("2401.00001", "h1", vec(1, 0)),
+            EmbeddingRecord("2401.00002", "h2", vec(0, 1)),
+        ],
+    )
+
+    got = embeddings.get_current(
+        MODEL, {"2401.00001": "h1", "2401.00002": "CHANGED", "2401.00003": "h3"}
+    )
+    assert set(got) == {"2401.00001"}  # changed text and a paper with no row are absent
+    assert embeddings.get_current("other-model", {"2401.00001": "h1"}) == {}
+
+
+def test_upsert_replaces_in_place_and_a_new_model_overwrites(
+    db_session: Session, embeddings: EmbeddingRepository
+):
+    embeddings.upsert_many(MODEL, [EmbeddingRecord("2401.00001", "h1", vec(1, 0))])
+    embeddings.upsert_many(MODEL, [EmbeddingRecord("2401.00001", "h2", vec(0, 1))])
+    assert embeddings.count() == 1  # replaced, not duplicated
+    assert np.array_equal(
+        embeddings.get_current(MODEL, {"2401.00001": "h2"})["2401.00001"], vec(0, 1)
+    )
+
+    # paper_id is the primary key: a different model takes over the single slot.
+    embeddings.upsert_many("model-b", [EmbeddingRecord("2401.00001", "h2", vec(1, 1, 1))])
+    db_session.commit()
+    assert (embeddings.count(), embeddings.count(MODEL), embeddings.count("model-b")) == (1, 0, 1)
+
+
+def test_upsert_last_record_for_a_paper_wins_within_a_batch(embeddings: EmbeddingRepository):
+    embeddings.upsert_many(
+        MODEL,
+        [
+            EmbeddingRecord("2401.00001", "old", vec(1, 0)),
+            EmbeddingRecord("2401.00001", "new", vec(0, 1)),
+        ],
+    )
+    assert embeddings.count() == 1
+    assert list(embeddings.get_current(MODEL, {"2401.00001": "new"})) == ["2401.00001"]
+
+
+def test_upsert_rejects_non_1d_or_empty_vectors(embeddings: EmbeddingRepository):
+    with pytest.raises(ValueError):
+        embeddings.upsert_many(MODEL, [EmbeddingRecord("2401.00001", "h", np.zeros((2, 2)))])
+    with pytest.raises(ValueError):
+        embeddings.upsert_many(MODEL, [EmbeddingRecord("2401.00001", "h", np.zeros(0))])
+    assert embeddings.count() == 0
+
+
+def test_empty_inputs_are_no_ops(embeddings: EmbeddingRepository):
+    assert embeddings.upsert_many(MODEL, []) == 0
+    assert embeddings.get_current(MODEL, {}) == {}

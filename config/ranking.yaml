@@ -1,7 +1,35 @@
-# Ranking configuration.
+# Ranking configuration (plan §9). Loaded by app/ranking/config.py.
 #
-# Not read by any code in Phase 0. The ranker introduced in Phase 3 loads this
-# file so that scoring weights can be tuned without changing code or redeploying.
-#
-# Populated in Phase 3 with: fusion weights (semantic, lexical, recency,
-# influence), the recency half-life, the MMR lambda, and top-k.
+# This file is the source of truth for ranking behaviour, so weights can be tuned
+# without a code change. The matching `Settings.top_k` / `Settings.mmr_lambda` fields
+# are intentionally not read by the ranker.
+
+# Fusion weights; must be non-negative and sum to 1.0. A signal that carries no
+# information for a pool (for example influence when no paper has a citation count) is
+# dropped at ranking time and the remaining weights are rescaled to sum to 1.
+weights:
+  semantic: 0.45
+  lexical: 0.20
+  recency: 0.15
+  influence: 0.20
+
+# A paper this many years old scores 0.5 on recency (exponential decay).
+half_life_years: 3.0
+
+# MMR: 1.0 = ignore redundancy (plain top-K), 0.0 = maximise variety only.
+mmr_lambda: 0.7
+top_k: 40
+
+# Role assignment (plan §9.4).
+min_citation_coverage: 0.3   # below this share of papers with a count, no "seminal" role
+seminal_top_fraction: 0.15   # top share by influence ...
+seminal_min_age_years: 2.0   # ... and at least this old
+recent_max_age_years: 1.0
+core_size: 20                # ranks 1..core_size are "core", the rest "peripheral"
+
+# Evaluated fixes (see eval/). Both are OFF by default: ranking is unchanged until the
+# evaluation on human-approved labels shows they help.
+foundation_slots: 0          # ranks 1..N reserved for CONFIRMED foundations (two kinds of evidence)
+origin_min_lead_months: 6.0  # an origin claim must precede the next mention of the topic by this long
+attribution_min_papers: 3    # other papers in the pool that must credit a paper by its method name
+mmr_center: false            # measure MMR redundancy after subtracting the pool's mean embedding
