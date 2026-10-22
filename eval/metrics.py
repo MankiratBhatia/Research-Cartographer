@@ -123,3 +123,82 @@ def mean_pairwise_cosine(vectors: np.ndarray) -> float:
 def mean(values: Sequence[float | None]) -> float | None:
     known = [v for v in values if v is not None]
     return float(np.mean(known)) if known else None
+
+
+# ----------------------------------------------------------------- known-negative metrics
+def intrusion_at_k(ranked: Sequence[str], negatives: Collection[str], k: int) -> int:
+    """How many known negatives sit in the top k (lower is better)."""
+    if k < 1:
+        raise ValueError("k must be >= 1")
+    bad = set(negatives)
+    return sum(pid in bad for pid in ranked[:k])
+
+
+def best_negative_rank(ranked: Sequence[str], negatives: Collection[str]) -> int | None:
+    """1-based rank of the highest-ranked known negative (higher is better); None if absent."""
+    bad = set(negatives)
+    for position, pid in enumerate(ranked, start=1):
+        if pid in bad:
+            return position
+    return None
+
+
+def pairwise_win_rate(
+    ranked: Sequence[str], positives: Collection[str], negatives: Collection[str]
+) -> float | None:
+    """Share of (positive, negative) pairs where the positive is ranked higher (AUC-like).
+
+    Papers missing from `ranked` are ignored; None when there is no pair to compare. 0.5 is
+    what a random ordering scores, 1.0 means every positive outranks every negative.
+    """
+    position = {pid: i for i, pid in enumerate(ranked)}
+    pos = sorted(position[p] for p in set(positives) if p in position)
+    neg = sorted(position[n] for n in set(negatives) if n in position)
+    if not pos or not neg:
+        return None
+    wins = 0
+    for p in pos:
+        # negatives ranked below (a larger position than) this positive
+        wins += len(neg) - _count_le(neg, p)
+    return wins / (len(pos) * len(neg))
+
+
+def _count_le(sorted_values: Sequence[int], x: int) -> int:
+    lo, hi = 0, len(sorted_values)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if sorted_values[mid] <= x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+def _average_ranks(values: Sequence[float]) -> np.ndarray:
+    order = np.argsort(values, kind="stable")
+    ranks = np.empty(len(values), dtype=float)
+    i = 0
+    while i < len(values):
+        j = i
+        while j + 1 < len(values) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        ranks[order[i : j + 1]] = (i + j) / 2 + 1
+        i = j + 1
+    return ranks
+
+
+def spearman_known(
+    ranked: Sequence[str], counts: Mapping[str, int | None]
+) -> tuple[float | None, int]:
+    """Spearman correlation between a paper's rank and its citation count, and how many papers
+    it used. Papers whose count is unknown (None) are left out: a missing count is not zero.
+    Positive means better-ranked papers tend to be more cited. None when under 3 papers."""
+    pairs = [(i, counts[pid]) for i, pid in enumerate(ranked) if counts.get(pid) is not None]
+    n = len(pairs)
+    if n < 3:
+        return None, n
+    ranks = _average_ranks([-float(i) for i, _ in pairs])  # higher = ranked better
+    cites = _average_ranks([float(c) for _, c in pairs if c is not None])
+    if ranks.std() == 0 or cites.std() == 0:
+        return None, n
+    return float(np.corrcoef(ranks, cites)[0, 1]), n

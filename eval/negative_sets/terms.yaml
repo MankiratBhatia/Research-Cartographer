@@ -1,0 +1,46 @@
+# Vocabulary used only to pick and quarantine known negatives. Nothing here is a label.
+#
+#   names    the topic's own names; a rule checker reads them (`kind` sets its strictness)
+#   watch    broad terms: a candidate negative that mentions one is quarantined, not trusted
+#   context  words an LLM-style (or image-style) paper tends to share with the topic; a
+#            candidate with two or more is a "hard" negative (same research neighbourhood)
+#
+# Hard vs easy is decided from these words in the paper text, never from a ranker score.
+
+llm_context: &llm_context
+  - language model
+  - llm
+  - transformer
+  - fine-tuning
+  - reasoning
+  - inference
+  - in-context
+  - prompt
+  - attention
+
+topics:
+  grpo:
+    kind: method
+    names: [GRPO, group relative policy optimization]
+    watch: [grpo, group relative policy, policy optimization]
+    context: *llm_context
+  rag:
+    kind: method
+    names: [RAG, retrieval augmented generation, retrieval-augmented generation, retrieval-augmented]
+    watch: [rag, retrieval augmented, retrieval-augmented, retrieval, retriever]
+    context: *llm_context
+  mi:
+    kind: field
+    names: [mechanistic interpretability, interpretability]
+    watch: [mechanistic interpretability, interpretability, sparse autoencoder, circuit, activation patching, residual stream, probing]
+    context: *llm_context
+  diffusion-models:
+    kind: family
+    names: [diffusion models, diffusion model, diffusion]
+    watch: [diffusion, denoising, score-based, flow matching]
+    context: [image, video, generative, generation, latent, synthesis, sampling]
+  speculative-decoding:
+    kind: method
+    names: [speculative decoding, speculative sampling]
+    watch: [speculative decoding, speculative sampling, speculative, draft model, drafter, draft token]
+    context: *llm_context

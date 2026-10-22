@@ -1,0 +1,170 @@
+{
+ "target": "speculative-decoding",
+ "seed": 0,
+ "requested": 30,
+ "selected": [
+  {
+   "id": "2305.14671",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2402.10210",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.22376",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.17831",
+   "source": "diffusion-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2601.03661",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2606.04560",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2607.23364",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.22282",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2407.12161",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2602.11180",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.30482",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.09087",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2312.05708",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2405.13002",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2412.05838",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "1802.08675",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2310.05264",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2403.04279",
+   "source": "diffusion-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2603.13134",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2604.18518",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2604.19404",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.21881",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "1810.00551",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2404.14082",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2510.25786",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2609.09786",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2412.07420",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.13744",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2602.18734",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2609.23053",
+   "source": "rag",
+   "tier": "easy"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2610.28559",
+   "source": "diffusion-models",
+   "reasons": [
+    "in-target-pool",
+    "in-multiple-pools",
+    "watch-term:speculative decoding",
+    "watch-term:speculative"
+   ]
+  }
+ ],
+ "shortfall": {}
+}

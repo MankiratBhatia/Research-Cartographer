@@ -1,0 +1,472 @@
+{
+ "target": "diffusion-models",
+ "seed": 0,
+ "requested": 30,
+ "selected": [
+  {
+   "id": "2505.21178",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2508.20751",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.20352",
+   "source": "grpo",
+   "tier": "hard"
+  },
+  {
+   "id": "2510.23802",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2512.05794",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.15574",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.18127",
+   "source": "mi",
+   "tier": "hard"
+  },
+  {
+   "id": "2404.13892",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2505.04680",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2602.12510",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2603.14170",
+   "source": "rag",
+   "tier": "hard"
+  },
+  {
+   "id": "2311.04951",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2406.03853",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2504.15475",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2601.12212",
+   "source": "speculative-decoding",
+   "tier": "hard"
+  },
+  {
+   "id": "2511.04439",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.22582",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2606.04560",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.22290",
+   "source": "grpo",
+   "tier": "easy"
+  },
+  {
+   "id": "2406.11779",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2508.15847",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2604.20467",
+   "source": "mi",
+   "tier": "easy"
+  },
+  {
+   "id": "2412.15272",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.06551",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.11722",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2607.26470",
+   "source": "rag",
+   "tier": "easy"
+  },
+  {
+   "id": "2409.16560",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2605.09375",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.08678",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.20503",
+   "source": "speculative-decoding",
+   "tier": "easy"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2508.04324",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:flow matching"
+   ]
+  },
+  {
+   "id": "2510.04019",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2510.22319",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "watch-term:flow matching"
+   ]
+  },
+  {
+   "id": "2511.16955",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:flow matching"
+   ]
+  },
+  {
+   "id": "2512.15347",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2602.06422",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:denoising",
+    "watch-term:flow matching"
+   ]
+  },
+  {
+   "id": "2604.04142",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:denoising",
+    "watch-term:flow matching"
+   ]
+  },
+  {
+   "id": "2604.18518",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2605.16342",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.00661",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.18200",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.22282",
+   "source": "grpo",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2403.02558",
+   "source": "mi",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2407.04736",
+   "source": "mi",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2505.24360",
+   "source": "mi",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2602.05859",
+   "source": "mi",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2412.06786",
+   "source": "rag",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2508.16577",
+   "source": "rag",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2602.07525",
+   "source": "rag",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2604.23584",
+   "source": "rag",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2609.00513",
+   "source": "rag",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2408.05636",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2410.03355",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2501.05370",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2509.11628",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2602.06036",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2604.12989",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2606.02455",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2606.13426",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2608.08721",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.17691",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.02251",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.20687",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "watch-term:denoising",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.22543",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.24365",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion"
+   ]
+  },
+  {
+   "id": "2610.24722",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.26531",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.27379",
+   "source": "speculative-decoding",
+   "reasons": [
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.28559",
+   "source": "speculative-decoding",
+   "reasons": [
+    "in-target-pool",
+    "in-multiple-pools",
+    "watch-term:diffusion",
+    "checker-relevant"
+   ]
+  }
+ ],
+ "shortfall": {}
+}
