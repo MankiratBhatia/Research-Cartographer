@@ -26,11 +26,11 @@ labelling:
   checker:
     name: rule-based checker v1
     compared: 120
-    disagreed: 12
-    agreement: 0.9
+    disagreed: 11
+    agreement: 0.9083
   queue:
-    size: 42
-    decided: 0
+    size: 41
+    decided: 23
     cant_tell: 0
   audit:
     sample: 20
@@ -60,11 +60,10 @@ papers:
     subtopic: multimodal-vision
     source: evidence-verified
   '2503.15952':
-    status: uncertain
-    plausible_roles:
-    - core
-    - mention
-    source: unreviewed
+    role: related
+    grade: 1
+    subtopic: null
+    source: human
   '2503.23905':
     role: core
     grade: 3
@@ -102,11 +101,10 @@ papers:
     subtopic: algorithm-variant
     source: evidence-verified
   '2505.13973':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: domain-application
+    source: human
   '2505.15074':
     role: core
     grade: 3
@@ -139,11 +137,10 @@ papers:
     subtopic: multimodal-vision
     source: evidence-verified
   '2506.14821':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2506.16141':
     role: core
     grade: 3
@@ -282,11 +279,10 @@ papers:
     subtopic: algorithm-variant
     source: evidence-verified
   '2511.06722':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - related
-    source: unreviewed
+    role: core
+    grade: 3
+    subtopic: multimodal-vision
+    source: human
   '2511.09780':
     role: core
     grade: 3
@@ -519,11 +515,10 @@ papers:
     subtopic: algorithm-variant
     source: evidence-verified
   '2605.21266':
-    status: uncertain
-    plausible_roles:
-    - related
-    - applied
-    source: unreviewed
+    role: related
+    grade: 1
+    subtopic: null
+    source: human
   '2605.25511':
     status: uncertain
     plausible_roles:
@@ -541,11 +536,10 @@ papers:
     subtopic: efficiency
     source: evidence-verified
   '2606.05434':
-    status: uncertain
-    plausible_roles:
-    - core
-    - mention
-    source: unreviewed
+    role: core
+    grade: 3
+    subtopic: credit-assignment
+    source: evidence-verified
   '2606.06058':
     role: core
     grade: 3
@@ -608,11 +602,10 @@ papers:
     - core
     source: unreviewed
   '2608.27351':
-    status: uncertain
-    plausible_roles:
-    - related
-    - applied
-    source: unreviewed
+    role: mention
+    grade: 0
+    subtopic: null
+    source: human
   '2609.07081':
     status: uncertain
     plausible_roles:
@@ -630,11 +623,10 @@ papers:
     subtopic: credit-assignment
     source: evidence-verified
   '2609.33082':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: domain-application
+    source: human
   '2609.36900':
     role: core
     grade: 3
@@ -672,19 +664,15 @@ papers:
     subtopic: algorithm-variant
     source: evidence-verified
   '2610.17623':
-    status: uncertain
-    plausible_roles:
-    - core
-    - applied
-    - related
-    source: unreviewed
+    role: related
+    grade: 1
+    subtopic: null
+    source: human
   '2610.18200':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - core
-    - related
-    source: unreviewed
+    role: related
+    grade: 1
+    subtopic: null
+    source: human
   '2610.19614':
     status: uncertain
     plausible_roles:
@@ -692,11 +680,10 @@ papers:
     - mention
     source: unreviewed
   '2610.20022':
-    status: uncertain
-    plausible_roles:
-    - mention
-    - applied
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2610.20089':
     role: core
     grade: 3
@@ -708,23 +695,20 @@ papers:
     subtopic: null
     source: evidence-verified
   '2610.20334':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2610.20352':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: multimodal-vision
+    source: human
   '2610.20497':
-    status: uncertain
-    plausible_roles:
-    - related
-    - applied
-    source: unreviewed
+    role: mention
+    grade: 0
+    subtopic: null
+    source: human
   '2610.20516':
     role: related
     grade: 1
@@ -752,59 +736,50 @@ papers:
     - mention
     source: unreviewed
   '2610.21091':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2610.21179':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: reward-design
+    source: human
   '2610.21404':
-    status: uncertain
-    plausible_roles:
-    - core
-    - mention
-    source: unreviewed
+    role: core
+    grade: 3
+    subtopic: reward-design
+    source: human
   '2610.21450':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: domain-application
+    source: human
   '2610.21881':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - related
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: efficiency
+    source: human
   '2610.22124':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: mention
+    grade: 0
+    subtopic: null
+    source: human
   '2610.22167':
     role: applied
     grade: 2
     subtopic: domain-application
     source: evidence-verified
   '2610.22186':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: multimodal-vision
+    source: human
   '2610.22196':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2610.22264':
     status: uncertain
     plausible_roles:
@@ -823,15 +798,13 @@ papers:
     - applied
     source: unreviewed
   '2610.22316':
-    status: uncertain
-    plausible_roles:
-    - applied
-    - mention
-    source: unreviewed
+    role: applied
+    grade: 2
+    subtopic: agents-tools
+    source: human
   '2610.22331':
-    status: uncertain
-    plausible_roles:
-    - core
-    - related
-    source: unreviewed
+    role: related
+    grade: 1
+    subtopic: null
+    source: human
 expected_themes: []
