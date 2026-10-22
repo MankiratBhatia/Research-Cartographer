@@ -4,8 +4,10 @@ import hashlib
 
 import numpy as np
 import pytest
+import structlog
 from structlog.testing import capture_logs
 
+from app.ml import embedder as embedder_module
 from app.ml.embedder import (
     BGE_QUERY_PREFIX,
     Embedder,
@@ -127,7 +129,11 @@ def test_empty_input_returns_an_empty_matrix(embedder: Embedder, backend: FakeBa
     assert backend.calls == []
 
 
-def test_truncation_is_logged():
+def test_truncation_is_logged(monkeypatch: pytest.MonkeyPatch):
+    # An earlier test may have configured logging above INFO (CI sets LOG_LEVEL=WARNING), which
+    # would drop the event before it can be captured. Give the embedder an unfiltered logger.
+    structlog.reset_defaults()
+    monkeypatch.setattr(embedder_module, "log", structlog.get_logger("embedder-test"))
     truncating = Embedder("m", backend=FakeBackend(truncate_over=5))
     with capture_logs() as logs:
         truncating.encode(["short", "definitely too long"])
