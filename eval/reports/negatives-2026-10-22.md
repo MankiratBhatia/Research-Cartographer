@@ -31,20 +31,20 @@ Citation cross-check (optional): counts known for 57% of the pool; Spearman of r
 
 ## grpo
 
-Positives: 102 (existing gold labels). Pool 150 + 30 negatives (hard 15, easy 15); quarantined 4; by source {'diffusion-models': 7, 'mi': 7, 'rag': 8, 'speculative-decoding': 8}; shortfall none.
+Positives: 118 (existing gold labels). Pool 150 + 30 negatives (hard 15, easy 15); quarantined 4; by source {'diffusion-models': 7, 'mi': 7, 'rag': 8, 'speculative-decoding': 8}; shortfall none.
 
 | method | intrusion@40 (hard / easy) | win rate (hard / easy) | best neg rank | ndcg@20 | precision@40 | off-topic@40 | subtopic cov. | diversity@40 | rule |
 |---|---|---|---|---|---|---|---|---|---|
-| bm25_only | 0 (0 / 0) | 0.992 (0.987 / 0.997) | 138 | 0.805 | 0.875 | 0.100 | 0.900 | 0.864 | n/a |
-| semantic_only | 0 (0 / 0) | 0.992 (0.990 / 0.993) | 132 | 0.949 | 0.925 | 0.050 | 0.700 | 0.880 | n/a |
-| rrf | 0 (0 / 0) | 0.997 (0.995 / 0.999) | 141 | 0.917 | 0.875 | 0.100 | 0.700 | 0.877 | n/a |
-| hybrid | 0 (0 / 0) | 0.995 (0.994 / 0.995) | 136 | 0.922 | 0.850 | 0.125 | 0.700 | 0.877 | n/a |
-| hybrid_mmr | 0 (0 / 0) | 0.992 (0.990 / 0.995) | 135 | 0.892 | 0.850 | 0.125 | 0.700 | 0.876 | n/a |
-| current | 0 (0 / 0) | 0.992 (0.990 / 0.995) | 135 | 0.892 | 0.850 | 0.125 | 0.700 | 0.876 | ok |
-| foundations | 0 (0 / 0) | 0.992 (0.990 / 0.995) | 135 | 0.892 | 0.850 | 0.125 | 0.700 | 0.876 | ok |
-| centred_mmr | 0 (0 / 0) | 0.993 (0.992 / 0.994) | 133 | 0.861 | 0.850 | 0.125 | 0.800 | 0.870 | ok |
-| both | 0 (0 / 0) | 0.993 (0.992 / 0.994) | 133 | 0.861 | 0.850 | 0.125 | 0.800 | 0.870 | ok |
-| random (mean of 20) | 6.8 | 0.481 | 7.7 | 0.527 | 0.539 | 0.443 | 0.805 | 0.783 | |
+| bm25_only | 0 (0 / 0) | 0.984 (0.973 / 0.995) | 138 | 0.810 | 0.875 | 0.075 | 0.900 | 0.864 | n/a |
+| semantic_only | 0 (0 / 0) | 0.969 (0.964 / 0.973) | 132 | 0.957 | 0.925 | 0.025 | 0.700 | 0.880 | n/a |
+| rrf | 0 (0 / 0) | 0.986 (0.981 / 0.992) | 141 | 0.924 | 0.875 | 0.075 | 0.700 | 0.877 | n/a |
+| hybrid | 0 (0 / 0) | 0.988 (0.986 / 0.989) | 136 | 0.929 | 0.850 | 0.100 | 0.700 | 0.877 | n/a |
+| hybrid_mmr | 0 (0 / 0) | 0.987 (0.982 / 0.991) | 135 | 0.897 | 0.850 | 0.100 | 0.700 | 0.876 | n/a |
+| current | 0 (0 / 0) | 0.987 (0.982 / 0.991) | 135 | 0.897 | 0.850 | 0.100 | 0.700 | 0.876 | ok |
+| foundations | 0 (0 / 0) | 0.987 (0.982 / 0.991) | 135 | 0.897 | 0.850 | 0.100 | 0.700 | 0.876 | ok |
+| centred_mmr | 0 (0 / 0) | 0.987 (0.984 / 0.991) | 133 | 0.861 | 0.850 | 0.100 | 0.800 | 0.870 | ok |
+| both | 0 (0 / 0) | 0.987 (0.984 / 0.991) | 133 | 0.861 | 0.850 | 0.100 | 0.800 | 0.870 | ok |
+| random (mean of 20) | 6.8 | 0.483 | 7.7 | 0.584 | 0.649 | 0.304 | 0.880 | 0.783 | |
 
 Citation cross-check (optional): counts known for 84% of the pool; Spearman of rank vs citations (known only, n=126): 0.034. Unknown counts are left out, not treated as zero.
 
@@ -118,22 +118,22 @@ Citation cross-check (optional): counts known for 76% of the pool; Spearman of r
 | variant | topic | intrusion@40 mean (max) | win rate mean (min) | draws within rule |
 |---|---|---|---|---|
 | current | diffusion-models | 0.00 (0) | 1.000 (0.998) | n/a |
-| current | grpo | 0.00 (0) | 0.996 (0.988) | n/a |
+| current | grpo | 0.00 (0) | 0.990 (0.979) | n/a |
 | current | mi | 0.00 (0) | 1.000 (0.999) | n/a |
 | current | rag | 0.00 (0) | 1.000 (0.998) | n/a |
 | current | speculative-decoding | 0.00 (0) | 1.000 (0.999) | n/a |
 | foundations | diffusion-models | 0.00 (0) | 1.000 (0.998) | 100% |
-| foundations | grpo | 0.00 (0) | 0.996 (0.988) | 100% |
+| foundations | grpo | 0.00 (0) | 0.990 (0.979) | 100% |
 | foundations | mi | 0.00 (0) | 1.000 (0.999) | 100% |
 | foundations | rag | 0.00 (0) | 1.000 (0.998) | 100% |
 | foundations | speculative-decoding | 0.00 (0) | 1.000 (0.999) | 100% |
 | centred_mmr | diffusion-models | 0.00 (0) | 0.999 (0.993) | 100% |
-| centred_mmr | grpo | 0.00 (0) | 0.994 (0.985) | 100% |
+| centred_mmr | grpo | 0.00 (0) | 0.989 (0.975) | 100% |
 | centred_mmr | mi | 0.00 (0) | 0.998 (0.993) | 100% |
 | centred_mmr | rag | 0.00 (0) | 0.998 (0.993) | 100% |
 | centred_mmr | speculative-decoding | 0.00 (0) | 0.998 (0.995) | 100% |
 | both | diffusion-models | 0.00 (0) | 0.999 (0.993) | 100% |
-| both | grpo | 0.00 (0) | 0.994 (0.985) | 100% |
+| both | grpo | 0.00 (0) | 0.989 (0.975) | 100% |
 | both | mi | 0.00 (0) | 0.998 (0.993) | 100% |
 | both | rag | 0.00 (0) | 0.998 (0.993) | 100% |
 | both | speculative-decoding | 0.00 (0) | 0.998 (0.995) | 100% |
@@ -142,4 +142,4 @@ Citation cross-check (optional): counts known for 76% of the pool; Spearman of r
 
 - A variant is **not** better or worse on these metrics alone; compare them with the baseline report, whose gates are still the authority.
 - Easy negatives (a different research area) are expected to be ranked low by any method. Look at the hard column.
-- Quarantined papers (possible cross-topic relevance) are listed in `eval/negative_sets/<topic>.ambiguous.csv` and were not used.
+- Quarantined papers (possible cross-topic relevance) are listed in `eval/negative_sets/<topic>.ambiguous.csv` (`<topic>.close.ambiguous.csv` for the close test) and were not used.

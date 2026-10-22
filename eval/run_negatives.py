@@ -43,11 +43,14 @@ from eval.metrics import (  # noqa: E402
     spearman_known,
 )
 from eval.negatives import (  # noqa: E402
+    NEIGHBOUR_POOLS_DIR,
     SETS_DIR,
     Candidates,
     NegativeSet,
     TopicTerms,
     build_candidates,
+    build_close_candidates,
+    draw_close_negatives,
     draw_negatives,
     load_pools,
     load_set,
@@ -85,6 +88,7 @@ ALONGSIDE = (
     "diversity@40",
 )
 SATURATED_WIN_RATE = 0.99
+INFORMATIVE_WIN_RATE = 0.99  # decided in advance for the close test
 EXPLORATORY = "machine-derived positives (exploratory)"
 GOLD_BACKED = "existing gold labels"
 
@@ -181,6 +185,18 @@ def rule_check(
     return bool(extra <= MAX_EXTRA_INTRUSION and row["win_rate"] - current["win_rate"] >= -MAX_WIN_RATE_DROP)
 
 
+def informative(rows: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """Pre-declared check: the test can tell methods apart only if some method lets a negative
+    into the top 40, or has a hard-pair win rate below 0.99 (overall win rate if no hard pair)."""
+    leaked = [m for m, r in rows.items() if r[f"intrusion@{K}"] > 0]
+    weak = []
+    for m, r in rows.items():
+        win = r["win_rate_hard"] if r["win_rate_hard"] is not None else r["win_rate"]
+        if win is not None and win < INFORMATIVE_WIN_RATE:
+            weak.append(m)
+    return {"value": bool(leaked or weak), "methods_with_intrusion": leaked, "methods_below_win_rate": weak}
+
+
 def evaluate_topic(
     slug: str,
     item: TopicInput,
@@ -227,6 +243,7 @@ def evaluate_topic(
         }
     return {
         "topic": slug,
+        "informative": informative(rows),
         "positives_source": item.positives_source,
         "positives": len(item.positives),
         "pool_size": len(item.pool.papers),
@@ -251,13 +268,14 @@ def sensitivity(
     pools: Mapping[str, Pool],
     config: RankingConfig,
     runs: int,
+    draw: Any = draw_negatives,
 ) -> dict[str, Any]:
     """Redraw the negatives `runs` times and recompute intrusion and win rate per variant."""
     per: dict[str, dict[str, list[dict[str, Any]]]] = {v: {s: [] for s in items} for v in VARIANTS}
     held: dict[str, dict[str, list[bool]]] = {v: {s: [] for s in items} for v in VARIANTS}
     for run in range(1, runs + 1):
         for slug, item in items.items():
-            neg = draw_negatives(candidates[slug], seed=run)
+            neg = draw(candidates[slug], seed=run)
             mixed = mixed_pool(item.pool, neg, pools)
             ranks = rank_all(mixed, config, variants_only=True)
             metrics = {v: negative_metrics(ranks[v], item.positives, neg) for v in VARIANTS}
@@ -292,13 +310,29 @@ def _f(value: Any, digits: int = 3) -> str:
 
 
 def render_markdown(report: Mapping[str, Any]) -> str:
+    close = report.get("mode") == "close"
+    title = (
+        "# Close-neighbour known-negative evaluation (exploratory)"
+        if close
+        else "# Known-negative evaluation (exploratory)"
+    )
+    where = (
+        "Negatives come only from each topic's pre-chosen neighbouring research topics "
+        "(`eval/pool_neighbours/`), so they share much of the target's vocabulary. This report "
+        "is separate from the 30-negative report and is never merged into it. "
+        "The test counts as **informative** for a topic only if some method lets a negative into "
+        "the top 40, or has a hard-pair win rate below 0.99 (decided before running it). "
+        if close
+        else ""
+    )
     out = [
-        "# Known-negative evaluation (exploratory)",
+        title,
         "",
         f"Generated {report['generated']}. Seed {report['seed']}, {report['negatives_per_topic']} "
-        "negatives per topic. **Separate from the baseline gates; no variant is declared better "
-        "here.** Intrusion and win rate are shown next to the existing relevance and diversity "
-        "metrics. Positives for topics without gold labels are machine-derived and exploratory.",
+        f"negatives per topic. {where}**Separate from the baseline gates; no variant is declared "
+        "better here.** Intrusion and win rate are shown next to the existing relevance and "
+        "diversity metrics. Positives for topics without gold labels are machine-derived and "
+        "exploratory.",
         "",
         "- `intrusion@40`: known negatives in the top 40 (lower is better).",
         "- `win_rate`: share of (positive, negative) pairs ranked the right way round "
@@ -340,6 +374,15 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             f"| {_f(rnd.get('off_topic_rate@40'))} | {_f(rnd.get('subtopic_coverage@40'))} "
             f"| {_f(rnd.get('diversity@40'))} | |"
         )
+        info = topic.get("informative")
+        if close and info is not None:
+            verdict = "informative" if info["value"] else "**not informative (saturated)**"
+            out += [
+                "",
+                f"Informativeness (pre-declared rule): {verdict}. Methods with a negative in the "
+                f"top {K}: {info['methods_with_intrusion'] or 'none'}; methods with hard win rate "
+                f"below {INFORMATIVE_WIN_RATE}: {info['methods_below_win_rate'] or 'none'}.",
+            ]
         rows = topic["methods"].values()
         hard_wins = [r["win_rate_hard"] for r in rows if r["win_rate_hard"] is not None]
         if hard_wins and min(hard_wins) >= SATURATED_WIN_RATE and all(
@@ -398,7 +441,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "- Easy negatives (a different research area) are expected to be ranked low by any "
         "method. Look at the hard column.",
         "- Quarantined papers (possible cross-topic relevance) are listed in "
-        "`eval/negative_sets/<topic>.ambiguous.csv` and were not used.",
+        "`eval/negative_sets/<topic>.ambiguous.csv` (`<topic>.close.ambiguous.csv` for the close "
+        "test) and were not used.",
         "",
     ]
     return "\n".join(out)
@@ -414,24 +458,39 @@ def build_report(
     gold_dir: Path,
     runs: int,
     seed: int,
+    neighbour_pools: Mapping[str, Pool] | None = None,
 ) -> dict[str, Any]:
+    """The standard report, or (with `neighbour_pools`) the close-neighbour one."""
+    close = neighbour_pools is not None
+    lookup = {**pools, **(neighbour_pools or {})}  # where a negative's own vectors live
     items = {slug: topic_input(pool, terms[slug], gold_dir) for slug, pool in sorted(pools.items())}
     topics: dict[str, Any] = {}
     for slug, item in items.items():
-        set_path = sets_dir / f"{slug}.json"
+        set_path = sets_dir / (f"{slug}.close.json" if close else f"{slug}.json")
         if not set_path.exists():
-            raise EvalDataError(f"no negative set for '{slug}'; run `python -m eval.negatives`")
+            flag = " --close" if close else ""
+            raise EvalDataError(f"no negative set for '{slug}'; run `python -m eval.negatives{flag}`")
         neg = load_set(set_path)
-        topics[slug] = evaluate_topic(slug, item, neg, pools, config, load_truth(slug), seed)
+        topics[slug] = evaluate_topic(slug, item, neg, lookup, config, load_truth(slug), seed)
     report: dict[str, Any] = {
+        "mode": "close" if close else "standard",
         "generated": datetime.now(UTC).strftime("%Y-%m-%d"),
         "seed": seed,
         "negatives_per_topic": next(iter(topics.values()))["negatives"]["total"],
         "topics": topics,
     }
     if runs > 0:
-        candidates = {slug: build_candidates(slug, pools, terms) for slug in items}
-        report["sensitivity"] = sensitivity(items, candidates, pools, config, runs)
+        if close:
+            assert neighbour_pools is not None
+            candidates = {
+                slug: build_close_candidates(slug, pools, neighbour_pools, terms) for slug in items
+            }
+            report["sensitivity"] = sensitivity(
+                items, candidates, lookup, config, runs, draw=draw_close_negatives
+            )
+        else:
+            candidates = {slug: build_candidates(slug, pools, terms) for slug in items}
+            report["sensitivity"] = sensitivity(items, candidates, lookup, config, runs)
     return report
 
 
@@ -441,6 +500,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sets-dir", type=Path, default=SETS_DIR)
     parser.add_argument("--gold-dir", type=Path, default=GOLD_DIR)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--close", action="store_true", help="evaluate the close-neighbour negative sets"
+    )
+    parser.add_argument("--neighbours-dir", type=Path, default=NEIGHBOUR_POOLS_DIR)
     parser.add_argument("--report", type=Path, default=None, help="JSON path; a .md is written beside it")
     args = parser.parse_args(argv)
     try:
@@ -452,11 +515,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             gold_dir=args.gold_dir,
             runs=args.sensitivity_runs,
             seed=args.seed,
+            neighbour_pools=load_pools(args.neighbours_dir) if args.close else None,
         )
     except EvalDataError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    path = args.report or REPORTS_DIR / f"negatives-{report['generated']}"
+    name = "close-negatives" if args.close else "negatives"
+    path = args.report or REPORTS_DIR / f"{name}-{report['generated']}"
     path = path.with_suffix(".json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")

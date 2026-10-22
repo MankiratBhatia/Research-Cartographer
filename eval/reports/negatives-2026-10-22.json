@@ -1,10 +1,16 @@
 {
+ "mode": "standard",
  "generated": "2026-10-22",
  "seed": 0,
  "negatives_per_topic": 30,
  "topics": {
   "diffusion-models": {
    "topic": "diffusion-models",
+   "informative": {
+    "value": false,
+    "methods_with_intrusion": [],
+    "methods_below_win_rate": []
+   },
    "positives_source": "machine-derived positives (exploratory)",
    "positives": 134,
    "pool_size": 149,
@@ -175,8 +181,23 @@
   },
   "grpo": {
    "topic": "grpo",
+   "informative": {
+    "value": true,
+    "methods_with_intrusion": [],
+    "methods_below_win_rate": [
+     "bm25_only",
+     "semantic_only",
+     "rrf",
+     "hybrid",
+     "hybrid_mmr",
+     "current",
+     "foundations",
+     "centred_mmr",
+     "both"
+    ]
+   },
    "positives_source": "existing gold labels",
-   "positives": 102,
+   "positives": 118,
    "pool_size": 150,
    "negatives": {
     "total": 30,
@@ -196,13 +217,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9918300653594772,
-     "win_rate_hard": 0.9869281045751634,
-     "win_rate_easy": 0.9967320261437909,
+     "win_rate": 0.9838983050847457,
+     "win_rate_hard": 0.9728813559322034,
+     "win_rate_easy": 0.9949152542372881,
      "best_negative_rank": 138,
-     "ndcg@20": 0.8047054828830252,
+     "ndcg@20": 0.8100350186496603,
      "precision@40": 0.875,
-     "off_topic_rate@40": 0.1,
+     "off_topic_rate@40": 0.075,
      "subtopic_coverage@40": 0.9,
      "diversity@40": 0.8644201755523682
     },
@@ -210,13 +231,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9918300653594772,
-     "win_rate_hard": 0.9901960784313726,
-     "win_rate_easy": 0.9934640522875817,
+     "win_rate": 0.9686440677966102,
+     "win_rate_hard": 0.9638418079096045,
+     "win_rate_easy": 0.9734463276836158,
      "best_negative_rank": 132,
-     "ndcg@20": 0.949404317025383,
+     "ndcg@20": 0.9566322717360425,
      "precision@40": 0.925,
-     "off_topic_rate@40": 0.05,
+     "off_topic_rate@40": 0.025,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8802215456962585
     },
@@ -224,13 +245,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9967320261437909,
-     "win_rate_hard": 0.9947712418300654,
-     "win_rate_easy": 0.9986928104575163,
+     "win_rate": 0.9861581920903955,
+     "win_rate_hard": 0.9807909604519774,
+     "win_rate_easy": 0.9915254237288136,
      "best_negative_rank": 141,
-     "ndcg@20": 0.9171433102136999,
+     "ndcg@20": 0.9239071216248265,
      "precision@40": 0.875,
-     "off_topic_rate@40": 0.1,
+     "off_topic_rate@40": 0.075,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8770434260368347
     },
@@ -238,13 +259,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9947712418300654,
-     "win_rate_hard": 0.9941176470588236,
-     "win_rate_easy": 0.9954248366013072,
+     "win_rate": 0.9875706214689266,
+     "win_rate_hard": 0.9858757062146892,
+     "win_rate_easy": 0.9892655367231639,
      "best_negative_rank": 136,
-     "ndcg@20": 0.9224915147860998,
+     "ndcg@20": 0.9285998451453901,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8769216537475586
     },
@@ -252,13 +273,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9921568627450981,
-     "win_rate_hard": 0.9895424836601308,
-     "win_rate_easy": 0.9947712418300654,
+     "win_rate": 0.9867231638418079,
+     "win_rate_hard": 0.9824858757062147,
+     "win_rate_easy": 0.9909604519774011,
      "best_negative_rank": 135,
-     "ndcg@20": 0.891895875546545,
+     "ndcg@20": 0.8973793952844569,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8759145736694336
     },
@@ -266,13 +287,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9921568627450981,
-     "win_rate_hard": 0.9895424836601308,
-     "win_rate_easy": 0.9947712418300654,
+     "win_rate": 0.9867231638418079,
+     "win_rate_hard": 0.9824858757062147,
+     "win_rate_easy": 0.9909604519774011,
      "best_negative_rank": 135,
-     "ndcg@20": 0.891895875546545,
+     "ndcg@20": 0.8973793952844569,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8759145736694336,
      "within_rule_vs_current": true
@@ -281,13 +302,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9921568627450981,
-     "win_rate_hard": 0.9895424836601308,
-     "win_rate_easy": 0.9947712418300654,
+     "win_rate": 0.9867231638418079,
+     "win_rate_hard": 0.9824858757062147,
+     "win_rate_easy": 0.9909604519774011,
      "best_negative_rank": 135,
-     "ndcg@20": 0.891895875546545,
+     "ndcg@20": 0.8973793952844569,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.7,
      "diversity@40": 0.8759145736694336,
      "within_rule_vs_current": true
@@ -296,13 +317,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9928104575163399,
-     "win_rate_hard": 0.9915032679738562,
-     "win_rate_easy": 0.9941176470588236,
+     "win_rate": 0.9872881355932204,
+     "win_rate_hard": 0.9836158192090395,
+     "win_rate_easy": 0.9909604519774011,
      "best_negative_rank": 133,
      "ndcg@20": 0.8612343200260936,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.8,
      "diversity@40": 0.8704203963279724,
      "within_rule_vs_current": true
@@ -311,13 +332,13 @@
      "intrusion@40": 0,
      "intrusion_hard@40": 0,
      "intrusion_easy@40": 0,
-     "win_rate": 0.9928104575163399,
-     "win_rate_hard": 0.9915032679738562,
-     "win_rate_easy": 0.9941176470588236,
+     "win_rate": 0.9872881355932204,
+     "win_rate_hard": 0.9836158192090395,
+     "win_rate_easy": 0.9909604519774011,
      "best_negative_rank": 133,
      "ndcg@20": 0.8612343200260936,
      "precision@40": 0.85,
-     "off_topic_rate@40": 0.125,
+     "off_topic_rate@40": 0.1,
      "subtopic_coverage@40": 0.8,
      "diversity@40": 0.8704203963279724,
      "within_rule_vs_current": true
@@ -327,15 +348,15 @@
     "intrusion@40": 6.85,
     "intrusion_hard@40": 3.55,
     "intrusion_easy@40": 3.3,
-    "win_rate": 0.48130718954248364,
-    "win_rate_hard": 0.48052287581699343,
-    "win_rate_easy": 0.4820915032679739,
+    "win_rate": 0.48314971751412433,
+    "win_rate_hard": 0.48279661016949155,
+    "win_rate_easy": 0.48350282485875706,
     "best_negative_rank": 7.7,
-    "ndcg@20": 0.526509700763601,
-    "precision@40": 0.5387500000000001,
-    "off_topic_rate@40": 0.4425,
+    "ndcg@20": 0.5837851424134194,
+    "precision@40": 0.64875,
+    "off_topic_rate@40": 0.30375,
     "diversity@40": 0.7827790439128876,
-    "subtopic_coverage@40": 0.805
+    "subtopic_coverage@40": 0.8800000000000001
    },
    "citations": {
     "coverage": 0.84,
@@ -345,6 +366,11 @@
   },
   "mi": {
    "topic": "mi",
+   "informative": {
+    "value": false,
+    "methods_with_intrusion": [],
+    "methods_below_win_rate": []
+   },
    "positives_source": "machine-derived positives (exploratory)",
    "positives": 51,
    "pool_size": 150,
@@ -515,6 +541,13 @@
   },
   "rag": {
    "topic": "rag",
+   "informative": {
+    "value": true,
+    "methods_with_intrusion": [],
+    "methods_below_win_rate": [
+     "semantic_only"
+    ]
+   },
    "positives_source": "existing gold labels",
    "positives": 107,
    "pool_size": 150,
@@ -685,6 +718,13 @@
   },
   "speculative-decoding": {
    "topic": "speculative-decoding",
+   "informative": {
+    "value": true,
+    "methods_with_intrusion": [],
+    "methods_below_win_rate": [
+     "bm25_only"
+    ]
+   },
    "positives_source": "machine-derived positives (exploratory)",
    "positives": 108,
    "pool_size": 136,
@@ -868,8 +908,8 @@
     "grpo": {
      "intrusion@40_mean": 0.0,
      "intrusion@40_max": 0,
-     "win_rate_mean": 0.9957630718954249,
-     "win_rate_min": 0.9875816993464053,
+     "win_rate_mean": 0.9901398305084744,
+     "win_rate_min": 0.9788135593220338,
      "within_rule_share": null
     },
     "mi": {
@@ -905,8 +945,8 @@
     "grpo": {
      "intrusion@40_mean": 0.0,
      "intrusion@40_max": 0,
-     "win_rate_mean": 0.9957630718954249,
-     "win_rate_min": 0.9875816993464053,
+     "win_rate_mean": 0.9901398305084744,
+     "win_rate_min": 0.9788135593220338,
      "within_rule_share": 1.0
     },
     "mi": {
@@ -942,8 +982,8 @@
     "grpo": {
      "intrusion@40_mean": 0.0,
      "intrusion@40_max": 0,
-     "win_rate_mean": 0.9943513071895426,
-     "win_rate_min": 0.984640522875817,
+     "win_rate_mean": 0.9893093220338982,
+     "win_rate_min": 0.9745762711864406,
      "within_rule_share": 1.0
     },
     "mi": {
@@ -979,8 +1019,8 @@
     "grpo": {
      "intrusion@40_mean": 0.0,
      "intrusion@40_max": 0,
-     "win_rate_mean": 0.9943513071895426,
-     "win_rate_min": 0.984640522875817,
+     "win_rate_mean": 0.9893093220338982,
+     "win_rate_min": 0.9745762711864406,
      "within_rule_share": 1.0
     },
     "mi": {

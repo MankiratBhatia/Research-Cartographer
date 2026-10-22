@@ -1,0 +1,328 @@
+{
+ "target": "mi",
+ "seed": 0,
+ "requested": 20,
+ "selected": [
+  {
+   "id": "2110.11309",
+   "source": "model-editing",
+   "tier": "easy"
+  },
+  {
+   "id": "2308.08742",
+   "source": "model-editing",
+   "tier": "hard"
+  },
+  {
+   "id": "2411.13982",
+   "source": "model-editing",
+   "tier": "easy"
+  },
+  {
+   "id": "2512.00677",
+   "source": "model-editing",
+   "tier": "hard"
+  },
+  {
+   "id": "2601.23153",
+   "source": "model-editing",
+   "tier": "hard"
+  },
+  {
+   "id": "2607.05310",
+   "source": "model-editing",
+   "tier": "easy"
+  },
+  {
+   "id": "2609.34641",
+   "source": "model-editing",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.04381",
+   "source": "model-editing",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.10491",
+   "source": "model-editing",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.22640",
+   "source": "model-editing",
+   "tier": "hard"
+  },
+  {
+   "id": "1802.03888",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2104.14403",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2106.07861",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2203.12701",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2406.10852",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2504.02016",
+   "source": "feature-attribution",
+   "tier": "hard"
+  },
+  {
+   "id": "2505.16406",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2511.09332",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2606.15273",
+   "source": "feature-attribution",
+   "tier": "easy"
+  },
+  {
+   "id": "2608.06486",
+   "source": "feature-attribution",
+   "tier": "hard"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2609.08173",
+   "source": "model-editing",
+   "reasons": [
+    "watch-term:sparse autoencoder"
+   ]
+  },
+  {
+   "id": "2609.12591",
+   "source": "model-editing",
+   "reasons": [
+    "watch-term:sparse autoencoder",
+    "watch-term:residual stream"
+   ]
+  },
+  {
+   "id": "2609.33286",
+   "source": "model-editing",
+   "reasons": [
+    "watch-term:probing"
+   ]
+  },
+  {
+   "id": "1907.09701",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2006.08287",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2101.00905",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2109.13412",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2112.14624",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2204.10893",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2212.11870",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2306.02968",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2307.02150",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2307.03380",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2310.16295",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2311.06192",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2401.14090",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2509.10206",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2605.15154",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2608.24524",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2609.03826",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2609.04791",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.12305",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2609.23561",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.35890",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:sparse autoencoder",
+    "watch-term:circuit"
+   ]
+  },
+  {
+   "id": "2609.37211",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:circuit"
+   ]
+  },
+  {
+   "id": "2610.07583",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:mechanistic interpretability",
+    "watch-term:interpretability",
+    "watch-term:sparse autoencoder",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.14138",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability"
+   ]
+  },
+  {
+   "id": "2610.17898",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:sparse autoencoder"
+   ]
+  },
+  {
+   "id": "2610.19270",
+   "source": "feature-attribution",
+   "reasons": [
+    "watch-term:interpretability",
+    "checker-relevant"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "close"
+}

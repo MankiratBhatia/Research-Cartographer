@@ -1,0 +1,125 @@
+{
+ "target": "speculative-decoding",
+ "seed": 0,
+ "requested": 20,
+ "selected": [
+  {
+   "id": "2310.07240",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.00161",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.15252",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2410.18517",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2412.14838",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2502.04077",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2502.15804",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2502.17535",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2505.24133",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2509.05165",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2512.06727",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.04075",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2608.23843",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2609.03235",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2609.36032",
+   "source": "kv-cache-compression",
+   "tier": "easy"
+  },
+  {
+   "id": "2609.39329",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.02713",
+   "source": "kv-cache-compression",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.12657",
+   "source": "kv-cache-compression",
+   "tier": "easy"
+  },
+  {
+   "id": "2610.17202",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.17966",
+   "source": "kv-cache-compression",
+   "tier": "hard"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2601.18527",
+   "source": "kv-cache-compression",
+   "reasons": [
+    "in-multiple-pools"
+   ]
+  },
+  {
+   "id": "2610.06286",
+   "source": "kv-cache-compression",
+   "reasons": [
+    "watch-term:draft model"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "close"
+}

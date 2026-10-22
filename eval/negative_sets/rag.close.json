@@ -1,0 +1,392 @@
+{
+ "target": "rag",
+ "seed": 0,
+ "requested": 20,
+ "selected": [
+  {
+   "id": "2010.10469",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2110.06918",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2112.06400",
+   "source": "dense-retrieval",
+   "tier": "hard"
+  },
+  {
+   "id": "2203.11163",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2210.05156",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2210.13678",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2402.12774",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2403.10939",
+   "source": "dense-retrieval",
+   "tier": "easy"
+  },
+  {
+   "id": "2601.04395",
+   "source": "dense-retrieval",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.17673",
+   "source": "dense-retrieval",
+   "tier": "hard"
+  },
+  {
+   "id": "2307.03172",
+   "source": "long-context-language-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2404.06654",
+   "source": "long-context-language-models",
+   "tier": "easy"
+  },
+  {
+   "id": "2410.02660",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2503.02130",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2510.02330",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2510.25804",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.15514",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2605.20201",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2609.31261",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  },
+  {
+   "id": "2610.11430",
+   "source": "long-context-language-models",
+   "tier": "hard"
+  }
+ ],
+ "quarantined": [
+  {
+   "id": "2205.02303",
+   "source": "dense-retrieval",
+   "reasons": [
+    "in-target-pool",
+    "in-multiple-pools"
+   ]
+  },
+  {
+   "id": "2312.06648",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2401.14021",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2402.11035",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2404.07220",
+   "source": "dense-retrieval",
+   "reasons": [
+    "in-target-pool",
+    "in-multiple-pools",
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2512.24268",
+   "source": "dense-retrieval",
+   "reasons": [
+    "in-target-pool",
+    "in-multiple-pools",
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2604.14488",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag"
+   ]
+  },
+  {
+   "id": "2609.30087",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.32488",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2609.34776",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.36326",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2609.36376",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2609.38473",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2610.01324",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2610.07731",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2610.12243",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag"
+   ]
+  },
+  {
+   "id": "2610.28957",
+   "source": "dense-retrieval",
+   "reasons": [
+    "watch-term:rag",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2310.01427",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2311.11551",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2402.16617",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2406.13121",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2406.16008",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2406.17419",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2411.03538",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2501.08248",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2502.01549",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2506.03989",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2506.08479",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2511.06125",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented",
+    "checker-relevant"
+   ]
+  },
+  {
+   "id": "2601.18527",
+   "source": "long-context-language-models",
+   "reasons": [
+    "in-multiple-pools",
+    "watch-term:rag",
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  },
+  {
+   "id": "2609.23371",
+   "source": "long-context-language-models",
+   "reasons": [
+    "watch-term:retrieval augmented",
+    "watch-term:retrieval-augmented"
+   ]
+  }
+ ],
+ "shortfall": {},
+ "kind": "close"
+}

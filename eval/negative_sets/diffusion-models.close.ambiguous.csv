@@ -1,0 +1,5 @@
+"id","source","reasons","title"
+"arXiv:1905.01907","gan","watch-term:denoising","Missing Data Imputation with Adversarially-trained Graph Convolutional Networks"
+"arXiv:2206.02262","gan","watch-term:diffusion; checker-relevant","Diffusion-GAN: Training GANs with Diffusion"
+"arXiv:2402.19035","gan","watch-term:diffusion","Lotka-Volterra Model with Mutations and Generative Adversarial Networks"
+"arXiv:2412.00381","gan","watch-term:diffusion; watch-term:denoising; checker-relevant","DogLayout: Denoising Diffusion GAN for Discrete and Continuous Layout Generation"
