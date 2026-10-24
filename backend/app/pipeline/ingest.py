@@ -21,9 +21,8 @@ from sqlalchemy.orm import Session
 from app.core.topic import expand_topic
 from app.ingestion.arxiv_client import ArxivClient
 from app.ingestion.models import SearchResult
-from app.storage.models import Topic
+from app.storage.models import JobStatus, Topic
 from app.storage.repositories import (
-    STALE_JOB_AFTER,
     JobRepository,
     PaperRepository,
     TopicRepository,
@@ -69,6 +68,12 @@ def _checkpoint(topic_id: int, result: SearchResult) -> dict[str, object]:
     }
 
 
+def _still_running(jobs: JobRepository, job_id: UUID) -> bool:
+    """Whether the job row is still `running` (it is not if it was reaped underneath us)."""
+    job = jobs.get(job_id)
+    return job is not None and job.status is JobStatus.RUNNING
+
+
 async def ingest_topic(
     topic_text: str,
     session: Session,
@@ -79,14 +84,16 @@ async def ingest_topic(
     """Search arXiv for `topic_text` and persist topic, papers, authors and a job record.
 
     Idempotent: re-running adds no rows (existing papers are touched, not duplicated).
-    Raises `ActiveJobExists` if the topic already has a queued or running job.
+    Raises `ActiveJobExists` if the topic already has a queued or running job, and
+    `JobAbandoned` (writing nothing) if this job's lease expired and it was reaped while
+    the search was in flight.
     """
     expanded = expand_topic(topic_text)
     topics, jobs = TopicRepository(session), JobRepository(session)
 
     topic, _ = topics.get_or_create(expanded.slug, expanded.display)
     # A previous run killed mid-flight would otherwise block this topic forever.
-    if abandoned := jobs.fail_stale(STALE_JOB_AFTER, topic_id=topic.id):
+    if abandoned := jobs.fail_stale(topic_id=topic.id):
         session.commit()  # keep the recovery even if create() below finds a live job
         log.warning(
             "stale_jobs_reaped", topic=expanded.slug, job_ids=[str(j.id) for j in abandoned]
@@ -100,8 +107,10 @@ async def ingest_topic(
     arxiv = client or ArxivClient.from_settings()
     try:
         result = await arxiv.search_papers(topic_text, max_results)
+        # The search can outlast the lease; if the job was reaped meanwhile, a newer job may
+        # own this topic, so write nothing.
+        job = jobs.ensure_running(job_id)
         _, upsert = store_search_result(session, result)
-        job = jobs.get(job_id) or job
         jobs.update_progress(
             job,
             detail={"papers_found": result.unique_count, "papers_stored": upsert.total},
@@ -111,13 +120,16 @@ async def ingest_topic(
         session.commit()
     except asyncio.CancelledError:
         session.rollback()
-        jobs.cancel(jobs.get(job_id) or job)
-        session.commit()
+        if _still_running(jobs, job_id):
+            jobs.cancel(jobs.get(job_id) or job)
+            session.commit()
         raise
     except Exception as exc:
         session.rollback()  # discard a half-written batch; the job row below is separate
-        jobs.fail(jobs.get(job_id) or job, type(exc).__name__, str(exc))
-        session.commit()
+        # A reaped job is already `failed`; recording another failure would raise and hide `exc`.
+        if _still_running(jobs, job_id):
+            jobs.fail(jobs.get(job_id) or job, type(exc).__name__, str(exc))
+            session.commit()
         log.warning("ingest_failed", topic=expanded.slug, job_id=str(job_id), error=str(exc))
         raise
     finally:

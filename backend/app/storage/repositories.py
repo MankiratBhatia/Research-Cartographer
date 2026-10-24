@@ -387,10 +387,23 @@ class ActiveJobExists(Exception):
         self.job = job
 
 
+class JobAbandoned(Exception):
+    """The job was reaped (or otherwise finished) while its worker was still running.
+
+    Whatever the worker produced must be discarded: the topic may already have a newer job.
+    """
+
+    def __init__(self, job: Job) -> None:
+        super().__init__(f"job {job.id} is {job.status.value}, not running; results discarded")
+        self.job = job
+
+
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 
-# A running job older than this is presumed dead (plan section 14.3).
-STALE_JOB_AFTER = timedelta(minutes=20)
+# How long a job may go without renewing before it is presumed dead (plan section 14.3's
+# 20 minutes). Starting and every progress update renew it; a stage with no natural
+# progress point (one long network call) calls `renew_lease` itself.
+JOB_LEASE = timedelta(minutes=20)
 ABANDONED = "Abandoned"  # `error_type` recorded on jobs reaped by `fail_stale`
 
 _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
@@ -432,33 +445,56 @@ class JobRepository:
         )
         return self._s.scalar(stmt)
 
-    def fail_stale(
-        self, max_age: timedelta = STALE_JOB_AFTER, *, topic_id: int | None = None
-    ) -> list[Job]:
-        """Fail running jobs started more than `max_age` ago; return the jobs reaped.
+    def fail_stale(self, *, topic_id: int | None = None, now: datetime | None = None) -> list[Job]:
+        """Fail running jobs whose lease has expired; return the jobs reaped.
 
         A process that dies mid-run (kill -9, power loss) never records an outcome, and
         its `running` row would block the topic through the unique active-job index
         forever. Reaped jobs get `error_type="Abandoned"`, which frees the topic.
 
-        Age is measured from `started_at`. `queued` jobs are not reaped: they have no
-        timestamp to age (none persist today; `ingest_topic` creates and starts in one
-        commit). `topic_id` limits the sweep to one topic.
+        A healthy job keeps pushing its lease forward, so only one that stopped making
+        progress is reaped, however long it has been running. `queued` jobs are not
+        reaped: they have no lease (none persist today; `ingest_topic` creates and starts
+        in one commit). `topic_id` limits the sweep to one topic.
         """
-        cutoff = utcnow() - max_age
-        stmt = select(Job).where(Job.status == JobStatus.RUNNING, Job.started_at < cutoff)
+        now = now or utcnow()
+        stmt = select(Job).where(Job.status == JobStatus.RUNNING, Job.lease_expires_at < now)
         if topic_id is not None:
             stmt = stmt.where(Job.topic_id == topic_id)
         reaped = list(self._s.scalars(stmt))
-        minutes = max_age.total_seconds() / 60
         for job in reaped:
+            expired = _utc(job.lease_expires_at)
+            assert expired is not None  # the query only matches non-NULL leases
+            minutes = (now - expired).total_seconds() / 60
             self.fail(
                 job,
                 ABANDONED,
-                f"still running {minutes:g} min after start; presumed dead "
+                f"lease expired {minutes:.1f} min ago without renewal; presumed dead "
                 "(the process was likely killed before recording an outcome)",
             )
         return reaped
+
+    def ensure_running(self, job_id: UUID) -> Job:
+        """Reload the job from the database and return it, or raise `JobAbandoned`.
+
+        A worker calls this before it stores results, so a job reaped underneath it
+        discards its work instead of failing later on an illegal transition.
+        """
+        job = self.get(job_id)
+        if job is None:
+            raise LookupError(f"job {job_id} does not exist")
+        self._s.refresh(job)
+        if job.status is not JobStatus.RUNNING:
+            raise JobAbandoned(job)
+        return job
+
+    def renew_lease(self, job: Job) -> Job:
+        """Push the lease of a running job forward, for stages with no progress to report."""
+        if job.status is not JobStatus.RUNNING:
+            raise InvalidJobTransition(f"cannot renew a {job.status.value} job")
+        job.lease_expires_at = utcnow() + JOB_LEASE
+        self._s.flush()
+        return job
 
     def create(self, topic_id: int) -> Job:
         """Queue a job. Raises `ActiveJobExists` if the topic already has one in flight.
@@ -482,6 +518,7 @@ class JobRepository:
     def start(self, job: Job) -> Job:
         self._transition(job, JobStatus.RUNNING)
         job.started_at = utcnow()
+        job.lease_expires_at = job.started_at + JOB_LEASE
         self._s.flush()
         return job
 
@@ -567,4 +604,5 @@ class JobRepository:
             job.stage_detail = {**job.stage_detail, **detail}
         if checkpoint:
             job.checkpoint = {**job.checkpoint, **checkpoint}
+        job.lease_expires_at = utcnow() + JOB_LEASE  # reporting progress is a heartbeat
         self._s.flush()

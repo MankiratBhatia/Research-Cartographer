@@ -65,14 +65,14 @@ Stale-job recovery (a process killed mid-run leaves a `running` job that blocks 
 
 ### Current limitations (as implemented today)
 
-- `JobRepository.fail_stale()` fails `running` jobs whose `started_at` is older than `STALE_JOB_AFTER` (20 min, plan §14.3) with `error_type="Abandoned"`. Only `ingest_topic` calls it, for its own topic, before creating a job. Nothing runs it at startup.
-- Age is time since *start*, not since last activity. A healthy job running longer than 20 min would be reaped; when it finishes, `complete()` raises `InvalidJobTransition` and the error handler's `fail()` raises again, masking the original error. Its batch is rolled back, so no bad data is saved. Harmless for `ingest` (seconds), not for long jobs.
-- `queued` jobs are never reaped: `jobs` has no `created_at`, and a NULL `started_at` never matches the age filter. None persist today because `ingest_topic` creates and starts a job in one commit.
+- Jobs carry a lease (`jobs.lease_expires_at`, migration `0002`, `JOB_LEASE` = 20 min, plan §14.3). `start()`, `update_progress()` and `advance_stage()` renew it; a stage with no progress point calls `renew_lease()`. `JobRepository.fail_stale()` fails `running` jobs whose lease has expired with `error_type="Abandoned"`, so a long job that keeps reporting progress is never reaped. Only `ingest_topic` calls it, for its own topic, before creating a job. Nothing runs it at startup.
+- Reaped-job tolerance: before writing results a worker calls `ensure_running(job_id)`, which reloads the row and raises `JobAbandoned` if the job is no longer `running`; the results are discarded. Error handlers must check the job is still `running` before calling `fail()`/`cancel()`, so the original exception is never masked (`ingest_topic` does this). New long-running stages must follow the same pattern.
+- The lease is a single constant, not a per-job setting. `ingest_topic` makes one long network call and cannot renew mid-call, so it relies on the 20-min default.
+- `queued` jobs are never reaped: `jobs` has no `created_at`, and a queued job has no lease. None persist today because `ingest_topic` creates and starts a job in one commit.
 - Recovery is lazy: it happens only when that same topic is ingested again.
 
 ### Future requirements (not built; do not implement ahead of the phase)
 
-- **Before Phase 4 (long LLM extraction):** replace the fixed age check with a heartbeat/lease. A running job renews a lease as it makes progress, and "stale" means the lease expired. This needs a new column and a new Alembic revision. The finish path must also tolerate a job that was reaped underneath it (discard its results, no masked error).
 - **Before Phase 7 (enqueue and worker):** add `jobs.created_at` (new Alembic revision, never edit `0001`) so queued jobs can be aged. Define safe queued-job recovery: reaping versus re-dispatching must not silently drop work that was legitimately enqueued.
 - **Phase 7 worker startup recovery (plan §14.3):** must work with multiple workers. Reap only jobs whose lease has expired, never "everything that is `running` at startup", because another worker's live job would be killed. Make the reap an atomic conditional update on status and lease, so two workers cannot both reap the same job or race a job that just renewed. Honour `RESUME_JOBS` (resume from `stage` versus fail).
 

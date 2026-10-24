@@ -22,6 +22,7 @@ from app.storage.models import (
 )
 from app.storage.repositories import (
     ActiveJobExists,
+    JobAbandoned,
     JobRepository,
     PaperRepository,
     TopicRepository,
@@ -180,19 +181,22 @@ async def _empty_body() -> str:
 
 
 # ============================================================ stale-job recovery
-def _running_job(session: Session, minutes_ago: float) -> Job:
-    """A job as a killed process would have left it: committed `running`, never finished."""
+def _running_job(session: Session, lease_minutes_from_now: float) -> Job:
+    """A job as a killed process would have left it: committed `running`, never finished.
+
+    A negative `lease_minutes_from_now` means the worker stopped renewing that long ago.
+    """
     topic, _ = TopicRepository(session).get_or_create("rag", "RAG")
     jobs = JobRepository(session)
     job = jobs.create(topic.id)
     jobs.start(job)
-    job.started_at = utcnow() - timedelta(minutes=minutes_ago)
+    job.lease_expires_at = utcnow() + timedelta(minutes=lease_minutes_from_now)
     session.commit()
     return job
 
 
 async def test_ingest_recovers_a_topic_blocked_by_a_killed_run(db_session: Session):
-    abandoned = _running_job(db_session, minutes_ago=45)
+    abandoned = _running_job(db_session, lease_minutes_from_now=-25)
 
     report = await ingest_topic(
         "rag", db_session, client=make_client(ok(), FakeClock()), max_results=50
@@ -208,8 +212,8 @@ async def test_ingest_recovers_a_topic_blocked_by_a_killed_run(db_session: Sessi
     assert JobRepository(db_session).find_active_for_topic(fresh.topic_id) is None
 
 
-async def test_ingest_refuses_while_a_recent_run_is_still_in_flight(db_session: Session):
-    live = _running_job(db_session, minutes_ago=5)
+async def test_ingest_refuses_while_a_run_still_holds_its_lease(db_session: Session):
+    live = _running_job(db_session, lease_minutes_from_now=15)
     client = make_client(httpx.MockTransport(lambda r: pytest.fail("network used")), FakeClock())
 
     with pytest.raises(ActiveJobExists) as excinfo:
@@ -226,7 +230,7 @@ async def test_recovery_only_touches_the_requested_topic(db_session: Session):
     jobs = JobRepository(db_session)
     other = jobs.create(other_topic.id)
     jobs.start(other)
-    other.started_at = utcnow() - timedelta(minutes=90)
+    other.lease_expires_at = utcnow() - timedelta(minutes=70)
     db_session.commit()
 
     await ingest_topic("rag", db_session, client=make_client(ok(), FakeClock()), max_results=50)
@@ -236,7 +240,7 @@ async def test_recovery_only_touches_the_requested_topic(db_session: Session):
 
 
 async def test_repeated_runs_work_after_recovery(db_session: Session):
-    _running_job(db_session, minutes_ago=30)
+    _running_job(db_session, lease_minutes_from_now=-10)
     for _ in range(2):
         report = await ingest_topic(
             "rag", db_session, client=make_client(ok(), FakeClock()), max_results=50
@@ -244,3 +248,82 @@ async def test_repeated_runs_work_after_recovery(db_session: Session):
     assert report.inserted == 0 and report.updated == 50  # second run is a clean re-ingest
     statuses = sorted(j.status.value for j in db_session.scalars(select(Job)))
     assert statuses == ["complete", "complete", "failed"]
+
+
+# ============================================ job reaped while its search is in flight
+def _reap_from_elsewhere(engine: Engine) -> None:
+    """What another process's recovery sweep does once this job's lease has run out."""
+    with Session(engine) as other:
+        job = other.scalar(select(Job))
+        assert job is not None
+        job.lease_expires_at = utcnow() - timedelta(minutes=1)
+        JobRepository(other).fail_stale()
+        other.commit()
+
+
+def _reaping(engine: Engine, respond: httpx.Response | BaseException) -> httpx.MockTransport:
+    def handler(request: httpx.Request) -> httpx.Response:
+        _reap_from_elsewhere(engine)
+        if isinstance(respond, BaseException):
+            raise respond
+        return respond
+
+    return httpx.MockTransport(handler)
+
+
+def _assert_only_the_reap_was_recorded(engine: Engine) -> None:
+    with Session(engine) as check:
+        job = check.scalar(select(Job))
+        assert job is not None and job.status is JobStatus.FAILED
+        assert job.error_type == "Abandoned"  # not overwritten by the worker's own outcome
+        assert count(check, Paper) == 0 and count(check, Author) == 0
+        topic = check.scalar(select(Topic))
+        assert topic is not None and topic.build_count == 0
+        assert JobRepository(check).find_active_for_topic(topic.id) is None
+
+
+async def test_job_reaped_during_a_successful_search_discards_the_results(db_engine: Engine):
+    client = make_client(_reaping(db_engine, httpx.Response(200, text=RAG_XML)), FakeClock())
+
+    with Session(db_engine) as session, pytest.raises(JobAbandoned) as excinfo:
+        await ingest_topic("rag", session, client=client, max_results=50)
+
+    assert excinfo.value.job.error_type == "Abandoned"
+    _assert_only_the_reap_was_recorded(db_engine)
+
+
+async def test_job_reaped_during_a_failing_search_keeps_the_original_error(db_engine: Engine):
+    client = make_client(_reaping(db_engine, httpx.Response(500)), FakeClock())
+
+    # Recording a second failure on the reaped job would raise InvalidJobTransition here.
+    with Session(db_engine) as session, pytest.raises(ArxivHTTPError):
+        await ingest_topic("rag", session, client=client)
+
+    _assert_only_the_reap_was_recorded(db_engine)
+
+
+async def test_job_reaped_before_cancellation_still_propagates_the_cancellation(
+    db_engine: Engine,
+):
+    client = make_client(_reaping(db_engine, asyncio.CancelledError()), FakeClock())
+
+    with Session(db_engine) as session, pytest.raises(asyncio.CancelledError):
+        await ingest_topic("rag", session, client=client)
+
+    _assert_only_the_reap_was_recorded(db_engine)
+
+
+async def test_topic_can_be_ingested_again_after_its_job_was_reaped_mid_run(db_engine: Engine):
+    with Session(db_engine) as session, pytest.raises(JobAbandoned):
+        await ingest_topic(
+            "rag",
+            session,
+            client=make_client(_reaping(db_engine, httpx.Response(200, text=RAG_XML)), FakeClock()),
+            max_results=50,
+        )
+
+    with Session(db_engine) as session:
+        report = await ingest_topic(
+            "rag", session, client=make_client(ok(), FakeClock()), max_results=50
+        )
+        assert report.inserted == 50 and count(session, Job) == 2

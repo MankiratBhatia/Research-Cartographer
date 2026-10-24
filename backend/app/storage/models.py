@@ -270,6 +270,9 @@ class Job(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cost_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    # Beyond plan 6.2: a running job renews this as it makes progress; once it passes, the
+    # job is presumed dead. NULL until the job starts (and on jobs that never ran).
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint("progress >= 0 AND progress <= 1", name="progress_range"),

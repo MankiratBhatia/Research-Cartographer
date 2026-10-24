@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import time
+import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -22,11 +24,12 @@ from app.storage.models import (
 )
 from app.storage.repositories import (
     ABANDONED,
-    STALE_JOB_AFTER,
+    JOB_LEASE,
     ActiveJobExists,
     EmbeddingRecord,
     EmbeddingRepository,
     InvalidJobTransition,
+    JobAbandoned,
     JobRepository,
     PaperRepository,
     TopicRepository,
@@ -467,35 +470,36 @@ def test_race_is_caught_by_the_unique_index_and_keeps_caller_work(db_engine):
 
 
 # ============================================================ stale-job recovery
-def started_ago(job: Job, minutes: float) -> Job:
-    job.started_at = utcnow() - timedelta(minutes=minutes)
+def lease_expired_ago(job: Job, minutes: float) -> Job:
+    """Make the job look like a worker that stopped renewing `minutes` ago."""
+    job.lease_expires_at = utcnow() - timedelta(minutes=minutes)
     return job
 
 
-def test_stale_running_job_is_failed_as_abandoned_and_frees_the_topic(
+def test_job_whose_lease_expired_is_failed_as_abandoned_and_frees_the_topic(
     db_session: Session, topic: Topic
 ):
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 30)
+    lease_expired_ago(job, 10)
 
-    reaped = jobs.fail_stale(timedelta(minutes=20))
+    reaped = jobs.fail_stale()
 
     assert reaped == [job]
     assert job.status is JobStatus.FAILED and job.error_type == ABANDONED == "Abandoned"
-    assert "presumed dead" in (job.error_message or "") and "20" in (job.error_message or "")
+    message = job.error_message or ""
+    assert "lease expired 10.0 min ago" in message and "presumed dead" in message
     assert job.finished_at is not None
     assert jobs.find_active_for_topic(topic.id) is None
     with pytest.raises(InvalidJobTransition):  # a reaped job cannot be revived
         jobs.start(job)
 
 
-def test_fresh_running_job_stays_active_and_still_blocks_the_topic(
+def test_job_with_a_live_lease_stays_active_and_still_blocks_the_topic(
     db_session: Session, topic: Topic
 ):
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 5)
 
-    assert jobs.fail_stale(timedelta(minutes=20)) == []
+    assert jobs.fail_stale() == []
 
     assert job.status is JobStatus.RUNNING and job.error_type is None
     assert jobs.find_active_for_topic(topic.id) is job
@@ -503,18 +507,99 @@ def test_fresh_running_job_stays_active_and_still_blocks_the_topic(
         jobs.create(topic.id)
 
 
-def test_default_threshold_is_twenty_minutes(db_session: Session, topic: Topic):
-    assert timedelta(minutes=20) == STALE_JOB_AFTER
+def test_start_grants_a_twenty_minute_lease(db_session: Session, topic: Topic):
+    assert timedelta(minutes=20) == JOB_LEASE
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 19)
+    assert job.started_at is not None
+    assert job.lease_expires_at == job.started_at + JOB_LEASE
+    assert jobs.fail_stale(now=job.started_at + timedelta(minutes=19)) == []
+    assert jobs.fail_stale(now=job.started_at + timedelta(minutes=21)) == [job]
+
+
+def test_a_job_that_keeps_renewing_is_never_reaped_however_long_it_runs(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    job.started_at = utcnow() - timedelta(hours=3)  # far older than any lease
+    lease_expired_ago(job, 1)
+    jobs.update_progress(job, 0.5)  # the heartbeat
+
     assert jobs.fail_stale() == []
-    started_ago(job, 21)
-    assert jobs.fail_stale() == [job]
+    assert job.status is JobStatus.RUNNING
+
+
+def test_progress_stage_changes_and_renew_lease_all_push_the_lease_forward(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+
+    def renewed_by(action: Callable[[], object]) -> bool:
+        soon = utcnow() + timedelta(seconds=1)
+        job.lease_expires_at = soon
+        action()
+        return job.lease_expires_at is not None and job.lease_expires_at > soon + timedelta(
+            minutes=19
+        )
+
+    assert renewed_by(lambda: jobs.update_progress(job, 0.1))
+    assert renewed_by(lambda: jobs.advance_stage(job, JobStage.RANK, progress=0.2))
+    assert renewed_by(lambda: jobs.renew_lease(job))
+
+
+def test_renewing_a_finished_job_is_rejected(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.complete(job)
+    lease = job.lease_expires_at
+    with pytest.raises(InvalidJobTransition, match="renew"):
+        jobs.renew_lease(job)
+    assert job.lease_expires_at == lease
+
+
+def test_ensure_running_returns_the_job_and_raises_once_it_was_reaped(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    db_session.commit()
+    assert jobs.ensure_running(job.id) is job
+
+    lease_expired_ago(job, 5)
+    jobs.fail_stale()
+    db_session.commit()
+
+    with pytest.raises(JobAbandoned) as excinfo:
+        jobs.ensure_running(job.id)
+    assert excinfo.value.job is job and "failed" in str(excinfo.value)
+
+
+def test_ensure_running_sees_a_reap_committed_by_another_session(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+
+        with Session(db_engine) as reaper:  # e.g. another process's recovery sweep
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        assert job.status is JobStatus.RUNNING  # the worker's cached copy is out of date
+        with pytest.raises(JobAbandoned):
+            jobs.ensure_running(job_id)
+
+
+def test_ensure_running_rejects_an_unknown_job(db_session: Session):
+    with pytest.raises(LookupError):
+        JobRepository(db_session).ensure_running(uuid.uuid4())
 
 
 def test_topic_can_be_processed_again_after_recovery(db_session: Session, topic: Topic):
     jobs, stale = running_job(db_session, topic)
-    started_ago(stale, 45)
+    lease_expired_ago(stale, 25)
     jobs.fail_stale()
     db_session.commit()
 
@@ -541,10 +626,10 @@ def test_finished_jobs_are_never_touched(db_session: Session, topic: Topic, fini
         "fail": lambda j: jobs.fail(j, "ArxivHTTPError", "HTTP 503"),
         "cancel": jobs.cancel,
     }[finish](job)
-    started_ago(job, 600)
+    lease_expired_ago(job, 600)
     status, error_type = job.status, job.error_type
 
-    assert jobs.fail_stale(timedelta(minutes=1)) == []
+    assert jobs.fail_stale() == []
     assert (job.status, job.error_type) == (status, error_type)
 
 
@@ -569,14 +654,12 @@ def test_latest_complete_returns_the_newest_successful_job(db_session: Session, 
     assert jobs.latest_complete(other.id) is None
 
 
-def test_queued_jobs_are_not_reaped_because_they_have_no_timestamp(
-    db_session: Session, topic: Topic
-):
+def test_queued_jobs_are_not_reaped_because_they_have_no_lease(db_session: Session, topic: Topic):
     jobs = JobRepository(db_session)
     queued = jobs.create(topic.id)
-    assert queued.started_at is None
+    assert queued.started_at is None and queued.lease_expires_at is None
 
-    assert jobs.fail_stale(timedelta(0)) == []
+    assert jobs.fail_stale(now=utcnow() + timedelta(days=365)) == []
     assert queued.status is JobStatus.QUEUED
 
 
@@ -584,8 +667,8 @@ def test_sweep_can_be_scoped_to_one_topic(db_session: Session, topic: Topic):
     other, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
     jobs, mine = running_job(db_session, topic)
     _, theirs = running_job(db_session, other)
-    started_ago(mine, 60)
-    started_ago(theirs, 60)
+    lease_expired_ago(mine, 60)
+    lease_expired_ago(theirs, 60)
 
     assert jobs.fail_stale(topic_id=topic.id) == [mine]
     assert (mine.status, theirs.status) == (JobStatus.FAILED, JobStatus.RUNNING)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -90,6 +91,7 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "started_at",
         "finished_at",
         "cost_inr",
+        "lease_expires_at",  # beyond the plan: heartbeat lease, migration 0002
     },
     "insights": {
         "id",
@@ -288,6 +290,59 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
 
     command.upgrade(cfg, "head")
     assert len(inspect(engine).get_table_names()) == 16
+    engine.dispose()
+
+
+def test_job_lease_migration_backfills_only_running_jobs(db_url: str):
+    cfg = Config(str(ALEMBIC_INI))
+    cfg.set_main_option("sqlalchemy.url", db_url)
+    command.upgrade(cfg, "0001")
+    engine = make_engine(db_url)
+    running, complete, queued = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    with engine.begin() as conn:
+        for slug in ("a", "b", "c"):
+            conn.execute(
+                text(
+                    "INSERT INTO topics (slug, raw_query, expanded_queries, first_seen_at, "
+                    f"build_count) VALUES ('{slug}', '{slug}', '[]', '2026-01-01', 0)"
+                )
+            )
+        for topic_id, job_id, status, started in [
+            (1, running, "running", "'2026-01-01 10:00:00.000000'"),
+            (2, complete, "complete", "'2026-01-01 10:00:00.000000'"),
+            (3, queued, "queued", "NULL"),
+        ]:
+            conn.execute(
+                text(
+                    "INSERT INTO jobs (id, topic_id, status, stage, progress, stage_detail, "
+                    "checkpoint, cost_inr, started_at) VALUES "
+                    f"('{job_id.hex}', {topic_id}, '{status}', 'search', 0, '{{}}', '{{}}', 0, "
+                    f"{started})"
+                )
+            )
+
+    command.upgrade(cfg, "head")
+
+    with Session(engine) as session:
+        jobs = {j.id: j for j in session.query(Job)}
+        started = jobs[running].started_at
+        assert started is not None
+        assert jobs[running].lease_expires_at == started + timedelta(minutes=20)
+        assert jobs[complete].lease_expires_at is None  # finished jobs have no lease
+        assert jobs[queued].lease_expires_at is None
+    engine.dispose()
+
+
+def test_job_lease_migration_downgrades_to_the_initial_schema(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    assert "lease_expires_at" in {c["name"] for c in inspect(engine).get_columns("jobs")}
+
+    command.downgrade(cfg, "0001")
+    assert "lease_expires_at" not in {c["name"] for c in inspect(engine).get_columns("jobs")}
+
+    command.upgrade(cfg, "head")
+    assert "lease_expires_at" in {c["name"] for c in inspect(engine).get_columns("jobs")}
     engine.dispose()
 
 
