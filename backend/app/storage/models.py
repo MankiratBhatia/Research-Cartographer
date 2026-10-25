@@ -126,6 +126,12 @@ class LandscapeStatus(enum.StrEnum):
     FAILED = "failed"
 
 
+class InsightStatus(enum.StrEnum):
+    OK = "ok"
+    UNUSABLE = "unusable"  # extracted, but too many fields were dropped to use
+    FAILED = "failed"  # no usable output after the repair ladder; stored so it is not retried
+
+
 class PaperRole(enum.StrEnum):
     SEMINAL = "seminal"
     CORE = "core"
@@ -290,7 +296,11 @@ class Job(Base):
 
 # --------------------------------------------------------------------------- insights
 class Insight(Base):
-    """One per (paper, prompt_version, model); the unique key *is* the LLM cache."""
+    """One per (paper, prompt_version, model); the unique key *is* the LLM cache.
+
+    `problem`, `method_summary` and `paper_type` are NULL when the verifier dropped the field
+    (never a placeholder string) and on `failed` rows, which carry no extracted content.
+    """
 
     __tablename__ = "insights"
 
@@ -298,9 +308,17 @@ class Insight(Base):
     paper_id: Mapped[str] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"))
     prompt_version: Mapped[str] = mapped_column(String, nullable=False)
     model: Mapped[str] = mapped_column(String, nullable=False)
-    problem: Mapped[str] = mapped_column(Text, nullable=False)
+    # Beyond plan 6.2: hash of the title and abstract the evidence offsets point into. A
+    # cached row whose hash no longer matches the paper is stale.
+    source_hash: Mapped[str] = mapped_column(String, nullable=False)
+    # Beyond plan 6.2: lets failed and unusable papers be cached too, so a re-run does not
+    # call the LLM for them again.
+    status: Mapped[InsightStatus] = mapped_column(
+        _enum(InsightStatus, "insight_status"), default=InsightStatus.OK, nullable=False
+    )
+    problem: Mapped[str | None] = mapped_column(Text)
     method_name: Mapped[str | None] = mapped_column(Text)
-    method_summary: Mapped[str] = mapped_column(Text, nullable=False)
+    method_summary: Mapped[str | None] = mapped_column(Text)
     contributions: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     techniques: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     tasks: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
@@ -308,7 +326,7 @@ class Insight(Base):
     metrics: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
     limitations: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     builds_on: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    paper_type: Mapped[PaperType] = mapped_column(_enum(PaperType, "paper_type"), nullable=False)
+    paper_type: Mapped[PaperType | None] = mapped_column(_enum(PaperType, "paper_type"))
     novelty_claim: Mapped[str | None] = mapped_column(Text)
     confidence: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -510,6 +528,8 @@ class LLMCall(Base):
     input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Beyond plan 6.2: cost of this call in rupees, so a job's spend is a sum over rows.
+    cost_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     cached: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     status: Mapped[str] = mapped_column(String, nullable=False)
     error: Mapped[str | None] = mapped_column(Text)

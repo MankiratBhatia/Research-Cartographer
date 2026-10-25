@@ -26,11 +26,13 @@ from app.storage.models import (
     EvidenceSpan,
     GraphEdge,
     Insight,
+    InsightStatus,
     Job,
     JobStage,
     JobStatus,
     Landscape,
     LandscapePaper,
+    LLMCall,
     NodeType,
     Paper,
     PaperAuthor,
@@ -98,6 +100,8 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "paper_id",
         "prompt_version",
         "model",
+        "source_hash",  # beyond the plan: staleness check for the cache, migration 0003
+        "status",  # beyond the plan: caches failed/unusable papers too, migration 0003
         "problem",
         "method_name",
         "method_summary",
@@ -194,6 +198,7 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "input_tokens",
         "output_tokens",
         "latency_ms",
+        "cost_inr",  # beyond the plan: per-call spend, migration 0003
         "cached",
         "status",
         "error",
@@ -243,6 +248,7 @@ def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") ->
         paper_id=paper_id,
         prompt_version=prompt,
         model=model,
+        source_hash="h",
         problem="p",
         method_summary="s",
         paper_type=PaperType.METHOD,
@@ -346,6 +352,108 @@ def test_job_lease_migration_downgrades_to_the_initial_schema(db_url: str):
     engine.dispose()
 
 
+def _alembic_cfg(url: str) -> Config:
+    cfg = Config(str(ALEMBIC_INI))
+    cfg.set_main_option("sqlalchemy.url", url)
+    return cfg
+
+
+def _insights_at_0002(engine: Engine) -> None:
+    """One paper, one insight and one LLM call, written with the revision-0002 columns."""
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO papers (id, title, abstract, categories, title_norm, created_at, "
+                "updated_at) VALUES ('2005.11401', 't', 'a', '[]', 't', '2026-01-01', '2026-01-01')"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO insights (paper_id, prompt_version, model, problem, method_summary, "
+                "contributions, techniques, tasks, datasets, limitations, builds_on, paper_type, "
+                "confidence, verified, dropped_fields, input_tokens, output_tokens, created_at) "
+                "VALUES ('2005.11401', 'extract_v1', 'm', 'p', 's', '[]', '[]', '[]', '[]', '[]', "
+                "'[]', 'method', 0.5, 1, '[]', 10, 5, '2026-01-01')"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO llm_calls (purpose, model, prompt_version, input_tokens, "
+                "output_tokens, latency_ms, cached, status, created_at) VALUES "
+                "('extract', 'm', 'extract_v1', 10, 5, 100, 0, 'ok', '2026-01-01')"
+            )
+        )
+
+
+def test_insight_migration_gives_existing_rows_neutral_values(db_url: str):
+    cfg = _alembic_cfg(db_url)
+    command.upgrade(cfg, "0002")
+    engine = make_engine(db_url)
+    _insights_at_0002(engine)
+
+    command.upgrade(cfg, "head")
+
+    with Session(engine) as session:
+        insight = session.query(Insight).one()
+        assert (insight.status, insight.source_hash) == (InsightStatus.OK, "")
+        assert (insight.problem, insight.paper_type) == ("p", PaperType.METHOD)  # untouched
+        assert session.query(LLMCall).one().cost_inr == 0.0
+    columns = {c["name"]: c for c in inspect(engine).get_columns("insights")}
+    for name in ("source_hash", "status"):  # the temporary server defaults are gone again
+        assert columns[name]["default"] is None and columns[name]["nullable"] is False
+    for name in ("problem", "method_summary", "paper_type"):
+        assert columns[name]["nullable"] is True
+    engine.dispose()
+
+
+def test_insight_migration_downgrades_when_no_row_needs_the_new_nullability(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    with Session(engine) as session:
+        session.add(make_paper())
+        session.flush()
+        session.add(make_insight("2005.11401"))
+        session.add(LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok"))
+        session.commit()
+
+    command.downgrade(cfg, "0002")
+
+    insights = {c["name"]: c for c in inspect(engine).get_columns("insights")}
+    assert not {"source_hash", "status"} & set(insights)
+    for name in ("problem", "method_summary", "paper_type"):  # NOT NULL again
+        assert insights[name]["nullable"] is False
+    assert "cost_inr" not in {c["name"] for c in inspect(engine).get_columns("llm_calls")}
+    with engine.connect() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM insights")) == 1  # data kept
+        assert conn.scalar(text("SELECT count(*) FROM llm_calls")) == 1
+
+    command.upgrade(cfg, "head")
+    assert "status" in {c["name"] for c in inspect(engine).get_columns("insights")}
+    engine.dispose()
+
+
+def test_insight_migration_refuses_to_downgrade_over_rows_it_cannot_hold(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    with Session(engine) as session:
+        session.add(make_paper())
+        session.flush()
+        failed = make_insight("2005.11401")
+        failed.status = InsightStatus.FAILED
+        failed.problem = failed.method_summary = failed.paper_type = None
+        session.add(failed)
+        session.commit()
+
+    with pytest.raises(RuntimeError, match="cannot downgrade: 1 insight row"):
+        command.downgrade(cfg, "0002")
+
+    with engine.connect() as conn:  # nothing was changed or deleted
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
+        assert conn.scalar(text("SELECT count(*) FROM insights WHERE status = 'failed'")) == 1
+    assert "status" in {c["name"] for c in inspect(engine).get_columns("insights")}
+    engine.dispose()
+
+
 def test_resolve_database_url_anchors_relative_sqlite_at_repo_root():
     resolved = resolve_database_url("sqlite:///./data/app.db")
     assert resolved.startswith("sqlite:////") and resolved.endswith("/data/app.db")
@@ -438,6 +546,67 @@ def test_insight_unique_per_paper_prompt_and_model(session: Session):
     session.add(make_insight("2005.11401"))  # same key: the LLM cache forbids a duplicate
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+def test_dropped_fields_are_stored_as_null_not_placeholders(session: Session):
+    session.add(make_paper())
+    session.flush()
+    insight = make_insight("2005.11401")
+    insight.problem = insight.method_summary = None
+    insight.dropped_fields = ["problem", "method_summary"]
+    session.add(insight)
+    session.commit()
+    session.refresh(insight)
+    assert insight.problem is None and insight.method_summary is None
+    assert insight.status is InsightStatus.OK  # the default; the row is otherwise usable
+
+
+def test_failed_extraction_is_stored_without_content_and_still_caches(session: Session):
+    session.add(make_paper())
+    session.flush()
+    failed = make_insight("2005.11401")
+    failed.status = InsightStatus.FAILED
+    failed.problem = failed.method_summary = failed.paper_type = None
+    session.add(failed)
+    session.commit()
+    session.refresh(failed)
+    assert failed.status is InsightStatus.FAILED and failed.paper_type is None
+    assert failed.contributions == [] and failed.verified is False
+
+    session.add(make_insight("2005.11401"))  # a retry under the same key is still refused
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_insight_status_values_are_checked_by_the_database(session: Session):
+    session.add(make_paper())
+    session.flush()
+    session.add(make_insight("2005.11401"))
+    session.commit()
+    assert {s.value for s in InsightStatus} == {"ok", "unusable", "failed"}
+    with pytest.raises(IntegrityError):
+        session.execute(text("UPDATE insights SET status = 'bogus'"))
+
+
+def test_insight_requires_a_source_hash(session: Session):
+    session.add(make_paper())
+    session.flush()
+    insight = make_insight("2005.11401")
+    insight.source_hash = None  # type: ignore[assignment]
+    session.add(insight)
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_llm_call_cost_defaults_to_zero_and_stores_a_value(session: Session):
+    session.add_all(
+        [
+            LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok"),
+            LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok", cost_inr=0.15),
+        ]
+    )
+    session.commit()
+    assert sorted(c.cost_inr for c in session.query(LLMCall)) == [0.0, 0.15]
 
 
 def test_evidence_span_offsets_are_checked(session: Session):
