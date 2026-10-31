@@ -54,10 +54,24 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/app.db"
 
     # ---- LLM providers (Phase 4) ----
+    # "gemini" is accepted here but deferred (decision D6): building a client for it fails.
     llm_provider: Literal["anthropic", "gemini"] = "anthropic"
     anthropic_api_key: str = ""
-    extraction_model: str = "claude-haiku-4-5"
+    extraction_model: str = "claude-haiku-5-5"
     narrative_model: str = "claude-sonnet-5"
+    extraction_effort: Literal["low", "medium", "high"] = "low"
+    # Thinking tokens count toward this cap, so it is generous to keep truncation rare.
+    extraction_max_tokens: int = Field(default=8192, ge=1)
+    llm_request_timeout_seconds: float = Field(default=60.0, gt=0.0)
+    llm_concurrency: int = Field(default=5, ge=1)
+    # Every provider request counts: first calls, repairs and transport retries (D3).
+    max_llm_requests_per_job: int = Field(default=60, ge=1)
+    # Replay recorded responses instead of calling the provider; never falls back to it.
+    use_llm_fixtures: bool = False
+    llm_fixtures_dir: Path = REPO_ROOT / "data" / "llm_fixtures"
+    # No default on purpose: the cost cap is in INR and an invented rate would make it
+    # meaningless. The LLM client refuses to start while this is unset.
+    usd_to_inr: float | None = Field(default=None, gt=0.0)
 
     # ---- Embeddings (Phase 3) ----
     embedding_model: str = "BAAI/bge-small-en-v1.5"
