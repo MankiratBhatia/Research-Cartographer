@@ -33,6 +33,7 @@ from app.storage.models import (
     Landscape,
     LandscapePaper,
     LLMCall,
+    LLMCallStatus,
     NodeType,
     Paper,
     PaperAuthor,
@@ -199,6 +200,9 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "output_tokens",
         "latency_ms",
         "cost_inr",  # beyond the plan: per-call spend, migration 0003
+        "paper_id",  # beyond the plan: request ledger, migration 0004
+        "attempt",
+        "cost_usd",
         "cached",
         "status",
         "error",
@@ -241,6 +245,23 @@ def make_paper(pid: str = "2005.11401", title: str = "A title") -> Paper:
 
 def make_topic(slug: str = "rag") -> Topic:
     return Topic(slug=slug, raw_query=slug)
+
+
+def llm_call_with_usage(**overrides: object) -> LLMCall:
+    """A settled request whose usage the provider reported."""
+    fields: dict[str, object] = {
+        "purpose": "extract",
+        "model": "m",
+        "prompt_version": "v1",
+        "status": LLMCallStatus.OK,
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "latency_ms": 100,
+        "cost_usd": 0.0001,
+        "cost_inr": 0.01,
+    }
+    fields.update(overrides)
+    return LLMCall(**fields)
 
 
 def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") -> Insight:
@@ -413,7 +434,7 @@ def test_insight_migration_downgrades_when_no_row_needs_the_new_nullability(db_u
         session.add(make_paper())
         session.flush()
         session.add(make_insight("2005.11401"))
-        session.add(LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok"))
+        session.add(llm_call_with_usage())
         session.commit()
 
     command.downgrade(cfg, "0002")
@@ -451,6 +472,127 @@ def test_insight_migration_refuses_to_downgrade_over_rows_it_cannot_hold(db_url:
         assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
         assert conn.scalar(text("SELECT count(*) FROM insights WHERE status = 'failed'")) == 1
     assert "status" in {c["name"] for c in inspect(engine).get_columns("insights")}
+    engine.dispose()
+
+
+# ------------------------------------------------- 0004: llm_calls as a request ledger
+_USAGE_COLUMNS = ("input_tokens", "output_tokens", "latency_ms", "cost_inr")
+
+
+def _llm_call_at_0003(engine: Engine, status: str = "ok") -> None:
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO llm_calls (job_id, purpose, model, prompt_version, input_tokens, "
+                "output_tokens, latency_ms, cost_inr, cached, status, error, created_at) "
+                "VALUES (NULL, 'extract', 'm', 'extract_v1', 900, 450, 1200, 0.15, 0, :status, "
+                "NULL, '2026-01-01')"
+            ),
+            {"status": status},
+        )
+
+
+def _llm_call_rows(engine: Engine) -> list[tuple[object, ...]]:
+    with engine.connect() as conn:
+        return list(
+            conn.execute(
+                text(
+                    "SELECT purpose, model, prompt_version, input_tokens, output_tokens, "
+                    "latency_ms, cost_inr, cached, status, error, created_at FROM llm_calls"
+                )
+            ).all()
+        )
+
+
+def test_request_ledger_migration_keeps_existing_rows(db_url: str):
+    cfg = _alembic_cfg(db_url)
+    command.upgrade(cfg, "0003")
+    engine = make_engine(db_url)
+    _llm_call_at_0003(engine)
+    before = _llm_call_rows(engine)
+
+    command.upgrade(cfg, "0004")
+
+    assert _llm_call_rows(engine) == before  # every pre-existing value is untouched
+    with Session(engine) as session:
+        call = session.query(LLMCall).one()
+        assert call.status is LLMCallStatus.OK
+        assert (call.attempt, call.paper_id, call.cost_usd) == (1, None, None)
+    columns = {c["name"]: c for c in inspect(engine).get_columns("llm_calls")}
+    assert columns["attempt"]["default"] is None  # the temporary server default is gone
+    assert columns["attempt"]["nullable"] is False
+    for name in (*_USAGE_COLUMNS, "paper_id", "cost_usd"):
+        assert columns[name]["nullable"] is True
+    indexes = {ix["name"] for ix in inspect(engine).get_indexes("llm_calls")}
+    assert {"ix_llm_calls_job_id", "ix_llm_calls_paper_id"} <= indexes
+    engine.dispose()
+
+
+def test_request_ledger_migration_refuses_a_status_outside_the_new_set(db_url: str):
+    cfg = _alembic_cfg(db_url)
+    command.upgrade(cfg, "0003")
+    engine = make_engine(db_url)
+    _llm_call_at_0003(engine, status="cached")
+    before = _llm_call_rows(engine)
+
+    with pytest.raises(RuntimeError, match=r"cannot upgrade: .*\['cached'\]"):
+        command.upgrade(cfg, "0004")
+
+    with engine.connect() as conn:  # nothing was changed
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
+    assert _llm_call_rows(engine) == before
+    assert "attempt" not in {c["name"] for c in inspect(engine).get_columns("llm_calls")}
+    engine.dispose()
+
+
+def test_request_ledger_migration_upgrade_downgrade_upgrade_keeps_rows(db_url: str):
+    cfg = _alembic_cfg(db_url)
+    command.upgrade(cfg, "0003")
+    engine = make_engine(db_url)
+    _llm_call_at_0003(engine)
+    before = _llm_call_rows(engine)
+
+    command.upgrade(cfg, "0004")
+    with Session(engine) as session:  # a row written under the new schema, usage known
+        session.add(make_paper())
+        session.flush()
+        session.add(llm_call_with_usage(paper_id="2005.11401", attempt=2))
+        session.commit()
+
+    command.downgrade(cfg, "0003")
+
+    columns = {c["name"]: c for c in inspect(engine).get_columns("llm_calls")}
+    assert not {"paper_id", "attempt", "cost_usd"} & set(columns)
+    for name in _USAGE_COLUMNS:  # NOT NULL again
+        assert columns[name]["nullable"] is False
+    rows = _llm_call_rows(engine)
+    assert len(rows) == 2 and rows[0] == before[0]
+
+    command.upgrade(cfg, "0004")
+
+    assert _llm_call_rows(engine) == rows
+    with Session(engine) as session:
+        calls = session.query(LLMCall).order_by(LLMCall.id).all()
+        assert [c.attempt for c in calls] == [1, 1]  # the dropped attempt number is not invented
+        assert all(c.paper_id is None for c in calls)
+    engine.dispose()
+
+
+def test_request_ledger_migration_refuses_to_downgrade_over_unknown_usage(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    with Session(engine) as session:
+        session.add(llm_call_with_usage())
+        session.add(LLMCall(purpose="extract", model="m", prompt_version="v1", status="in_flight"))
+        session.commit()
+
+    with pytest.raises(RuntimeError, match="cannot downgrade: 1 llm_calls row"):
+        command.downgrade(cfg, "0003")
+
+    with engine.connect() as conn:  # nothing was changed or deleted
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0004"
+        assert conn.scalar(text("SELECT count(*) FROM llm_calls")) == 2
+    assert "attempt" in {c["name"] for c in inspect(engine).get_columns("llm_calls")}
     engine.dispose()
 
 
@@ -598,15 +740,53 @@ def test_insight_requires_a_source_hash(session: Session):
         session.commit()
 
 
-def test_llm_call_cost_defaults_to_zero_and_stores_a_value(session: Session):
+def test_llm_call_usage_is_unknown_until_set_and_stores_a_value(session: Session):
     session.add_all(
         [
-            LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok"),
-            LLMCall(purpose="extract", model="m", prompt_version="v1", status="ok", cost_inr=0.15),
+            LLMCall(purpose="extract", model="m", prompt_version="v1", status="in_flight"),
+            llm_call_with_usage(cost_inr=0.15),
         ]
     )
     session.commit()
-    assert sorted(c.cost_inr for c in session.query(LLMCall)) == [0.0, 0.15]
+    pending, settled = session.query(LLMCall).order_by(LLMCall.id).all()
+    # No usage reported is NULL (unknown), never a zero that would read as "free".
+    assert (pending.input_tokens, pending.output_tokens, pending.latency_ms) == (None,) * 3
+    assert (pending.cost_usd, pending.cost_inr) == (None, None)
+    assert (pending.attempt, pending.cached, pending.paper_id) == (1, False, None)
+    assert (settled.cost_inr, settled.status) == (0.15, LLMCallStatus.OK)
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [("status", "cached"), ("status", "OK"), ("attempt", 0), ("attempt", -1)],
+)
+def test_llm_call_status_and_attempt_are_checked_by_the_database(
+    engine: Engine, column: str, value: object
+):
+    values = {"status": "ok", "attempt": 1, column: value}
+    with engine.connect() as conn, pytest.raises(IntegrityError):
+        conn.execute(
+            text(
+                "INSERT INTO llm_calls (purpose, model, prompt_version, attempt, cached, "
+                "status, created_at) VALUES ('extract', 'm', 'v1', :attempt, 0, :status, "
+                "'2026-01-01')"
+            ),
+            values,
+        )
+
+
+def test_llm_call_keeps_its_row_when_the_paper_is_deleted(session: Session):
+    session.add(make_paper())
+    session.flush()
+    session.add(llm_call_with_usage(paper_id="2005.11401"))
+    session.commit()
+
+    session.delete(session.get(Paper, "2005.11401"))
+    session.commit()
+    session.expire_all()
+
+    call = session.query(LLMCall).one()  # spend history outlives the paper
+    assert call.paper_id is None and call.input_tokens == 10
 
 
 def test_evidence_span_offsets_are_checked(session: Session):

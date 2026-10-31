@@ -132,6 +132,22 @@ class InsightStatus(enum.StrEnum):
     FAILED = "failed"  # no usable output after the repair ladder; stored so it is not retried
 
 
+class LLMCallStatus(enum.StrEnum):
+    """Outcome of one provider request. Only the first four carry a response (and usage)."""
+
+    IN_FLIGHT = "in_flight"  # recorded before sending; never settled if the process died
+    OK = "ok"
+    INVALID_OUTPUT = "invalid_output"  # a response whose output failed parsing or validation
+    TRUNCATED = "truncated"  # stopped at max_tokens
+    REFUSED = "refused"
+    RATE_LIMITED = "rate_limited"  # 429
+    OVERLOADED = "overloaded"  # 529
+    SERVER_ERROR = "server_error"  # other 5xx
+    TIMEOUT = "timeout"
+    CONNECTION_ERROR = "connection_error"
+    CLIENT_ERROR = "client_error"  # 4xx other than 429
+
+
 class PaperRole(enum.StrEnum):
     SEMINAL = "seminal"
     CORE = "core"
@@ -518,23 +534,43 @@ class LandscapePaper(Base):
 
 # --------------------------------------------------------------------------- llm audit
 class LLMCall(Base):
+    """One row per provider request actually sent, retries and repairs included.
+
+    Beyond plan 6.2 (migration 0004): the row is written as `in_flight` before the request
+    goes out and settled afterwards, so a job's request count survives a crash. Usage
+    columns are NULL when the provider reported none (an error, a timeout, a request that
+    never settled): unknown, never zero. Insight-cache hits are not requests and get no
+    row, so `cached` is always false.
+    """
+
     __tablename__ = "llm_calls"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
-    purpose: Mapped[str] = mapped_column(String, nullable=False)
+    # Beyond plan 6.2: the paper an extraction request was about.
+    paper_id: Mapped[str | None] = mapped_column(ForeignKey("papers.id", ondelete="SET NULL"))
+    purpose: Mapped[str] = mapped_column(String, nullable=False)  # e.g. extract, extract_repair
     model: Mapped[str] = mapped_column(String, nullable=False)
     prompt_version: Mapped[str] = mapped_column(String, nullable=False)
-    input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    # Beyond plan 6.2: cost of this call in rupees, so a job's spend is a sum over rows.
-    cost_inr: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    # Beyond plan 6.2: transport attempt within one logical call (1 = first send).
+    attempt: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)  # includes thinking tokens
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    # Beyond plan 6.2: cost in the provider's currency, and in rupees at the configured rate.
+    cost_usd: Mapped[float | None] = mapped_column(Float)
+    cost_inr: Mapped[float | None] = mapped_column(Float)
     cached: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    status: Mapped[str] = mapped_column(String, nullable=False)
+    status: Mapped[LLMCallStatus] = mapped_column(
+        _enum(LLMCallStatus, "llm_call_status"), nullable=False
+    )
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
 
-    __table_args__ = (Index("ix_llm_calls_job_id", "job_id"),)
+    __table_args__ = (
+        CheckConstraint("attempt >= 1", name="attempt_positive"),
+        Index("ix_llm_calls_job_id", "job_id"),
+        Index("ix_llm_calls_paper_id", "paper_id"),
+    )
