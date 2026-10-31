@@ -13,6 +13,7 @@ Dependency rule: may import only `app.storage.*`.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
@@ -28,12 +29,19 @@ from sqlalchemy.orm import Session
 
 from app.storage.models import (
     Author,
+    EvidenceSource,
+    EvidenceSpan,
+    Insight,
+    InsightStatus,
     Job,
     JobStage,
     JobStatus,
+    LLMCall,
+    LLMCallStatus,
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperType,
     Topic,
     utcnow,
 )
@@ -651,3 +659,312 @@ class JobRepository:
             job.checkpoint = {**job.checkpoint, **checkpoint}
         job.lease_expires_at = utcnow() + JOB_LEASE  # reporting progress is a heartbeat
         self._s.flush()
+
+
+# ----------------------------------------------------------------------- insights
+_SOURCE_HASH_VERSION = "v1"
+
+
+def insight_source_hash(title: str, abstract: str) -> str:
+    """Hash of the exact text that evidence offsets point into: the raw title and abstract.
+
+    A cached insight whose hash differs from its paper's current text is stale, because its
+    spans may no longer line up. The version prefix lets the recipe change without
+    colliding with hashes made by an older one.
+    """
+    payload = "\0".join((_SOURCE_HASH_VERSION, title, abstract))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class InsightKey:
+    """The cache key: one insight per paper, prompt version and model."""
+
+    paper_id: str
+    prompt_version: str
+    model: str
+
+
+@dataclass(frozen=True)
+class SpanRecord:
+    field: str  # e.g. contributions[0]
+    quote: str
+    source: EvidenceSource
+    char_start: int
+    char_end: int
+    match_score: float
+
+
+@dataclass(frozen=True)
+class InsightContent:
+    """What survived verification. A dropped field is None or empty, never a placeholder."""
+
+    confidence: float
+    verified: bool  # true only when nothing was dropped
+    problem: str | None = None
+    method_name: str | None = None
+    method_summary: str | None = None
+    contributions: Sequence[str] = ()
+    techniques: Sequence[str] = ()
+    tasks: Sequence[str] = ()
+    datasets: Sequence[str] = ()
+    metrics: Sequence[Mapping[str, Any]] | None = None
+    limitations: Sequence[str] = ()
+    builds_on: Sequence[str] = ()
+    paper_type: PaperType | None = None
+    novelty_claim: str | None = None
+    dropped_fields: Sequence[str] = ()
+    spans: Sequence[SpanRecord] = ()
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError(f"confidence must be within [0, 1], got {self.confidence}")
+        if self.verified and self.dropped_fields:
+            raise ValueError("an insight with dropped fields cannot be verified")
+
+
+class InsightRepository:
+    """The extraction cache. Failed and unusable papers are cached too, so a re-run does not
+    pay for them again; a row is reusable only while its paper's text is unchanged.
+
+    Saving replaces any existing row for the key (a stale one, or one another job wrote
+    meanwhile) together with its evidence spans, in one savepoint.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_reusable(self, key: InsightKey, source_hash: str) -> Insight | None:
+        """The cached insight for `key`, unless it is missing or stale (text changed)."""
+        row = self._s.scalar(select(Insight).where(*_insight_key(key)))
+        if row is None or row.source_hash != source_hash:
+            return None
+        return row
+
+    def save_ok(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        content: InsightContent,
+        *,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        return self._replace(
+            key, source_hash, InsightStatus.OK, content, input_tokens, output_tokens
+        )
+
+    def save_unusable(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        content: InsightContent,
+        *,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        """Extracted, but too much was dropped to use; what survived is kept for inspection."""
+        return self._replace(
+            key, source_hash, InsightStatus.UNUSABLE, content, input_tokens, output_tokens
+        )
+
+    def save_failed(
+        self, key: InsightKey, source_hash: str, *, input_tokens: int, output_tokens: int
+    ) -> Insight:
+        """No usable output after the repair ladder. The row carries no content at all."""
+        return self._replace(
+            key, source_hash, InsightStatus.FAILED, None, input_tokens, output_tokens
+        )
+
+    def _replace(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        status: InsightStatus,
+        content: InsightContent | None,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        if input_tokens < 0 or output_tokens < 0:
+            raise ValueError("token counts cannot be negative")
+        row = Insight(
+            paper_id=key.paper_id,
+            prompt_version=key.prompt_version,
+            model=key.model,
+            source_hash=source_hash,
+            status=status,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+        )
+        if content is not None:
+            _fill(row, content)
+        # Deleting first takes the write lock before anything is inserted, so a concurrent
+        # writer of the same key waits and then replaces this row instead of colliding.
+        # The database cascades the delete to the old evidence spans.
+        with self._s.begin_nested():
+            self._s.execute(
+                delete(Insight)
+                .where(*_insight_key(key))
+                .execution_options(synchronize_session="fetch")
+            )
+            self._s.add(row)
+        return row
+
+
+def _insight_key(key: InsightKey) -> tuple[ColumnElement[bool], ...]:
+    return (
+        Insight.paper_id == key.paper_id,
+        Insight.prompt_version == key.prompt_version,
+        Insight.model == key.model,
+    )
+
+
+def _fill(row: Insight, content: InsightContent) -> None:
+    row.problem = content.problem
+    row.method_name = content.method_name
+    row.method_summary = content.method_summary
+    row.contributions = list(content.contributions)
+    row.techniques = list(content.techniques)
+    row.tasks = list(content.tasks)
+    row.datasets = list(content.datasets)
+    if content.metrics is not None:  # left unset otherwise: SQL NULL, not a JSON `null`
+        row.metrics = [dict(m) for m in content.metrics]
+    row.limitations = list(content.limitations)
+    row.builds_on = list(content.builds_on)
+    row.paper_type = content.paper_type
+    row.novelty_claim = content.novelty_claim
+    row.confidence = content.confidence
+    row.verified = content.verified
+    row.dropped_fields = list(content.dropped_fields)
+    row.spans = [
+        EvidenceSpan(
+            field=span.field,
+            quote=span.quote,
+            source=span.source,
+            char_start=span.char_start,
+            char_end=span.char_end,
+            match_score=span.match_score,
+        )
+        for span in content.spans
+    ]
+
+
+# ---------------------------------------------------------------------- llm calls
+class InvalidLLMCallTransition(ValueError):
+    """A request record can be settled once, from `in_flight`, with a consistent outcome."""
+
+
+# Outcomes where the provider sent a response, and therefore reported usage.
+ANSWERED = frozenset(
+    {
+        LLMCallStatus.OK,
+        LLMCallStatus.INVALID_OUTPUT,
+        LLMCallStatus.TRUNCATED,
+        LLMCallStatus.REFUSED,
+    }
+)
+
+
+@dataclass(frozen=True)
+class ReportedUsage:
+    """Usage from a provider response, with its cost already priced."""
+
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    cost_inr: float
+
+    def __post_init__(self) -> None:
+        if min(self.input_tokens, self.output_tokens, self.cost_usd, self.cost_inr) < 0:
+            raise ValueError("usage and cost cannot be negative")
+
+
+@dataclass(frozen=True)
+class JobRequestUsage:
+    requests: int  # every request recorded for the job, settled or not
+    unsettled: int  # still `in_flight`: in progress, or lost when a process died
+    unknown_cost: int  # requests with no reported usage (includes the unsettled ones)
+    cost_usd: float  # known spend only
+    cost_inr: float
+
+
+class LLMCallRepository:
+    """Ledger of provider requests: one row per request actually sent.
+
+    `open_request` records the request before it is sent and `settle` records its outcome,
+    so the caller should commit after each, and a crash in between still leaves the request
+    counted. Insight-cache hits are not requests and have no way in here.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def open_request(
+        self,
+        *,
+        purpose: str,
+        model: str,
+        prompt_version: str,
+        job_id: UUID | None = None,
+        paper_id: str | None = None,
+        attempt: int = 1,
+    ) -> LLMCall:
+        if attempt < 1:
+            raise ValueError(f"attempt must be >= 1, got {attempt}")
+        call = LLMCall(
+            job_id=job_id,
+            paper_id=paper_id,
+            purpose=purpose,
+            model=model,
+            prompt_version=prompt_version,
+            attempt=attempt,
+            status=LLMCallStatus.IN_FLIGHT,
+        )
+        self._s.add(call)
+        self._s.flush()
+        return call
+
+    def settle(
+        self,
+        call: LLMCall,
+        status: LLMCallStatus,
+        *,
+        latency_ms: int,
+        usage: ReportedUsage | None = None,
+        error: str | None = None,
+    ) -> LLMCall:
+        """Record how the request ended. A response always carries usage; an error never does."""
+        if call.status is not LLMCallStatus.IN_FLIGHT:
+            raise InvalidLLMCallTransition(f"request {call.id} is already {call.status.value}")
+        if status is LLMCallStatus.IN_FLIGHT:
+            raise InvalidLLMCallTransition("settle needs a final status")
+        if (status in ANSWERED) != (usage is not None):
+            raise InvalidLLMCallTransition(
+                f"{status.value} must {'' if status in ANSWERED else 'not '}carry usage"
+            )
+        if latency_ms < 0:
+            raise ValueError(f"latency cannot be negative, got {latency_ms}")
+        call.status, call.latency_ms, call.error = status, latency_ms, error
+        if usage is not None:
+            call.input_tokens, call.output_tokens = usage.input_tokens, usage.output_tokens
+            call.cost_usd, call.cost_inr = usage.cost_usd, usage.cost_inr
+        self._s.flush()
+        return call
+
+    def usage_for_job(self, job_id: UUID) -> JobRequestUsage:
+        stmt = select(
+            func.count(),
+            func.count().filter(LLMCall.status == LLMCallStatus.IN_FLIGHT),
+            func.count().filter(LLMCall.cost_usd.is_(None)),
+            func.sum(LLMCall.cost_usd),
+            func.sum(LLMCall.cost_inr),
+        ).where(LLMCall.job_id == job_id)
+        requests, unsettled, unknown, usd, inr = self._s.execute(stmt).one()
+        # SUM over no priced rows is NULL: nothing known has been spent yet.
+        return JobRequestUsage(
+            requests=requests,
+            unsettled=unsettled,
+            unknown_cost=unknown,
+            cost_usd=usd or 0.0,
+            cost_inr=inr or 0.0,
+        )

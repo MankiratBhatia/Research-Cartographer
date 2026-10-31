@@ -8,18 +8,25 @@ from typing import Any
 
 import numpy as np
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.ingestion.text_clean import title_key
 from app.storage.models import (
     Author,
+    EvidenceSource,
+    EvidenceSpan,
+    Insight,
+    InsightStatus,
     Job,
     JobStage,
     JobStatus,
+    LLMCall,
+    LLMCallStatus,
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperType,
     Topic,
     utcnow,
 )
@@ -29,11 +36,19 @@ from app.storage.repositories import (
     ActiveJobExists,
     EmbeddingRecord,
     EmbeddingRepository,
+    InsightContent,
+    InsightKey,
+    InsightRepository,
     InvalidJobTransition,
+    InvalidLLMCallTransition,
     JobAbandoned,
     JobRepository,
+    LLMCallRepository,
     PaperRepository,
+    ReportedUsage,
+    SpanRecord,
     TopicRepository,
+    insight_source_hash,
     normalise_key,
 )
 from tests.factories import make_dto, make_dtos
@@ -835,3 +850,272 @@ def test_upsert_rejects_non_1d_or_empty_vectors(embeddings: EmbeddingRepository)
 def test_empty_inputs_are_no_ops(embeddings: EmbeddingRepository):
     assert embeddings.upsert_many(MODEL, []) == 0
     assert embeddings.get_current(MODEL, {}) == {}
+
+
+# ============================================================== InsightRepository
+KEY = InsightKey("2401.00001", "extract_v1", "claude-haiku-5-5")
+HASH = insight_source_hash("Title 1", "Abstract 1")
+
+
+@pytest.fixture
+def insights(db_session: Session) -> InsightRepository:
+    PaperRepository(db_session).upsert_many(make_dtos(2))
+    return InsightRepository(db_session)
+
+
+def span(field: str, start: int = 0) -> SpanRecord:
+    return SpanRecord(field, "a verbatim quote", EvidenceSource.ABSTRACT, start, start + 16, 1.0)
+
+
+def content(**overrides: Any) -> InsightContent:
+    fields: dict[str, Any] = {
+        "confidence": 0.8,
+        "verified": True,
+        "problem": "Retrieval is slow",
+        "method_summary": "Index the corpus once",
+        "contributions": ["A faster index"],
+        "paper_type": PaperType.METHOD,
+        "spans": [span("problem"), span("method_summary", 20), span("contributions[0]", 40)],
+    }
+    fields.update(overrides)
+    return InsightContent(**fields)
+
+
+def test_source_hash_tracks_the_exact_title_and_abstract():
+    assert insight_source_hash("T", "A") == insight_source_hash("T", "A")
+    assert insight_source_hash("T", "A") != insight_source_hash("T", "A.")
+    assert insight_source_hash("T", "A") != insight_source_hash("T2", "A")
+    assert insight_source_hash("ab", "c") != insight_source_hash("a", "bc")  # boundary kept
+
+
+def test_saved_insight_is_reused_only_with_the_same_key_and_text(
+    insights: InsightRepository, db_session: Session
+):
+    saved = insights.save_ok(KEY, HASH, content(), input_tokens=900, output_tokens=450)
+    db_session.commit()
+
+    found = insights.get_reusable(KEY, HASH)
+    assert found is saved and found.status is InsightStatus.OK
+    assert [s.field for s in found.spans] == ["problem", "method_summary", "contributions[0]"]
+    assert (found.input_tokens, found.output_tokens) == (900, 450)
+
+    assert insights.get_reusable(KEY, insight_source_hash("Title 1", "Edited")) is None
+    assert insights.get_reusable(InsightKey(KEY.paper_id, "extract_v2", KEY.model), HASH) is None
+    assert insights.get_reusable(InsightKey(KEY.paper_id, KEY.prompt_version, "x"), HASH) is None
+    assert insights.get_reusable(InsightKey("2401.00002", "extract_v1", KEY.model), HASH) is None
+
+
+def test_saving_over_a_stale_row_replaces_it_and_its_spans(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_ok(KEY, "old-hash", content(), input_tokens=1, output_tokens=1)
+    db_session.commit()
+
+    fresh = insights.save_ok(
+        KEY,
+        HASH,
+        content(problem="Retrieval is costly", spans=[span("problem")]),
+        input_tokens=2,
+        output_tokens=2,
+    )
+    db_session.commit()
+
+    assert count(db_session, Insight) == 1 and count(db_session, EvidenceSpan) == 1
+    assert insights.get_reusable(KEY, HASH) is fresh
+    assert fresh.problem == "Retrieval is costly"
+
+
+def test_a_failed_extraction_is_cached_without_any_content(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_failed(KEY, HASH, input_tokens=1800, output_tokens=0)
+    db_session.commit()
+
+    row = insights.get_reusable(KEY, HASH)  # cached, so a re-run does not pay again
+    assert row is not None and row.status is InsightStatus.FAILED
+    assert (row.problem, row.method_summary, row.paper_type, row.metrics) == (None,) * 4
+    assert row.contributions == [] and row.spans == [] and row.verified is False
+    assert row.input_tokens == 1800
+
+
+def test_an_unusable_insight_keeps_what_survived_and_what_was_dropped(
+    insights: InsightRepository, db_session: Session
+):
+    kept = content(
+        verified=False,
+        problem=None,
+        method_summary=None,
+        dropped_fields=["problem", "method_summary"],
+        spans=[span("contributions[0]")],
+    )
+    row = insights.save_unusable(KEY, HASH, kept, input_tokens=900, output_tokens=450)
+    db_session.commit()
+    db_session.expire_all()
+
+    assert row.status is InsightStatus.UNUSABLE and row.verified is False
+    assert (row.problem, row.method_summary) == (None, None)  # dropped is NULL, not text
+    assert row.dropped_fields == ["problem", "method_summary"]
+    assert row.contributions == ["A faster index"]
+
+
+def test_absent_metrics_are_sql_null_and_present_ones_round_trip(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+    other = InsightKey("2401.00002", KEY.prompt_version, KEY.model)
+    metric = {"name": "EM", "value": "41.5", "dataset": "NQ"}
+    insights.save_ok(other, HASH, content(metrics=[metric]), input_tokens=1, output_tokens=1)
+    db_session.commit()
+
+    stored = dict(db_session.execute(text("SELECT paper_id, metrics IS NULL FROM insights")).all())
+    assert stored == {KEY.paper_id: 1, other.paper_id: 0}  # NULL, not the JSON text 'null'
+    row = insights.get_reusable(other, HASH)
+    assert row is not None and row.metrics == [metric]
+
+
+def test_insight_content_rejects_inconsistent_values():
+    with pytest.raises(ValueError, match="cannot be verified"):
+        content(dropped_fields=["problem"])
+    with pytest.raises(ValueError, match="confidence"):
+        content(confidence=1.5)
+
+
+def test_negative_token_counts_are_rejected(insights: InsightRepository):
+    with pytest.raises(ValueError, match="negative"):
+        insights.save_failed(KEY, HASH, input_tokens=-1, output_tokens=0)
+
+
+def test_a_key_written_by_another_session_meanwhile_is_replaced_not_duplicated(db_engine):
+    with Session(db_engine) as setup:
+        PaperRepository(setup).upsert_many(make_dtos(1))
+        setup.commit()
+
+    with Session(db_engine) as late, Session(db_engine) as early:
+        assert InsightRepository(late).get_reusable(KEY, HASH) is None  # nothing cached yet
+        InsightRepository(early).save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+        early.commit()
+
+        InsightRepository(late).save_failed(KEY, HASH, input_tokens=2, output_tokens=0)
+        late.commit()
+
+    with Session(db_engine) as check:
+        assert count(check, Insight) == 1 and count(check, EvidenceSpan) == 0
+        row = InsightRepository(check).get_reusable(KEY, HASH)
+        assert row is not None and row.status is InsightStatus.FAILED
+
+
+def test_saving_an_insight_does_not_commit(insights: InsightRepository, db_session: Session):
+    insights.save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+    db_session.rollback()
+    assert count(db_session, Insight) == 0 and count(db_session, EvidenceSpan) == 0
+
+
+# ============================================================== LLMCallRepository
+USAGE = ReportedUsage(input_tokens=900, output_tokens=450, cost_usd=0.000315, cost_inr=0.03)
+
+
+@pytest.fixture
+def ledger(db_session: Session) -> LLMCallRepository:
+    return LLMCallRepository(db_session)
+
+
+def open_extract(ledger: LLMCallRepository, job_id: uuid.UUID | None = None, attempt: int = 1):
+    return ledger.open_request(
+        purpose="extract",
+        model="claude-haiku-5-5",
+        prompt_version="extract_v1",
+        job_id=job_id,
+        attempt=attempt,
+    )
+
+
+def test_a_request_is_recorded_in_flight_before_it_is_sent(ledger: LLMCallRepository):
+    call = open_extract(ledger, attempt=2)
+    assert call.id is not None and call.status is LLMCallStatus.IN_FLIGHT
+    assert (call.attempt, call.cached) == (2, False)
+    assert (call.input_tokens, call.output_tokens, call.latency_ms) == (None, None, None)
+    assert (call.cost_usd, call.cost_inr) == (None, None)
+    with pytest.raises(ValueError, match="attempt"):
+        open_extract(ledger, attempt=0)
+
+
+def test_an_answered_request_records_usage_and_an_error_records_none(
+    ledger: LLMCallRepository,
+):
+    answered = ledger.settle(open_extract(ledger), LLMCallStatus.OK, latency_ms=1200, usage=USAGE)
+    assert (answered.input_tokens, answered.output_tokens) == (900, 450)
+    assert (answered.cost_usd, answered.cost_inr, answered.latency_ms) == (0.000315, 0.03, 1200)
+
+    failed = ledger.settle(
+        open_extract(ledger), LLMCallStatus.RATE_LIMITED, latency_ms=80, error="HTTP 429"
+    )
+    assert (failed.input_tokens, failed.cost_usd, failed.error) == (None, None, "HTTP 429")
+
+
+@pytest.mark.parametrize(
+    ("status", "usage"),
+    [
+        (LLMCallStatus.OK, None),  # a response always reports usage
+        (LLMCallStatus.REFUSED, None),
+        (LLMCallStatus.TIMEOUT, USAGE),  # an error never does: that usage would be invented
+        (LLMCallStatus.IN_FLIGHT, None),
+    ],
+)
+def test_settling_with_inconsistent_usage_is_rejected(
+    ledger: LLMCallRepository, status: LLMCallStatus, usage: ReportedUsage | None
+):
+    call = open_extract(ledger)
+    with pytest.raises(InvalidLLMCallTransition):
+        ledger.settle(call, status, latency_ms=10, usage=usage)
+    assert call.status is LLMCallStatus.IN_FLIGHT
+
+
+def test_a_request_is_settled_only_once(ledger: LLMCallRepository):
+    call = ledger.settle(open_extract(ledger), LLMCallStatus.OK, latency_ms=10, usage=USAGE)
+    with pytest.raises(InvalidLLMCallTransition, match="already ok"):
+        ledger.settle(call, LLMCallStatus.TIMEOUT, latency_ms=10)
+    with pytest.raises(ValueError, match="latency"):
+        ledger.settle(open_extract(ledger), LLMCallStatus.TIMEOUT, latency_ms=-1)
+    with pytest.raises(ValueError, match="negative"):
+        ReportedUsage(input_tokens=-1, output_tokens=0, cost_usd=0.0, cost_inr=0.0)
+
+
+def test_job_usage_counts_every_request_and_only_known_spend(
+    db_session: Session, topic: Topic, ledger: LLMCallRepository
+):
+    _, job = running_job(db_session, topic)
+    _, other = running_job(db_session, TopicRepository(db_session).get_or_create("dpo", "DPO")[0])
+    assert ledger.usage_for_job(job.id).requests == 0
+
+    ledger.settle(open_extract(ledger, job.id), LLMCallStatus.OVERLOADED, latency_ms=50)
+    ledger.settle(
+        open_extract(ledger, job.id, attempt=2), LLMCallStatus.OK, latency_ms=900, usage=USAGE
+    )
+    ledger.settle(
+        open_extract(ledger, job.id), LLMCallStatus.INVALID_OUTPUT, latency_ms=800, usage=USAGE
+    )
+    open_extract(ledger, job.id)  # still in flight
+    ledger.settle(open_extract(ledger, other.id), LLMCallStatus.OK, latency_ms=1, usage=USAGE)
+
+    usage = ledger.usage_for_job(job.id)
+    assert (usage.requests, usage.unsettled, usage.unknown_cost) == (4, 1, 2)
+    assert usage.cost_usd == pytest.approx(2 * USAGE.cost_usd)
+    assert usage.cost_inr == pytest.approx(2 * USAGE.cost_inr)
+    empty = ledger.usage_for_job(uuid.uuid4())
+    assert (empty.requests, empty.cost_usd, empty.cost_inr) == (0, 0.0, 0.0)
+
+
+def test_a_request_recorded_before_a_crash_still_counts_after_restart(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        open_extract(LLMCallRepository(worker), job.id)
+        worker.commit()  # recorded, then the process dies before the response arrives
+        job_id = job.id
+
+    with Session(db_engine) as restarted:
+        usage = LLMCallRepository(restarted).usage_for_job(job_id)
+        assert (usage.requests, usage.unsettled, usage.unknown_cost) == (1, 1, 1)
+        assert restarted.scalar(select(LLMCall.cached)) is False  # never a cache event
