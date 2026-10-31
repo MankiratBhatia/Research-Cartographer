@@ -4,6 +4,7 @@ import time
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import numpy as np
 import pytest
@@ -590,6 +591,80 @@ def test_ensure_running_sees_a_reap_committed_by_another_session(db_engine):
         assert job.status is JobStatus.RUNNING  # the worker's cached copy is out of date
         with pytest.raises(JobAbandoned):
             jobs.ensure_running(job_id)
+
+
+@pytest.mark.parametrize(
+    "write",
+    ["complete", "fail", "cancel", "update_progress", "advance_stage", "renew_lease"],
+)
+def test_a_reap_committed_after_the_check_still_blocks_every_later_write(db_engine, write: str):
+    """`ensure_running` passed, then another session reaped the job before the write."""
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+        job = jobs.ensure_running(job_id)
+
+        with Session(db_engine) as reaper:
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        action: Callable[[Job], object] = {
+            "complete": jobs.complete,
+            "fail": lambda j: jobs.fail(j, "ArxivHTTPError", "HTTP 503"),
+            "cancel": jobs.cancel,
+            "update_progress": lambda j: jobs.update_progress(j, 0.5),
+            "advance_stage": lambda j: jobs.advance_stage(j, JobStage.RANK),
+            "renew_lease": jobs.renew_lease,
+        }[write]
+        with pytest.raises(JobAbandoned, match="is failed, not running") as excinfo:
+            action(job)
+        assert excinfo.value.job.status is JobStatus.FAILED  # the copy now shows the truth
+        worker.rollback()
+
+    with Session(db_engine) as check:
+        stored = check.get(Job, job_id)
+        assert stored is not None
+        assert (stored.status, stored.error_type) == (JobStatus.FAILED, ABANDONED)
+        assert (stored.stage, stored.progress) == (JobStage.SEARCH, 0.0)
+
+
+def test_a_job_renewed_between_the_sweep_and_the_reap_is_not_reaped(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        lease_expired_ago(job, 5)
+        worker.commit()
+
+        with Session(db_engine) as reaper:
+            sweep = JobRepository(reaper)
+            real_claim = sweep._claim
+
+            def renew_first(*args: Any) -> bool:  # the worker's heartbeat lands here
+                jobs.update_progress(job, 0.5)
+                worker.commit()
+                return real_claim(*args)
+
+            sweep._claim = renew_first  # type: ignore[method-assign]
+            assert sweep.fail_stale() == []
+            reaper.commit()
+
+        worker.refresh(job)
+        assert job.status is JobStatus.RUNNING and job.progress == 0.5
+        lease = _utc_aware(job.lease_expires_at)
+        assert lease is not None and lease > utcnow()
+
+
+def _utc_aware(dt: datetime | None) -> datetime | None:
+    return None if dt is None else dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt
 
 
 def test_ensure_running_rejects_an_unknown_job(db_session: Session):

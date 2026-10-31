@@ -18,11 +18,11 @@ import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Protocol, TypeVar
+from typing import Any, Protocol, TypeVar, cast
 from uuid import UUID
 
 import numpy as np
-from sqlalchemy import delete, func, select
+from sqlalchemy import ColumnElement, CursorResult, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -393,8 +393,10 @@ class JobAbandoned(Exception):
     Whatever the worker produced must be discarded: the topic may already have a newer job.
     """
 
-    def __init__(self, job: Job) -> None:
-        super().__init__(f"job {job.id} is {job.status.value}, not running; results discarded")
+    def __init__(self, job: Job, expected: JobStatus = JobStatus.RUNNING) -> None:
+        super().__init__(
+            f"job {job.id} is {job.status.value}, not {expected.value}; results discarded"
+        )
         self.job = job
 
 
@@ -458,11 +460,17 @@ class JobRepository:
         in one commit). `topic_id` limits the sweep to one topic.
         """
         now = now or utcnow()
-        stmt = select(Job).where(Job.status == JobStatus.RUNNING, Job.lease_expires_at < now)
+        expired_lease = (Job.status == JobStatus.RUNNING, Job.lease_expires_at < now)
+        stmt = select(Job).where(*expired_lease)
         if topic_id is not None:
             stmt = stmt.where(Job.topic_id == topic_id)
-        reaped = list(self._s.scalars(stmt))
-        for job in reaped:
+        reaped: list[Job] = []
+        for job in self._s.scalars(stmt).all():
+            # Re-check in the same statement that takes the write lock: the worker may have
+            # renewed (or finished) since the select, and then it is not ours to reap.
+            if not self._claim(job, *expired_lease):
+                continue
+            reaped.append(job)
             expired = _utc(job.lease_expires_at)
             assert expired is not None  # the query only matches non-NULL leases
             minutes = (now - expired).total_seconds() / 60
@@ -492,6 +500,7 @@ class JobRepository:
         """Push the lease of a running job forward, for stages with no progress to report."""
         if job.status is not JobStatus.RUNNING:
             raise InvalidJobTransition(f"cannot renew a {job.status.value} job")
+        self._guard(job)
         job.lease_expires_at = utcnow() + JOB_LEASE
         self._s.flush()
         return job
@@ -542,8 +551,7 @@ class JobRepository:
             raise InvalidJobTransition("use complete() to finish a job")
         if _STAGE_ORDER.index(stage) <= _STAGE_ORDER.index(job.stage):
             raise InvalidJobTransition(f"stage cannot move from {job.stage.value} to {stage.value}")
-        job.stage = stage
-        self._update(job, progress, detail, checkpoint)
+        self._update(job, progress, detail, checkpoint, stage=stage)
         return job
 
     def update_progress(
@@ -581,10 +589,41 @@ class JobRepository:
         return job
 
     # ---------------------------------------------------------------- internals
-    @staticmethod
-    def _transition(job: Job, new: JobStatus) -> None:
+    def _claim(self, job: Job, *conditions: ColumnElement[bool]) -> bool:
+        """Whether the job's row still matches `conditions`, checked atomically.
+
+        A no-op UPDATE filtered on the conditions: it matches no row if another session
+        changed the job since this copy was loaded, and once it matches, this transaction
+        holds the write lock, so the row cannot change underneath us until we commit or
+        roll back. On a miss the in-memory copy is refreshed from the database.
+        """
+        stmt = (
+            update(Job)
+            .where(Job.id == job.id, *conditions)
+            .values(status=Job.status)
+            .execution_options(synchronize_session=False)
+        )
+        result = cast(CursorResult[Any], self._s.execute(stmt))
+        if result.rowcount == 1:
+            return True
+        self._s.refresh(job)
+        return False
+
+    def _guard(self, job: Job) -> None:
+        """Raise `JobAbandoned` unless the row still has the status this copy believes.
+
+        Every write to a job goes through here first, so a worker whose job was reaped (or
+        finished) by another session can no longer overwrite that outcome: checking with
+        `ensure_running` and writing later would leave a gap in which the reap commits.
+        """
+        expected = job.status
+        if not self._claim(job, Job.status == expected):
+            raise JobAbandoned(job, expected)
+
+    def _transition(self, job: Job, new: JobStatus) -> None:
         if new not in _ALLOWED[job.status]:
             raise InvalidJobTransition(f"illegal job transition {job.status.value} -> {new.value}")
+        self._guard(job)
         job.status = new
 
     def _update(
@@ -593,11 +632,17 @@ class JobRepository:
         progress: float | None,
         detail: dict[str, Any] | None,
         checkpoint: dict[str, Any] | None,
+        *,
+        stage: JobStage | None = None,
     ) -> None:
         if progress is not None:
             _check_progress(progress)
             if progress < job.progress:
                 raise ValueError(f"progress cannot decrease ({job.progress} -> {progress})")
+        self._guard(job)
+        if stage is not None:
+            job.stage = stage
+        if progress is not None:
             job.progress = progress
         # Reassign (never mutate in place) so SQLAlchemy sees the JSON change.
         if detail:

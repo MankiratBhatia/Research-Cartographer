@@ -9,6 +9,8 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from app.ingestion.arxiv_client import ArxivHTTPError, parse_atom
+from app.ingestion.models import SearchResult
+from app.pipeline import ingest as ingest_module
 from app.pipeline.ingest import ingest_topic
 from app.storage.models import (
     Author,
@@ -310,6 +312,25 @@ async def test_job_reaped_before_cancellation_still_propagates_the_cancellation(
     with Session(db_engine) as session, pytest.raises(asyncio.CancelledError):
         await ingest_topic("rag", session, client=client)
 
+    _assert_only_the_reap_was_recorded(db_engine)
+
+
+async def test_job_reaped_after_the_running_check_still_discards_the_results(
+    db_engine: Engine, monkeypatch: pytest.MonkeyPatch
+):
+    """The reap lands between `ensure_running` and the write, not during the search."""
+    real_store = ingest_module.store_search_result
+
+    def reap_then_store(session: Session, result: SearchResult) -> object:
+        _reap_from_elsewhere(db_engine)
+        return real_store(session, result)
+
+    monkeypatch.setattr(ingest_module, "store_search_result", reap_then_store)
+
+    with Session(db_engine) as session, pytest.raises(JobAbandoned) as excinfo:
+        await ingest_topic("rag", session, client=make_client(ok(), FakeClock()), max_results=50)
+
+    assert excinfo.value.job.error_type == "Abandoned"
     _assert_only_the_reap_was_recorded(db_engine)
 
 

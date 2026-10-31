@@ -66,6 +66,7 @@ Stale-job recovery (a process killed mid-run leaves a `running` job that blocks 
 ### Current limitations (as implemented today)
 
 - Jobs carry a lease (`jobs.lease_expires_at`, migration `0002`, `JOB_LEASE` = 20 min, plan §14.3). `start()`, `update_progress()` and `advance_stage()` renew it; a stage with no progress point calls `renew_lease()`. `JobRepository.fail_stale()` fails `running` jobs whose lease has expired with `error_type="Abandoned"`, so a long job that keeps reporting progress is never reaped. Only `ingest_topic` calls it, for its own topic, before creating a job. Nothing runs it at startup.
+- Every `JobRepository` write first runs a conditional no-op UPDATE on the job's expected status (`_guard`), so a write after another session reaped or finished the job raises `JobAbandoned` instead of overwriting that outcome; `fail_stale` re-checks status and lease the same way, so it never reaps a job that renewed after the sweep's select.
 - Reaped-job tolerance: before writing results a worker calls `ensure_running(job_id)`, which reloads the row and raises `JobAbandoned` if the job is no longer `running`; the results are discarded. Error handlers must check the job is still `running` before calling `fail()`/`cancel()`, so the original exception is never masked (`ingest_topic` does this). New long-running stages must follow the same pattern.
 - The lease is a single constant, not a per-job setting. `ingest_topic` makes one long network call and cannot renew mid-call, so it relies on the 20-min default.
 - `queued` jobs are never reaped: `jobs` has no `created_at`, and a queued job has no lease. None persist today because `ingest_topic` creates and starts a job in one commit.
@@ -74,7 +75,7 @@ Stale-job recovery (a process killed mid-run leaves a `running` job that blocks 
 ### Future requirements (not built; do not implement ahead of the phase)
 
 - **Before Phase 7 (enqueue and worker):** add `jobs.created_at` (new Alembic revision, never edit `0001`) so queued jobs can be aged. Define safe queued-job recovery: reaping versus re-dispatching must not silently drop work that was legitimately enqueued.
-- **Phase 7 worker startup recovery (plan §14.3):** must work with multiple workers. Reap only jobs whose lease has expired, never "everything that is `running` at startup", because another worker's live job would be killed. Make the reap an atomic conditional update on status and lease, so two workers cannot both reap the same job or race a job that just renewed. Honour `RESUME_JOBS` (resume from `stage` versus fail).
+- **Phase 7 worker startup recovery (plan §14.3):** must work with multiple workers. Reap only jobs whose lease has expired, never "everything that is `running` at startup", because another worker's live job would be killed. The reap is already an atomic conditional update on status and lease (`fail_stale`); keep it that way. Honour `RESUME_JOBS` (resume from `stage` versus fail).
 
 ## Testing notes
 
