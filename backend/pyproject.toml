@@ -44,6 +44,10 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["app*"]
 
+[tool.setuptools.package-data]
+# Versioned LLM prompts are read at runtime, so a non-editable install must ship them.
+"app.llm.prompts" = ["*.txt"]
+
 # -----------------------------------------------------------------------------
 # ruff — linter + formatter
 # -----------------------------------------------------------------------------
