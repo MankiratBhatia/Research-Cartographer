@@ -8,7 +8,8 @@ from typing import Any
 
 import numpy as np
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import create_engine, func, select, text, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.ingestion.text_clean import title_key
@@ -43,6 +44,7 @@ from app.storage.repositories import (
     InvalidLLMCallTransition,
     JobAbandoned,
     JobRepository,
+    LeaseExpired,
     LLMCallRepository,
     PaperRepository,
     ReportedUsage,
@@ -676,6 +678,117 @@ def test_a_job_renewed_between_the_sweep_and_the_reap_is_not_reaped(db_engine):
         assert job.status is JobStatus.RUNNING and job.progress == 0.5
         lease = _utc_aware(job.lease_expires_at)
         assert lease is not None and lease > utcnow()
+
+
+def test_hold_extends_a_valid_lease_without_a_pending_write(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    job.lease_expires_at = utcnow() + timedelta(seconds=30)
+    db_session.flush()
+
+    assert jobs.hold(job) is job
+    lease = _utc_aware(job.lease_expires_at)
+    assert lease is not None and lease > utcnow() + timedelta(minutes=19)
+    assert job not in db_session.dirty  # the UPDATE already wrote it; nothing is re-sent
+    db_session.expire(job)
+    stored = _utc_aware(job.lease_expires_at)
+    assert stored is not None and stored > utcnow() + timedelta(minutes=19)
+
+
+def test_hold_refuses_a_running_job_whose_lease_lapsed(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    lease_expired_ago(job, 1)
+    db_session.flush()
+    lapsed = job.lease_expires_at
+
+    with pytest.raises(LeaseExpired, match="lease expired") as excinfo:
+        jobs.hold(job)
+    assert isinstance(excinfo.value, JobAbandoned)  # callers stop work the same way
+    assert job.status is JobStatus.RUNNING
+    assert _utc_aware(job.lease_expires_at) == _utc_aware(lapsed)  # not extended
+
+
+@pytest.mark.parametrize("finish", ["complete", "fail", "cancel"])
+def test_hold_refuses_a_job_that_is_no_longer_running(
+    db_session: Session, topic: Topic, finish: str
+):
+    jobs, job = running_job(db_session, topic)
+    {
+        "complete": jobs.complete,
+        "fail": lambda j: jobs.fail(j, "Boom", "boom"),
+        "cancel": jobs.cancel,
+    }[finish](job)
+
+    with pytest.raises(JobAbandoned) as excinfo:
+        jobs.hold(job)
+    assert not isinstance(excinfo.value, LeaseExpired)
+
+
+def test_hold_sees_a_reap_committed_by_another_session(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+
+        with Session(db_engine) as reaper:
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        assert job.status is JobStatus.RUNNING  # the worker's copy is out of date
+        with pytest.raises(JobAbandoned, match="is failed, not running"):
+            jobs.hold(job)
+        assert job.status is JobStatus.FAILED
+
+
+def test_a_committed_hold_protects_the_job_from_a_later_sweep(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        job.lease_expires_at = utcnow() + timedelta(seconds=1)
+        worker.commit()
+        jobs.hold(job)
+        worker.commit()
+        job_id = job.id
+
+    with Session(db_engine) as reaper:
+        later = utcnow() + timedelta(minutes=5)  # past the old lease, inside the new one
+        assert JobRepository(reaper).fail_stale(now=later) == []
+        stored = reaper.get(Job, job_id)
+        assert stored is not None and stored.status is JobStatus.RUNNING
+
+
+def test_an_uncommitted_hold_blocks_other_writers_until_it_commits(db_engine):
+    """On SQLite the hold takes the database write lock: a second connection cannot write
+    (here, reap the job) until the holder commits, so read-check-insert under a hold is
+    atomic across processes."""
+    impatient = create_engine(db_engine.url, connect_args={"timeout": 0.05})
+    try:
+        with Session(db_engine) as worker:
+            topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+            jobs = JobRepository(worker)
+            job = jobs.create(topic.id)
+            jobs.start(job)
+            worker.commit()
+            jobs.hold(job)  # not committed: the lock is still held
+
+            with Session(impatient) as other:
+                with pytest.raises(OperationalError, match="locked"):
+                    other.execute(update(Job).values(error_message="x"))
+                other.rollback()
+
+            worker.commit()
+            with Session(impatient) as other:
+                other.execute(update(Job).values(error_message="x"))  # free once committed
+                other.commit()
+    finally:
+        impatient.dispose()
 
 
 def _utc_aware(dt: datetime | None) -> datetime | None:

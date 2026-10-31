@@ -26,6 +26,7 @@ import numpy as np
 from sqlalchemy import ColumnElement, CursorResult, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.storage.models import (
     Author,
@@ -408,6 +409,17 @@ class JobAbandoned(Exception):
         self.job = job
 
 
+class LeaseExpired(JobAbandoned):
+    """The job is still `running`, but its lease has lapsed: a recovery sweep may reap it at
+    any moment, so its worker must not start new work."""
+
+    def __init__(self, job: Job) -> None:
+        Exception.__init__(
+            self, f"job {job.id} lease expired at {job.lease_expires_at}; no new work started"
+        )
+        self.job = job
+
+
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 
 # How long a job may go without renewing before it is presumed dead (plan section 14.3's
@@ -511,6 +523,41 @@ class JobRepository:
         self._guard(job)
         job.lease_expires_at = utcnow() + JOB_LEASE
         self._s.flush()
+        return job
+
+    def hold(self, job: Job, *, now: datetime | None = None) -> Job:
+        """Lock the job's row and extend its lease, or raise if it may no longer do work.
+
+        One conditional UPDATE: it matches only while the job is `running` and its lease is
+        unexpired, and once it matches this transaction holds the row's write lock until it
+        commits or rolls back. A caller that reads and writes related rows (the request
+        ledger counting a job's requests) before committing is therefore serialised with
+        every other writer of this job, and a worker whose lease lapsed cannot start new
+        work even before a sweep reaps it.
+
+        Raises `LeaseExpired` if the job is running with a lapsed lease, and `JobAbandoned`
+        if it is no longer running. Does not commit.
+        """
+        now = now or utcnow()
+        renewed = now + JOB_LEASE
+        stmt = (
+            update(Job)
+            .where(
+                Job.id == job.id,
+                Job.status == JobStatus.RUNNING,
+                Job.lease_expires_at > now,
+            )
+            .values(lease_expires_at=renewed)
+            .execution_options(synchronize_session=False)
+        )
+        result = cast(CursorResult[Any], self._s.execute(stmt))
+        if result.rowcount != 1:
+            self._s.refresh(job)
+            if job.status is JobStatus.RUNNING:
+                raise LeaseExpired(job)
+            raise JobAbandoned(job)
+        # The row already holds this value; record it as loaded, not as a pending change.
+        set_committed_value(job, "lease_expires_at", renewed)
         return job
 
     def create(self, topic_id: int) -> Job:
