@@ -169,16 +169,26 @@ class LLMClient:
 
         if reply.stop_reason == "refusal":
             settle("refused", "stop_reason=refusal")
-            raise UnusableReply("refused", reply.text, "the model refused")
+            raise UnusableReply(
+                "refused", reply.text, "the model refused", usage=reply.usage, cost_usd=cost
+            )
         if reply.stop_reason == "max_tokens":
             settle("truncated", "stop_reason=max_tokens")
-            raise UnusableReply("truncated", reply.text, "the reply hit max_tokens")
+            raise UnusableReply(
+                "truncated",
+                reply.text,
+                "the reply hit max_tokens",
+                usage=reply.usage,
+                cost_usd=cost,
+            )
         try:
             value = parse(reply.text)
         except ValueError as exc:
             detail = str(exc)
             settle("invalid_output", detail[:500])
-            raise UnusableReply("invalid_output", reply.text, detail) from exc
+            raise UnusableReply(
+                "invalid_output", reply.text, detail, usage=reply.usage, cost_usd=cost
+            ) from exc
         settle("ok")
         return Completion(value, attempt, reply.usage, cost, model)
 

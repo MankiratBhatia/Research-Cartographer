@@ -40,6 +40,8 @@ SettledStatus = Literal[
 ]
 # The provider answered: tokens were spent and usage is known.
 AnsweredStatus = Literal["ok", "invalid_output", "truncated", "refused"]
+# Answered, but not usable as it stands (what `UnusableReply` carries).
+UnusableStatus = Literal["invalid_output", "truncated", "refused"]
 # The provider did not answer: usage, and so cost, is unknown.
 ErrorStatus = Literal[
     "rate_limited", "overloaded", "server_error", "timeout", "connection_error", "client_error"
@@ -185,10 +187,23 @@ class TransportExhausted(LLMError):
 class UnusableReply(LLMError):
     """The provider answered, but the answer cannot be used as it is: invalid JSON or a
     schema breach (`invalid_output`), a `max_tokens` stop (`truncated`), or a refusal
-    (`refused`). Not retried by the client; whether to repair is the caller's decision."""
+    (`refused`). Not retried by the client; whether to repair is the caller's decision.
 
-    def __init__(self, status: AnsweredStatus, text: str, detail: str) -> None:
+    The request was answered, so tokens were spent: `usage` and `cost_usd` say how many and
+    what they cost, for the caller's accounting."""
+
+    def __init__(
+        self,
+        status: UnusableStatus,
+        text: str,
+        detail: str,
+        *,
+        usage: TokenUsage,
+        cost_usd: float,
+    ) -> None:
         super().__init__(f"{status}: {detail}")
-        self.status: AnsweredStatus = status
+        self.status: UnusableStatus = status
         self.text = text
         self.detail = detail
+        self.usage = usage
+        self.cost_usd = cost_usd

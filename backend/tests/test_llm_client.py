@@ -246,6 +246,8 @@ async def test_an_unusable_answer_is_recorded_as_such_and_not_retried(
     outcome = ledger.entries[0].outcome
     assert outcome is not None and outcome.usage == USAGE  # tokens were still spent
     assert outcome.cost_usd is not None and outcome.cost_usd > 0
+    # The caller gets the same usage and cost, to account for what the bad answer cost.
+    assert caught.value.usage == USAGE and caught.value.cost_usd == outcome.cost_usd
 
 
 async def test_an_unexpected_exception_is_settled_and_propagates():
