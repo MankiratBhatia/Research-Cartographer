@@ -1,0 +1,87 @@
+# External, human-annotated datasets used to evaluate extraction (Phase 4, Stage E).
+#
+# Every claim below about licences and annotation was checked against the cited source on
+# 2026-11-02. A dataset's labels are only as trustworthy as its `annotation` entry says:
+# the evaluation reports each metric with its source's provenance and never mixes sources.
+#
+# Downloads are opt-in (`python -m eval.download_insight_data --yes`) and land in
+# data/eval_external/ (gitignored). Checksums are pinned in insight_sources.lock.json on
+# first download and verified on every later one.
+
+sources:
+  scierc:
+    title: SciERC
+    citation: "Luan et al., Multi-Task Identification of Entities, Relations, and Coreference for Scientific Knowledge Graph Construction, EMNLP 2018 (arXiv:1808.09602)"
+    homepage: http://nlp.cs.washington.edu/sciIE/
+    files:
+      # Raw brat standoff (.txt + .ann with character offsets): the original abstract text,
+      # which quotes must match exactly. Served over plain HTTP only, so the pinned checksum
+      # is what guarantees the file is the one first reviewed.
+      - url: http://nlp.cs.washington.edu/sciIE/data/sciERC_raw.tar.gz
+        archive: true
+    licence: none stated
+    licence_evidence: "Neither the project page nor the paper states a licence (checked 2026-11-02)."
+    redistribute: false  # text stays in data/; only document ids and scores are committed
+    unit: abstract
+    annotation:
+      provenance: human-expert
+      method: "One domain expert annotated all 500 abstracts; 12% were also annotated by 4 other domain experts to measure agreement."
+      agreement: "Cohen's kappa: entities 0.769, relations 0.678, coreference 0.638."
+      evidence: "Luan et al. 2018, dataset description."
+    labels: [Task, Method, Metric, Material, OtherScientificTerm, Generic]
+    measures:
+      - type_precision  # is an extracted task/dataset/technique an expert-tagged span of a compatible type?
+    limits:
+      - "Every mention is tagged, not only the paper's own salient ones, so recall is not meaningful."
+      - "Material covers datasets and other resources; it is necessary, not sufficient, for a dataset."
+      - "Abstracts from AI venues up to 2018, not this project's topics."
+
+  scirex:
+    title: SciREX
+    citation: "Jain et al., SciREX: A Challenge Dataset for Document-Level Information Extraction, ACL 2020 (arXiv:2005.00512)"
+    homepage: https://github.com/allenai/SciREX
+    files:
+      - url: https://github.com/allenai/SciREX/raw/master/scirex_dataset/release_data.tar.gz
+        archive: true
+    licence: Apache-2.0
+    licence_evidence: "Repository licence: Apache-2.0 (https://github.com/allenai/SciREX, checked 2026-11-02)."
+    redistribute: true
+    unit: full paper (restricted to the abstract for this evaluation)
+    annotation:
+      provenance: human-corrected
+      method: "Mentions pre-labelled automatically (a tagger trained on SciERC, linked to Papers with Code result tuples by Jaccard similarity); an expert annotator then deleted, retyped and relinked spans of salient entities. About 83% of automatic labels were already correct."
+      agreement: "Average Cohen's kappa 0.95 for mention classification between 4 experts (ML/NLP PhD students) and the main annotator, on 5 documents."
+      evidence: "Jain et al. 2020, dataset construction and annotation description."
+    labels: [Method, Metric, Task, Material]
+    salience: "Salient entities are those needed to describe the paper's results: members of a result tuple."
+    measures:
+      - salient_precision  # of extracted datasets/tasks/method_name against salient entities mentioned in the abstract
+      - salient_recall     # of salient entities mentioned in the abstract
+    limits:
+      - "Annotated on full text: only salient entities with a mention inside the abstract are gold here."
+      - "Salience comes from Papers with Code result tuples, corrected by people; entities the tuples miss are not salient."
+      - "438 ML papers, published around 2020 and earlier."
+
+  csabstruct:
+    title: CSAbstruct
+    citation: "Cohan et al., Pretrained Language Models for Sequential Sentence Classification, EMNLP 2019 (arXiv:1909.04054)"
+    homepage: https://huggingface.co/datasets/allenai/csabstruct
+    files:
+      - url: https://raw.githubusercontent.com/allenai/sequential_sentence_classification/master/data/CSAbstruct/train.jsonl
+      - url: https://raw.githubusercontent.com/allenai/sequential_sentence_classification/master/data/CSAbstruct/dev.jsonl
+      - url: https://raw.githubusercontent.com/allenai/sequential_sentence_classification/master/data/CSAbstruct/test.jsonl
+    licence: Apache-2.0
+    licence_evidence: "Dataset card licence: Apache-2.0 (https://huggingface.co/datasets/allenai/csabstruct, checked 2026-11-02)."
+    redistribute: true
+    unit: abstract (one label per sentence)
+    annotation:
+      provenance: human-crowd
+      method: "Each sentence labelled by 5 crowd workers (background, objective, method, result, other); workers scoring under 75% on test questions were excluded."
+      agreement: "75% agreement on a 200-sentence check."
+      evidence: "Cohan et al. 2019, CSAbstruct description, and the dataset card."
+    labels: [background, objective, method, result, other]
+    measures:
+      - evidence_placement  # does a claim's evidence come from a sentence of the expected role?
+    limits:
+      - "Checks the rhetorical role of the evidence sentence, not whether the claim is true."
+      - "Crowd labels with about 75% agreement: a ceiling on how far this measure can be trusted."
