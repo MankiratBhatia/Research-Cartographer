@@ -400,4 +400,4 @@ Nothing touches the network or spends money without its own approval.
 
 | Date | Change | Reason | Decided by |
 |---|---|---|---|
-| (none yet) | | | |
+| 2026-11-03 | Section 7, type 2 is reported as two kinds: `changed_metric_value` (expected caught) and `changed_claim_number` (expected **not** caught). The expectation "types 1 to 4 and 6 are caught" no longer covers a number changed in free-text claim wording. | Building the harness showed the original expectation was wrong: grounding checks metric values against their quote but never checks the wording of free-text claims. The section 6 number-mismatch diagnostic is what flags such numbers. Found before any evaluation data was collected. | Owner |
