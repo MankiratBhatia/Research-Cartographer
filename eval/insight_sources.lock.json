@@ -1,0 +1,9 @@
+{
+  "scirex": {
+    "https://github.com/allenai/SciREX/raw/master/scirex_dataset/release_data.tar.gz": {
+      "bytes": 7318844,
+      "pinned_at": "2026-11-03T19:34:30+00:00",
+      "sha256": "05165985c20a969609b9a088039d2a4b0c5a78d20d3635800210b78d42116839"
+    }
+  }
+}

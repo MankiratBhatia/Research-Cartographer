@@ -40,8 +40,8 @@ BODY = "In the body we discuss SQuAD and ImageNet in detail .".split()  # noqa: 
 
 
 def raw(**overrides: Any) -> dict[str, Any]:
-    words = [*TITLE, *ABSTRACT, *BODY]
-    a, b = len(TITLE), len(TITLE) + len(ABSTRACT)
+    words = ["document", ":", *TITLE, *ABSTRACT, "section", ":", *BODY]
+    a, b = 2 + len(TITLE), 2 + len(TITLE) + len(ABSTRACT)
 
     def at(word: str, start: int = 0) -> list[int]:
         index = words.index(word, start)
@@ -101,8 +101,10 @@ def test_documents_whose_abstract_cannot_be_located_are_dropped():
     assert to_document(one_sentence) is None
     long_title = raw(sentences=[[0, 30], [30, len(words)]])
     assert locate_abstract(long_title) is None
-    tiny = raw(sections=[[0, len(TITLE) + 5], [len(TITLE) + 5, len(words)]])
+    tiny = raw(sections=[[0, 2 + len(TITLE) + 5], [2 + len(TITLE) + 5, len(words)]])
     assert locate_abstract(tiny) is None
+    unmarked = raw(words=["Published", "as", *raw()["words"][2:]])
+    assert locate_abstract(unmarked) is None  # the release's marker is required
 
 
 def test_a_document_without_the_documented_fields_is_refused():

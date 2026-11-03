@@ -11,7 +11,9 @@ these rules is a logged deviation:
 
 - `SPAN_END_EXCLUSIVE`: word spans are `[start, end)`.
 - The abstract rule (`locate_abstract`): the first section holds the title and the abstract;
-  its first sentence is the title when it is short and followed by more text.
+  its first sentence is the title when it is short and followed by more text. Checked against
+  the release on 2026-11-03: the first section starts with the marker "document :", which is
+  stripped from the title, and documents without the marker are dropped (a logged deviation).
 
 Matching is by position, because every shown name-like item occurs verbatim in the abstract and
 every gold mention is a span: an item matches an entity if one of its occurrences overlaps a
@@ -44,7 +46,10 @@ from eval.insight_metrics import (  # noqa: E402
     pooled,
 )
 
-SPAN_END_EXCLUSIVE = True
+SPAN_END_EXCLUSIVE = True  # confirmed against the release on 2026-11-03
+# The release opens the title-and-abstract section with these two words (and other sections
+# with "section :"); 334 of its 438 documents carry it. Documents without it are dropped.
+DOCUMENT_MARKER = ("document", ":")
 TITLE_MAX_WORDS = 25
 ABSTRACT_MIN_WORDS = 30
 ABSTRACT_MAX_WORDS = 500
@@ -109,11 +114,14 @@ def locate_abstract(raw: dict[str, Any]) -> tuple[tuple[int, int], tuple[int, in
     if not sections:
         return None
     first_start, first_end = sections[0]
+    marker = len(DOCUMENT_MARKER)
+    if tuple(raw["words"][first_start : first_start + marker]) != DOCUMENT_MARKER:
+        return None  # the release's own title-and-abstract section is not marked: drop
     sentences = [s for s in (_span(p) for p in raw["sentences"]) if first_start <= s[0] < first_end]
     if len(sentences) < 2:
         return None
-    title = sentences[0]
-    if title[1] - title[0] > TITLE_MAX_WORDS:
+    title = (sentences[0][0] + marker, sentences[0][1])
+    if not 0 < title[1] - title[0] <= TITLE_MAX_WORDS:
         return None
     abstract = (title[1], first_end)
     if not ABSTRACT_MIN_WORDS <= abstract[1] - abstract[0] <= ABSTRACT_MAX_WORDS:
