@@ -91,6 +91,8 @@ class TopicSpec:
     )
     split: str  # pilot or test (dev topics are never run here)
     expected: str | None = None  # the expected behaviour, written before running
+    category: str | None = None  # the seed paper's scope category (seed topics only)
+    seed_paper_id: str | None = None  # the paper the topic was written from (seed topics only)
 
 
 @dataclass(frozen=True)
