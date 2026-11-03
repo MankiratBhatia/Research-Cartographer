@@ -66,6 +66,7 @@ async def test_a_run_is_reported_with_every_target_and_metric(tmp_path: Path):
     report = write_report("pilot", root=root)
 
     assert report["evidence_level"] == "diagnostic" and "nothing in this report" in report["note"]
+    assert report["rehearsal"] is False and not report["note"].startswith("REHEARSAL")
     verdicts = {j["target"]: j["verdict"] for j in report["judgements"]}
     assert set(verdicts) == {
         "groundedness >= 0.95",

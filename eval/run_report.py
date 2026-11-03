@@ -62,6 +62,11 @@ LIST_FIELDS = (
     "builds_on",
 )
 UNUSABLE_STOPS = ("refusal", "max_tokens")
+REHEARSAL_VERDICT = "not applicable (rehearsal: a local stand-in replaced the model)"
+REHEARSAL_NOTE = (
+    "REHEARSAL: a local stand-in replaced Claude, so these numbers test the plumbing only and "
+    "say nothing about extraction. "
+)
 
 
 class AnalysisError(RuntimeError):
@@ -302,6 +307,7 @@ def build_report(
     in_scope = [t for t in chosen if t.kind not in OUT_OF_SCOPE_KINDS]
     out_of_scope = [t for t in chosen if t.kind in OUT_OF_SCOPE_KINDS]
     completed = [t for t in chosen if t.completed]
+    rehearsal = bool(record.get("rehearsal"))
 
     def timing(name: str) -> dict[str, float | None]:
         values = [v for t in completed if (v := getattr(t, name)) is not None]
@@ -311,7 +317,8 @@ def build_report(
         "run_id": record["run_id"],
         "split": split or "all",
         "evidence_level": "diagnostic",
-        "note": (
+        "note": (REHEARSAL_NOTE if rehearsal else "")
+        + (
             "Every number here is an automatic diagnostic. None measures whether a claim is "
             "correct; nothing in this report is verified precision on these topics."
         ),
@@ -332,7 +339,11 @@ def build_report(
             "failed": [{"topic_id": t.topic_id, "error": t.error} for t in chosen if t.error],
             "not_run": list(not_run),
         },
-        "judgements": [asdict(j) for j in judge(in_scope)],
+        "rehearsal": rehearsal,
+        "judgements": [
+            {**asdict(j), "verdict": REHEARSAL_VERDICT} if rehearsal else asdict(j)
+            for j in judge(in_scope)
+        ],
         "metrics": [
             {
                 "name": row.name,
@@ -381,7 +392,11 @@ def _fmt(e: dict[str, Any]) -> str:
 def render_markdown(report: dict[str, Any]) -> str:
     system = report["system"]
     lines = [
-        f"# Extraction evaluation: run `{report['run_id']}` ({report['split']})",
+        (
+            f"# REHEARSAL, not evaluation data: run `{report['run_id']}`"
+            if report.get("rehearsal")
+            else f"# Extraction evaluation: run `{report['run_id']}` ({report['split']})"
+        ),
         "",
         f"> {report['note']}",
         "",
