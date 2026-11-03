@@ -1,8 +1,8 @@
 # Evaluation protocol: Phase 4 (extraction), Stage E
 
 Status: **pre-registration draft.** This document fixes what will be measured, on what, and how
-it will be judged *before* any evaluation data is collected. Decisions D1 to D5 are recorded
-(section 13); D6 is pending and blocks step 6 only. Once this file is committed, any change is a
+it will be judged *before* any evaluation data is collected. Decisions D1 to D6 are recorded
+(section 13). Once this file is committed, any change is a
 deviation and goes in the deviation log (section 16) with its date and reason. Results are never a
 reason to change the protocol silently.
 
@@ -87,7 +87,7 @@ Topics come from two parts, fixed before any results are seen.
    Seed papers are drawn in a recorded random order per category, so that later removals
    (section 4.4) and replacements follow that order.
 3. **Topic phrase:** each seed paper's title is turned into a short topic phrase of the kind a user
-   would type. **PENDING D6** (blocks step 6): how the phrase is made. Either way, a phrase is
+   would type. Under D6 the extraction model writes it from the title and abstract. A phrase is
    accepted only by fixed automatic rules, with **no human review**: 2 to 6 words; every word
    occurs in the seed paper's title or abstract; it does not contain a name the paper itself
    introduces (a capitalised coinage, or a term defined as "we call/propose X"). A rejected
@@ -356,7 +356,7 @@ nonsense topics are reported separately (section 6, confident-map rate).
 | D3 | Field precision means precision of shown items; it replaces "30 gold insights" | 2026-11-03 |
 | D4 | No AI judge of extraction correctness (plan section 17.4 kept) | 2026-11-03 |
 | D5 | Ceiling of ₹150 for this protocol, with the safeguards of section 11 | 2026-11-03 |
-| D6 | **PENDING:** how topic phrases are made from seed titles (an LLM at about ₹2, or a mechanical rule); either way accepted by the automatic rules of section 4.1, with no human review | blocks step 6 |
+| D6 | Topic phrases are written by the extraction model (prompt `eval/prompts/topic_phrase_v1.txt`, hash recorded in each frame) and accepted only by the automatic rules of section 4.1, with no human review | 2026-11-03 |
 
 Considered and not used, with reasons: random-paper sampling (the system never extracts random
 papers); CSAbstruct (evidence-placement mapping is our assumption, labels about 75% consistent,
