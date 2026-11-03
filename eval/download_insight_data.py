@@ -131,10 +131,13 @@ def run(
     unknown = set(names or ()) - set(sources)
     if unknown:
         raise DownloadError(f"unknown sources: {sorted(unknown)}")
+    unused = sorted(n for n in names or () if not sources[n].used)
+    if unused:
+        raise DownloadError(f"sources marked unused in the manifest: {unused}")
     lock = read_lock(lock_path)
     results: dict[str, str] = {}
     try:
-        for name in names or sorted(sources):
+        for name in names or sorted(n for n, s in sources.items() if s.used):
             source = sources[name]
             for file in source.files:
                 results[file.url] = download_file(client, source, file, lock)
@@ -146,7 +149,7 @@ def run(
 def describe(names: Sequence[str] | None, manifest: Path = MANIFEST) -> str:
     sources = load_sources(manifest)
     lines = []
-    for name in names or sorted(sources):
+    for name in names or sorted(n for n, s in sources.items() if s.used):
         source = sources[name]
         lines.append(f"{name}: {source.title}  licence: {source.licence}")
         lines.append(f"  labels: {source.annotation.provenance} - {source.annotation.method}")

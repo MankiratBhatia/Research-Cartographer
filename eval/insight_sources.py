@@ -65,6 +65,8 @@ class Source:
     labels: tuple[str, ...]
     measures: tuple[str, ...]
     limits: tuple[str, ...]
+    used: bool = True  # an unused source is kept for the record but never downloaded or scored
+    unused_reason: str | None = None
 
     @property
     def directory(self) -> Path:
@@ -124,6 +126,12 @@ def _source(name: str, entry: Any) -> Source:
     unknown = set(measures) - set(MEASURES)
     if unknown:
         raise ManifestError(f"{where}: unknown measures {sorted(unknown)}")
+    status = entry.get("status", "used")
+    if status not in ("used", "unused"):
+        raise ManifestError(f"{where}: 'status' must be 'used' or 'unused'")
+    unused_reason = entry.get("unused_reason")
+    if status == "unused" and not (isinstance(unused_reason, str) and unused_reason.strip()):
+        raise ManifestError(f"{where}: an unused source needs an 'unused_reason'")
     redistribute = entry.get("redistribute")
     if not isinstance(redistribute, bool):
         raise ManifestError(f"{where}: 'redistribute' must be true or false")
@@ -142,6 +150,8 @@ def _source(name: str, entry: Any) -> Source:
         labels=_strings(entry, "labels", where),
         measures=measures,
         limits=_strings(entry, "limits", where),
+        used=status == "used",
+        unused_reason=unused_reason if status == "unused" else None,
     )
 
 

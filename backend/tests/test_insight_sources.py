@@ -270,4 +270,32 @@ def test_without_yes_nothing_is_downloaded(capsys: pytest.CaptureFixture[str]):
     assert main([]) == 2
     out, err = capsys.readouterr()
     assert "nothing downloaded" in err
-    assert "sciERC_raw.tar.gz" in out and "licence: none stated" in out
+    assert "release_data.tar.gz" in out  # SciREX, the only source in use
+    assert "sciERC" not in out and "CSAbstruct" not in out
+
+
+def test_only_scirex_is_in_use_and_unused_sources_say_why():
+    sources = load_sources(MANIFEST)
+    assert {n for n, s in sources.items() if s.used} == {"scirex"}
+    for name in ("scierc", "csabstruct"):
+        assert not sources[name].used and sources[name].unused_reason
+
+
+def test_an_unused_source_is_never_downloaded(setup: Setup, tmp_path: Path):
+    path = manifest(tmp_path, status="unused", unused_reason="not needed")
+    http, seen = client({})
+    with pytest.raises(DownloadError, match="marked unused"):
+        run(["toy"], client=http, manifest=path, lock_path=tmp_path / "lock.json")
+    assert run(None, client=http, manifest=path, lock_path=tmp_path / "lock.json") == {}
+    assert seen == []
+
+
+@pytest.mark.parametrize(
+    ("override", "message"),
+    [({"status": "maybe"}, "'status'"), ({"status": "unused"}, "unused_reason")],
+)
+def test_status_must_be_explicit_and_justified(
+    tmp_path: Path, override: dict[str, Any], message: str
+):
+    with pytest.raises(ManifestError, match=message):
+        load_sources(manifest(tmp_path, **override))

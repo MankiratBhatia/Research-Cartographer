@@ -10,6 +10,8 @@
 
 sources:
   scierc:
+    status: unused
+    unused_reason: "Not used (Stage E review, 2026-11-03): the oldest source, states no licence, and can only check entity type, not the role our fields need."
     title: SciERC
     citation: "Luan et al., Multi-Task Identification of Entities, Relations, and Coreference for Scientific Knowledge Graph Construction, EMNLP 2018 (arXiv:1808.09602)"
     homepage: http://nlp.cs.washington.edu/sciIE/
@@ -37,6 +39,7 @@ sources:
       - "Abstracts from AI venues up to 2018, not this project's topics."
 
   scirex:
+    status: used
     title: SciREX
     citation: "Jain et al., SciREX: A Challenge Dataset for Document-Level Information Extraction, ACL 2020 (arXiv:2005.00512)"
     homepage: https://github.com/allenai/SciREX
@@ -63,6 +66,8 @@ sources:
       - "438 ML papers, published around 2020 and earlier."
 
   csabstruct:
+    status: unused
+    unused_reason: "Not used (Stage E review, 2026-11-03): mapping sentence roles to our fields is our own assumption, its labels agree only about 75% of the time, and it cannot test whether a claim is faithful."
     title: CSAbstruct
     citation: "Cohan et al., Pretrained Language Models for Sequential Sentence Classification, EMNLP 2019 (arXiv:1909.04054)"
     homepage: https://huggingface.co/datasets/allenai/csabstruct
