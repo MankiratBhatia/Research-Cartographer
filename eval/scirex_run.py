@@ -209,3 +209,109 @@ def load_scored(
                 ShownClaim(c["field"], c["text"], tuple(c["quotes"])) for c in entry["shown"]
             )
     return [ScoredDoc(d, results.get(d.doc_id, ())) for d in documents]
+
+
+# ------------------------------------------------------------------------ command
+
+RELEASE_DIR = EVAL_ROOT.parent / "eval_external" / "scirex"
+
+
+def load_release(release_dir: Path) -> tuple[list[Any], int, int]:
+    """(documents with a located abstract, documents read, documents dropped)."""
+    from eval.scirex import load_jsonl, to_document
+
+    files = sorted(release_dir.rglob("*.jsonl"))
+    if not files:
+        raise EvalSafetyError(f"no .jsonl files under {release_dir}; download SciREX first")
+    raw = [doc for path in files for doc in load_jsonl(path)]
+    documents = [d for d in (to_document(r) for r in raw) if d is not None]
+    return documents, len(raw), len(raw) - len(documents)
+
+
+def inspect(release_dir: Path, examples: int = 3) -> str:
+    """The format check of protocol step 7, offline: how many abstracts the rule locates, and
+    a few rebuilt titles and abstract openings to compare with the papers by eye."""
+    documents, read, dropped = load_release(release_dir)
+    with_gold = [d for d in documents if d.gold]
+    lengths = sorted(len(d.abstract.split()) for d in documents)
+    lines = [
+        f"documents read {read}; abstract located {len(documents)}; dropped {dropped} "
+        f"({dropped / read:.0%})"
+        if read
+        else "no documents",
+        f"with at least one salient entity in the abstract: {len(with_gold)}",
+    ]
+    if lengths:
+        lines.append(
+            f"abstract words: min {lengths[0]}, median {lengths[len(lengths) // 2]}, "
+            f"max {lengths[-1]}"
+        )
+    for d in with_gold[:examples]:
+        names = ", ".join(f"{e.name} ({e.type})" for e in d.gold[:6])
+        lines += ["", f"[{d.doc_id}] {d.title}", f"  {d.abstract[:240]}...", f"  gold: {names}"]
+    return "\n".join(lines)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import asyncio
+
+    from app.config import get_settings
+    from eval.scirex import score_all, select_documents
+
+    parser = argparse.ArgumentParser(description="SciREX evaluation (protocol section 8).")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("inspect", help="check the release format (offline)")
+    extract = sub.add_parser("extract", help="run the extractor on the sample (API, paid)")
+    score = sub.add_parser("score", help="score a finished extraction (offline)")
+    for command in (extract, score):
+        command.add_argument("--run-id", required=True)
+        command.add_argument("--seed", type=int, required=True)
+    extract.add_argument("--yes", action="store_true", help="actually run (the API)")
+    parser.add_argument("--release-dir", type=Path, default=RELEASE_DIR)
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "inspect":
+            print(inspect(args.release_dir))
+            return 0
+        documents, _, _ = load_release(args.release_dir)
+        calibration, heldout = select_documents(documents, seed=args.seed)
+        if args.command == "score":
+            scored = load_scored(args.run_id, [*calibration, *heldout])
+            for s in score_all(scored):
+                p, r = s.precision, s.recall
+                p_text = "n/a" if p.value is None else f"{p.value:.3f} ({p.low:.3f}-{p.high:.3f})"
+                r_text = "n/a" if r.value is None else f"{r.value:.3f} ({r.low:.3f}-{r.high:.3f})"
+                print(
+                    f"{s.field:<12} {s.level:<8} precision {p_text}  recall {r_text}  "
+                    f"wrong type {s.wrong_type}, unmatched {s.unmatched}"
+                )
+            print("\nlevel: verified (other papers): SciREX, 2020 or earlier, abstract only")
+            return 0
+        spend = SpendLedger(EVAL_ROOT / "spend.json")
+        print(
+            f"{len(calibration)} calibration + {len(heldout)} held-out documents; "
+            f"budget INR {spend.remaining():.2f} of {spend.cap_inr:.2f} left"
+        )
+        if not args.yes:
+            print("\nnothing run: re-run with --yes to extract", file=sys.stderr)
+            return 2
+        summary = asyncio.run(
+            extract_documents(
+                calibration,
+                heldout,
+                run_id=args.run_id,
+                settings=get_settings(),
+                extra_record={"seed": args.seed},
+            )
+        )
+    except EvalSafetyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

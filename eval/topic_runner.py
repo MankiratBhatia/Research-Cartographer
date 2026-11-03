@@ -558,3 +558,138 @@ def _uncharged_jobs(session: Session, charged: set[str]) -> list[Any]:
 def _append(path: Path, result: dict[str, Any]) -> None:
     with path.open("a", encoding="utf-8") as out:
         out.write(json.dumps(result, default=str) + "\n")
+
+
+# --------------------------------------------------------- test size (section 4.4)
+
+MAX_TEST_TOPICS = 22
+RESIZE_MARGIN = 1.2
+
+
+def pilot_cost_max(spend: SpendLedger, pilot_run: str) -> float:
+    """The highest cost of a single pilot topic, counting unknown costs at their worst case."""
+    per_topic: dict[str, float] = {}
+    for e in spend.entries():
+        if e["run_id"] == pilot_run:
+            per_topic[e["topic_id"]] = (
+                per_topic.get(e["topic_id"], 0.0) + e["known_inr"] + e["unknown_worst_inr"]
+            )
+    if not per_topic:
+        raise EvalSafetyError(f"no spending recorded for pilot run {pilot_run!r}")
+    return max(per_topic.values())
+
+
+def allowed_test_topics(remaining_inr: float, cost_max_inr: float) -> int:
+    if cost_max_inr <= 0:
+        return MAX_TEST_TOPICS
+    return max(0, min(MAX_TEST_TOPICS, int(remaining_inr // (RESIZE_MARGIN * cost_max_inr))))
+
+
+def _number(spec: TopicSpec) -> int:
+    tail = spec.id.rsplit("-", 1)[-1]
+    return int(tail) if tail.isdigit() else 0
+
+
+def resize(test_topics: Sequence[TopicSpec], size: int) -> tuple[list[TopicSpec], list[str]]:
+    """Keep `size` test topics: edge topics are kept; seed topics are removed evenly across
+    categories, last-drawn first. Returns (kept, removed ids)."""
+    edges = [t for t in test_topics if t.kind != "seed"]
+    by_category: dict[str, list[TopicSpec]] = {}
+    for t in test_topics:
+        if t.kind == "seed":
+            by_category.setdefault(t.category or "", []).append(t)
+    for topics in by_category.values():
+        topics.sort(key=_number)
+    target = max(0, size - len(edges))
+    removed: list[str] = []
+    while sum(len(v) for v in by_category.values()) > target:
+        category = max(sorted(by_category), key=lambda c: len(by_category[c]))
+        removed.append(by_category[category].pop().id)
+    kept_ids = {t.id for v in by_category.values() for t in v} | {t.id for t in edges}
+    return [t for t in test_topics if t.id in kept_ids], removed
+
+
+# ------------------------------------------------------------------------ command
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import asyncio
+
+    from app.config import get_settings
+
+    parser = argparse.ArgumentParser(description="Run frozen evaluation topics.")
+    parser.add_argument("--frame", type=Path, required=True, help="a frozen frame file")
+    parser.add_argument("--split", choices=["pilot", "test"], required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--pilot-run", help="the pilot run (required for the test split)")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--yes", action="store_true", help="actually run (arXiv and the API)")
+    args = parser.parse_args(argv)
+
+    data = json.loads(args.frame.read_text(encoding="utf-8"))
+    topics = [TopicSpec(**t) for t in data["topics"] if t["split"] == args.split]
+    spend = SpendLedger(EVAL_ROOT / "spend.json")
+    record: dict[str, Any] = {
+        "frame": str(args.frame),
+        "frame_sha256": _sha256(args.frame),
+        "split": args.split,
+    }
+    if args.split == "test":
+        if not args.pilot_run:
+            print("error: the test split needs --pilot-run (section 4.4)", file=sys.stderr)
+            return 2
+        try:
+            cost_max = pilot_cost_max(spend, args.pilot_run)
+        except EvalSafetyError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        size = allowed_test_topics(spend.remaining(), cost_max)
+        topics, removed = resize(topics, size)
+        record["resize"] = {
+            "pilot_run": args.pilot_run,
+            "pilot_cost_max_inr": cost_max,
+            "remaining_inr": spend.remaining(),
+            "size": size,
+            "removed": removed,
+        }
+        print(
+            f"test size {size}: highest pilot topic INR {cost_max:.2f}, "
+            f"INR {spend.remaining():.2f} left; removed {removed or 'none'}"
+        )
+    for t in topics:
+        print(f"{t.kind:<13} {t.id:<20} {t.text}")
+    print(f"budget: INR {spend.remaining():.2f} of {spend.cap_inr:.2f} left")
+    if not args.yes:
+        print("\nnothing run: re-run with --yes to run these topics", file=sys.stderr)
+        return 2
+    settings = get_settings()
+    try:
+        results = asyncio.run(
+            run_topics(
+                topics,
+                run_id=args.run_id,
+                settings=settings,
+                options=RunOptions(extra_record=record),
+                resume=args.resume,
+            )
+        )
+    except EvalSafetyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    for r in results:
+        outcome = (
+            "stopped (budget)"
+            if "stopped" in r
+            else f"error {r['error']['type']}"
+            if "error" in r
+            else f"{r['extract']['requests']} requests, INR {r['extract']['cost_inr']:.2f}, "
+            f"re-run {r['rerun']['requests']} requests"
+        )
+        print(f"{r['topic']['id']:<20} {outcome}")
+    print(f"\nreport: python -m eval.run_report {args.run_id} --split {args.split}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

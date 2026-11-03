@@ -461,3 +461,74 @@ def specs(frame_file: Path) -> list[TopicSpec]:
     """The frozen topics, ready for the runner."""
     data = json.loads(frame_file.read_text(encoding="utf-8"))
     return [TopicSpec(**t) for t in data["topics"]]
+
+
+# ------------------------------------------------------------------------ command
+
+FROZEN_DIR = Path(__file__).resolve().parent / "frames"  # committed copies of frozen frames
+
+
+def plan(freeze: date, settings: Settings, spend: SpendLedger) -> str:
+    months = months_before(freeze)
+    count_requests = len(SCOPE_CATEGORIES) * len(months)
+    return "\n".join(
+        [
+            f"freeze date {freeze.isoformat()}: months {months[0][0]}-{months[0][1]:02d} "
+            f"to {months[-1][0]}-{months[-1][1]:02d}",
+            f"categories {', '.join(SCOPE_CATEGORIES)}: {TEST_SEEDS_PER_CATEGORY} test topics "
+            f"each, pilots from {PILOT_SEED_CATEGORIES} random categories, "
+            f"{len(EDGE_TOPICS)} edge topics",
+            f"arXiv: {count_requests} count requests, then one request per draw "
+            f"(at most {MAX_DRAWS_PER_CATEGORY} per category), at least "
+            f"{settings.arxiv_min_interval_seconds:.0f} s apart",
+            f"model: {settings.extraction_model}, one short call per kept seed "
+            "(estimated about INR 2 in total)",
+            f"budget: INR {spend.remaining():.2f} of {spend.cap_inr:.2f} left",
+        ]
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import asyncio
+
+    from app.config import get_settings
+
+    parser = argparse.ArgumentParser(description="Build and freeze the evaluation topic frame.")
+    parser.add_argument("--frame-id", required=True)
+    parser.add_argument("--freeze", type=date.fromisoformat, default=date.today())
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--yes", action="store_true", help="actually run (arXiv and the API)")
+    args = parser.parse_args(argv)
+
+    settings = get_settings()
+    spend = SpendLedger(EVAL_ROOT / "spend.json")
+    print(plan(args.freeze, settings, spend))
+    if not args.yes:
+        print("\nnothing run: re-run with --yes to build the frame", file=sys.stderr)
+        return 2
+    try:
+        frame = asyncio.run(
+            build_frame(
+                frame_id=args.frame_id, freeze=args.freeze, seed=args.seed, settings=settings
+            )
+        )
+    except (EvalSafetyError, FrameError, LLMError) as exc:
+        print(f"error ({type(exc).__name__}): {exc}", file=sys.stderr)
+        return 1
+    FROZEN_DIR.mkdir(exist_ok=True)
+    frozen = FROZEN_DIR / f"{frame.frame_id}.json"
+    frozen.write_text(json.dumps(asdict(frame), indent=2) + "\n", encoding="utf-8")
+    for topic in frame.topics:
+        print(f"{topic['split']:<6} {topic['kind']:<13} {topic['id']:<20} {topic['text']}")
+    rejected = sum(not p["accepted"] for p in frame.phrases)
+    print(
+        f"\n{len(frame.topics)} topics; {rejected} phrases rejected; "
+        f"cost INR {frame.cost_inr['known']:.2f} (+ {frame.cost_inr['unknown_worst']:.2f} unknown)"
+    )
+    print(f"frozen copy: {frozen} (commit it before any run)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
