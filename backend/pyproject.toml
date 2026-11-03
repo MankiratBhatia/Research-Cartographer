@@ -75,7 +75,7 @@ indent-style = "space"
 # -----------------------------------------------------------------------------
 [tool.mypy]
 python_version = "3.11"
-files = ["app"]
+files = ["app", "../eval"]
 strict = false
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
