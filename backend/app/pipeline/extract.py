@@ -99,7 +99,9 @@ class ExtractReport:
     cost_usd: float  # known spend only
     cost_inr: float
     warnings: list[str] = field(default_factory=list)
-    seconds: float = 0.0
+    seconds: float = 0.0  # end to end, rank and extraction included
+    rank_seconds: float = 0.0  # ranking, embedding included
+    extract_seconds: float = 0.0  # the extraction run itself (requests and grounding)
 
     def count(self, source: str) -> int:
         return sum(1 for row in self.rows if row.source == source)
@@ -259,7 +261,9 @@ async def _run(
 ) -> ExtractReport:
     jobs, insights = JobRepository(session), InsightRepository(session)
 
+    rank_started = time.monotonic()
     ranked = rank_topic(topic_text, session, embedder=embedder, config=ranking_config, k=k)
+    rank_seconds = time.monotonic() - rank_started
     selected = ranked.result.papers
     job = jobs.ensure_running(job_id)
     jobs.advance_stage(
@@ -334,9 +338,11 @@ async def _run(
             session.rollback()
             raise
 
+    extract_started = time.monotonic()
     summary = await ExtractionRunner(extractor, concurrency=settings.llm_concurrency).run(
         to_extract, on_result
     )
+    extract_seconds = time.monotonic() - extract_started
     if summary.error is not None:
         raise summary.error
 
@@ -389,6 +395,8 @@ async def _run(
         cost_usd=usage.cost_usd,
         cost_inr=usage.cost_inr,
         warnings=warnings,
+        rank_seconds=rank_seconds,
+        extract_seconds=extract_seconds,
     )
 
 
