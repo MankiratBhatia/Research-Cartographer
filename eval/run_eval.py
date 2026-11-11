@@ -412,9 +412,10 @@ def perturb_gold(gold: Gold, rng: random.Random, rate: float) -> tuple[Gold, set
         grade = relevance[pid]
         assert grade is not None
         options = [g for g in (grade - 1, grade + 1) if 0 <= g <= 3]
-        relevance[pid] = rng.choice(options)
+        new_grade = rng.choice(options)
+        relevance[pid] = new_grade
         changed.add(pid)
-        if gold.subtopic_vocab and relevance[pid] >= 2 and rng.random() < 0.5:
+        if gold.subtopic_vocab and new_grade >= 2 and rng.random() < 0.5:
             others = [t for t in gold.subtopic_vocab if t != subtopics.get(pid)]
             subtopics[pid] = rng.choice(others)
     return replace(gold, relevance=relevance, subtopics=subtopics), changed
@@ -545,7 +546,7 @@ def label_gates(
     )
     share = gold.uncertain_share(pool_ids)
     range_ok = ndcg_high - ndcg_low <= MAX_RANGE_WIDTH + 1e-12
-    hard = {
+    hard: dict[str, dict[str, Any]] = {
         "evidence": {
             "value": info.get("quote_verified_rate"),
             "required": "every accepted label has a verified quote (100%)",

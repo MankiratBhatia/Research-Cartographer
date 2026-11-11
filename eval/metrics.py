@@ -23,7 +23,8 @@ def ndcg_at_k(ranked: Sequence[str], relevance: Mapping[str, int], k: int) -> fl
         raise ValueError("k must be >= 1")
 
     def dcg(grades: Sequence[int]) -> float:
-        return sum((2**g - 1) / math.log2(i + 2) for i, g in enumerate(grades[:k]))
+        # `2**g` is typed Any (a negative int exponent gives a float); the sum is a float.
+        return float(sum((2**g - 1) / math.log2(i + 2) for i, g in enumerate(grades[:k])))
 
     actual = dcg([relevance.get(pid, 0) for pid in ranked])
     ideal = dcg(sorted(relevance.values(), reverse=True))
