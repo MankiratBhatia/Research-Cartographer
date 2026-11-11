@@ -282,6 +282,23 @@ def has_evaluation_cue(quote: str) -> bool:
     return any(pattern.search(text) for pattern in _CUES)
 
 
+def cue_parts(topics: Sequence[TopicRecord]) -> list[tuple[float, float]]:
+    """Section 9's input from our topics: per in-scope topic with shown `datasets` items from
+    new extractions, (items whose quotes carry an evaluation cue, all such items). The same
+    items as the role-cue flag rate."""
+    parts: list[tuple[float, float]] = []
+    for t in topics:
+        if t.kind in OUT_OF_SCOPE_KINDS:
+            continue
+        items = [
+            c for p in t.papers if p.source == "new" for c in p.shown if c.field == "datasets"
+        ]
+        if items:
+            cued = sum(any(has_evaluation_cue(q) for q in c.quotes) for c in items)
+            parts.append((float(cued), float(len(items))))
+    return parts
+
+
 def lexical_drift(paper: PaperRecord, variants: Sequence[str]) -> bool:
     """True when the paper's title and abstract contain none of the topic's phrasings."""
     text = normalise(f"{paper.title} {paper.abstract}").text

@@ -13,6 +13,7 @@ from eval.insight_metrics import (
     adds_content,
     cold_cost_estimate,
     cost_range,
+    cue_parts,
     drop_rates_by_field,
     has_evaluation_cue,
     judge,
@@ -264,3 +265,13 @@ def test_rerun_and_latency_verdicts():
 def test_nothing_measured_is_never_reported_as_met():
     v = verdicts([topic(error="FatalProviderError", papers=())])
     assert set(v.values()) == {"not measured"}
+
+
+def test_cue_parts_count_datasets_from_new_extractions_on_in_scope_topics():
+    no_cue = ShownClaim("datasets", "ImageNet", ("We train our model on ImageNet images",))
+    topics = [
+        topic("a", papers=(paper(), paper("q", shown=(no_cue,)))),  # 1 of 2 cued
+        topic("b", papers=(paper(source="cached"),)),  # cached only: no parts
+        topic("c", kind="nonsense"),  # out of scope
+    ]
+    assert cue_parts(topics) == [(1.0, 2.0)]

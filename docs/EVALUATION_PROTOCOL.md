@@ -396,6 +396,14 @@ Nothing touches the network or spends money without its own approval.
 - **No abstention.** The pipeline always produces a map, even for out-of-scope or nonsense topics.
   Plan item L9 (the coverage statement) belongs to Phase 6.
 
+- **Stop words empty the search.** Found in test run `test-1` (2026-11-11): when the exact phrase
+  matches nothing, the keyword fallback (`app/core/topic.py`, `build_queries`) ANDs every word,
+  including stop words such as "for", "in" and "to"; arXiv matches nothing for those, so the whole
+  query returns 0. Five of 16 seed test topics got no papers this way and count as failed (an
+  inside-the-system failure, so not excluded). Checked on live arXiv: "visual token pruning video
+  llms" finds 46 papers, with "for" added it finds 0. The test results stand as run; the fix
+  belongs to search (Phase 1 code) and is made after the Phase 4 close-out, with tests.
+
 ## 16. Deviation log
 
 | Date | Change | Reason | Decided by |

@@ -252,6 +252,44 @@ def inspect(release_dir: Path, examples: int = 3) -> str:
     return "\n".join(lines)
 
 
+def _calibrate(
+    run_id: str, calibration: Sequence[Document], heldout: Sequence[Document], topic_run: str
+) -> str:
+    """Section 9 on a scored SciREX run and a finished topic run; text for the terminal."""
+    from eval.insight_metrics import cue_parts
+    from eval.run_report import load_run
+    from eval.scirex import correct_datasets_precision
+
+    _, topics, _ = load_run(topic_run)
+    parts = cue_parts(topics)
+    c = correct_datasets_precision(
+        load_scored(run_id, calibration), load_scored(run_id, heldout), parts
+    )
+
+    def num(value: float | None) -> str:
+        return "n/a" if value is None else f"{value:.3f}"
+
+    def rng(pair: tuple[float, float] | None) -> str:
+        return "n/a" if pair is None else f"{pair[0]:.3f}-{pair[1]:.3f}"
+
+    lines = [
+        f"calibration items: {c.positives} positive, {c.negatives} negative",
+        f"sensitivity {num(c.se)} ({rng(c.se_interval)}), "
+        f"specificity {num(c.sp)} ({rng(c.sp_interval)}), "
+        f"Youden lower bound {num(c.youden_lower)}",
+        f"held-out: sensitivity {num(c.heldout_se)}, specificity {num(c.heldout_sp)}",
+        f"our topics ({topic_run}, {len(parts)} with dataset items): cue rate {num(c.cue_rate)}",
+    ]
+    if c.reported:
+        lines.append(
+            f"REPORTED (provisional): datasets precision {num(c.estimate)} ({rng(c.interval)})"
+        )
+    else:
+        lines.append("NOT REPORTED; only the flag rate stands, as a diagnostic:")
+        lines.extend(f"  - {reason}" for reason in c.reasons)
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     import argparse
     import asyncio
@@ -264,9 +302,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("inspect", help="check the release format (offline)")
     extract = sub.add_parser("extract", help="run the extractor on the sample (API, paid)")
     score = sub.add_parser("score", help="score a finished extraction (offline)")
-    for command in (extract, score):
+    calibrate = sub.add_parser(
+        "calibrate", help="section 9: role-rule correction for datasets on our topics (offline)"
+    )
+    for command in (extract, score, calibrate):
         command.add_argument("--run-id", required=True)
         command.add_argument("--seed", type=int, required=True)
+    calibrate.add_argument("--topic-run", required=True, help="the test run, e.g. test-1")
     extract.add_argument("--yes", action="store_true", help="actually run (the API)")
     parser.add_argument("--release-dir", type=Path, default=RELEASE_DIR)
     args = parser.parse_args(argv)
@@ -277,6 +319,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         documents, _, _ = load_release(args.release_dir)
         calibration, heldout = select_documents(documents, seed=args.seed)
+        if args.command == "calibrate":
+            print(_calibrate(args.run_id, calibration, heldout, args.topic_run))
+            return 0
         if args.command == "score":
             scored = load_scored(args.run_id, [*calibration, *heldout])
             for s in score_all(scored):
