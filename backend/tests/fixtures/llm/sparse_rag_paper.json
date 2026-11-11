@@ -1,0 +1,4 @@
+{
+  "title": "SparseRAG: Retrieval-Augmented Generation with Sparse Passage Indexes",
+  "abstract": "Retrieval-augmented generation models are slow because dense retrieval must score every passage for each query. We propose SparseRAG, a retrieval-augmented generator that indexes passages with learned sparse vectors and an inverted index. Built on DPR and BART, SparseRAG improves exact match on Natural Questions by 2.1 points while reducing retrieval latency by 63%. We evaluate on open-domain question answering with Natural Questions and TriviaQA. However, SparseRAG still struggles with multi-hop questions that need several passages."
+}

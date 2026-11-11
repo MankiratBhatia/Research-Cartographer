@@ -1,0 +1,94 @@
+{
+  "problem": {
+    "text": "Dense retrieval makes retrieval-augmented generation slow",
+    "evidence": [
+      "Retrieval-augmented generation models are slow because dense retrieval must score every passage for each query"
+    ]
+  },
+  "method_name": "SparseRAG",
+  "method_summary": {
+    "text": "Indexes passages with learned sparse vectors and an inverted index",
+    "evidence": [
+      "a retrieval-augmented generator that indexes passages with learned sparse vectors and an inverted index"
+    ]
+  },
+  "contributions": [
+    {
+      "text": "Higher exact match on Natural Questions with lower retrieval latency",
+      "evidence": [
+        "SparseRAG outperforms every previous system on all open-domain benchmarks"
+      ]
+    }
+  ],
+  "techniques": [
+    {
+      "text": "learned sparse vectors",
+      "evidence": [
+        "a retrieval-augmented generator that indexes passages with learned sparse vectors and an inverted index"
+      ]
+    },
+    {
+      "text": "inverted index",
+      "evidence": [
+        "a retrieval-augmented generator that indexes passages with learned sparse vectors and an inverted index"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "text": "open-domain question answering",
+      "evidence": [
+        "We evaluate on open-domain question answering with Natural Questions and TriviaQA"
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "text": "Natural Questions",
+      "evidence": [
+        "We evaluate on open-domain question answering with Natural Questions and TriviaQA"
+      ]
+    },
+    {
+      "text": "TriviaQA",
+      "evidence": [
+        "We evaluate on open-domain question answering with Natural Questions and TriviaQA"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "name": "exact match",
+      "value": "2.1 points",
+      "dataset": "Natural Questions",
+      "evidence": [
+        "SparseRAG improves exact match on Natural Questions by 2.1 points while reducing retrieval latency by 63%"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "text": "Struggles with multi-hop questions",
+      "evidence": [
+        "SparseRAG still struggles with multi-hop questions that need several passages"
+      ]
+    }
+  ],
+  "builds_on": [
+    {
+      "text": "DPR",
+      "evidence": [
+        "Built on DPR and BART, SparseRAG improves exact match on Natural Questions"
+      ]
+    },
+    {
+      "text": "BART",
+      "evidence": [
+        "Built on DPR and BART, SparseRAG improves exact match on Natural Questions"
+      ]
+    }
+  ],
+  "paper_type": "method",
+  "novelty_claim": null,
+  "confidence": 0.9
+}

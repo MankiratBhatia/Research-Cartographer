@@ -13,27 +13,36 @@ Dependency rule: may import only `app.storage.*`.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Protocol, TypeVar
+from typing import Any, Protocol, TypeVar, cast
 from uuid import UUID
 
 import numpy as np
-from sqlalchemy import delete, func, select
+from sqlalchemy import ColumnElement, CursorResult, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.storage.models import (
     Author,
+    EvidenceSource,
+    EvidenceSpan,
+    Insight,
+    InsightStatus,
     Job,
     JobStage,
     JobStatus,
+    LLMCall,
+    LLMCallStatus,
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperType,
     Topic,
     utcnow,
 )
@@ -387,10 +396,36 @@ class ActiveJobExists(Exception):
         self.job = job
 
 
+class JobAbandoned(Exception):
+    """The job was reaped (or otherwise finished) while its worker was still running.
+
+    Whatever the worker produced must be discarded: the topic may already have a newer job.
+    """
+
+    def __init__(self, job: Job, expected: JobStatus = JobStatus.RUNNING) -> None:
+        super().__init__(
+            f"job {job.id} is {job.status.value}, not {expected.value}; results discarded"
+        )
+        self.job = job
+
+
+class LeaseExpired(JobAbandoned):
+    """The job is still `running`, but its lease has lapsed: a recovery sweep may reap it at
+    any moment, so its worker must not start new work."""
+
+    def __init__(self, job: Job) -> None:
+        Exception.__init__(
+            self, f"job {job.id} lease expired at {job.lease_expires_at}; no new work started"
+        )
+        self.job = job
+
+
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 
-# A running job older than this is presumed dead (plan section 14.3).
-STALE_JOB_AFTER = timedelta(minutes=20)
+# How long a job may go without renewing before it is presumed dead (plan section 14.3's
+# 20 minutes). Starting and every progress update renew it; a stage with no natural
+# progress point (one long network call) calls `renew_lease` itself.
+JOB_LEASE = timedelta(minutes=20)
 ABANDONED = "Abandoned"  # `error_type` recorded on jobs reaped by `fail_stale`
 
 _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
@@ -432,33 +467,98 @@ class JobRepository:
         )
         return self._s.scalar(stmt)
 
-    def fail_stale(
-        self, max_age: timedelta = STALE_JOB_AFTER, *, topic_id: int | None = None
-    ) -> list[Job]:
-        """Fail running jobs started more than `max_age` ago; return the jobs reaped.
+    def fail_stale(self, *, topic_id: int | None = None, now: datetime | None = None) -> list[Job]:
+        """Fail running jobs whose lease has expired; return the jobs reaped.
 
         A process that dies mid-run (kill -9, power loss) never records an outcome, and
         its `running` row would block the topic through the unique active-job index
         forever. Reaped jobs get `error_type="Abandoned"`, which frees the topic.
 
-        Age is measured from `started_at`. `queued` jobs are not reaped: they have no
-        timestamp to age (none persist today; `ingest_topic` creates and starts in one
-        commit). `topic_id` limits the sweep to one topic.
+        A healthy job keeps pushing its lease forward, so only one that stopped making
+        progress is reaped, however long it has been running. `queued` jobs are not
+        reaped: they have no lease (none persist today; `ingest_topic` creates and starts
+        in one commit). `topic_id` limits the sweep to one topic.
         """
-        cutoff = utcnow() - max_age
-        stmt = select(Job).where(Job.status == JobStatus.RUNNING, Job.started_at < cutoff)
+        now = now or utcnow()
+        expired_lease = (Job.status == JobStatus.RUNNING, Job.lease_expires_at < now)
+        stmt = select(Job).where(*expired_lease)
         if topic_id is not None:
             stmt = stmt.where(Job.topic_id == topic_id)
-        reaped = list(self._s.scalars(stmt))
-        minutes = max_age.total_seconds() / 60
-        for job in reaped:
+        reaped: list[Job] = []
+        for job in self._s.scalars(stmt).all():
+            # Re-check in the same statement that takes the write lock: the worker may have
+            # renewed (or finished) since the select, and then it is not ours to reap.
+            if not self._claim(job, *expired_lease):
+                continue
+            reaped.append(job)
+            expired = _utc(job.lease_expires_at)
+            assert expired is not None  # the query only matches non-NULL leases
+            minutes = (now - expired).total_seconds() / 60
             self.fail(
                 job,
                 ABANDONED,
-                f"still running {minutes:g} min after start; presumed dead "
+                f"lease expired {minutes:.1f} min ago without renewal; presumed dead "
                 "(the process was likely killed before recording an outcome)",
             )
         return reaped
+
+    def ensure_running(self, job_id: UUID) -> Job:
+        """Reload the job from the database and return it, or raise `JobAbandoned`.
+
+        A worker calls this before it stores results, so a job reaped underneath it
+        discards its work instead of failing later on an illegal transition.
+        """
+        job = self.get(job_id)
+        if job is None:
+            raise LookupError(f"job {job_id} does not exist")
+        self._s.refresh(job)
+        if job.status is not JobStatus.RUNNING:
+            raise JobAbandoned(job)
+        return job
+
+    def renew_lease(self, job: Job) -> Job:
+        """Push the lease of a running job forward, for stages with no progress to report."""
+        if job.status is not JobStatus.RUNNING:
+            raise InvalidJobTransition(f"cannot renew a {job.status.value} job")
+        self._guard(job)
+        job.lease_expires_at = utcnow() + JOB_LEASE
+        self._s.flush()
+        return job
+
+    def hold(self, job: Job, *, now: datetime | None = None) -> Job:
+        """Lock the job's row and extend its lease, or raise if it may no longer do work.
+
+        One conditional UPDATE: it matches only while the job is `running` and its lease is
+        unexpired, and once it matches this transaction holds the row's write lock until it
+        commits or rolls back. A caller that reads and writes related rows (the request
+        ledger counting a job's requests) before committing is therefore serialised with
+        every other writer of this job, and a worker whose lease lapsed cannot start new
+        work even before a sweep reaps it.
+
+        Raises `LeaseExpired` if the job is running with a lapsed lease, and `JobAbandoned`
+        if it is no longer running. Does not commit.
+        """
+        now = now or utcnow()
+        renewed = now + JOB_LEASE
+        stmt = (
+            update(Job)
+            .where(
+                Job.id == job.id,
+                Job.status == JobStatus.RUNNING,
+                Job.lease_expires_at > now,
+            )
+            .values(lease_expires_at=renewed)
+            .execution_options(synchronize_session=False)
+        )
+        result = cast(CursorResult[Any], self._s.execute(stmt))
+        if result.rowcount != 1:
+            self._s.refresh(job)
+            if job.status is JobStatus.RUNNING:
+                raise LeaseExpired(job)
+            raise JobAbandoned(job)
+        # The row already holds this value; record it as loaded, not as a pending change.
+        set_committed_value(job, "lease_expires_at", renewed)
+        return job
 
     def create(self, topic_id: int) -> Job:
         """Queue a job. Raises `ActiveJobExists` if the topic already has one in flight.
@@ -482,6 +582,7 @@ class JobRepository:
     def start(self, job: Job) -> Job:
         self._transition(job, JobStatus.RUNNING)
         job.started_at = utcnow()
+        job.lease_expires_at = job.started_at + JOB_LEASE
         self._s.flush()
         return job
 
@@ -505,8 +606,7 @@ class JobRepository:
             raise InvalidJobTransition("use complete() to finish a job")
         if _STAGE_ORDER.index(stage) <= _STAGE_ORDER.index(job.stage):
             raise InvalidJobTransition(f"stage cannot move from {job.stage.value} to {stage.value}")
-        job.stage = stage
-        self._update(job, progress, detail, checkpoint)
+        self._update(job, progress, detail, checkpoint, stage=stage)
         return job
 
     def update_progress(
@@ -544,10 +644,41 @@ class JobRepository:
         return job
 
     # ---------------------------------------------------------------- internals
-    @staticmethod
-    def _transition(job: Job, new: JobStatus) -> None:
+    def _claim(self, job: Job, *conditions: ColumnElement[bool]) -> bool:
+        """Whether the job's row still matches `conditions`, checked atomically.
+
+        A no-op UPDATE filtered on the conditions: it matches no row if another session
+        changed the job since this copy was loaded, and once it matches, this transaction
+        holds the write lock, so the row cannot change underneath us until we commit or
+        roll back. On a miss the in-memory copy is refreshed from the database.
+        """
+        stmt = (
+            update(Job)
+            .where(Job.id == job.id, *conditions)
+            .values(status=Job.status)
+            .execution_options(synchronize_session=False)
+        )
+        result = cast(CursorResult[Any], self._s.execute(stmt))
+        if result.rowcount == 1:
+            return True
+        self._s.refresh(job)
+        return False
+
+    def _guard(self, job: Job) -> None:
+        """Raise `JobAbandoned` unless the row still has the status this copy believes.
+
+        Every write to a job goes through here first, so a worker whose job was reaped (or
+        finished) by another session can no longer overwrite that outcome: checking with
+        `ensure_running` and writing later would leave a gap in which the reap commits.
+        """
+        expected = job.status
+        if not self._claim(job, Job.status == expected):
+            raise JobAbandoned(job, expected)
+
+    def _transition(self, job: Job, new: JobStatus) -> None:
         if new not in _ALLOWED[job.status]:
             raise InvalidJobTransition(f"illegal job transition {job.status.value} -> {new.value}")
+        self._guard(job)
         job.status = new
 
     def _update(
@@ -556,15 +687,331 @@ class JobRepository:
         progress: float | None,
         detail: dict[str, Any] | None,
         checkpoint: dict[str, Any] | None,
+        *,
+        stage: JobStage | None = None,
     ) -> None:
         if progress is not None:
             _check_progress(progress)
             if progress < job.progress:
                 raise ValueError(f"progress cannot decrease ({job.progress} -> {progress})")
+        self._guard(job)
+        if stage is not None:
+            job.stage = stage
+        if progress is not None:
             job.progress = progress
         # Reassign (never mutate in place) so SQLAlchemy sees the JSON change.
         if detail:
             job.stage_detail = {**job.stage_detail, **detail}
         if checkpoint:
             job.checkpoint = {**job.checkpoint, **checkpoint}
+        job.lease_expires_at = utcnow() + JOB_LEASE  # reporting progress is a heartbeat
         self._s.flush()
+
+
+# ----------------------------------------------------------------------- insights
+_SOURCE_HASH_VERSION = "v1"
+
+
+def insight_source_hash(title: str, abstract: str) -> str:
+    """Hash of the exact text that evidence offsets point into: the raw title and abstract.
+
+    A cached insight whose hash differs from its paper's current text is stale, because its
+    spans may no longer line up. The version prefix lets the recipe change without
+    colliding with hashes made by an older one.
+    """
+    payload = "\0".join((_SOURCE_HASH_VERSION, title, abstract))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class InsightKey:
+    """The cache key: one insight per paper, prompt version and model."""
+
+    paper_id: str
+    prompt_version: str
+    model: str
+
+
+@dataclass(frozen=True)
+class SpanRecord:
+    field: str  # e.g. contributions[0]
+    quote: str
+    source: EvidenceSource
+    char_start: int
+    char_end: int
+    match_score: float
+
+
+@dataclass(frozen=True)
+class InsightContent:
+    """What survived verification. A dropped field is None or empty, never a placeholder."""
+
+    confidence: float
+    verified: bool  # true only when nothing was dropped
+    problem: str | None = None
+    method_name: str | None = None
+    method_summary: str | None = None
+    contributions: Sequence[str] = ()
+    techniques: Sequence[str] = ()
+    tasks: Sequence[str] = ()
+    datasets: Sequence[str] = ()
+    metrics: Sequence[Mapping[str, Any]] | None = None
+    limitations: Sequence[str] = ()
+    builds_on: Sequence[str] = ()
+    paper_type: PaperType | None = None
+    novelty_claim: str | None = None
+    dropped_fields: Sequence[str] = ()
+    spans: Sequence[SpanRecord] = ()
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError(f"confidence must be within [0, 1], got {self.confidence}")
+        if self.verified and self.dropped_fields:
+            raise ValueError("an insight with dropped fields cannot be verified")
+
+
+class InsightRepository:
+    """The extraction cache. Failed and unusable papers are cached too, so a re-run does not
+    pay for them again; a row is reusable only while its paper's text is unchanged.
+
+    Saving replaces any existing row for the key (a stale one, or one another job wrote
+    meanwhile) together with its evidence spans, in one savepoint.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_reusable(self, key: InsightKey, source_hash: str) -> Insight | None:
+        """The cached insight for `key`, unless it is missing or stale (text changed)."""
+        row = self._s.scalar(select(Insight).where(*_insight_key(key)))
+        if row is None or row.source_hash != source_hash:
+            return None
+        return row
+
+    def save_ok(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        content: InsightContent,
+        *,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        return self._replace(
+            key, source_hash, InsightStatus.OK, content, input_tokens, output_tokens
+        )
+
+    def save_unusable(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        content: InsightContent,
+        *,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        """Extracted, but too much was dropped to use; what survived is kept for inspection."""
+        return self._replace(
+            key, source_hash, InsightStatus.UNUSABLE, content, input_tokens, output_tokens
+        )
+
+    def save_failed(
+        self, key: InsightKey, source_hash: str, *, input_tokens: int, output_tokens: int
+    ) -> Insight:
+        """No usable output after the repair ladder. The row carries no content at all."""
+        return self._replace(
+            key, source_hash, InsightStatus.FAILED, None, input_tokens, output_tokens
+        )
+
+    def _replace(
+        self,
+        key: InsightKey,
+        source_hash: str,
+        status: InsightStatus,
+        content: InsightContent | None,
+        input_tokens: int,
+        output_tokens: int,
+    ) -> Insight:
+        if input_tokens < 0 or output_tokens < 0:
+            raise ValueError("token counts cannot be negative")
+        row = Insight(
+            paper_id=key.paper_id,
+            prompt_version=key.prompt_version,
+            model=key.model,
+            source_hash=source_hash,
+            status=status,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+        )
+        if content is not None:
+            _fill(row, content)
+        # Deleting first takes the write lock before anything is inserted, so a concurrent
+        # writer of the same key waits and then replaces this row instead of colliding.
+        # The database cascades the delete to the old evidence spans.
+        with self._s.begin_nested():
+            self._s.execute(
+                delete(Insight)
+                .where(*_insight_key(key))
+                .execution_options(synchronize_session="fetch")
+            )
+            self._s.add(row)
+        return row
+
+
+def _insight_key(key: InsightKey) -> tuple[ColumnElement[bool], ...]:
+    return (
+        Insight.paper_id == key.paper_id,
+        Insight.prompt_version == key.prompt_version,
+        Insight.model == key.model,
+    )
+
+
+def _fill(row: Insight, content: InsightContent) -> None:
+    row.problem = content.problem
+    row.method_name = content.method_name
+    row.method_summary = content.method_summary
+    row.contributions = list(content.contributions)
+    row.techniques = list(content.techniques)
+    row.tasks = list(content.tasks)
+    row.datasets = list(content.datasets)
+    if content.metrics is not None:  # left unset otherwise: SQL NULL, not a JSON `null`
+        row.metrics = [dict(m) for m in content.metrics]
+    row.limitations = list(content.limitations)
+    row.builds_on = list(content.builds_on)
+    row.paper_type = content.paper_type
+    row.novelty_claim = content.novelty_claim
+    row.confidence = content.confidence
+    row.verified = content.verified
+    row.dropped_fields = list(content.dropped_fields)
+    row.spans = [
+        EvidenceSpan(
+            field=span.field,
+            quote=span.quote,
+            source=span.source,
+            char_start=span.char_start,
+            char_end=span.char_end,
+            match_score=span.match_score,
+        )
+        for span in content.spans
+    ]
+
+
+# ---------------------------------------------------------------------- llm calls
+class InvalidLLMCallTransition(ValueError):
+    """A request record can be settled once, from `in_flight`, with a consistent outcome."""
+
+
+# Outcomes where the provider sent a response, and therefore reported usage.
+ANSWERED = frozenset(
+    {
+        LLMCallStatus.OK,
+        LLMCallStatus.INVALID_OUTPUT,
+        LLMCallStatus.TRUNCATED,
+        LLMCallStatus.REFUSED,
+    }
+)
+
+
+@dataclass(frozen=True)
+class ReportedUsage:
+    """Usage from a provider response, with its cost already priced."""
+
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    cost_inr: float
+
+    def __post_init__(self) -> None:
+        if min(self.input_tokens, self.output_tokens, self.cost_usd, self.cost_inr) < 0:
+            raise ValueError("usage and cost cannot be negative")
+
+
+@dataclass(frozen=True)
+class JobRequestUsage:
+    requests: int  # every request recorded for the job, settled or not
+    unsettled: int  # still `in_flight`: in progress, or lost when a process died
+    unknown_cost: int  # requests with no reported usage (includes the unsettled ones)
+    cost_usd: float  # known spend only
+    cost_inr: float
+
+
+class LLMCallRepository:
+    """Ledger of provider requests: one row per request actually sent.
+
+    `open_request` records the request before it is sent and `settle` records its outcome,
+    so the caller should commit after each, and a crash in between still leaves the request
+    counted. Insight-cache hits are not requests and have no way in here.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def open_request(
+        self,
+        *,
+        purpose: str,
+        model: str,
+        prompt_version: str,
+        job_id: UUID | None = None,
+        paper_id: str | None = None,
+        attempt: int = 1,
+    ) -> LLMCall:
+        if attempt < 1:
+            raise ValueError(f"attempt must be >= 1, got {attempt}")
+        call = LLMCall(
+            job_id=job_id,
+            paper_id=paper_id,
+            purpose=purpose,
+            model=model,
+            prompt_version=prompt_version,
+            attempt=attempt,
+            status=LLMCallStatus.IN_FLIGHT,
+        )
+        self._s.add(call)
+        self._s.flush()
+        return call
+
+    def settle(
+        self,
+        call: LLMCall,
+        status: LLMCallStatus,
+        *,
+        latency_ms: int,
+        usage: ReportedUsage | None = None,
+        error: str | None = None,
+    ) -> LLMCall:
+        """Record how the request ended. A response always carries usage; an error never does."""
+        if call.status is not LLMCallStatus.IN_FLIGHT:
+            raise InvalidLLMCallTransition(f"request {call.id} is already {call.status.value}")
+        if status is LLMCallStatus.IN_FLIGHT:
+            raise InvalidLLMCallTransition("settle needs a final status")
+        if (status in ANSWERED) != (usage is not None):
+            raise InvalidLLMCallTransition(
+                f"{status.value} must {'' if status in ANSWERED else 'not '}carry usage"
+            )
+        if latency_ms < 0:
+            raise ValueError(f"latency cannot be negative, got {latency_ms}")
+        call.status, call.latency_ms, call.error = status, latency_ms, error
+        if usage is not None:
+            call.input_tokens, call.output_tokens = usage.input_tokens, usage.output_tokens
+            call.cost_usd, call.cost_inr = usage.cost_usd, usage.cost_inr
+        self._s.flush()
+        return call
+
+    def usage_for_job(self, job_id: UUID) -> JobRequestUsage:
+        stmt = select(
+            func.count(),
+            func.count().filter(LLMCall.status == LLMCallStatus.IN_FLIGHT),
+            func.count().filter(LLMCall.cost_usd.is_(None)),
+            func.sum(LLMCall.cost_usd),
+            func.sum(LLMCall.cost_inr),
+        ).where(LLMCall.job_id == job_id)
+        requests, unsettled, unknown, usd, inr = self._s.execute(stmt).one()
+        # SUM over no priced rows is NULL: nothing known has been spent yet.
+        return JobRequestUsage(
+            requests=requests,
+            unsettled=unsettled,
+            unknown_cost=unknown,
+            cost_usd=usd or 0.0,
+            cost_inr=inr or 0.0,
+        )

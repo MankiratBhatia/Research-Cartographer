@@ -25,6 +25,9 @@ dependencies = [
     "rapidfuzz>=3.9.0,<4.0.0",
     "sqlalchemy>=2.0.30,<3.0.0",
     "alembic>=1.13.0,<2.0.0",
+    # 2.x sends API version 2026-10-21 (structured outputs via output_config, no sampling
+    # parameters). It is built on httpx2, which coexists with the httpx used by ingestion.
+    "anthropic>=2.3.0,<3.0.0",
 ]
 
 [project.optional-dependencies]
@@ -34,10 +37,16 @@ dev = [
     "types-PyYAML>=6.0",
     "ruff>=0.7.0,<1.0.0",
     "mypy>=1.13.0,<2.0.0",
+    # Provider tests drive the real SDK through httpx2.MockTransport (no sockets).
+    "httpx2>=2.0",
 ]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+# Versioned LLM prompts are read at runtime, so a non-editable install must ship them.
+"app.llm.prompts" = ["*.txt"]
 
 # -----------------------------------------------------------------------------
 # ruff — linter + formatter

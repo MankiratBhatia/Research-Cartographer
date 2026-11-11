@@ -1,35 +1,56 @@
 from __future__ import annotations
 
 import time
+import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import numpy as np
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import create_engine, func, select, text, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.ingestion.text_clean import title_key
 from app.storage.models import (
     Author,
+    EvidenceSource,
+    EvidenceSpan,
+    Insight,
+    InsightStatus,
     Job,
     JobStage,
     JobStatus,
+    LLMCall,
+    LLMCallStatus,
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperType,
     Topic,
     utcnow,
 )
 from app.storage.repositories import (
     ABANDONED,
-    STALE_JOB_AFTER,
+    JOB_LEASE,
     ActiveJobExists,
     EmbeddingRecord,
     EmbeddingRepository,
+    InsightContent,
+    InsightKey,
+    InsightRepository,
     InvalidJobTransition,
+    InvalidLLMCallTransition,
+    JobAbandoned,
     JobRepository,
+    LeaseExpired,
+    LLMCallRepository,
     PaperRepository,
+    ReportedUsage,
+    SpanRecord,
     TopicRepository,
+    insight_source_hash,
     normalise_key,
 )
 from tests.factories import make_dto, make_dtos
@@ -467,35 +488,36 @@ def test_race_is_caught_by_the_unique_index_and_keeps_caller_work(db_engine):
 
 
 # ============================================================ stale-job recovery
-def started_ago(job: Job, minutes: float) -> Job:
-    job.started_at = utcnow() - timedelta(minutes=minutes)
+def lease_expired_ago(job: Job, minutes: float) -> Job:
+    """Make the job look like a worker that stopped renewing `minutes` ago."""
+    job.lease_expires_at = utcnow() - timedelta(minutes=minutes)
     return job
 
 
-def test_stale_running_job_is_failed_as_abandoned_and_frees_the_topic(
+def test_job_whose_lease_expired_is_failed_as_abandoned_and_frees_the_topic(
     db_session: Session, topic: Topic
 ):
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 30)
+    lease_expired_ago(job, 10)
 
-    reaped = jobs.fail_stale(timedelta(minutes=20))
+    reaped = jobs.fail_stale()
 
     assert reaped == [job]
     assert job.status is JobStatus.FAILED and job.error_type == ABANDONED == "Abandoned"
-    assert "presumed dead" in (job.error_message or "") and "20" in (job.error_message or "")
+    message = job.error_message or ""
+    assert "lease expired 10.0 min ago" in message and "presumed dead" in message
     assert job.finished_at is not None
     assert jobs.find_active_for_topic(topic.id) is None
     with pytest.raises(InvalidJobTransition):  # a reaped job cannot be revived
         jobs.start(job)
 
 
-def test_fresh_running_job_stays_active_and_still_blocks_the_topic(
+def test_job_with_a_live_lease_stays_active_and_still_blocks_the_topic(
     db_session: Session, topic: Topic
 ):
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 5)
 
-    assert jobs.fail_stale(timedelta(minutes=20)) == []
+    assert jobs.fail_stale() == []
 
     assert job.status is JobStatus.RUNNING and job.error_type is None
     assert jobs.find_active_for_topic(topic.id) is job
@@ -503,18 +525,284 @@ def test_fresh_running_job_stays_active_and_still_blocks_the_topic(
         jobs.create(topic.id)
 
 
-def test_default_threshold_is_twenty_minutes(db_session: Session, topic: Topic):
-    assert timedelta(minutes=20) == STALE_JOB_AFTER
+def test_start_grants_a_twenty_minute_lease(db_session: Session, topic: Topic):
+    assert timedelta(minutes=20) == JOB_LEASE
     jobs, job = running_job(db_session, topic)
-    started_ago(job, 19)
+    assert job.started_at is not None
+    assert job.lease_expires_at == job.started_at + JOB_LEASE
+    assert jobs.fail_stale(now=job.started_at + timedelta(minutes=19)) == []
+    assert jobs.fail_stale(now=job.started_at + timedelta(minutes=21)) == [job]
+
+
+def test_a_job_that_keeps_renewing_is_never_reaped_however_long_it_runs(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    job.started_at = utcnow() - timedelta(hours=3)  # far older than any lease
+    lease_expired_ago(job, 1)
+    jobs.update_progress(job, 0.5)  # the heartbeat
+
     assert jobs.fail_stale() == []
-    started_ago(job, 21)
-    assert jobs.fail_stale() == [job]
+    assert job.status is JobStatus.RUNNING
+
+
+def test_progress_stage_changes_and_renew_lease_all_push_the_lease_forward(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+
+    def renewed_by(action: Callable[[], object]) -> bool:
+        soon = utcnow() + timedelta(seconds=1)
+        job.lease_expires_at = soon
+        action()
+        return job.lease_expires_at is not None and job.lease_expires_at > soon + timedelta(
+            minutes=19
+        )
+
+    assert renewed_by(lambda: jobs.update_progress(job, 0.1))
+    assert renewed_by(lambda: jobs.advance_stage(job, JobStage.RANK, progress=0.2))
+    assert renewed_by(lambda: jobs.renew_lease(job))
+
+
+def test_renewing_a_finished_job_is_rejected(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.complete(job)
+    lease = job.lease_expires_at
+    with pytest.raises(InvalidJobTransition, match="renew"):
+        jobs.renew_lease(job)
+    assert job.lease_expires_at == lease
+
+
+def test_ensure_running_returns_the_job_and_raises_once_it_was_reaped(
+    db_session: Session, topic: Topic
+):
+    jobs, job = running_job(db_session, topic)
+    db_session.commit()
+    assert jobs.ensure_running(job.id) is job
+
+    lease_expired_ago(job, 5)
+    jobs.fail_stale()
+    db_session.commit()
+
+    with pytest.raises(JobAbandoned) as excinfo:
+        jobs.ensure_running(job.id)
+    assert excinfo.value.job is job and "failed" in str(excinfo.value)
+
+
+def test_ensure_running_sees_a_reap_committed_by_another_session(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+
+        with Session(db_engine) as reaper:  # e.g. another process's recovery sweep
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        assert job.status is JobStatus.RUNNING  # the worker's cached copy is out of date
+        with pytest.raises(JobAbandoned):
+            jobs.ensure_running(job_id)
+
+
+@pytest.mark.parametrize(
+    "write",
+    ["complete", "fail", "cancel", "update_progress", "advance_stage", "renew_lease"],
+)
+def test_a_reap_committed_after_the_check_still_blocks_every_later_write(db_engine, write: str):
+    """`ensure_running` passed, then another session reaped the job before the write."""
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+        job = jobs.ensure_running(job_id)
+
+        with Session(db_engine) as reaper:
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        action: Callable[[Job], object] = {
+            "complete": jobs.complete,
+            "fail": lambda j: jobs.fail(j, "ArxivHTTPError", "HTTP 503"),
+            "cancel": jobs.cancel,
+            "update_progress": lambda j: jobs.update_progress(j, 0.5),
+            "advance_stage": lambda j: jobs.advance_stage(j, JobStage.RANK),
+            "renew_lease": jobs.renew_lease,
+        }[write]
+        with pytest.raises(JobAbandoned, match="is failed, not running") as excinfo:
+            action(job)
+        assert excinfo.value.job.status is JobStatus.FAILED  # the copy now shows the truth
+        worker.rollback()
+
+    with Session(db_engine) as check:
+        stored = check.get(Job, job_id)
+        assert stored is not None
+        assert (stored.status, stored.error_type) == (JobStatus.FAILED, ABANDONED)
+        assert (stored.stage, stored.progress) == (JobStage.SEARCH, 0.0)
+
+
+def test_a_job_renewed_between_the_sweep_and_the_reap_is_not_reaped(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        lease_expired_ago(job, 5)
+        worker.commit()
+
+        with Session(db_engine) as reaper:
+            sweep = JobRepository(reaper)
+            real_claim = sweep._claim
+
+            def renew_first(*args: Any) -> bool:  # the worker's heartbeat lands here
+                jobs.update_progress(job, 0.5)
+                worker.commit()
+                return real_claim(*args)
+
+            sweep._claim = renew_first  # type: ignore[method-assign]
+            assert sweep.fail_stale() == []
+            reaper.commit()
+
+        worker.refresh(job)
+        assert job.status is JobStatus.RUNNING and job.progress == 0.5
+        lease = _utc_aware(job.lease_expires_at)
+        assert lease is not None and lease > utcnow()
+
+
+def test_hold_extends_a_valid_lease_without_a_pending_write(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    job.lease_expires_at = utcnow() + timedelta(seconds=30)
+    db_session.flush()
+
+    assert jobs.hold(job) is job
+    lease = _utc_aware(job.lease_expires_at)
+    assert lease is not None and lease > utcnow() + timedelta(minutes=19)
+    assert job not in db_session.dirty  # the UPDATE already wrote it; nothing is re-sent
+    db_session.expire(job)
+    stored = _utc_aware(job.lease_expires_at)
+    assert stored is not None and stored > utcnow() + timedelta(minutes=19)
+
+
+def test_hold_refuses_a_running_job_whose_lease_lapsed(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    lease_expired_ago(job, 1)
+    db_session.flush()
+    lapsed = job.lease_expires_at
+
+    with pytest.raises(LeaseExpired, match="lease expired") as excinfo:
+        jobs.hold(job)
+    assert isinstance(excinfo.value, JobAbandoned)  # callers stop work the same way
+    assert job.status is JobStatus.RUNNING
+    assert _utc_aware(job.lease_expires_at) == _utc_aware(lapsed)  # not extended
+
+
+@pytest.mark.parametrize("finish", ["complete", "fail", "cancel"])
+def test_hold_refuses_a_job_that_is_no_longer_running(
+    db_session: Session, topic: Topic, finish: str
+):
+    jobs, job = running_job(db_session, topic)
+    {
+        "complete": jobs.complete,
+        "fail": lambda j: jobs.fail(j, "Boom", "boom"),
+        "cancel": jobs.cancel,
+    }[finish](job)
+
+    with pytest.raises(JobAbandoned) as excinfo:
+        jobs.hold(job)
+    assert not isinstance(excinfo.value, LeaseExpired)
+
+
+def test_hold_sees_a_reap_committed_by_another_session(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        worker.commit()
+        job_id = job.id
+
+        with Session(db_engine) as reaper:
+            stale = reaper.get(Job, job_id)
+            assert stale is not None
+            lease_expired_ago(stale, 5)
+            assert JobRepository(reaper).fail_stale() == [stale]
+            reaper.commit()
+
+        assert job.status is JobStatus.RUNNING  # the worker's copy is out of date
+        with pytest.raises(JobAbandoned, match="is failed, not running"):
+            jobs.hold(job)
+        assert job.status is JobStatus.FAILED
+
+
+def test_a_committed_hold_protects_the_job_from_a_later_sweep(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        job.lease_expires_at = utcnow() + timedelta(seconds=1)
+        worker.commit()
+        jobs.hold(job)
+        worker.commit()
+        job_id = job.id
+
+    with Session(db_engine) as reaper:
+        later = utcnow() + timedelta(minutes=5)  # past the old lease, inside the new one
+        assert JobRepository(reaper).fail_stale(now=later) == []
+        stored = reaper.get(Job, job_id)
+        assert stored is not None and stored.status is JobStatus.RUNNING
+
+
+def test_an_uncommitted_hold_blocks_other_writers_until_it_commits(db_engine):
+    """On SQLite the hold takes the database write lock: a second connection cannot write
+    (here, reap the job) until the holder commits, so read-check-insert under a hold is
+    atomic across processes."""
+    impatient = create_engine(db_engine.url, connect_args={"timeout": 0.05})
+    try:
+        with Session(db_engine) as worker:
+            topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+            jobs = JobRepository(worker)
+            job = jobs.create(topic.id)
+            jobs.start(job)
+            worker.commit()
+            jobs.hold(job)  # not committed: the lock is still held
+
+            with Session(impatient) as other:
+                with pytest.raises(OperationalError, match="locked"):
+                    other.execute(update(Job).values(error_message="x"))
+                other.rollback()
+
+            worker.commit()
+            with Session(impatient) as other:
+                other.execute(update(Job).values(error_message="x"))  # free once committed
+                other.commit()
+    finally:
+        impatient.dispose()
+
+
+def _utc_aware(dt: datetime | None) -> datetime | None:
+    return None if dt is None else dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt
+
+
+def test_ensure_running_rejects_an_unknown_job(db_session: Session):
+    with pytest.raises(LookupError):
+        JobRepository(db_session).ensure_running(uuid.uuid4())
 
 
 def test_topic_can_be_processed_again_after_recovery(db_session: Session, topic: Topic):
     jobs, stale = running_job(db_session, topic)
-    started_ago(stale, 45)
+    lease_expired_ago(stale, 25)
     jobs.fail_stale()
     db_session.commit()
 
@@ -541,10 +829,10 @@ def test_finished_jobs_are_never_touched(db_session: Session, topic: Topic, fini
         "fail": lambda j: jobs.fail(j, "ArxivHTTPError", "HTTP 503"),
         "cancel": jobs.cancel,
     }[finish](job)
-    started_ago(job, 600)
+    lease_expired_ago(job, 600)
     status, error_type = job.status, job.error_type
 
-    assert jobs.fail_stale(timedelta(minutes=1)) == []
+    assert jobs.fail_stale() == []
     assert (job.status, job.error_type) == (status, error_type)
 
 
@@ -569,14 +857,12 @@ def test_latest_complete_returns_the_newest_successful_job(db_session: Session, 
     assert jobs.latest_complete(other.id) is None
 
 
-def test_queued_jobs_are_not_reaped_because_they_have_no_timestamp(
-    db_session: Session, topic: Topic
-):
+def test_queued_jobs_are_not_reaped_because_they_have_no_lease(db_session: Session, topic: Topic):
     jobs = JobRepository(db_session)
     queued = jobs.create(topic.id)
-    assert queued.started_at is None
+    assert queued.started_at is None and queued.lease_expires_at is None
 
-    assert jobs.fail_stale(timedelta(0)) == []
+    assert jobs.fail_stale(now=utcnow() + timedelta(days=365)) == []
     assert queued.status is JobStatus.QUEUED
 
 
@@ -584,8 +870,8 @@ def test_sweep_can_be_scoped_to_one_topic(db_session: Session, topic: Topic):
     other, _ = TopicRepository(db_session).get_or_create("dpo", "DPO")
     jobs, mine = running_job(db_session, topic)
     _, theirs = running_job(db_session, other)
-    started_ago(mine, 60)
-    started_ago(theirs, 60)
+    lease_expired_ago(mine, 60)
+    lease_expired_ago(theirs, 60)
 
     assert jobs.fail_stale(topic_id=topic.id) == [mine]
     assert (mine.status, theirs.status) == (JobStatus.FAILED, JobStatus.RUNNING)
@@ -677,3 +963,272 @@ def test_upsert_rejects_non_1d_or_empty_vectors(embeddings: EmbeddingRepository)
 def test_empty_inputs_are_no_ops(embeddings: EmbeddingRepository):
     assert embeddings.upsert_many(MODEL, []) == 0
     assert embeddings.get_current(MODEL, {}) == {}
+
+
+# ============================================================== InsightRepository
+KEY = InsightKey("2401.00001", "extract_v1", "claude-haiku-5-5")
+HASH = insight_source_hash("Title 1", "Abstract 1")
+
+
+@pytest.fixture
+def insights(db_session: Session) -> InsightRepository:
+    PaperRepository(db_session).upsert_many(make_dtos(2))
+    return InsightRepository(db_session)
+
+
+def span(field: str, start: int = 0) -> SpanRecord:
+    return SpanRecord(field, "a verbatim quote", EvidenceSource.ABSTRACT, start, start + 16, 1.0)
+
+
+def content(**overrides: Any) -> InsightContent:
+    fields: dict[str, Any] = {
+        "confidence": 0.8,
+        "verified": True,
+        "problem": "Retrieval is slow",
+        "method_summary": "Index the corpus once",
+        "contributions": ["A faster index"],
+        "paper_type": PaperType.METHOD,
+        "spans": [span("problem"), span("method_summary", 20), span("contributions[0]", 40)],
+    }
+    fields.update(overrides)
+    return InsightContent(**fields)
+
+
+def test_source_hash_tracks_the_exact_title_and_abstract():
+    assert insight_source_hash("T", "A") == insight_source_hash("T", "A")
+    assert insight_source_hash("T", "A") != insight_source_hash("T", "A.")
+    assert insight_source_hash("T", "A") != insight_source_hash("T2", "A")
+    assert insight_source_hash("ab", "c") != insight_source_hash("a", "bc")  # boundary kept
+
+
+def test_saved_insight_is_reused_only_with_the_same_key_and_text(
+    insights: InsightRepository, db_session: Session
+):
+    saved = insights.save_ok(KEY, HASH, content(), input_tokens=900, output_tokens=450)
+    db_session.commit()
+
+    found = insights.get_reusable(KEY, HASH)
+    assert found is saved and found.status is InsightStatus.OK
+    assert [s.field for s in found.spans] == ["problem", "method_summary", "contributions[0]"]
+    assert (found.input_tokens, found.output_tokens) == (900, 450)
+
+    assert insights.get_reusable(KEY, insight_source_hash("Title 1", "Edited")) is None
+    assert insights.get_reusable(InsightKey(KEY.paper_id, "extract_v2", KEY.model), HASH) is None
+    assert insights.get_reusable(InsightKey(KEY.paper_id, KEY.prompt_version, "x"), HASH) is None
+    assert insights.get_reusable(InsightKey("2401.00002", "extract_v1", KEY.model), HASH) is None
+
+
+def test_saving_over_a_stale_row_replaces_it_and_its_spans(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_ok(KEY, "old-hash", content(), input_tokens=1, output_tokens=1)
+    db_session.commit()
+
+    fresh = insights.save_ok(
+        KEY,
+        HASH,
+        content(problem="Retrieval is costly", spans=[span("problem")]),
+        input_tokens=2,
+        output_tokens=2,
+    )
+    db_session.commit()
+
+    assert count(db_session, Insight) == 1 and count(db_session, EvidenceSpan) == 1
+    assert insights.get_reusable(KEY, HASH) is fresh
+    assert fresh.problem == "Retrieval is costly"
+
+
+def test_a_failed_extraction_is_cached_without_any_content(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_failed(KEY, HASH, input_tokens=1800, output_tokens=0)
+    db_session.commit()
+
+    row = insights.get_reusable(KEY, HASH)  # cached, so a re-run does not pay again
+    assert row is not None and row.status is InsightStatus.FAILED
+    assert (row.problem, row.method_summary, row.paper_type, row.metrics) == (None,) * 4
+    assert row.contributions == [] and row.spans == [] and row.verified is False
+    assert row.input_tokens == 1800
+
+
+def test_an_unusable_insight_keeps_what_survived_and_what_was_dropped(
+    insights: InsightRepository, db_session: Session
+):
+    kept = content(
+        verified=False,
+        problem=None,
+        method_summary=None,
+        dropped_fields=["problem", "method_summary"],
+        spans=[span("contributions[0]")],
+    )
+    row = insights.save_unusable(KEY, HASH, kept, input_tokens=900, output_tokens=450)
+    db_session.commit()
+    db_session.expire_all()
+
+    assert row.status is InsightStatus.UNUSABLE and row.verified is False
+    assert (row.problem, row.method_summary) == (None, None)  # dropped is NULL, not text
+    assert row.dropped_fields == ["problem", "method_summary"]
+    assert row.contributions == ["A faster index"]
+
+
+def test_absent_metrics_are_sql_null_and_present_ones_round_trip(
+    insights: InsightRepository, db_session: Session
+):
+    insights.save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+    other = InsightKey("2401.00002", KEY.prompt_version, KEY.model)
+    metric = {"name": "EM", "value": "41.5", "dataset": "NQ"}
+    insights.save_ok(other, HASH, content(metrics=[metric]), input_tokens=1, output_tokens=1)
+    db_session.commit()
+
+    stored = dict(db_session.execute(text("SELECT paper_id, metrics IS NULL FROM insights")).all())
+    assert stored == {KEY.paper_id: 1, other.paper_id: 0}  # NULL, not the JSON text 'null'
+    row = insights.get_reusable(other, HASH)
+    assert row is not None and row.metrics == [metric]
+
+
+def test_insight_content_rejects_inconsistent_values():
+    with pytest.raises(ValueError, match="cannot be verified"):
+        content(dropped_fields=["problem"])
+    with pytest.raises(ValueError, match="confidence"):
+        content(confidence=1.5)
+
+
+def test_negative_token_counts_are_rejected(insights: InsightRepository):
+    with pytest.raises(ValueError, match="negative"):
+        insights.save_failed(KEY, HASH, input_tokens=-1, output_tokens=0)
+
+
+def test_a_key_written_by_another_session_meanwhile_is_replaced_not_duplicated(db_engine):
+    with Session(db_engine) as setup:
+        PaperRepository(setup).upsert_many(make_dtos(1))
+        setup.commit()
+
+    with Session(db_engine) as late, Session(db_engine) as early:
+        assert InsightRepository(late).get_reusable(KEY, HASH) is None  # nothing cached yet
+        InsightRepository(early).save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+        early.commit()
+
+        InsightRepository(late).save_failed(KEY, HASH, input_tokens=2, output_tokens=0)
+        late.commit()
+
+    with Session(db_engine) as check:
+        assert count(check, Insight) == 1 and count(check, EvidenceSpan) == 0
+        row = InsightRepository(check).get_reusable(KEY, HASH)
+        assert row is not None and row.status is InsightStatus.FAILED
+
+
+def test_saving_an_insight_does_not_commit(insights: InsightRepository, db_session: Session):
+    insights.save_ok(KEY, HASH, content(), input_tokens=1, output_tokens=1)
+    db_session.rollback()
+    assert count(db_session, Insight) == 0 and count(db_session, EvidenceSpan) == 0
+
+
+# ============================================================== LLMCallRepository
+USAGE = ReportedUsage(input_tokens=900, output_tokens=450, cost_usd=0.000315, cost_inr=0.03)
+
+
+@pytest.fixture
+def ledger(db_session: Session) -> LLMCallRepository:
+    return LLMCallRepository(db_session)
+
+
+def open_extract(ledger: LLMCallRepository, job_id: uuid.UUID | None = None, attempt: int = 1):
+    return ledger.open_request(
+        purpose="extract",
+        model="claude-haiku-5-5",
+        prompt_version="extract_v1",
+        job_id=job_id,
+        attempt=attempt,
+    )
+
+
+def test_a_request_is_recorded_in_flight_before_it_is_sent(ledger: LLMCallRepository):
+    call = open_extract(ledger, attempt=2)
+    assert call.id is not None and call.status is LLMCallStatus.IN_FLIGHT
+    assert (call.attempt, call.cached) == (2, False)
+    assert (call.input_tokens, call.output_tokens, call.latency_ms) == (None, None, None)
+    assert (call.cost_usd, call.cost_inr) == (None, None)
+    with pytest.raises(ValueError, match="attempt"):
+        open_extract(ledger, attempt=0)
+
+
+def test_an_answered_request_records_usage_and_an_error_records_none(
+    ledger: LLMCallRepository,
+):
+    answered = ledger.settle(open_extract(ledger), LLMCallStatus.OK, latency_ms=1200, usage=USAGE)
+    assert (answered.input_tokens, answered.output_tokens) == (900, 450)
+    assert (answered.cost_usd, answered.cost_inr, answered.latency_ms) == (0.000315, 0.03, 1200)
+
+    failed = ledger.settle(
+        open_extract(ledger), LLMCallStatus.RATE_LIMITED, latency_ms=80, error="HTTP 429"
+    )
+    assert (failed.input_tokens, failed.cost_usd, failed.error) == (None, None, "HTTP 429")
+
+
+@pytest.mark.parametrize(
+    ("status", "usage"),
+    [
+        (LLMCallStatus.OK, None),  # a response always reports usage
+        (LLMCallStatus.REFUSED, None),
+        (LLMCallStatus.TIMEOUT, USAGE),  # an error never does: that usage would be invented
+        (LLMCallStatus.IN_FLIGHT, None),
+    ],
+)
+def test_settling_with_inconsistent_usage_is_rejected(
+    ledger: LLMCallRepository, status: LLMCallStatus, usage: ReportedUsage | None
+):
+    call = open_extract(ledger)
+    with pytest.raises(InvalidLLMCallTransition):
+        ledger.settle(call, status, latency_ms=10, usage=usage)
+    assert call.status is LLMCallStatus.IN_FLIGHT
+
+
+def test_a_request_is_settled_only_once(ledger: LLMCallRepository):
+    call = ledger.settle(open_extract(ledger), LLMCallStatus.OK, latency_ms=10, usage=USAGE)
+    with pytest.raises(InvalidLLMCallTransition, match="already ok"):
+        ledger.settle(call, LLMCallStatus.TIMEOUT, latency_ms=10)
+    with pytest.raises(ValueError, match="latency"):
+        ledger.settle(open_extract(ledger), LLMCallStatus.TIMEOUT, latency_ms=-1)
+    with pytest.raises(ValueError, match="negative"):
+        ReportedUsage(input_tokens=-1, output_tokens=0, cost_usd=0.0, cost_inr=0.0)
+
+
+def test_job_usage_counts_every_request_and_only_known_spend(
+    db_session: Session, topic: Topic, ledger: LLMCallRepository
+):
+    _, job = running_job(db_session, topic)
+    _, other = running_job(db_session, TopicRepository(db_session).get_or_create("dpo", "DPO")[0])
+    assert ledger.usage_for_job(job.id).requests == 0
+
+    ledger.settle(open_extract(ledger, job.id), LLMCallStatus.OVERLOADED, latency_ms=50)
+    ledger.settle(
+        open_extract(ledger, job.id, attempt=2), LLMCallStatus.OK, latency_ms=900, usage=USAGE
+    )
+    ledger.settle(
+        open_extract(ledger, job.id), LLMCallStatus.INVALID_OUTPUT, latency_ms=800, usage=USAGE
+    )
+    open_extract(ledger, job.id)  # still in flight
+    ledger.settle(open_extract(ledger, other.id), LLMCallStatus.OK, latency_ms=1, usage=USAGE)
+
+    usage = ledger.usage_for_job(job.id)
+    assert (usage.requests, usage.unsettled, usage.unknown_cost) == (4, 1, 2)
+    assert usage.cost_usd == pytest.approx(2 * USAGE.cost_usd)
+    assert usage.cost_inr == pytest.approx(2 * USAGE.cost_inr)
+    empty = ledger.usage_for_job(uuid.uuid4())
+    assert (empty.requests, empty.cost_usd, empty.cost_inr) == (0, 0.0, 0.0)
+
+
+def test_a_request_recorded_before_a_crash_still_counts_after_restart(db_engine):
+    with Session(db_engine) as worker:
+        topic, _ = TopicRepository(worker).get_or_create("rag", "RAG")
+        jobs = JobRepository(worker)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        open_extract(LLMCallRepository(worker), job.id)
+        worker.commit()  # recorded, then the process dies before the response arrives
+        job_id = job.id
+
+    with Session(db_engine) as restarted:
+        usage = LLMCallRepository(restarted).usage_for_job(job_id)
+        assert (usage.requests, usage.unsettled, usage.unknown_cost) == (1, 1, 1)
+        assert restarted.scalar(select(LLMCall.cached)) is False  # never a cache event
