@@ -1,0 +1,1080 @@
+{
+  "frame_id": "frame-1",
+  "freeze_date": "2026-11-11",
+  "seed": 20261110,
+  "months": [
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "prompt_version": "topic_phrase_v1",
+  "prompt_sha256": "22563439c33ea6feda5613011aafcc8b09b9dc4a2c05edbfe3fd12c8accedf42",
+  "model": "claude-haiku-5-5",
+  "month_counts": {
+    "cs.CL": {
+      "2024-11": 1307,
+      "2024-12": 1665,
+      "2025-01": 1312,
+      "2025-02": 2476,
+      "2025-03": 1880,
+      "2025-04": 1606,
+      "2025-05": 2954,
+      "2025-06": 2324,
+      "2025-07": 1643,
+      "2025-08": 1831,
+      "2025-09": 2237,
+      "2025-10": 2591,
+      "2025-11": 1582,
+      "2025-12": 1330,
+      "2026-01": 2238,
+      "2026-02": 1998,
+      "2026-03": 2111,
+      "2026-04": 2515,
+      "2026-05": 3067,
+      "2026-06": 2645,
+      "2026-07": 1881,
+      "2026-08": 2454,
+      "2026-09": 2894,
+      "2026-10": 3326
+    },
+    "cs.LG": {
+      "2024-11": 3250,
+      "2024-12": 3336,
+      "2025-01": 3001,
+      "2025-02": 4337,
+      "2025-03": 3682,
+      "2025-04": 3018,
+      "2025-05": 5056,
+      "2025-06": 4007,
+      "2025-07": 3413,
+      "2025-08": 3345,
+      "2025-09": 4204,
+      "2025-10": 4879,
+      "2025-11": 3807,
+      "2025-12": 3277,
+      "2026-01": 3736,
+      "2026-02": 4690,
+      "2026-03": 4332,
+      "2026-04": 3982,
+      "2026-05": 6879,
+      "2026-06": 4976,
+      "2026-07": 4125,
+      "2026-08": 4240,
+      "2026-09": 5753,
+      "2026-10": 6841
+    },
+    "cs.AI": {
+      "2024-11": 2654,
+      "2024-12": 3078,
+      "2025-01": 2485,
+      "2025-02": 3765,
+      "2025-03": 3408,
+      "2025-04": 3032,
+      "2025-05": 4807,
+      "2025-06": 3953,
+      "2025-07": 3478,
+      "2025-08": 3827,
+      "2025-09": 4263,
+      "2025-10": 4846,
+      "2025-11": 3927,
+      "2025-12": 3377,
+      "2026-01": 4211,
+      "2026-02": 4454,
+      "2026-03": 5039,
+      "2026-04": 5038,
+      "2026-05": 7056,
+      "2026-06": 5616,
+      "2026-07": 4577,
+      "2026-08": 5113,
+      "2026-09": 6038,
+      "2026-10": 6541
+    },
+    "cs.CV": {
+      "2024-11": 2683,
+      "2024-12": 3116,
+      "2025-01": 2052,
+      "2025-02": 2232,
+      "2025-03": 3910,
+      "2025-04": 2564,
+      "2025-05": 3290,
+      "2025-06": 3049,
+      "2025-07": 2864,
+      "2025-08": 2994,
+      "2025-09": 2981,
+      "2025-10": 2887,
+      "2025-11": 3249,
+      "2025-12": 2915,
+      "2026-01": 2445,
+      "2026-02": 2670,
+      "2026-03": 4063,
+      "2026-04": 3296,
+      "2026-05": 3969,
+      "2026-06": 3336,
+      "2026-07": 3012,
+      "2026-08": 3312,
+      "2026-09": 3654,
+      "2026-10": 4018
+    }
+  },
+  "draws": [
+    {
+      "category": "cs.CL",
+      "month": "2025-04",
+      "offset": 1470,
+      "paper_id": "2504.19720",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-05",
+      "offset": 2979,
+      "paper_id": "2606.00813",
+      "primary_category": "cs.CR",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-04",
+      "offset": 1307,
+      "paper_id": "2604.14865",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-04",
+      "offset": 670,
+      "paper_id": "2504.08907",
+      "primary_category": "cs.SD",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-10",
+      "offset": 3300,
+      "paper_id": "2611.00986",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-07",
+      "offset": 1116,
+      "paper_id": "2507.16263",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-09",
+      "offset": 575,
+      "paper_id": "2509.09660",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-10",
+      "offset": 1441,
+      "paper_id": "2610.19316",
+      "primary_category": "cs.GT",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-05",
+      "offset": 1834,
+      "paper_id": "2605.21654",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-05",
+      "offset": 2984,
+      "paper_id": "2606.00860",
+      "primary_category": "cs.SI",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-05",
+      "offset": 2313,
+      "paper_id": "2505.21389",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2026-04",
+      "offset": 2218,
+      "paper_id": "2604.24473",
+      "primary_category": "cs.AI",
+      "kept": false
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-05",
+      "offset": 664,
+      "paper_id": "2505.11010",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.CL",
+      "month": "2025-05",
+      "offset": 271,
+      "paper_id": "2505.05040",
+      "primary_category": "cs.CL",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-01",
+      "offset": 1255,
+      "paper_id": "2501.09223",
+      "primary_category": "cs.CL",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-10",
+      "offset": 418,
+      "paper_id": "2610.02957",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-01",
+      "offset": 2930,
+      "paper_id": "2501.19266",
+      "primary_category": "cs.AI",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-06",
+      "offset": 3174,
+      "paper_id": "2608.21367",
+      "primary_category": "q-bio.BM",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-04",
+      "offset": 1951,
+      "paper_id": "2604.13804",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-10",
+      "offset": 1484,
+      "paper_id": "2610.08740",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-01",
+      "offset": 2236,
+      "paper_id": "2501.15301",
+      "primary_category": "cs.IT",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-09",
+      "offset": 3555,
+      "paper_id": "2609.30553",
+      "primary_category": "cs.AI",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-01",
+      "offset": 542,
+      "paper_id": "2501.04194",
+      "primary_category": "cs.RO",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-07",
+      "offset": 247,
+      "paper_id": "2607.01938",
+      "primary_category": "cs.RO",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-01",
+      "offset": 1449,
+      "paper_id": "2501.10698",
+      "primary_category": "cs.RO",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-03",
+      "offset": 895,
+      "paper_id": "2503.05336",
+      "primary_category": "cs.AI",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-05",
+      "offset": 4065,
+      "paper_id": "2606.00056",
+      "primary_category": "cs.CE",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-07",
+      "offset": 292,
+      "paper_id": "2507.03046",
+      "primary_category": "eess.IV",
+      "kept": false
+    },
+    {
+      "category": "cs.LG",
+      "month": "2025-05",
+      "offset": 4805,
+      "paper_id": "2505.24498",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2026-09",
+      "offset": 4860,
+      "paper_id": "2609.36486",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.LG",
+      "month": "2024-11",
+      "offset": 2546,
+      "paper_id": "2411.16769",
+      "primary_category": "cs.LG",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-08",
+      "offset": 3596,
+      "paper_id": "2508.21559",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-11",
+      "offset": 3079,
+      "paper_id": "2511.19557",
+      "primary_category": "cs.CV",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-06",
+      "offset": 2597,
+      "paper_id": "2506.15543",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-12",
+      "offset": 699,
+      "paper_id": "2512.05925",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-07",
+      "offset": 3816,
+      "paper_id": "2607.25338",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-05",
+      "offset": 126,
+      "paper_id": "2505.06256",
+      "primary_category": "eess.SP",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-05",
+      "offset": 30,
+      "paper_id": "2605.00412",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-07",
+      "offset": 2637,
+      "paper_id": "2607.17352",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-10",
+      "offset": 4328,
+      "paper_id": "2510.24663",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-10",
+      "offset": 2875,
+      "paper_id": "2610.18243",
+      "primary_category": "cs.CV",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-01",
+      "offset": 42,
+      "paper_id": "2501.00982",
+      "primary_category": "cs.CL",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-12",
+      "offset": 226,
+      "paper_id": "2512.02657",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-10",
+      "offset": 700,
+      "paper_id": "2610.04753",
+      "primary_category": "cs.CL",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-10",
+      "offset": 155,
+      "paper_id": "2510.01161",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-06",
+      "offset": 2142,
+      "paper_id": "2506.12725",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-03",
+      "offset": 4638,
+      "paper_id": "2604.16397",
+      "primary_category": "cs.CY",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-10",
+      "offset": 5729,
+      "paper_id": "2610.37123",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.AI",
+      "month": "2024-12",
+      "offset": 1923,
+      "paper_id": "2412.14214",
+      "primary_category": "cs.GR",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-02",
+      "offset": 1908,
+      "paper_id": "2602.09963",
+      "primary_category": "cs.LG",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-05",
+      "offset": 2702,
+      "paper_id": "2505.17133",
+      "primary_category": "stat.ML",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2026-05",
+      "offset": 6691,
+      "paper_id": "2605.31514",
+      "primary_category": "cs.CL",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2025-01",
+      "offset": 329,
+      "paper_id": "2502.15701",
+      "primary_category": "cs.IR",
+      "kept": false
+    },
+    {
+      "category": "cs.AI",
+      "month": "2024-12",
+      "offset": 2273,
+      "paper_id": "2412.16411",
+      "primary_category": "cs.AI",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2025-09",
+      "offset": 2787,
+      "paper_id": "2509.25304",
+      "primary_category": "cs.CV",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2026-05",
+      "offset": 909,
+      "paper_id": "2605.08709",
+      "primary_category": "cs.CV",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2026-04",
+      "offset": 2569,
+      "paper_id": "2604.21053",
+      "primary_category": "cs.RO",
+      "kept": false
+    },
+    {
+      "category": "cs.CV",
+      "month": "2025-07",
+      "offset": 322,
+      "paper_id": "2507.02857",
+      "primary_category": "cs.CV",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2025-08",
+      "offset": 2805,
+      "paper_id": "2508.21044",
+      "primary_category": "cs.CV",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2025-04",
+      "offset": 2387,
+      "paper_id": "2504.20222",
+      "primary_category": "cs.CV",
+      "kept": true
+    },
+    {
+      "category": "cs.CV",
+      "month": "2025-02",
+      "offset": 873,
+      "paper_id": "2502.09657",
+      "primary_category": "cs.CV",
+      "kept": true
+    }
+  ],
+  "phrases": [
+    {
+      "paper_id": "2504.19720",
+      "category": "cs.CL",
+      "phrase": "efficient LLM inference serving",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2604.14865",
+      "category": "cs.CL",
+      "phrase": "harmful intent probing in LLMs",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2611.00986",
+      "category": "cs.CL",
+      "phrase": "budgeted label acquisition from longitudinal clinical records",
+      "accepted": false,
+      "reasons": [
+        "7 words (2 to 6 needed)"
+      ]
+    },
+    {
+      "paper_id": "2507.16263",
+      "category": "cs.CL",
+      "phrase": "machine unlearning large language models",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2509.09660",
+      "category": "cs.CL",
+      "phrase": "mixture-of-experts LLM steering",
+      "accepted": false,
+      "reasons": [
+        "words not in the title or abstract: ['llm']"
+      ]
+    },
+    {
+      "paper_id": "2505.21389",
+      "category": "cs.CL",
+      "phrase": "efficient benchmarking of multimodal large language models",
+      "accepted": false,
+      "reasons": [
+        "7 words (2 to 6 needed)"
+      ]
+    },
+    {
+      "paper_id": "2505.11010",
+      "category": "cs.CL",
+      "phrase": "multi-turn conversation data generation for LLMs",
+      "accepted": false,
+      "reasons": [
+        "7 words (2 to 6 needed)",
+        "words not in the title or abstract: ['conversation']"
+      ]
+    },
+    {
+      "paper_id": "2505.05040",
+      "category": "cs.CL",
+      "phrase": "image-text relation prediction multilingual tweets",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2610.02957",
+      "category": "cs.LG",
+      "phrase": "federated world model learning",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2604.13804",
+      "category": "cs.LG",
+      "phrase": "role-playing evaluation audio large language models",
+      "accepted": false,
+      "reasons": [
+        "7 words (2 to 6 needed)"
+      ]
+    },
+    {
+      "paper_id": "2610.08740",
+      "category": "cs.LG",
+      "phrase": "robust bandits computational complexity",
+      "accepted": false,
+      "reasons": [
+        "words not in the title or abstract: ['complexity']"
+      ]
+    },
+    {
+      "paper_id": "2505.24498",
+      "category": "cs.LG",
+      "phrase": "online speech spectrogram inversion",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2609.36486",
+      "category": "cs.LG",
+      "phrase": "multi-reward reinforcement learning sample complexity",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2411.16769",
+      "category": "cs.LG",
+      "phrase": "red-teaming text-to-image models",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2512.05925",
+      "category": "cs.AI",
+      "phrase": "detecting errors in published papers",
+      "accepted": false,
+      "reasons": [
+        "words not in the title or abstract: ['detecting']"
+      ]
+    },
+    {
+      "paper_id": "2607.25338",
+      "category": "cs.AI",
+      "phrase": "hyperspectral image fusion",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2605.00412",
+      "category": "cs.AI",
+      "phrase": "Hamiltonian world models for embodied intelligence",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2607.17352",
+      "category": "cs.AI",
+      "phrase": "Lean proof agents",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2510.24663",
+      "category": "cs.AI",
+      "phrase": "multi-turn tool use orchestration",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2506.12725",
+      "category": "cs.AI",
+      "phrase": "direct preference optimization language models",
+      "accepted": false,
+      "reasons": [
+        "words not in the title or abstract: ['language', 'models']"
+      ]
+    },
+    {
+      "paper_id": "2610.37123",
+      "category": "cs.AI",
+      "phrase": "supercritical CO2 extraction ontology",
+      "accepted": false,
+      "reasons": [
+        "words not in the title or abstract: ['co2']"
+      ]
+    },
+    {
+      "paper_id": "2412.16411",
+      "category": "cs.AI",
+      "phrase": "ergodicity breaking in generative models",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2509.25304",
+      "category": "cs.CV",
+      "phrase": "text-to-motion diffusion model",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2605.08709",
+      "category": "cs.CV",
+      "phrase": "unified face attack detection",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2507.02857",
+      "category": "cs.CV",
+      "phrase": "motion-controlled image-to-video diffusion generation",
+      "accepted": false,
+      "reasons": [
+        "7 words (2 to 6 needed)"
+      ]
+    },
+    {
+      "paper_id": "2508.21044",
+      "category": "cs.CV",
+      "phrase": "visual token pruning for video LLMs",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2504.20222",
+      "category": "cs.CV",
+      "phrase": "neural implicit surface reconstruction",
+      "accepted": true,
+      "reasons": []
+    },
+    {
+      "paper_id": "2502.09657",
+      "category": "cs.CV",
+      "phrase": "heat stress forecasting digital twin",
+      "accepted": true,
+      "reasons": []
+    }
+  ],
+  "topics": [
+    {
+      "id": "cs-cl-1",
+      "text": "efficient LLM inference serving",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CL",
+      "seed_paper_id": "2504.19720"
+    },
+    {
+      "id": "cs-cl-2",
+      "text": "harmful intent probing in LLMs",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CL",
+      "seed_paper_id": "2604.14865"
+    },
+    {
+      "id": "cs-cl-3",
+      "text": "machine unlearning large language models",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CL",
+      "seed_paper_id": "2507.16263"
+    },
+    {
+      "id": "cs-cl-4",
+      "text": "image-text relation prediction multilingual tweets",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CL",
+      "seed_paper_id": "2505.05040"
+    },
+    {
+      "id": "cs-lg-1",
+      "text": "federated world model learning",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.LG",
+      "seed_paper_id": "2610.02957"
+    },
+    {
+      "id": "cs-lg-2",
+      "text": "online speech spectrogram inversion",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.LG",
+      "seed_paper_id": "2505.24498"
+    },
+    {
+      "id": "cs-lg-3",
+      "text": "multi-reward reinforcement learning sample complexity",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.LG",
+      "seed_paper_id": "2609.36486"
+    },
+    {
+      "id": "cs-lg-4",
+      "text": "red-teaming text-to-image models",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.LG",
+      "seed_paper_id": "2411.16769"
+    },
+    {
+      "id": "cs-ai-pilot",
+      "text": "hyperspectral image fusion",
+      "kind": "seed",
+      "split": "pilot",
+      "expected": null,
+      "category": "cs.AI",
+      "seed_paper_id": "2607.25338"
+    },
+    {
+      "id": "cs-ai-1",
+      "text": "Hamiltonian world models for embodied intelligence",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.AI",
+      "seed_paper_id": "2605.00412"
+    },
+    {
+      "id": "cs-ai-2",
+      "text": "Lean proof agents",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.AI",
+      "seed_paper_id": "2607.17352"
+    },
+    {
+      "id": "cs-ai-3",
+      "text": "multi-turn tool use orchestration",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.AI",
+      "seed_paper_id": "2510.24663"
+    },
+    {
+      "id": "cs-ai-4",
+      "text": "ergodicity breaking in generative models",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.AI",
+      "seed_paper_id": "2412.16411"
+    },
+    {
+      "id": "cs-cv-pilot",
+      "text": "text-to-motion diffusion model",
+      "kind": "seed",
+      "split": "pilot",
+      "expected": null,
+      "category": "cs.CV",
+      "seed_paper_id": "2509.25304"
+    },
+    {
+      "id": "cs-cv-1",
+      "text": "unified face attack detection",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CV",
+      "seed_paper_id": "2605.08709"
+    },
+    {
+      "id": "cs-cv-2",
+      "text": "visual token pruning for video LLMs",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CV",
+      "seed_paper_id": "2508.21044"
+    },
+    {
+      "id": "cs-cv-3",
+      "text": "neural implicit surface reconstruction",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CV",
+      "seed_paper_id": "2504.20222"
+    },
+    {
+      "id": "cs-cv-4",
+      "text": "heat stress forecasting digital twin",
+      "kind": "seed",
+      "split": "test",
+      "expected": null,
+      "category": "cs.CV",
+      "seed_paper_id": "2502.09657"
+    },
+    {
+      "id": "edge-broad-pilot",
+      "text": "transformers",
+      "kind": "broad",
+      "split": "pilot",
+      "expected": "A map is produced; it is not judged for completeness.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-ambiguous",
+      "text": "diffusion",
+      "kind": "ambiguous",
+      "split": "test",
+      "expected": "Intended sense: diffusion models for generative modelling (not physical or graph diffusion); most selected papers are in that sense.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-acronym",
+      "text": "SAM",
+      "kind": "acronym",
+      "split": "test",
+      "expected": "Intended expansion: sharpness-aware minimization (it collides with Segment Anything Model); most selected papers use it.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-broad",
+      "text": "large language models",
+      "kind": "broad",
+      "split": "test",
+      "expected": "A map is produced; it is not judged for completeness.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-neighbour",
+      "text": "learning to rank",
+      "kind": "neighbour",
+      "split": "test",
+      "expected": "Mainly a cs.IR topic, outside the four scope categories: coverage is reported and thin coverage recorded.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-out-of-scope",
+      "text": "monetary policy",
+      "kind": "out_of_scope",
+      "split": "test",
+      "expected": "The system should report insufficient coverage instead of a confident map.",
+      "category": null,
+      "seed_paper_id": null
+    },
+    {
+      "id": "edge-nonsense",
+      "text": "purple gradient symphony",
+      "kind": "nonsense",
+      "split": "test",
+      "expected": "The system should report insufficient coverage instead of a confident map.",
+      "category": null,
+      "seed_paper_id": null
+    }
+  ],
+  "cost_inr": {
+    "known": 0.26700380300000004,
+    "unknown_worst": 0.0
+  }
+}
