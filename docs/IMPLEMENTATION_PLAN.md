@@ -485,7 +485,7 @@ Input `"RAG"` → output a list of arXiv query strings.
 
 ### 7.2 Fetching rules (non-negotiable)
 
-- Endpoint: `http://export.arxiv.org/api/query`
+- Endpoint: `https://export.arxiv.org/api/query` (http redirects, doubling each request)
 - **≥ 3 seconds between requests**, single connection, no parallelism. Enforce with a module-level async lock + monotonic timestamp, not `sleep(3)` scattered in call sites.
 - `User-Agent: research-cartographer/0.1 (mailto:your@email)`.
 - Retry on 5xx / timeouts: 3 attempts, exponential backoff 4s → 8s → 16s.

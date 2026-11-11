@@ -32,10 +32,16 @@ from app.ingestion.text_clean import normalise_abstract, normalise_title
 
 log = structlog.get_logger(__name__)
 
-ARXIV_ENDPOINT = "http://export.arxiv.org/api/query"
+# https, not http: arXiv redirects http to https, so an http endpoint makes every request two
+# hits and doubles the rate the limiter thinks it is keeping (which got us HTTP 429s).
+ARXIV_ENDPOINT = "https://export.arxiv.org/api/query"
 MIN_INTERVAL_SECONDS = 3.0
 MAX_ATTEMPTS = 3
-BACKOFF_BASE_SECONDS = 4.0  # sleeps 4 s, 8 s between the 3 attempts
+BACKOFF_BASE_SECONDS = 4.0  # 5xx/timeouts: sleeps 4 s, 8 s between the 3 attempts
+# A 429 means arXiv is throttling us, which takes far longer than a few seconds to clear: wait
+# 30 s, 60 s, then 120 s (4 attempts in all), or longer if Retry-After asks for it (capped).
+RATE_LIMIT_BACKOFF_SECONDS = (30.0, 60.0, 120.0)
+RETRY_AFTER_CAP_SECONDS = 300.0
 REQUEST_TIMEOUT_SECONDS = 30.0
 
 _ATOM = "{http://www.w3.org/2005/Atom}"
@@ -228,6 +234,18 @@ def parse_atom(xml_text: str) -> ParsedFeed:
     return feed
 
 
+def _parse_retry_after(value: str | None) -> float | None:
+    """Seconds from a Retry-After header given in seconds; None if absent or not a number
+    (the HTTP-date form is ignored and the default backoff is used)."""
+    if value is None:
+        return None
+    try:
+        seconds = float(value.strip())
+    except ValueError:
+        return None
+    return seconds if seconds >= 0 else None
+
+
 # -------------------------------------------------------------------------- client
 class ArxivClient:
     """Fetches and parses arXiv search results, politely."""
@@ -280,11 +298,17 @@ class ArxivClient:
         await self.aclose()
 
     async def _get(self, params: dict[str, str | int]) -> str:
-        """GET with rate limiting and retry. Every attempt passes through the limiter."""
+        """GET with rate limiting and retry. Every attempt passes through the limiter.
+
+        5xx and transport errors get `MAX_ATTEMPTS` attempts with short backoff; a 429 gets
+        `len(RATE_LIMIT_BACKOFF_SECONDS) + 1` attempts with long backoff. Other 4xx: no retry."""
         last_error: ArxivHTTPError | None = None
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        attempt = 0
+        while True:
+            attempt += 1
             await self._limiter.wait()
             self.requests_made += 1
+            retry_after: float | None = None
             try:
                 response = await self._http.get(
                     self._endpoint, params=params, headers={"User-Agent": self._user_agent}
@@ -298,13 +322,22 @@ class ArxivClient:
                 last_error = ArxivHTTPError(f"HTTP {status} from arXiv", status_code=status)
                 if status < 500 and status != 429:
                     raise last_error  # a client error will not fix itself on retry
-            if attempt < MAX_ATTEMPTS:
+                if status == 429:
+                    retry_after = _parse_retry_after(response.headers.get("retry-after"))
+            rate_limited = last_error.status_code == 429
+            limit = len(RATE_LIMIT_BACKOFF_SECONDS) + 1 if rate_limited else MAX_ATTEMPTS
+            if attempt >= limit:
+                break
+            if rate_limited:
+                delay = RATE_LIMIT_BACKOFF_SECONDS[attempt - 1]
+                if retry_after is not None:
+                    delay = max(delay, min(retry_after, RETRY_AFTER_CAP_SECONDS))
+            else:
                 delay = BACKOFF_BASE_SECONDS * 2 ** (attempt - 1)
-                log.warning("arxiv_retry", attempt=attempt, delay=delay, error=str(last_error))
-                await self._sleep(delay)
-        assert last_error is not None
+            log.warning("arxiv_retry", attempt=attempt, delay=delay, error=str(last_error))
+            await self._sleep(delay)
         raise ArxivHTTPError(
-            f"arXiv request failed after {MAX_ATTEMPTS} attempts: {last_error}",
+            f"arXiv request failed after {attempt} attempts: {last_error}",
             status_code=last_error.status_code,
         ) from last_error
 

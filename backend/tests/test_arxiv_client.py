@@ -8,6 +8,9 @@ import pytest
 
 from app.core.topic import QuerySpec
 from app.ingestion.arxiv_client import (
+    ARXIV_ENDPOINT,
+    RATE_LIMIT_BACKOFF_SECONDS,
+    RETRY_AFTER_CAP_SECONDS,
     ArxivClient,
     ArxivHTTPError,
     ArxivParseError,
@@ -240,6 +243,69 @@ async def test_timeout_is_retried():
     client = make_client(httpx.MockTransport(handler), clock)
     await client.fetch(QuerySpec("rag"))
     assert count == 2
+
+
+def test_endpoint_is_https_so_requests_are_not_doubled_by_a_redirect():
+    assert ARXIV_ENDPOINT.startswith("https://")
+
+
+async def test_429_is_retried_with_long_backoff_then_succeeds():
+    clock = FakeClock()
+    count = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal count
+        count += 1
+        return httpx.Response(429) if count < 3 else httpx.Response(200, text=EMPTY_XML)
+
+    client = make_client(httpx.MockTransport(handler), clock)
+    await client.fetch(QuerySpec("rag"))
+    assert count == 3
+    backoffs = [s for s in clock.sleeps if s != 3.0]  # drop the limiter's spacing
+    assert backoffs == list(RATE_LIMIT_BACKOFF_SECONDS[:2])
+
+
+async def test_persistent_429_gives_up_after_the_long_schedule():
+    clock = FakeClock()
+    count = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal count
+        count += 1
+        return httpx.Response(429)
+
+    client = make_client(httpx.MockTransport(handler), clock)
+    with pytest.raises(ArxivHTTPError) as info:
+        await client.fetch(QuerySpec("rag"))
+    assert count == len(RATE_LIMIT_BACKOFF_SECONDS) + 1
+    assert info.value.status_code == 429
+    backoffs = [s for s in clock.sleeps if s != 3.0]
+    assert backoffs == list(RATE_LIMIT_BACKOFF_SECONDS)  # no pointless sleep after the last
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("90", 90.0),  # longer than the schedule: honoured
+        ("5", RATE_LIMIT_BACKOFF_SECONDS[0]),  # shorter: the schedule wins
+        ("100000", RETRY_AFTER_CAP_SECONDS),  # absurd: capped
+        ("Wed, 21 Oct 2026 07:28:00 GMT", RATE_LIMIT_BACKOFF_SECONDS[0]),  # date form ignored
+    ],
+)
+async def test_429_retry_after_header(header: str, expected: float):
+    clock = FakeClock()
+    count = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal count
+        count += 1
+        if count == 1:
+            return httpx.Response(429, headers={"retry-after": header})
+        return httpx.Response(200, text=EMPTY_XML)
+
+    client = make_client(httpx.MockTransport(handler), clock)
+    await client.fetch(QuerySpec("rag"))
+    assert expected in clock.sleeps
 
 
 async def test_client_error_not_retried():
