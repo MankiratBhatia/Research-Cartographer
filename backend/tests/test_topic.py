@@ -82,6 +82,51 @@ def test_real_alias_file_is_unambiguous_and_every_spelling_maps_to_its_key_slug(
     assert expand_topic("retrieval augmented generation").slug == "rag"
 
 
+def _broad_queries(topic: str) -> list[str]:
+    return [s.query for s in build_queries(topic, {}) if s.query.startswith("all:")]
+
+
+@pytest.mark.parametrize(
+    ("topic", "broad"),
+    [
+        (
+            "visual token pruning for video LLMs",
+            "all:visual AND all:token AND all:pruning AND all:video AND all:llms",
+        ),
+        (
+            "harmful intent probing in LLMs",
+            "all:harmful AND all:intent AND all:probing AND all:llms",
+        ),
+        ("learning to rank", "all:learning AND all:rank"),
+        ("the theory of mind", "all:theory AND all:mind"),
+    ],
+)
+def test_broad_query_drops_stop_words(topic: str, broad: str):
+    # arXiv matches nothing for `all:for`, so one stop word emptied the whole AND query.
+    assert _broad_queries(topic) == [broad]
+
+
+def test_broad_query_drops_stop_words_inside_hyphenated_phrases():
+    assert _broad_queries("red-teaming text-to-image models") == [
+        "all:red AND all:teaming AND all:text AND all:image AND all:models"
+    ]
+
+
+def test_broad_query_skipped_when_every_token_is_a_stop_word():
+    specs = build_queries("to be or not to be", {})
+    assert not any(s.query.startswith("all:") for s in specs)
+    assert specs[0].query == 'abs:"to be or not to be"'  # the phrase keeps every word
+    assert len(specs) == 3  # precise, scoped, recent
+
+
+def test_stop_words_kept_in_phrases_and_slug():
+    expanded = expand_topic("visual token pruning for video LLMs", {})
+    assert expanded.slug == "visual-token-pruning-for-video-llms"
+    assert build_queries("visual token pruning for video LLMs", {})[0].query == (
+        'abs:"visual token pruning for video LLMs"'
+    )
+
+
 def test_quotes_in_topic_cannot_break_query():
     specs = build_queries('say "hello"', {})
     assert specs[0].query == 'abs:"say hello"'
