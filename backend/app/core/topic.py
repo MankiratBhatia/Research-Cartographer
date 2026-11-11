@@ -27,6 +27,18 @@ RECENT_MAX_RESULTS = 25
 _WS = re.compile(r"\s+")
 _TOKEN = re.compile(r"[a-z0-9]+")
 
+# English function words that arXiv's search index does not store, so a term query on one
+# (`all:for`) matches nothing and empties any AND query containing it. This is Lucene's
+# default English stop set; "for", "in", "to" and "of" were confirmed against live arXiv.
+# Only the broad keyword query drops them: slugs and quoted phrases keep every token.
+STOP_WORDS: frozenset[str] = frozenset(
+    {
+        "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into",
+        "is", "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then",
+        "there", "these", "they", "this", "to", "was", "will", "with",
+    }
+)  # fmt: skip
+
 
 class TopicError(ValueError):
     """The topic string is unusable (empty after normalisation)."""
@@ -134,7 +146,8 @@ def build_queries(topic: str, aliases: dict[str, tuple[str, ...]] | None = None)
     - Q1 precise: phrase(s) in the abstract.
     - Q2 scoped: Q1 restricted to core ML categories.
     - Q3 acronym: only when an acronym alias exists.
-    - Q4 broad: all tokens of the primary phrase ANDed.
+    - Q4 broad: the primary phrase's tokens ANDed, minus stop words (which arXiv never
+      matches); skipped when no token is left.
     - Plus one submittedDate-descending pass over Q2 to guarantee recent coverage.
 
     Order is stable and relevance-first, so truncating the merged pool keeps the
@@ -148,7 +161,7 @@ def build_queries(topic: str, aliases: dict[str, tuple[str, ...]] | None = None)
     if expanded.acronym:
         specs.append(QuerySpec(f'all:"{expanded.acronym}" AND {_SCOPE_CLAUSE}'))
 
-    tokens = _TOKEN.findall(expanded.phrases[0].casefold())
+    tokens = [t for t in _TOKEN.findall(expanded.phrases[0].casefold()) if t not in STOP_WORDS]
     broad = " AND ".join(f"all:{t}" for t in tokens)
     if broad and broad != precise:
         specs.append(QuerySpec(broad))
