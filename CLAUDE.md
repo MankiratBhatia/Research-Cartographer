@@ -99,6 +99,24 @@ Stale-job recovery (a process killed mid-run leaves a `running` job that blocks 
 - **Before Phase 7 (enqueue and worker):** add `jobs.created_at` (new Alembic revision, never edit `0001`) so queued jobs can be aged. Define safe queued-job recovery: reaping versus re-dispatching must not silently drop work that was legitimately enqueued.
 - **Phase 7 worker startup recovery (plan §14.3):** must work with multiple workers. Reap only jobs whose lease has expired, never "everything that is `running` at startup", because another worker's live job would be killed. The reap is already an atomic conditional update on status and lease (`fail_stale`); keep it that way. Honour `RESUME_JOBS` (resume from `stage` versus fail).
 
+## Subagent team (development only)
+
+Six project subagents live in `.claude/agents/`. They are development assistants for this session; the application itself has no agents. The main session stays the orchestrator: it talks to the user, owns git, `CLAUDE.md`, `README.md`, `docs/` (except evaluation docs), `backend/pyproject.toml`, `.gitignore`, and every schema or dependency decision, and it runs the final `make check`.
+
+| Agent | Writes | Use for |
+|---|---|---|
+| `synthesis-engineer` | `app/graph/`, `app/landscape/`, new prompts, graph/map stage modules | Phases 5 and 6 |
+| `platform-engineer` | orchestrator, worker, `app/api/`, observability, Docker, CI, deploy config | Phase 7, Phase 9 hardening, Phase 10 |
+| `frontend-engineer` | `frontend/` only | Phase 8 |
+| `eval-engineer` | `eval/`, eval tests, `docs/EVALUATION.md` | gold sets before the code they measure; Phase 9 evaluation |
+| `invariant-reviewer` | nothing (read-only) | every phase task, before a commit is proposed |
+| `security-reliability-reviewer` | nothing (read-only) | endpoints, worker, prompts, frontend rendering, Docker/CI/deploy |
+
+- Delegate one plan step at a time, with the step id and the files in play. Small or cross-cutting changes stay in the main session.
+- One writer at a time in `backend/`. Parallel runs are only for work with disjoint files and no shared result: the two reviewers on a finished change; `eval-engineer` building a gold set while `synthesis-engineer` builds the code it will measure; `frontend-engineer` beside backend hardening.
+- Reviewers get the task and the list of changed files, and report findings; the implementer (or the main session) fixes them. Do not ask a reviewer to re-check what the other covers.
+- Subagents never commit, push, deploy, change the schema, add dependencies, or run paid or live commands; they return the request and the main session asks the user.
+
 ## Testing notes
 
 `tests/conftest.py` has an autouse fixture that clears the `get_settings` cache around every test. Tests that override env vars rely on this, so call `get_settings.cache_clear()` yourself if you change env mid-test. The `client` fixture uses an in-process `TestClient` over a fresh `create_app()`. The `db_engine` / `db_session` fixtures build a fresh temp SQLite file with the real Alembic migration (not `create_all`); `tests/factories.py` builds real `PaperDTO`s (`make_dto`, `make_dtos`). Ingest tests reuse `make_client` / `ok` / `FakeClock` from `tests/test_arxiv_client.py` to mock arXiv.
