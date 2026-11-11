@@ -20,7 +20,7 @@ from app.extraction.extractor import (
 from app.extraction.schemas import ExtractionOutput
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, InMemoryLedger
-from app.llm.prompts.registry import extraction_prompt
+from app.llm.prompts.registry import EXTRACTION_PROMPT_VERSION, extraction_prompt
 from app.llm.schema import provider_schema
 from app.llm.types import (
     BudgetExhausted,
@@ -115,7 +115,7 @@ async def test_the_request_carries_the_prompt_schema_and_paper_text():
 
     request = provider.requests[0]
     assert request.system == extraction_prompt().text
-    assert request.prompt_version == "extract_v1"
+    assert request.prompt_version == EXTRACTION_PROMPT_VERSION
     assert request.schema == provider_schema(ExtractionOutput)
     assert (request.model, request.effort, request.max_tokens) == (MODEL, "low", 8192)
     assert request.paper_id == "2401.00001"

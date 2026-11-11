@@ -23,6 +23,7 @@ from eval.topic_runner import (
 
 from app.config import REPO_ROOT, Settings
 from app.ingestion.arxiv_client import RateLimiter
+from app.llm.prompts.registry import EXTRACTION_PROMPT_VERSION
 from app.llm.providers.fixtures import FixtureProvider
 from app.llm.types import ProviderError
 from app.ml.embedder import Embedder
@@ -129,7 +130,9 @@ async def test_a_topic_is_ingested_extracted_rerun_and_fully_recorded(tmp_path: 
     assert lines(paths.results) == [json.loads(json.dumps(result, default=str))]
 
     record = json.loads(paths.record.read_text())
-    assert record["prompt_version"] == "extract_v1" and len(record["prompt_sha256"]) == 64
+    assert (
+        record["prompt_version"] == EXTRACTION_PROMPT_VERSION and len(record["prompt_sha256"]) == 64
+    )
     assert len(record["git"]["commit"]) == 40 and len(record["ranking_config_sha256"]) == 64
     assert record["topics"][0]["id"] == "rag"
     assert "sk-secret-value" not in paths.record.read_text()

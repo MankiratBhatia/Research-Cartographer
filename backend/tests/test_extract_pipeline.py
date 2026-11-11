@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.llm.client import LLMClient
 from app.llm.ledger import RequestLedger
+from app.llm.prompts.registry import EXTRACTION_PROMPT_VERSION
 from app.llm.types import FatalProviderError, LLMConfigError, LLMRequest, ProviderError
 from app.ml.embedder import Embedder
 from app.pipeline.extract import ClientFactory, ExtractError, ExtractReport, extract_topic
@@ -136,7 +137,7 @@ async def test_extracting_ranks_extracts_saves_and_completes_one_job(db_session:
     assert report.rows[0].method_name == "SparseRAG" and report.rows[0].spans == 13
     assert len(provider.requests) == 4 and report.requests == 4
     assert report.cost_inr == pytest.approx(4 * (1200 * 0.10 + 800 * 0.50) / 1e6 * 80)
-    assert report.model == MODEL and report.prompt_version == "extract_v1"
+    assert report.model == MODEL and report.prompt_version == EXTRACTION_PROMPT_VERSION
 
     saved = insight_rows(db_session)
     assert set(saved) == {row.paper_id for row in report.rows}  # only the selected four
@@ -263,7 +264,7 @@ async def test_papers_skipped_by_the_budget_are_not_cached_and_are_retried(db_se
 
 async def test_fixture_insights_never_satisfy_a_real_run(db_session: Session, tmp_path: Path):
     seed(db_session)
-    folder = tmp_path / "extract_v1"
+    folder = tmp_path / EXTRACTION_PROMPT_VERSION
     folder.mkdir()
     for paper_id in IDS:
         (folder / f"{paper_id}.json").write_text(

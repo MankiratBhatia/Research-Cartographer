@@ -21,11 +21,15 @@ from app.llm.types import LLMConfigError
 PROMPTS_DIR = Path(__file__).resolve().parent
 
 EXTRACT_V1 = "extract_v1"
-EXTRACTION_PROMPT_VERSION = EXTRACT_V1  # the version new extractions use
+# v2 changes only rule 8: it gives claims a word budget (at most 15 words) and states the
+# 120-character limit, because v1 replies broke that limit on 73% of pilot papers.
+EXTRACT_V2 = "extract_v2"
+EXTRACTION_PROMPT_VERSION = EXTRACT_V2  # the version new extractions use
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
     EXTRACT_V1: "59b1c2b8abf0d27907c5d2940dad93ea2e54f0bec0daf1cc3d8f5a1397dddc40",
+    EXTRACT_V2: "9b3c86186d3d4b9e1dc81cb8eeaf9088380ef22c5aeb4e72d2ca1ec6e78b206a",
 }
 
 

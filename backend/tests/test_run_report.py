@@ -101,6 +101,23 @@ async def test_failed_topics_are_listed_not_hidden(tmp_path: Path):
     assert report["topics"]["completed"] == 1
 
 
+async def test_papers_skipped_by_budget_are_scored_as_skipped_after_the_rerun_completes_them(
+    tmp_path: Path,
+):
+    root = tmp_path / "eval"
+    model = QuotingModel()
+    capped = settings(max_llm_requests_per_job=1)  # the first run sends 1 of K papers
+    await run_topics([RAG], run_id="pilot", settings=capped, options=options(root, model))  # type: ignore[arg-type]
+    report = write_report("pilot", root=root)  # the re-run filled the database in; no error
+
+    metrics = {m["name"]: m for m in report["metrics"]}
+    assert metrics["budget_skip_rate"]["overall"]["value"] == pytest.approx((K - 1) / K)
+    # only the one paper the first run completed shows claims (2 each)
+    assert metrics["shown_claims_per_paper"]["overall"]["value"] == pytest.approx(2.0 / K)
+    verdicts = {j["target"]: j["verdict"] for j in report["judgements"]}
+    assert verdicts["re-run makes 0 calls"] == "missed"
+
+
 def _tamper(root: Path, change: str) -> None:
     paths = RunPaths(root / "runs" / "pilot")
     engine = make_engine(safe_database_url(paths.database, root=root))

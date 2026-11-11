@@ -141,6 +141,11 @@ def shown_claims(insight: Insight) -> tuple[ShownClaim, ...]:
 # --------------------------------------------------------------------- loading
 
 
+# Per-paper sources for which the first run cached no insight (pipeline/extract.py): these
+# papers are retried by any later run, so the database may hold a later outcome for them.
+FIRST_RUN_INCOMPLETE = ("transport_failed", "skipped_budget", "unfinished")
+
+
 def _paper_record(
     session: Session,
     row: dict[str, Any],
@@ -160,8 +165,16 @@ def _paper_record(
         )
     )
     status = insight.status.value if insight is not None else None
+    completed_later = False
     if status != row["status"]:
-        raise AnalysisError(f"{paper.id}: results say {row['status']}, database says {status}")
+        if row["source"] in FIRST_RUN_INCOMPLETE and row["status"] is None:
+            # The first run cached nothing for this paper, so the re-run (or a later topic)
+            # retried it and the database holds that later insight. The first run's outcome
+            # is what is scored; the later requests show up as re-run requests.
+            completed_later = True
+            status = None
+        else:
+            raise AnalysisError(f"{paper.id}: results say {row['status']}, database says {status}")
     shown = shown_claims(insight) if insight is not None and status == "ok" else ()
     unquoted = [c.field for c in shown if not c.quotes]
     if unquoted:
@@ -171,7 +184,9 @@ def _paper_record(
     by_field: dict[str, int] = {}
     dropped: dict[str, int] = {}
     repaired = False
-    if row["source"] in ("new", "transport_failed"):
+    # A paper completed later has replies from both runs in one recording, which cannot be
+    # told apart, so none of them is read for it.
+    if row["source"] in ("new", "transport_failed") and not completed_later:
         output, repaired = accepted_output(_replies(replies_dir, prompt_version, paper.id))
         if output is not None and row["source"] == "new":
             grounded = ground(output, title=paper.title, abstract=paper.abstract)

@@ -7,6 +7,7 @@ import pytest
 
 from app.llm.prompts.registry import (
     EXTRACT_V1,
+    EXTRACT_V2,
     EXTRACTION_PROMPT_VERSION,
     PINNED_DIGESTS,
     PROMPTS_DIR,
@@ -27,8 +28,29 @@ def flat() -> str:
 
 def test_the_current_prompt_loads_and_matches_its_pin():
     prompt = extraction_prompt()
-    assert prompt.version == EXTRACTION_PROMPT_VERSION == EXTRACT_V1
-    assert prompt.sha256 == PINNED_DIGESTS[EXTRACT_V1] == digest(prompt.text)
+    assert prompt.version == EXTRACTION_PROMPT_VERSION == EXTRACT_V2
+    assert prompt.sha256 == PINNED_DIGESTS[EXTRACT_V2] == digest(prompt.text)
+
+
+def test_v2_differs_from_v1_only_in_the_claim_length_rule():
+    def rules(version: str) -> dict[str, str]:
+        body = load_prompt(version).text
+        return {
+            m.group(1): m.group(0)
+            for m in re.finditer(r"(?ms)^(\d+)\. .*?(?=^\d+\. |^Return)", body)
+        }
+
+    old, new = rules(EXTRACT_V1), rules(EXTRACT_V2)
+    assert old.keys() == new.keys()
+    assert [n for n in old if old[n] != new[n]] == ["8"]
+    assert load_prompt(EXTRACT_V1).text.split("Rules:")[0] == text().split("Rules:")[0]
+
+
+def test_the_prompt_states_the_schema_claim_limit():
+    from app.extraction.schemas import MAX_CLAIM_CHARS
+
+    assert f"longer than {MAX_CLAIM_CHARS} characters is rejected" in flat()
+    assert "at most 15 words" in flat()
 
 
 def test_every_pinned_version_has_its_file():
