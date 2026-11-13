@@ -1084,6 +1084,14 @@ class ConceptRepository:
         )
         return [StoredAlias(a, k, src) for a, k, src in self._s.execute(stmt)]
 
+    def by_ids(self, ids: Iterable[int]) -> dict[int, Concept]:
+        found: dict[int, Concept] = {}
+        for chunk in _chunks(sorted(set(ids))):
+            found.update(
+                {c.id: c for c in self._s.scalars(select(Concept).where(Concept.id.in_(chunk)))}
+            )
+        return found
+
     def by_label_norm(self, norms: Sequence[str]) -> dict[str, Concept]:
         found: dict[str, Concept] = {}
         for chunk in _chunks(list(dict.fromkeys(norms))):

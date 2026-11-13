@@ -293,6 +293,8 @@ def _run(
     by_relation = {str(k): v for k, v in build.edges_by_relation.items()}
     graph_checkpoint: dict[str, Any] = {
         "insight_ids": [r.id for r in usable],
+        # the topic's papers in rank order (the read-only loader's scope)
+        "paper_ids": list(dict.fromkeys(r.paper_id for r in rows)),
         "papers": len({r.paper_id for r in rows}),
         "insights_skipped": skipped,
         "mentions": len(build.mentions),

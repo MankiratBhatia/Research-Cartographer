@@ -81,6 +81,9 @@ class Settings(BaseSettings):
     # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.86 is the plan's
     # starting point, to be replaced by the evaluated value; not tuned here.
     concept_merge_threshold: float = Field(default=0.86, gt=0.0, le=1.0)
+    # Display only (plan 11.2): cap on concept nodes, and on derived RELATED_TO edges.
+    max_concept_nodes: int = Field(default=120, ge=1)
+    max_related_edges: int = Field(default=200, ge=1)
 
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
