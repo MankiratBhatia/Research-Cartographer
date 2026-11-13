@@ -36,6 +36,7 @@ Thumbs.db
 data/*
 !data/.gitkeep
 !data/topic_aliases.yaml
+!data/concept_aliases.yaml
 !data/cache/
 data/cache/*
 !data/cache/.gitkeep

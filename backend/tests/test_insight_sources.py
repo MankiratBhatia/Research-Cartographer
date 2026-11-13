@@ -28,7 +28,7 @@ from eval.insight_sources import (
 
 def test_the_real_manifest_declares_provenance_licence_and_limits_for_every_source():
     sources = load_sources(MANIFEST)
-    assert set(sources) == {"scierc", "scirex", "csabstruct"}
+    assert set(sources) == {"scierc", "scirex", "csabstruct", "scico"}
     for source in sources.values():
         assert source.annotation.provenance in PROVENANCE_LEVELS
         assert source.annotation.agreement and source.annotation.evidence
@@ -40,7 +40,9 @@ def test_each_source_says_honestly_how_its_labels_were_made():
     assert sources["scierc"].annotation.provenance == "human-expert"
     assert sources["scirex"].annotation.provenance == "human-corrected"  # pre-labelled
     assert sources["csabstruct"].annotation.provenance == "human-crowd"
+    assert sources["scico"].annotation.provenance == "human-expert"
     assert "0.769" in sources["scierc"].annotation.agreement
+    assert "82.7" in sources["scico"].annotation.agreement
 
 
 def test_a_source_with_no_stated_licence_is_never_redistributed():
@@ -55,6 +57,18 @@ def test_recall_is_not_claimed_where_the_scheme_cannot_support_it():
     sources = load_sources(MANIFEST)
     assert sources["scierc"].measures == ("type_precision",)  # every mention is tagged
     assert "salient_recall" in sources["scirex"].measures
+
+
+def test_scirex_gives_phase_5_negatives_only_and_scico_gives_the_merge_measures():
+    sources = load_sources(MANIFEST)
+    assert "false_merge_rate" in sources["scirex"].measures
+    assert "merge_precision" not in sources["scirex"].measures  # its clusters are not positives
+    assert set(sources["scico"].measures) == {
+        "merge_precision",
+        "merge_recall",
+        "hierarchy_false_merge_rate",
+    }
+    assert sources["scico"].licence == "Apache-2.0"
 
 
 def test_external_data_lives_under_the_gitignored_data_folder():
@@ -274,9 +288,9 @@ def test_without_yes_nothing_is_downloaded(capsys: pytest.CaptureFixture[str]):
     assert "sciERC" not in out and "CSAbstruct" not in out
 
 
-def test_only_scirex_is_in_use_and_unused_sources_say_why():
+def test_only_scirex_and_scico_are_in_use_and_unused_sources_say_why():
     sources = load_sources(MANIFEST)
-    assert {n for n, s in sources.items() if s.used} == {"scirex"}
+    assert {n for n, s in sources.items() if s.used} == {"scirex", "scico"}
     for name in ("scierc", "csabstruct"):
         assert not sources[name].used and sources[name].unused_reason
 
