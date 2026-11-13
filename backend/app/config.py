@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     # ---- Embeddings (Phase 3) ----
     embedding_model: str = "BAAI/bge-small-en-v1.5"
 
+    # ---- Knowledge graph (Phase 5) ----
+    concept_aliases_path: Path = REPO_ROOT / "data" / "concept_aliases.yaml"
+    # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.86 is the plan's
+    # starting point, to be replaced by the evaluated value; not tuned here.
+    concept_merge_threshold: float = Field(default=0.86, gt=0.0, le=1.0)
+
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.
