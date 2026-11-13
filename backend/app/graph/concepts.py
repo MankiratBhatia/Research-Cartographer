@@ -29,9 +29,13 @@ with concept vectors only, never with aliases or other merged labels, so merges 
 chain or drift (A ~ B and B ~ C does not pull C into A's concept).
 
 Kind: identity is kind-agnostic (one concept per norm), but a merge stays within a kind.
-A concept's current kind is the plurality kind of the mentions resolved to it so far in
-this registry (ties: the earlier kind in `ConceptKind` declaration order), or its stored
-kind while it has no mentions. A kind mismatch can only miss a merge, never make one.
+The kind used by the embedding-merge filter is, for a concept seeded with a stored kind,
+that stored kind for the whole lifetime of the registry (this batch's mentions never
+change it); for a concept created in this registry (new, or materialised from the alias
+file), the plurality kind of the mentions resolved to it so far (ties: the earlier kind in
+`ConceptKind` declaration order). `kind()` and `ConceptRecord.kind` report the plurality of
+this registry's mentions (the stored kind while there are none); `mention_counts` is the
+raw count. A kind mismatch can only miss a merge, never make one.
 
 What is order-dependent within a batch, and why:
 - every embedding decision, because the candidates are the concepts that exist (and
@@ -426,6 +430,10 @@ class _Concept:
             return self.stored_kind
         return min(self.counts, key=lambda k: (-self.counts[k], _KIND_ORDER[k]))
 
+    def merge_kind(self) -> ConceptKind | None:
+        """The kind the embedding-merge filter uses: stored kind if seeded, else plurality."""
+        return self.stored_kind if self.stored_kind is not None else self.kind()
+
 
 def _unit_rows(vectors: np.ndarray, expected_rows: int) -> np.ndarray:
     array = np.asarray(vectors, dtype=np.float64)
@@ -511,7 +519,7 @@ class ConceptRegistry:
         self._sync_kind(concept)
 
     def _sync_kind(self, concept: _Concept) -> None:
-        kind = concept.kind()
+        kind = concept.merge_kind()
         self._kind_index[concept.row] = -1 if kind is None else _KIND_ORDER[kind]
 
     def _create(

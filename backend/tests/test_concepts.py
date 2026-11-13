@@ -824,3 +824,74 @@ def test_the_real_embedder_class_satisfies_the_protocol() -> None:
     r = reg.resolve_all([("alpha", T), ("beta", T)], threshold=0.86).resolutions
     assert [x.stage for x in r] == [Stage.NEW, Stage.NEW]
     assert reg.new_concepts[0].vector.shape == (embedder.dim,)
+
+
+# --- stored kind governs the merge filter for seeded concepts -----------------------
+
+
+def test_seeded_kind_is_kept_for_merging_despite_this_batchs_mentions() -> None:
+    fixed = {"alpha two": at(10), "alpha three": at(12)}
+    stored = np.asarray(at(0) + [0.0] * 62, dtype=np.float32)
+    reg = registry(table({}), FakeEmbedder(fixed), concepts=[seed("alpha", "alpha", T, stored)])
+    r = resolve(reg, [("alpha", M), ("alpha two", M), ("alpha three", T)])
+    assert r[0].stage is Stage.EXACT
+    assert reg.kind("alpha") is M  # reporting: the plurality of this batch's mentions
+    assert r[1].stage is Stage.NEW  # a METHOD item never merges into a stored TECHNIQUE
+    assert r[2].stage is Stage.EMBEDDING and r[2].key == "alpha"
+    assert reg.mention_counts["alpha"] == {M: 1, T: 1}
+
+
+_PIN_FIXED = {
+    "BERT": at(0),
+    "BERT large": at(20),
+    "BERTScore": at(8),
+    "alpha": at(0),
+    "alpha b": at(25),
+    "alpha c": at(50),
+    "Dense Retrieval": at(90),
+    "dense retrievers": at(100),
+}
+_PIN_ITEMS = [
+    ("BERT", "method"),
+    ("BERT large", "technique"),
+    ("BERT large", "method"),
+    ("BERTScore", "method"),
+    ("alpha", "task"),
+    ("alpha b", "task"),
+    ("alpha c", "task"),
+    ("alpha b", "dataset"),
+    ("Dense Retrieval", "technique"),
+    ("dense retrievers", "technique"),
+    ("dense retrievers", "method"),
+    ("LLM", "method"),
+    ("alternating direction method of multipliers (ADMM)", "technique"),
+    ("ADMM", "technique"),
+    ("--", "task"),
+]
+# Recorded from `make_resolver` before the stored-kind change; an unseeded registry
+# must keep producing exactly this.
+_PIN_EXPECTED = [
+    ("bert", "new", None),
+    ("bert large", "new", None),
+    ("bert large", "exact", None),
+    ("bertscore", "new", None),
+    ("alpha", "new", None),
+    ("alpha", "embedding", 0.906308),
+    ("alpha c", "new", None),
+    ("alpha", "alias", None),
+    ("dense retrieval", "new", None),
+    ("dense retrieval", "embedding", 0.984808),
+    ("dense retrieval", "alias", None),
+    ("large language model", "alias", None),
+    ("alternating direction method of multiplier", "new", None),
+    ("alternating direction method of multiplier", "alias", None),
+    (None, "dropped", None),
+]
+
+
+def test_unseeded_resolver_decisions_are_pinned() -> None:
+    t = table({"large language model": ["LLM"]}, never_merge=[["BERT", "BERTScore"]])
+    got = make_resolver(t, FakeEmbedder(_PIN_FIXED))(_PIN_ITEMS, threshold=0.86)
+    assert [
+        (r.key, str(r.stage), None if r.similarity is None else round(r.similarity, 6)) for r in got
+    ] == _PIN_EXPECTED
