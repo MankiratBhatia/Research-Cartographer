@@ -105,8 +105,12 @@ def system_record(threshold: float | None) -> dict[str, Any]:
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=False
     ).stdout.strip()
-    dirty = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+    dirty = subprocess.run(  # tracked files only: untracked local files are not the system
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout.strip()
     manifest = json.loads((FROZEN_DIR / MANIFEST_NAME).read_text(encoding="utf-8"))
     return {
