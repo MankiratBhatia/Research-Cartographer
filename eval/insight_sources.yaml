@@ -1,7 +1,8 @@
-# External, human-annotated datasets used to evaluate extraction (Phase 4, Stage E).
+# External, human-annotated datasets used to evaluate extraction (Phase 4, Stage E) and concept
+# merging (Phase 5).
 #
 # Every claim below about licences and annotation was checked against the cited source on
-# 2026-11-02. A dataset's labels are only as trustworthy as its `annotation` entry says:
+# 2026-11-02 (SciCo: on 2026-11-13, by the main session, as its entry says). A dataset's labels are only as trustworthy as its `annotation` entry says:
 # the evaluation reports each metric with its source's provenance and never mixes sources.
 #
 # Downloads are opt-in (`python -m eval.download_insight_data --yes`) and land in
@@ -60,10 +61,16 @@ sources:
     measures:
       - salient_precision  # of extracted datasets/tasks/method_name against salient entities mentioned in the abstract
       - salient_recall     # of salient entities mentioned in the abstract
+      - false_merge_rate   # Phase 5: distinct salient entities of one type in one document must not merge
     limits:
       - "Annotated on full text: only salient entities with a mention inside the abstract are gold here."
       - "Salience comes from Papers with Code result tuples, corrected by people; entities the tuples miss are not salient."
       - "438 ML papers, published around 2020 and earlier."
+    # Phase 5 use (docs/EVALUATION_PROTOCOL_PHASE_5.md section 5); a record, not read by the loader.
+    phase_5_use:
+      role: "Negatives only: pairs of distinct salient canonical entity names of the same type within one document must not merge."
+      not_used_for: "Positives. SciREX coreference clusters link loosely (for example 'Reactor' with 'asynchronous advantage actor-critic (A3C) algorithm', 'BCN' with 'bidirectional lstm'; seen by the main session on train-split examples), so same-cluster mentions are not evidence that two strings name one concept."
+      added: 2026-11-13
 
   csabstruct:
     status: unused
@@ -90,3 +97,34 @@ sources:
     limits:
       - "Checks the rhetorical role of the evidence sentence, not whether the claim is true."
       - "Crowd labels with about 75% agreement: a ceiling on how far this measure can be trusted."
+
+  # Phase 5 (concept merging): docs/EVALUATION_PROTOCOL_PHASE_5.md, Tier 1.
+  scico:
+    status: used
+    title: SciCo
+    citation: "Cattan et al., SciCo: Hierarchical Cross-Document Coreference for Scientific Concepts, AKBC 2021 (arXiv:2104.08809)"
+    homepage: https://github.com/ariecattan/SciCo
+    files:
+      # Not fetched yet. Also published as the Hugging Face dataset `allenai/scico`.
+      - url: https://nlp.biu.ac.il/~ariecattan/scico/data.tar
+        archive: true
+    licence: Apache-2.0
+    licence_evidence: "Hugging Face dataset card metadata (allenai/scico) and the GitHub repository LICENSE (https://github.com/ariecattan/SciCo), both Apache-2.0; checked by the main session on 2026-11-13."
+    redistribute: true  # with attribution; only derived pair ids, counts and a small regression sample are committed
+    unit: topic (a set of paragraphs from several CS papers; mentions of methods and tasks)
+    annotation:
+      provenance: human-expert
+      method: "Mentions of methods and tasks were extracted automatically with DyGIE++ from CS abstracts (S2ORC) and the 438 SciREX papers; 4 PhDs and graduate students in CS, hired through UpWork, each an author of at least two publications, clustered mentions that refer to the same concept and linked clusters into a parent-child hierarchy. Clusters may include subtle variations around a core concept (for example 'CRF model', 'CRF tagger'). Whether annotators corrected mention spans, and whether train was annotated differently from validation and test, is not stated in what was read: unknown."
+      agreement: "On 40 topics (about 2,200 mentions): coreference CoNLL F1 82.7 on average; cluster-hierarchy F1 68.9 on average."
+      evidence: "Cattan et al. 2021 (paper, Table 2 for sizes), the Hugging Face dataset card and the GitHub README, read by the main session on 2026-11-13."
+    labels: [coreference cluster (method or task mentions), parent-child relation between clusters]
+    sizes: "train / validation / test: topics 221 / 100 / 200; mentions 10,925 / 4,874 / 10,423; clusters 4,080 / 1,867 / 3,711; relations 2,514 / 1,747 / 2,379 (paper Table 2)."
+    format: "jsonl, one row per topic: flatten_tokens, flatten_mentions [start, end, cluster_id], tokens (per paragraph), doc_ids, metadata, sentences, mentions [paragraph_id, start, end, cluster_id], relations [parent, child] between cluster ids, id, source (pwc | hypernym | curated), hard_10 / hard_20 (test only). Whether `end` is inclusive is not stated: checked on the train split before any scoring (Phase 5 protocol section 4.2)."
+    measures: [merge_precision, merge_recall, hierarchy_false_merge_rate]
+    limits:
+      - "Mentions are judged in context; our concept labels are merged without context."
+      - "Methods and tasks only: no datasets, techniques, architectures or problems."
+      - "Abstracts from S2ORC and SciREX papers, mostly 2020 and earlier, not this project's topics."
+      - "Clusters allow subtle variations around a core concept, a broader notion of 'same' than exact synonymy."
+      - "Annotator agreement (CoNLL F1 82.7, hierarchy F1 68.9) caps how far the labels can be trusted."
+      - "The test split is scored once; there is no second test split if the system changes afterwards."

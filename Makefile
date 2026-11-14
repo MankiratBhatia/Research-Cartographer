@@ -4,7 +4,7 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup migrate ingest truth rank extract run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -13,6 +13,7 @@ help:
 	@echo "truth         Fetch survey and citation evidence (network): make truth TOPIC=\"rag\""
 	@echo "rank          Rank a stored topic's papers: make rank TOPIC=\"rag\""
 	@echo "extract       Extract insights for a topic's top papers (LLM): make extract TOPIC=\"rag\""
+	@echo "graph         Build a topic's knowledge graph, no LLM; writes data/out/<slug>.graph.json: make graph TOPIC=\"rag\""
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
 	@echo "lint          Check code style and import order"
@@ -48,6 +49,12 @@ rank: migrate
 extract: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make extract TOPIC="rag"' >&2; exit 2)
 	$(PYTHON) -m scripts.extract "$(TOPIC)"
+
+# No LLM call: stored insights -> concepts and edges, then the graph JSON. Uses the local
+# embedding model (downloaded on first use if not cached, as for `make rank`).
+graph: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make graph TOPIC="rag"' >&2; exit 2)
+	$(PYTHON) -m scripts.graph "$(TOPIC)"
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

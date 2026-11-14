@@ -25,7 +25,17 @@ EXTERNAL_DIR = REPO_ROOT / "data" / "eval_external"  # gitignored: data/* is not
 
 # How a source's labels were made, from most to least directly human.
 PROVENANCE_LEVELS = ("human-expert", "human-corrected", "human-crowd")
-MEASURES = ("type_precision", "salient_precision", "salient_recall", "evidence_placement")
+MEASURES = (
+    "type_precision",
+    "salient_precision",
+    "salient_recall",
+    "evidence_placement",
+    # Phase 5, concept merging (docs/EVALUATION_PROTOCOL_PHASE_5.md)
+    "merge_precision",
+    "merge_recall",
+    "hierarchy_false_merge_rate",
+    "false_merge_rate",
+)
 
 
 class ManifestError(ValueError):

@@ -76,6 +76,17 @@ class Settings(BaseSettings):
     # ---- Embeddings (Phase 3) ----
     embedding_model: str = "BAAI/bge-small-en-v1.5"
 
+    # ---- Knowledge graph (Phase 5) ----
+    concept_aliases_path: Path = REPO_ROOT / "data" / "concept_aliases.yaml"
+    # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.98 is the value chosen
+    # on development data by the pre-registered rule of docs/EVALUATION_PROTOCOL_PHASE_5.md
+    # (section 4.7); the plan's starting value of 0.86 gave merge precision 0.49 there.
+    # Change it only with a new evaluation.
+    concept_merge_threshold: float = Field(default=0.98, gt=0.0, le=1.0)
+    # Display only (plan 11.2): cap on concept nodes, and on derived RELATED_TO edges.
+    max_concept_nodes: int = Field(default=120, ge=1)
+    max_related_edges: int = Field(default=200, ge=1)
+
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.

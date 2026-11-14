@@ -1,0 +1,269 @@
+# Curated concept alias table (plan section 11.2, step 2; loaded by app/graph/concepts.py).
+#
+# concepts: canonical display label -> aliases. Matching is on normalise_label(), so case,
+#   hyphens, unicode dashes, a leading article and a trailing plural never need their own
+#   alias ("Dense-Retrievals" already equals "dense retrieval"). The loader rejects an
+#   alias whose norm equals its canonical's, an alias norm used twice, and chains (an
+#   alias that is another canonical). An acronym is listed only when its ML sense is
+#   unambiguous; ambiguous ones go in ambiguous_acronyms instead.
+#   Concept identity is kind-agnostic: the same string under two kinds is one concept.
+# never_merge: label pairs the embedding stage must keep apart, however close they embed.
+# ambiguous_acronyms: never learned as an alias from data (e.g. from "X (MAP)"), because
+#   they have more than one common ML expansion.
+#
+# Written from general ML knowledge. Do not tune entries against evaluation gold files.
+
+version: 1
+
+concepts:
+  # ---- Language models and NLP ----
+  large language model: [LLM]
+  small language model: [SLM]
+  large multimodal model: [LMM]
+  multimodal large language model: [MLLM, multimodal LLM]
+  vision-language model: [VLM]
+  retrieval-augmented generation: [RAG, retrieval augmented LLM]
+  dense passage retrieval: [DPR]
+  dense retrieval: [dense retriever]
+  key-value cache: [KV cache, KV caching]
+  in-context learning: [ICL]
+  chain-of-thought prompting: [CoT, chain of thought, chain-of-thought reasoning]
+  tree of thoughts: [ToT]
+  fine-tuning: [finetuning]
+  supervised fine-tuning: [SFT, supervised finetuning]
+  parameter-efficient fine-tuning: [PEFT, parameter-efficient finetuning]
+  instruction tuning: [instruction fine-tuning, instruction finetuning]
+  low-rank adaptation: [LoRA]
+  quantized low-rank adaptation: [QLoRA]
+  reinforcement learning from human feedback: [RLHF]
+  reinforcement learning from AI feedback: [RLAIF]
+  direct preference optimization: [DPO, direct preference optimisation]
+  proximal policy optimization: [PPO, proximal policy optimisation]
+  group relative policy optimization: [GRPO]
+  mixture of experts: [MoE, mixtures of experts]
+  named entity recognition: [NER]
+  natural language processing: [NLP]
+  natural language understanding: [NLU]
+  natural language inference: [NLI]
+  question answering: [QA]
+  open-domain question answering: [ODQA, open-domain QA]
+  visual question answering: [VQA]
+  neural machine translation: [NMT]
+  automatic speech recognition: [ASR, speech recognition]
+  text-to-speech: [TTS, speech synthesis]
+  optical character recognition: [OCR]
+  masked language modeling: [MLM, masked language modelling]
+  byte-pair encoding: [BPE]
+  TF-IDF: [tfidf, term frequency-inverse document frequency]
+  BM25: [Okapi BM25]
+  reranking: [re-ranking]
+  knowledge distillation: [KD]
+  knowledge graph: [KG]
+  Sentence-BERT: [SBERT]
+  BERT: [Bidirectional Encoder Representations from Transformers]
+  text-to-SQL: [text2sql, NL2SQL]
+  tokenization: [tokenisation]
+  FlashAttention: [flash attention]
+  rotary position embedding: [RoPE, rotary positional embedding, rotary embedding]
+  positional encoding: [position encoding]
+  self-attention: [self-attention mechanism]
+  multi-head attention: [MHA]
+  multi-head self-attention: [MHSA]
+  multi-query attention: [MQA]
+  cross-attention: [cross-attention mechanism]
+  transformer: [transformer architecture, transformer model, transformer network]
+  vision transformer: [ViT]
+  Swin Transformer: [Swin]
+  state space model: [SSM]
+
+  # ---- Architectures ----
+  recurrent neural network: [RNN]
+  long short-term memory: [LSTM]
+  gated recurrent unit: [GRU]
+  convolutional neural network: [CNN, ConvNet, convolution neural network]
+  graph neural network: [GNN]
+  graph convolutional network: [GCN]
+  graph attention network: [GAT]
+  multilayer perceptron: [MLP, multi-layer perceptron]
+  residual network: [ResNet]
+  U-Net: [UNet]
+  autoencoder: [auto-encoder]
+  variational autoencoder: [VAE, variational auto-encoder]
+  generative adversarial network: [GAN]
+  spiking neural network: [SNN]
+  physics-informed neural network: [PINN]
+  neural ordinary differential equation: [neural ODE]
+  differentiable neural computer: [DNC]
+  Kolmogorov-Arnold network: [KAN]
+  depthwise separable convolution: [depth-wise separable convolution]
+
+  # ---- Generative models ----
+  denoising diffusion probabilistic model: [DDPM]
+  denoising diffusion implicit model: [DDIM]
+  latent diffusion model: [LDM]
+  diffusion transformer: [DiT]
+  normalizing flow: [normalising flow]
+  energy-based model: [EBM]
+  neural radiance field: [NeRF]
+  3D Gaussian splatting: [3DGS, Gaussian splatting]
+  CLIP: [contrastive language-image pre-training, contrastive language-image pretraining]
+  text-to-image generation: [text-to-image synthesis, T2I]
+
+  # ---- Learning paradigms ----
+  machine learning: [ML]
+  deep learning: [DL]
+  artificial intelligence: [AI]
+  explainable artificial intelligence: [XAI, explainable AI]
+  reinforcement learning: [RL]
+  deep reinforcement learning: [deep RL, DRL]
+  offline reinforcement learning: [offline RL, batch reinforcement learning]
+  multi-agent reinforcement learning: [MARL]
+  model-based reinforcement learning: [model-based RL, MBRL]
+  inverse reinforcement learning: [IRL]
+  behavior cloning: [behaviour cloning]
+  semi-supervised learning: [semisupervised learning]
+  meta-learning: [metalearning]
+  zero-shot learning: [ZSL]
+  continual learning: [lifelong learning]
+  out-of-distribution detection: [OOD detection]
+  neural architecture search: [NAS]
+  hyperparameter optimization: [HPO, hyperparameter optimisation, hyperparameter tuning]
+
+  # ---- Reinforcement learning methods ----
+  deep Q-network: [DQN]
+  Markov decision process: [MDP]
+  partially observable Markov decision process: [POMDP]
+  Monte Carlo tree search: [MCTS]
+  soft actor-critic: [SAC]
+  advantage actor-critic: [A2C]
+  asynchronous advantage actor-critic: [A3C]
+  deep deterministic policy gradient: [DDPG]
+  twin delayed deep deterministic policy gradient: [TD3]
+  trust region policy optimization: [TRPO, trust region policy optimisation]
+
+  # ---- Optimisation, inference and classical ML ----
+  stochastic gradient descent: [SGD]
+  Adam: [Adam optimizer, Adam optimiser]
+  alternating direction method of multipliers: [ADMM]
+  alternating optimization: [alternating optimisation]
+  expectation-maximization: [EM algorithm, expectation-maximisation]
+  Markov chain Monte Carlo: [MCMC]
+  maximum likelihood estimation: [MLE]
+  maximum a posteriori estimation: [maximum a posteriori, MAP estimation]
+  batch normalization: [batch normalisation, BatchNorm]
+  layer normalization: [layer normalisation, LayerNorm]
+  regularization: [regularisation]
+  quantization: [quantisation]
+  Maximal Update Parametrization: [muP, μP, maximal update parameterization]
+  principal component analysis: [PCA]
+  t-SNE: [tSNE, t-distributed stochastic neighbor embedding]
+  UMAP: [uniform manifold approximation and projection]
+  k-means clustering: [k-means, kmeans]
+  k-nearest neighbors: [kNN, k-nearest neighbours]
+  support vector machine: [SVM]
+  gradient boosted decision trees: [GBDT, gradient-boosted trees]
+  hidden Markov model: [HMM]
+  conditional random field: [CRF]
+  dimensionality reduction: [dimension reduction]
+  singular value decomposition: [SVD]
+  non-negative matrix factorization: [NMF, nonnegative matrix factorization]
+  matrix factorization: [matrix factorisation]
+  discrete cosine transform: [DCT]
+  fast Fourier transform: [FFT]
+  approximate nearest neighbor search: [ANN search, approximate nearest neighbour search]
+  maximal marginal relevance: [MMR]
+  Kullback-Leibler divergence: [KL divergence]
+  cross-entropy loss: [CE loss]
+  mean squared error: [MSE]
+  root mean squared error: [RMSE, root mean square error]
+
+  # ---- Evaluation metrics ----
+  BLEU: [bilingual evaluation understudy]
+  BERTScore: [BERT-Score]
+  Fréchet inception distance: [FID, Frechet inception distance]
+  structural similarity index: [SSIM, structural similarity index measure]
+  peak signal-to-noise ratio: [PSNR]
+  area under the ROC curve: [AUROC, AUC-ROC, ROC AUC]
+  normalized discounted cumulative gain: [nDCG, normalised discounted cumulative gain]
+  mean reciprocal rank: [MRR]
+  word error rate: [WER]
+  F1 score: [F1, F1 measure]
+
+  # ---- Datasets and benchmarks ----
+  MS COCO: [COCO, MSCOCO, Microsoft COCO]
+  CIFAR-10: [CIFAR10]
+  CIFAR-100: [CIFAR100]
+  GLUE: [General Language Understanding Evaluation]
+  SQuAD: [Stanford Question Answering Dataset]
+  MS MARCO: [MSMARCO]
+  Natural Questions: [NQ]
+  HotpotQA: [Hotpot QA]
+  TriviaQA: [Trivia QA]
+  MMLU: [Massive Multitask Language Understanding]
+  MTEB: [Massive Text Embedding Benchmark]
+  GSM8K: [GSM-8K]
+  HumanEval: [Human Eval]
+  Kinetics-400: [Kinetics400, K400]
+  Something-Something V2: [SomethingSomething-V2, SSv2]
+  Indian Pines: [AVIRIS Indian Pines]
+
+  # ---- Vision tasks ----
+  single image super-resolution: [SISR]
+  pansharpening: [pan-sharpening]
+
+never_merge:
+  - [BERT, BERTScore]
+  - [precision, recall]
+  - [encoder, decoder]
+  - [GPT-3, GPT-4]
+  - [GPT-4, GPT-4o]
+  - [C-RASP, C*-RASP]
+  - [ResNet-50, ResNet-101]
+  - [CIFAR-10, CIFAR-100]
+  - [L1 regularization, L2 regularization]
+  - [supervised learning, unsupervised learning]
+  - [semi-supervised learning, self-supervised learning]
+  - [image classification, image segmentation]
+  - [object detection, object tracking]
+  - [DDPM, DDIM]
+  - [BLEU, ROUGE]
+  - [overfitting, underfitting]
+  - [batch normalization, layer normalization]
+  - [multi-query attention, grouped-query attention]
+  - [hyperspectral image, multispectral image]
+  - [text-to-image generation, image captioning]
+
+ambiguous_acronyms:
+  - MAP   # maximum a posteriori / mean average precision (mAP)
+  - SSL   # self-supervised / semi-supervised learning
+  - GQA   # grouped-query attention / the GQA dataset
+  - CV    # computer vision / cross-validation
+  - ANN   # artificial neural network / approximate nearest neighbour
+  - MAE   # masked autoencoder / mean absolute error
+  - AUC   # area under ROC or under precision-recall
+  - BN    # batch normalisation / Bayesian network
+  - BO    # Bayesian optimisation / other
+  - EM    # expectation-maximisation / exact match
+  - IS    # inception score / importance sampling
+  - TV    # total variation / other
+  - LRA   # Long Range Arena / low-rank approximation
+  - HSI   # hyperspectral image / hue-saturation-intensity
+  - MSI   # multispectral image / other
+  - SAE   # sparse / stacked autoencoder
+  - GP    # Gaussian process / genetic programming
+  - FL    # federated learning / focal loss
+  - CFG   # classifier-free guidance / context-free grammar
+  - LM    # language model / Levenberg-Marquardt
+  - MT    # machine translation / multi-task
+  - VI    # variational inference / other
+  - BC    # behaviour cloning / other
+  - DR    # dense retrieval / dimensionality reduction / diabetic retinopathy
+  - PE    # positional encoding / other
+  - SR    # super-resolution / speech recognition
+  - CL    # contrastive / continual / curriculum learning
+  - AL    # active learning / other
+  - DA    # domain adaptation / data augmentation
+  - OT    # optimal transport / other
+  - AO    # alternating optimisation / adaptive optics
+  - RE    # relation extraction / other
+  - SA    # self-attention / sentiment analysis / simulated annealing

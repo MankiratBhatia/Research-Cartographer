@@ -1,0 +1,1320 @@
+# Concept-merge regression suite. NOT EVIDENCE (docs/EVALUATION_PROTOCOL_PHASE_5.md, section 8.2).
+#
+# CI asserts only that every decision below is unchanged, and that no trap pair merges at the
+# embedding stage. The expected values are the frozen system's own recorded decisions, not the
+# expert labels; the pairs are SciCo train pairs, development data the threshold was tuned on;
+# and there are far too few for an interval. No figure computed on this file may be reported.
+# Regenerate only on purpose (python -m eval.regression_suite snapshot), with the reason in the
+# commit message. SciCo: Cattan et al., AKBC 2021, Apache-2.0.
+threshold: 0.98
+system:
+  recorded_at: '2026-11-14T07:32:30+00:00'
+  git_commit: 512bb6d890ebf2d4897549124e4348246c403f7d
+  working_tree_clean: true
+  aliases_sha256: 6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9
+  threshold: 0.98
+  embedding_model: BAAI/bge-small-en-v1.5
+  hf_hub_offline: true
+  primary_mode: topic_batch
+  seeds:
+    bootstrap_and_sampling: 20261113
+    shuffles:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  pair_files:
+    scico-train: 8e72b368286ad7eac0f14a666708b3f7ce160b0663116f61c6d91a2a1933fafc
+    scico-validation: 96c74f0ecf025443dd303dbd1104e0665197885201ef9b0d0af66ceca3350340
+    scico-test: c3c6c2dadb43877e9626ae5d913355296faff7e85f6876893b96a812bd4aafd4
+    scirex: ceaa531a44c86a20cc9a4a68f0d612ed12d905732d27857a6f6d35ac7cd33931
+    traps: 83a0edd201f01ccdbd21022c1cc149fe5f65204f5f5990169c8372b962fbfaa6
+    acronyms: 5224b688c02e15c10e71efba14f0b9c59edb69315234c2e644bc925b6573d7da
+pairs:
+- pair_id: scico-train-000
+  source: scico-train
+  unit_id: '587'
+  label_a: benchmark action recognition problem
+  kind_a: method
+  label_b: robust action recognition
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-001
+  source: scico-train
+  unit_id: '528'
+  label_a: emotion classification
+  kind_a: method
+  label_b: emotion classification process
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-002
+  source: scico-train
+  unit_id: '570'
+  label_a: contrast enhancement problem
+  kind_a: method
+  label_b: contrast enhancement properties
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-003
+  source: scico-train
+  unit_id: '650'
+  label_a: distance measure of distributions
+  kind_a: method
+  label_b: distance of probability densities
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-004
+  source: scico-train
+  unit_id: '523'
+  label_a: adaptive pooling
+  kind_a: method
+  label_b: adaptive pooling operation
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-005
+  source: scico-train
+  unit_id: '685'
+  label_a: generative adversarial network
+  kind_a: method
+  label_b: generative adversarial network objective
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-006
+  source: scico-train
+  unit_id: '546'
+  label_a: Multiplicative LSTM
+  kind_a: method
+  label_b: multiplicative LSTM (mLSTM) architecture
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-007
+  source: scico-train
+  unit_id: '709'
+  label_a: radial basis function kernel
+  kind_a: method
+  label_b: radial basis function kernel function
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-008
+  source: scico-train
+  unit_id: '571'
+  label_a: A2C agents
+  kind_a: method
+  label_b: A2C algorithm
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-009
+  source: scico-train
+  unit_id: '558'
+  label_a: video compression
+  kind_a: method
+  label_b: video data compression
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-010
+  source: scico-train
+  unit_id: '536'
+  label_a: data theft action
+  kind_a: method
+  label_b: data theft attacks
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-011
+  source: scico-train
+  unit_id: '659'
+  label_a: graphics-based interface design
+  kind_a: method
+  label_b: graphics-based interfaces
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-012
+  source: scico-train
+  unit_id: '539'
+  label_a: Sparse Autoencoder Network
+  kind_a: method
+  label_b: sparse autoencoder-based approach
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-013
+  source: scico-train
+  unit_id: '728'
+  label_a: image processing/recognition
+  kind_a: method
+  label_b: image recognition
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-014
+  source: scico-train
+  unit_id: '564'
+  label_a: depth image upsampling
+  kind_a: method
+  label_b: depth map super-resolution problem
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-015
+  source: scico-train
+  unit_id: '740'
+  label_a: objective function definition
+  kind_a: method
+  label_b: objective value function
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-016
+  source: scico-train
+  unit_id: '630'
+  label_a: parametrized ReLUs
+  kind_a: method
+  label_b: PReLU activation function
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-017
+  source: scico-train
+  unit_id: '532'
+  label_a: High-Level Synthesis concept
+  kind_a: method
+  label_b: high-level synthesis solution
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-018
+  source: scico-train
+  unit_id: '630'
+  label_a: maxout filters
+  kind_a: method
+  label_b: Maxout Networks
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-019
+  source: scico-train
+  unit_id: '704'
+  label_a: hand labeling
+  kind_a: method
+  label_b: manual process of annotation
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-020
+  source: scico-train
+  unit_id: '527'
+  label_a: denoising
+  kind_a: method
+  label_b: image denoising problem
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-021
+  source: scico-train
+  unit_id: '630'
+  label_a: PReLU activation functions
+  kind_a: method
+  label_b: PReLU NN
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-022
+  source: scico-train
+  unit_id: '705'
+  label_a: text automatic summarization
+  kind_a: method
+  label_b: text summarization perspective
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-023
+  source: scico-train
+  unit_id: '677'
+  label_a: flexible manufacturing system models
+  kind_a: method
+  label_b: flexible manufacturing systems
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-024
+  source: scico-train
+  unit_id: '616'
+  label_a: Unsupervised localization
+  kind_a: method
+  label_b: unsupervised object recognition
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-025
+  source: scico-train
+  unit_id: '536'
+  label_a: security concerned issues
+  kind_a: method
+  label_b: Security considerations
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-026
+  source: scico-train
+  unit_id: '699'
+  label_a: image instance retrieval problem
+  kind_a: method
+  label_b: robust instance image retrieval
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-027
+  source: scico-train
+  unit_id: '661'
+  label_a: network embedding representation
+  kind_a: method
+  label_b: network embedding techniques
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-028
+  source: scico-train
+  unit_id: '636'
+  label_a: crisis management situation
+  kind_a: method
+  label_b: emergency event response
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-029
+  source: scico-train
+  unit_id: '623'
+  label_a: RetinaNet framework
+  kind_a: method
+  label_b: single stage RetinaNet approach
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-030
+  source: scico-train
+  unit_id: '572'
+  label_a: binary and compositional approaches
+  kind_a: method
+  label_b: neural compositional models
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-031
+  source: scico-train
+  unit_id: '583'
+  label_a: Choquet integral representation
+  kind_a: method
+  label_b: Choquet-integral formulation
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-032
+  source: scico-train
+  unit_id: '548'
+  label_a: network based management
+  kind_a: method
+  label_b: network management function
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-033
+  source: scico-train
+  unit_id: '648'
+  label_a: 3D reconstruction
+  kind_a: method
+  label_b: 3D Reconstruction of Shape
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-034
+  source: scico-train
+  unit_id: '697'
+  label_a: predicting sleep quality
+  kind_a: method
+  label_b: sleep quality assessment
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-035
+  source: scico-train
+  unit_id: '661'
+  label_a: graph based embedding techniques
+  kind_a: method
+  label_b: network embedding method
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-036
+  source: scico-train
+  unit_id: '620'
+  label_a: semantic network
+  kind_a: method
+  label_b: semantic network of
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-037
+  source: scico-train
+  unit_id: '661'
+  label_a: graph embedding method node2vec
+  kind_a: method
+  label_b: node2vec
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-038
+  source: scico-train
+  unit_id: '632'
+  label_a: machine understanding of images
+  kind_a: method
+  label_b: machine vision understanding
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-039
+  source: scico-train
+  unit_id: '716'
+  label_a: similarity function calculation
+  kind_a: method
+  label_b: similarity measure function
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-040
+  source: scico-train
+  unit_id: '537'
+  label_a: Logic locking
+  kind_a: method
+  label_b: logic locking tool
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-041
+  source: scico-train
+  unit_id: '710'
+  label_a: real coding based genetic algorithm(RGA)
+  kind_a: method
+  label_b: real-coded genetic algorithm (RCGA)
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-042
+  source: scico-train
+  unit_id: '679'
+  label_a: PCA projection
+  kind_a: method
+  label_b: PCA subspace
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-043
+  source: scico-train
+  unit_id: '669'
+  label_a: optimal policy
+  kind_a: method
+  label_b: Proximal Policy Optimization
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-044
+  source: scico-train
+  unit_id: '646'
+  label_a: card game playing
+  kind_a: method
+  label_b: playing card games
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-045
+  source: scico-train
+  unit_id: '723'
+  label_a: window-based classifier
+  kind_a: method
+  label_b: window-based classifier architecture
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-046
+  source: scico-train
+  unit_id: '691'
+  label_a: few-shot visual classification
+  kind_a: method
+  label_b: fewshot image classification benchmarks
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-047
+  source: scico-train
+  unit_id: '560'
+  label_a: Euclidean norm based one
+  kind_a: method
+  label_b: Euclidean norm metric
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-048
+  source: scico-train
+  unit_id: '624'
+  label_a: classifying images
+  kind_a: method
+  label_b: image and classification
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-049
+  source: scico-train
+  unit_id: '621'
+  label_a: sequence and speech recognition
+  kind_a: method
+  label_b: SPEECH RECOGNITION Speech recognition
+  kind_b: method
+  expert: positive
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-050
+  source: scico-train
+  unit_id: '527'
+  label_a: denoising applications
+  kind_a: method
+  label_b: total variation denoising problems
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-051
+  source: scico-train
+  unit_id: '521'
+  label_a: Requirements elicitation issues
+  kind_a: method
+  label_b: software developing
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-052
+  source: scico-train
+  unit_id: '575'
+  label_a: global pooling methods
+  kind_a: method
+  label_b: pooling operation
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-053
+  source: scico-train
+  unit_id: '577'
+  label_a: video captioning problem
+  kind_a: method
+  label_b: video dense captioning
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-054
+  source: scico-train
+  unit_id: '567'
+  label_a: sentence classification
+  kind_a: method
+  label_b: text classification problem
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-055
+  source: scico-train
+  unit_id: '546'
+  label_a: byte level mLSTM
+  kind_a: method
+  label_b: Multiplicative LSTM
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-056
+  source: scico-train
+  unit_id: '697'
+  label_a: sleep arousal disorders
+  kind_a: method
+  label_b: sleep quality detection
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-057
+  source: scico-train
+  unit_id: '655'
+  label_a: image inpainting solution
+  kind_a: method
+  label_b: image interpolation problem
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-058
+  source: scico-train
+  unit_id: '573'
+  label_a: deformable version of R-FCN
+  kind_a: method
+  label_b: Fully Convolutional Network based method
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-059
+  source: scico-train
+  unit_id: '716'
+  label_a: metric learning
+  kind_a: method
+  label_b: similarity measurement
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-060
+  source: scico-train
+  unit_id: '601'
+  label_a: counterfactual quantum cryptography
+  kind_a: method
+  label_b: cryptography
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-061
+  source: scico-train
+  unit_id: '658'
+  label_a: message passing interface (MPI) system
+  kind_a: method
+  label_b: parallel programming tools and techniques
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-062
+  source: scico-train
+  unit_id: '634'
+  label_a: image segmentation process
+  kind_a: method
+  label_b: semantic segmentation process
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-063
+  source: scico-train
+  unit_id: '608'
+  label_a: image enhancement purposes
+  kind_a: method
+  label_b: low light level image enhancement
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-064
+  source: scico-train
+  unit_id: '599'
+  label_a: ARTICo3 static architecture
+  kind_a: method
+  label_b: hardware platform accelerators
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-065
+  source: scico-train
+  unit_id: '673'
+  label_a: random testing
+  kind_a: method
+  label_b: release plan
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-066
+  source: scico-train
+  unit_id: '637'
+  label_a: 3D shape reconstruction
+  kind_a: method
+  label_b: 3D Translation Estimation
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-067
+  source: scico-train
+  unit_id: '552'
+  label_a: unfolding algorithm
+  kind_a: method
+  label_b: unfolding/folding
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-068
+  source: scico-train
+  unit_id: '734'
+  label_a: Batch-normalization
+  kind_a: method
+  label_b: Instance and Feature Normalization
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-069
+  source: scico-train
+  unit_id: '552'
+  label_a: carry save adder
+  kind_a: method
+  label_b: Digital Signal processing chip (DSP)
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-070
+  source: scico-train
+  unit_id: '712'
+  label_a: all-IP based wireless systems
+  kind_a: method
+  label_b: vehicular ad-hoc network communication
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-071
+  source: scico-train
+  unit_id: '572'
+  label_a: automated cropping program
+  kind_a: method
+  label_b: divided image cropping
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-072
+  source: scico-train
+  unit_id: '611'
+  label_a: approximating reasoning tasks
+  kind_a: method
+  label_b: welded beam problem
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-073
+  source: scico-train
+  unit_id: '707'
+  label_a: global reinforcement learning
+  kind_a: method
+  label_b: temporal logic verification
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-074
+  source: scico-train
+  unit_id: '680'
+  label_a: image generator
+  kind_a: method
+  label_b: image model
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-075
+  source: scico-train
+  unit_id: '543'
+  label_a: histology image segmentation
+  kind_a: method
+  label_b: semantic segmentation problem
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-076
+  source: scico-train
+  unit_id: '568'
+  label_a: PCA-CLSE
+  kind_a: method
+  label_b: Principal Component Analysis
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-077
+  source: scico-train
+  unit_id: '527'
+  label_a: Gaussian denoising
+  kind_a: method
+  label_b: video denoising and scratch detection applications
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-078
+  source: scico-train
+  unit_id: '723'
+  label_a: content discriminators
+  kind_a: method
+  label_b: SESAME discriminator
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-079
+  source: scico-train
+  unit_id: '741'
+  label_a: 3D scene object detection
+  kind_a: method
+  label_b: robust detection
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-080
+  source: scico-train
+  unit_id: '523'
+  label_a: -pooling operation
+  kind_a: method
+  label_b: local pooling operation
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-081
+  source: scico-train
+  unit_id: '576'
+  label_a: gesture recognition interaction
+  kind_a: method
+  label_b: Gesture Recognition of hand movements
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-082
+  source: scico-train
+  unit_id: '670'
+  label_a: 3D evaluation
+  kind_a: method
+  label_b: 3D Point Cloud Registration process
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-083
+  source: scico-train
+  unit_id: '566'
+  label_a: delivering VoIP services
+  kind_a: method
+  label_b: production of breathy voice quality
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-084
+  source: scico-train
+  unit_id: '716'
+  label_a: affinity concept
+  kind_a: method
+  label_b: layer-based distortion metric
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-085
+  source: scico-train
+  unit_id: '590'
+  label_a: distributed denial of service protection
+  kind_a: method
+  label_b: randomised attacks
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-086
+  source: scico-train
+  unit_id: '701'
+  label_a: consistency check problem
+  kind_a: method
+  label_b: correct and robust software
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-087
+  source: scico-train
+  unit_id: '633'
+  label_a: human action or activity recognition
+  kind_a: method
+  label_b: spatio-temporal action localization
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-088
+  source: scico-train
+  unit_id: '539'
+  label_a: Augmented Autoencoder
+  kind_a: method
+  label_b: generative function
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-089
+  source: scico-train
+  unit_id: '722'
+  label_a: deep convolutional approaches
+  kind_a: method
+  label_b: transposed convolutions
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-090
+  source: scico-train
+  unit_id: '632'
+  label_a: analysis of visual data
+  kind_a: method
+  label_b: image preprocessing
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-091
+  source: scico-train
+  unit_id: '521'
+  label_a: automatic and consistent security policy assertion
+  kind_a: method
+  label_b: software cost estimation studies
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-092
+  source: scico-train
+  unit_id: '734'
+  label_a: conditional instance normalisation
+  kind_a: method
+  label_b: instance normalization
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-093
+  source: scico-train
+  unit_id: '597'
+  label_a: distributed ecommerce applications
+  kind_a: method
+  label_b: ecommerce security
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-094
+  source: scico-train
+  unit_id: '664'
+  label_a: Kaggle package
+  kind_a: method
+  label_b: Topcoder crowdsourcing platform
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-095
+  source: scico-train
+  unit_id: '651'
+  label_a: ANN and LDA method
+  kind_a: method
+  label_b: PCA or ICA method
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-096
+  source: scico-train
+  unit_id: '706'
+  label_a: Centered RMSProp optimizer
+  kind_a: method
+  label_b: preemptive lookahead online algorithm
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-097
+  source: scico-train
+  unit_id: '657'
+  label_a: E-Commerce tools
+  kind_a: method
+  label_b: web applications
+  kind_b: method
+  expert: negative
+  tags:
+  - hierarchical
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-098
+  source: scico-train
+  unit_id: '537'
+  label_a: dynamischen Firewalls
+  kind_a: method
+  label_b: IP protection measures
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: scico-train-099
+  source: scico-train
+  unit_id: '634'
+  label_a: image-based segmentation technique
+  kind_a: method
+  label_b: pedestrian detection scheme
+  kind_b: method
+  expert: negative
+  tags: []
+  provenance: SciCo expert annotation, Cattan et al. 2021, Apache-2.0
+  merged: false
+  stage: null
+- pair_id: trap-000
+  source: trap
+  unit_id: cross_kind_traps
+  label_a: C2-50k Segmentation
+  kind_a: method
+  label_b: Cell Segmentation
+  kind_b: task
+  expert: null
+  tags:
+  - cross_kind
+  provenance: definitional
+  merged: false
+  stage: null
+- pair_id: trap-001
+  source: trap
+  unit_id: cross_kind_traps
+  label_a: Fine-Grained Image Classification
+  kind_a: task
+  label_b: SST-5 Fine-grained classification
+  kind_b: dataset
+  expert: null
+  tags:
+  - cross_kind
+  provenance: definitional
+  merged: false
+  stage: null
+- pair_id: trap-002
+  source: trap
+  unit_id: cross_kind_traps
+  label_a: Fine-Grained Image Classification
+  kind_a: task
+  label_b: Yelp Fine-grained classification
+  kind_b: dataset
+  expert: null
+  tags:
+  - cross_kind
+  provenance: definitional
+  merged: false
+  stage: null
+- pair_id: trap-003
+  source: trap
+  unit_id: cross_kind_traps
+  label_a: Dialogue State Tracking
+  kind_a: task
+  label_b: Second dialogue state tracking challenge
+  kind_b: dataset
+  expert: null
+  tags:
+  - cross_kind
+  provenance: definitional
+  merged: false
+  stage: null
+- pair_id: trap-004
+  source: trap
+  unit_id: cross_kind_traps
+  label_a: Cora
+  kind_a: dataset
+  label_b: CORAL
+  kind_b: method
+  expert: null
+  tags:
+  - cross_kind
+  provenance: definitional
+  merged: false
+  stage: null

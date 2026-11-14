@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -29,9 +30,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.storage.models import (
+    AliasSource,
     Author,
+    Concept,
+    ConceptAlias,
+    ConceptKind,
     EvidenceSource,
     EvidenceSpan,
+    GraphEdge,
     Insight,
     InsightStatus,
     Job,
@@ -39,10 +45,12 @@ from app.storage.models import (
     JobStatus,
     LLMCall,
     LLMCallStatus,
+    NodeType,
     Paper,
     PaperAuthor,
     PaperEmbedding,
     PaperType,
+    Relation,
     Topic,
     utcnow,
 )
@@ -1015,3 +1023,289 @@ class LLMCallRepository:
             cost_usd=usd or 0.0,
             cost_inr=inr or 0.0,
         )
+
+
+# ------------------------------------------------------------------ concepts and graph
+def vector_to_bytes(vector: np.ndarray) -> bytes:
+    """A concept vector as stored in `concepts.embedding`: float32 little-endian."""
+    array = np.asarray(vector, dtype="<f4")
+    if array.ndim != 1 or array.size == 0:
+        raise ValueError("a concept vector must be a non-empty 1-D array")
+    return array.tobytes()
+
+
+def vector_from_bytes(blob: bytes | None) -> np.ndarray | None:
+    if not blob or len(blob) % 4:
+        return None
+    return np.frombuffer(blob, dtype="<f4").astype(np.float32)
+
+
+@dataclass(frozen=True)
+class StoredAlias:
+    alias_norm: str
+    label_norm: str  # of the concept it points to
+    source: AliasSource
+
+
+@dataclass(frozen=True)
+class NewConcept:
+    label_norm: str
+    canonical_label: str
+    kind: ConceptKind
+    vector: np.ndarray
+
+
+# The concept kind a paper -> concept edge implies; BUILDS_ON and IMPROVES imply none.
+RELATION_KIND: Mapping[Relation, ConceptKind] = {
+    Relation.INTRODUCES: ConceptKind.METHOD,
+    Relation.USES: ConceptKind.TECHNIQUE,
+    Relation.SURVEYS: ConceptKind.TECHNIQUE,
+    Relation.ADDRESSES: ConceptKind.TASK,
+    Relation.EVALUATES_ON: ConceptKind.DATASET,
+}
+_KIND_ORDER = {kind: i for i, kind in enumerate(ConceptKind)}
+
+
+class ConceptRepository:
+    """Concepts and their aliases. Concepts are global (one per `label_norm`)."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def all(self) -> list[Concept]:
+        """Every concept, in id (creation) order."""
+        return list(self._s.scalars(select(Concept).order_by(Concept.id)))
+
+    def all_aliases(self) -> list[StoredAlias]:
+        stmt = (
+            select(ConceptAlias.alias_norm, Concept.label_norm, ConceptAlias.source)
+            .join(Concept, Concept.id == ConceptAlias.concept_id)
+            .order_by(ConceptAlias.alias_norm)
+        )
+        return [StoredAlias(a, k, src) for a, k, src in self._s.execute(stmt)]
+
+    def by_ids(self, ids: Iterable[int]) -> dict[int, Concept]:
+        found: dict[int, Concept] = {}
+        for chunk in _chunks(sorted(set(ids))):
+            found.update(
+                {c.id: c for c in self._s.scalars(select(Concept).where(Concept.id.in_(chunk)))}
+            )
+        return found
+
+    def by_label_norm(self, norms: Sequence[str]) -> dict[str, Concept]:
+        found: dict[str, Concept] = {}
+        for chunk in _chunks(list(dict.fromkeys(norms))):
+            stmt = select(Concept).where(Concept.label_norm.in_(chunk))
+            found.update({c.label_norm: c for c in self._s.scalars(stmt)})
+        return found
+
+    def add_many(self, concepts: Iterable[NewConcept]) -> dict[str, Concept]:
+        """Insert new concepts with their vectors; returns label_norm -> row (ids flushed)."""
+        rows: dict[str, Concept] = {}
+        for c in concepts:
+            if c.label_norm in rows:
+                raise ValueError(f"concept {c.label_norm!r} added twice")
+            row = Concept(
+                canonical_label=c.canonical_label,
+                label_norm=c.label_norm,
+                kind=c.kind,
+                embedding=vector_to_bytes(c.vector),
+                mention_count=0,
+            )
+            self._s.add(row)
+            rows[c.label_norm] = row
+        self._s.flush()
+        return rows
+
+    def set_vector(self, concept: Concept, vector: np.ndarray) -> None:
+        concept.embedding = vector_to_bytes(vector)
+        self._s.flush()
+
+    def upsert_aliases(self, aliases: Iterable[tuple[str, int, AliasSource]]) -> int:
+        """Insert `(alias_norm, concept_id, source)` rows, repointing existing ones."""
+        batch = {norm: (concept_id, source) for norm, concept_id, source in aliases}
+        if not batch:
+            return 0
+        existing: dict[str, ConceptAlias] = {}
+        for chunk in _chunks(list(batch)):
+            stmt = select(ConceptAlias).where(ConceptAlias.alias_norm.in_(chunk))
+            existing.update({row.alias_norm: row for row in self._s.scalars(stmt)})
+        for norm, (concept_id, source) in batch.items():
+            row = existing.get(norm)
+            if row is None:
+                self._s.add(ConceptAlias(alias_norm=norm, concept_id=concept_id, source=source))
+            else:
+                row.concept_id, row.source = concept_id, source
+        self._s.flush()
+        return len(batch)
+
+    def delete_aliases(self, alias_norms: Iterable[str]) -> int:
+        """Delete the alias rows with these norms; returns how many existed."""
+        norms = list(dict.fromkeys(alias_norms))
+        deleted = 0
+        for chunk in _chunks(norms):
+            for row in self._s.scalars(
+                select(ConceptAlias).where(ConceptAlias.alias_norm.in_(chunk))
+            ):
+                self._s.delete(row)
+                deleted += 1
+        self._s.flush()
+        return deleted
+
+    def recompute(self, concept_ids: Iterable[int]) -> None:
+        """Derive `mention_count`, `kind` and `first_seen_paper_id` from global edges.
+
+        - `mention_count`: distinct papers with a global paper -> concept edge to it;
+        - `kind`: plurality, over those papers, of the kinds their edge relations imply
+          (`RELATION_KIND`; a paper counts once per implied kind), ties by `ConceptKind`
+          declaration order; with no kind-bearing edge the stored kind is kept;
+        - `first_seen_paper_id`: the earliest-published such paper (unknown dates last,
+          ties by paper id); NULL when there is none.
+        Recomputed, never incremented, so running it twice changes nothing.
+        """
+        ids = sorted(set(concept_ids))
+        if not ids:
+            return
+        papers: dict[str, set[str]] = {str(i): set() for i in ids}
+        kinds: dict[str, set[tuple[str, ConceptKind]]] = {str(i): set() for i in ids}
+        for chunk in _chunks([str(i) for i in ids]):
+            stmt = select(GraphEdge.dst_id, GraphEdge.src_id, GraphEdge.relation).where(
+                GraphEdge.landscape_id.is_(None),
+                GraphEdge.src_type == NodeType.PAPER,
+                GraphEdge.dst_type == NodeType.CONCEPT,
+                GraphEdge.dst_id.in_(chunk),
+            )
+            for dst, src, relation in self._s.execute(stmt):
+                papers[dst].add(src)
+                if (kind := RELATION_KIND.get(relation)) is not None:
+                    kinds[dst].add((src, kind))
+
+        all_papers = sorted({p for ps in papers.values() for p in ps})
+        published: dict[str, datetime | None] = {}
+        for chunk in _chunks(all_papers):
+            dates = select(Paper.id, Paper.published_at).where(Paper.id.in_(chunk))
+            published.update({pid: _utc(at) for pid, at in self._s.execute(dates)})
+
+        def seen_order(pid: str) -> tuple[int, datetime, str]:
+            at = published.get(pid)
+            return (at is None, at or datetime.min.replace(tzinfo=UTC), pid)
+
+        rows: list[Concept] = []
+        for id_chunk in _chunks(ids):
+            rows.extend(self._s.scalars(select(Concept).where(Concept.id.in_(id_chunk))))
+        for concept in rows:
+            key = str(concept.id)
+            concept.mention_count = len(papers[key])
+            counts = Counter(kind for _paper, kind in kinds[key])
+            if counts:
+                concept.kind = min(counts, key=lambda k: (-counts[k], _KIND_ORDER[k]))
+            concept.first_seen_paper_id = min(papers[key], key=seen_order) if papers[key] else None
+        self._s.flush()
+
+
+@dataclass(frozen=True)
+class EdgeRecord:
+    src_type: NodeType
+    src_id: str
+    dst_type: NodeType
+    dst_id: str
+    relation: Relation
+    weight: float
+    insight_id: int | None  # must not be None: inserting it raises
+
+
+@dataclass(frozen=True)
+class EdgeReplacement:
+    deleted: int
+    inserted: int
+    touched_concept_ids: frozenset[int]  # concept ends of deleted and inserted edges
+
+
+class MissingProvenance(ValueError):
+    """An edge without an insight id may not be stored."""
+
+
+class GraphEdgeRepository:
+    """Global graph edges (`landscape_id IS NULL`)."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def for_papers(self, paper_ids: Sequence[str]) -> list[GraphEdge]:
+        """Global edges whose source is one of `paper_ids`, in id order."""
+        rows: list[GraphEdge] = []
+        for chunk in _chunks(list(dict.fromkeys(paper_ids))):
+            stmt = select(GraphEdge).where(
+                GraphEdge.landscape_id.is_(None),
+                GraphEdge.src_type == NodeType.PAPER,
+                GraphEdge.src_id.in_(chunk),
+            )
+            rows.extend(self._s.scalars(stmt))
+        return sorted(rows, key=lambda e: e.id)
+
+    def delete_without_provenance(self) -> tuple[int, frozenset[int]]:
+        """Delete every global edge whose `insight_id` is NULL, whatever its source.
+
+        Such edges appear when an insight is deleted (re-extraction replaces the row and
+        the foreign key sets the edge's provenance to NULL). Returns the number deleted
+        and the concept ids those edges pointed at.
+        """
+        stmt = select(GraphEdge).where(
+            GraphEdge.landscape_id.is_(None), GraphEdge.insight_id.is_(None)
+        )
+        touched: set[int] = set()
+        deleted = 0
+        for row in self._s.scalars(stmt).all():
+            if row.dst_type is NodeType.CONCEPT:
+                touched.add(int(row.dst_id))
+            self._s.delete(row)
+            deleted += 1
+        self._s.flush()
+        return deleted, frozenset(touched)
+
+    def replace_for_papers(
+        self, paper_ids: Sequence[str], edges: Iterable[EdgeRecord]
+    ) -> EdgeReplacement:
+        """Delete the global edges sourced at `paper_ids`, then insert `edges`.
+
+        Every new edge must start at one of `paper_ids` and carry an insight id, so a
+        re-run, or a re-extracted insight with a new id, leaves no stale edge and no edge
+        without provenance for those papers.
+        """
+        scope = list(dict.fromkeys(paper_ids))
+        allowed = set(scope)
+        records = list(edges)
+        for e in records:
+            if e.insight_id is None:
+                raise MissingProvenance(
+                    f"edge {e.src_id} -{e.relation.value}-> {e.dst_id} has no insight_id"
+                )
+            if e.src_type is not NodeType.PAPER or e.src_id not in allowed:
+                raise ValueError(f"edge source {e.src_id} is outside the papers being replaced")
+
+        touched: set[int] = set()
+        deleted = 0
+        for old in self.for_papers(scope):
+            if old.dst_type is NodeType.CONCEPT:
+                touched.add(int(old.dst_id))
+            self._s.delete(old)
+            deleted += 1
+        self._s.flush()  # the deletes must reach the database before the unique index sees inserts
+
+        for e in records:
+            if e.dst_type is NodeType.CONCEPT:
+                touched.add(int(e.dst_id))
+            self._s.add(
+                GraphEdge(
+                    landscape_id=None,
+                    src_type=e.src_type,
+                    src_id=e.src_id,
+                    dst_type=e.dst_type,
+                    dst_id=e.dst_id,
+                    relation=e.relation,
+                    weight=e.weight,
+                    insight_id=e.insight_id,
+                )
+            )
+        self._s.flush()
+        return EdgeReplacement(deleted, len(records), frozenset(touched))

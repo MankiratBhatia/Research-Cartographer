@@ -1,4 +1,11 @@
 {
+  "scico": {
+    "https://nlp.biu.ac.il/~ariecattan/scico/data.tar": {
+      "bytes": 9985212,
+      "pinned_at": "2026-11-13T16:51:28+00:00",
+      "sha256": "324c13035caaeb4e6535cf6e998667091656f4f94c8b49f4d2986886a98237eb"
+    }
+  },
   "scirex": {
     "https://github.com/allenai/SciREX/raw/master/scirex_dataset/release_data.tar.gz": {
       "bytes": 7318844,

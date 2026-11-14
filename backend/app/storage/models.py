@@ -411,8 +411,11 @@ class ConceptAlias(Base):
 
 
 class GraphEdge(Base):
-    """`insight_id` is provenance: an edge without a source is a bug (NULL only for
-    structural edges such as title-matched BUILDS_ON). `landscape_id` NULL = global edge."""
+    """`insight_id` is provenance: an edge without a source is a bug. Every edge is written
+    with one (title-matched BUILDS_ON included); derived relations are computed at
+    serialisation and never stored. The column is nullable only because the foreign key is
+    `ON DELETE SET NULL`: re-extracting a paper leaves its old edges without a source until
+    the next graph build, which deletes them. `landscape_id` NULL = global edge."""
 
     __tablename__ = "graph_edges"
 
