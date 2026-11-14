@@ -78,9 +78,11 @@ class Settings(BaseSettings):
 
     # ---- Knowledge graph (Phase 5) ----
     concept_aliases_path: Path = REPO_ROOT / "data" / "concept_aliases.yaml"
-    # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.86 is the plan's
-    # starting point, to be replaced by the evaluated value; not tuned here.
-    concept_merge_threshold: float = Field(default=0.86, gt=0.0, le=1.0)
+    # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.98 is the value chosen
+    # on development data by the pre-registered rule of docs/EVALUATION_PROTOCOL_PHASE_5.md
+    # (section 4.7); the plan's starting value of 0.86 gave merge precision 0.49 there.
+    # Change it only with a new evaluation.
+    concept_merge_threshold: float = Field(default=0.98, gt=0.0, le=1.0)
     # Display only (plan 11.2): cap on concept nodes, and on derived RELATED_TO edges.
     max_concept_nodes: int = Field(default=120, ge=1)
     max_related_edges: int = Field(default=200, ge=1)

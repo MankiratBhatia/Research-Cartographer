@@ -51,7 +51,7 @@ def test_loader_serialises_the_latest_graph_and_writes_nothing(db_session: Sessi
     assert db_session.scalar(
         select(func.count()).select_from(GraphEdge).where(GraphEdge.dst_id == str(dense.id))
     )
-    assert graph.meta["topic"] == "rag" and graph.meta["threshold"] == 0.86
+    assert graph.meta["topic"] == "rag" and graph.meta["threshold"] == 0.98
     assert graph.meta["embedding_model"] == "fake-concepts"
     assert all(e.evidence_insight_id is not None for e in graph.edges if not e.derived)
 

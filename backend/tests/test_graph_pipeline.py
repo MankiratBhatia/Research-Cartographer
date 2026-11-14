@@ -205,7 +205,7 @@ def test_builds_the_graph_and_carries_checkpoints(db_session: Session) -> None:
     assert cp["search"]["source_job_id"] == str(ingest.id)
     assert cp["rank"]["source_job_id"] == cp["extract"]["source_job_id"] == str(extract.id)
     graph = cp["graph"]
-    assert graph["threshold"] == 0.86 and graph["embedding_model"] == "fake-concepts"
+    assert graph["threshold"] == 0.98 and graph["embedding_model"] == "fake-concepts"
     real = settings().concept_aliases_path.read_bytes()
     assert graph["alias_file_sha256"] == hashlib.sha256(real).hexdigest()
     assert report.insights_used == 2

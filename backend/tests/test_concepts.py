@@ -743,15 +743,16 @@ def test_explicit_threshold_overrides_the_settings_default(
 ) -> None:
     fixed = {"alpha": at(0), "alpha b": at(25)}  # cosine 0.906
     items = [("alpha", T), ("alpha b", T)]
-    assert get_settings().concept_merge_threshold == 0.86
+    # The default is the value chosen by the Phase 5 evaluation (protocol section 4.7).
+    assert get_settings().concept_merge_threshold == 0.98
     default = registry(table({}), FakeEmbedder(fixed)).resolve_all(items).resolutions
-    assert default[1].stage is Stage.EMBEDDING
-    monkeypatch.setenv("CONCEPT_MERGE_THRESHOLD", "0.95")
+    assert default[1].stage is Stage.NEW
+    monkeypatch.setenv("CONCEPT_MERGE_THRESHOLD", "0.85")
     get_settings.cache_clear()
     from_env = registry(table({}), FakeEmbedder(fixed)).resolve_all(items).resolutions
-    assert from_env[1].stage is Stage.NEW
-    explicit = resolve(registry(table({}), FakeEmbedder(fixed)), items, threshold=0.9)
-    assert explicit[1].stage is Stage.EMBEDDING
+    assert from_env[1].stage is Stage.EMBEDDING
+    explicit = resolve(registry(table({}), FakeEmbedder(fixed)), items, threshold=0.95)
+    assert explicit[1].stage is Stage.NEW
 
 
 @pytest.mark.parametrize("bad", [0.0, -0.1, 1.01])
