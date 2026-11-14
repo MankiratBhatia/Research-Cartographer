@@ -727,3 +727,32 @@ def shift_indicators(batches: Sequence[Batch], *, t_star: float) -> ShiftIndicat
         max(sizes, default=0),
         {k: sum(v) / len(v) for k, v in sorted(by_kind.items())},
     )
+
+
+@dataclass(frozen=True)
+class CrossKindEmbeddingMerge:
+    batch: int
+    label: str
+    kind: str
+    concept_key: str
+    creator_kind: str | None  # None: the concept's creating item is not in the batch
+
+
+def embedding_merges_across_kind(batches: Sequence[Batch]) -> list[CrossKindEmbeddingMerge]:
+    """Section 8 on real graphs: items resolved at the `embedding` stage whose kind differs
+    from the kind of the item that created the concept (its first item at stage `new` or
+    `alias`). Expected: none. An embedding merge into a concept with no creating item in the
+    batch cannot be checked and is reported with `creator_kind` None."""
+    found: list[CrossKindEmbeddingMerge] = []
+    for number, (items, resolved) in enumerate(batches):
+        creator: dict[str, str] = {}
+        for (label, kind), r in zip(items, resolved, strict=True):
+            if r.key is None:
+                continue
+            if r.stage in ("new", "alias"):
+                creator.setdefault(r.key, str(kind))
+            elif r.stage == "embedding" and creator.get(r.key) != str(kind):
+                found.append(
+                    CrossKindEmbeddingMerge(number, label, str(kind), r.key, creator.get(r.key))
+                )
+    return found

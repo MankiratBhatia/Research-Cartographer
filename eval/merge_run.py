@@ -4,6 +4,7 @@
 
     python -m eval.merge_run sweep [--yes]                  # step 6: development only
     python -m eval.merge_run score-test --t-star T [--yes]  # step 8: once, after the freeze
+    python -m eval.merge_run our-topics --t-star T [--yes]  # step 8: sections 8 and 8.1, test-1
 
 Without `--yes` each prints its plan and does nothing. `score-test` creates its output file
 before scoring and refuses to run if it exists, so the test split is scored once.
@@ -59,6 +60,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "data" / "eval" / "phase5"
 SWEEP_OUT = OUT_DIR / "sweep.json"
 TEST_OUT = OUT_DIR / "test-score.json"
+OUR_OUT = OUT_DIR / "our-topics.json"
+OUR_COPY = OUT_DIR / "our-topics" / "eval-copy.db"  # the run database's copy (path 2)
+RUNS_DIR = REPO_ROOT / "data" / "eval" / "runs"
+OUR_RUN = "test-1"
 ALIASES = REPO_ROOT / "data" / "concept_aliases.yaml"
 DEVELOPMENT = ("scico-train", "scico-validation")
 
@@ -192,6 +197,36 @@ def run_test(t_star: float, out: Path = TEST_OUT) -> dict[str, Any]:
     return payload
 
 
+def run_our(
+    t_star: float, *, run_id: str = OUR_RUN, out: Path = OUR_OUT, copy: Path = OUR_COPY
+) -> dict[str, Any]:
+    """Sections 8 and 8.1 on our topics (`eval/our_topics.py`), written once. Diagnostic and
+    automatic only: no precision estimate for our topics (P5-D14)."""
+    if out.exists():
+        raise RunRefused(f"{out} exists: our-topics is written once")
+    run_dir = RUNS_DIR / run_id
+    if not (run_dir / "eval.db").exists() or not (run_dir / "record.json").exists():
+        raise RunRefused(f"{run_dir} has no recorded run")
+    record = system_record(t_star)
+    record["run_id"] = run_id
+    record["run_database_sha256"] = _sha256(run_dir / "eval.db")
+    factory = bind_resolver()
+    from app.ml.embedder import get_embedder
+    from eval.our_topics import run_our_topics
+
+    _write(out, {"status": "started", "system": record})  # claims the single run first
+    payload = run_our_topics(
+        threshold=t_star,
+        run_dir=run_dir,
+        copy_path=copy,
+        resolve=factory(real_backend()),
+        embedder=get_embedder(),
+    )
+    result = {"status": "complete", "system": record, **payload}
+    _write(out, result)
+    return result
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase 5 sweep and test scoring (offline).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -202,10 +237,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     test_cmd.add_argument("--t-star", type=float, required=True)
     test_cmd.add_argument("--out", type=Path, default=TEST_OUT)
     test_cmd.add_argument("--yes", action="store_true")
+    our_cmd = sub.add_parser("our-topics", help="sections 8 and 8.1 on test-1 (diagnostic)")
+    our_cmd.add_argument("--t-star", type=float, required=True)
+    our_cmd.add_argument("--run", default=OUR_RUN)
+    our_cmd.add_argument("--out", type=Path, default=OUR_OUT)
+    our_cmd.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "sweep":
         print(f"sweep: {', '.join(DEVELOPMENT)}, mode {primary_mode()}, grid {GRID[0]}..{GRID[-1]}")
+    elif args.command == "our-topics":
+        print(
+            f"our-topics at t* = {args.t_star} on run {args.run}: copy its database to "
+            f"{OUR_COPY} (read-only backup), build every extracted topic's graph there in the "
+            "frame's order (one shared concept set), count nodes and provenance, and resolve "
+            "each topic's mention list for the shift indicators. No precision estimate."
+        )
     else:
         print(f"score-test once at t* = {args.t_star}: SciCo test, SciREX, acronyms, traps")
     print(f"-> {args.out}")
@@ -216,6 +263,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "sweep":
             payload = run_sweep(args.out)
             print(json.dumps(payload["selection"], indent=2, default=str))
+        elif args.command == "our-topics":
+            run_our(args.t_star, run_id=args.run, out=args.out)
         else:
             run_test(args.t_star, args.out)
     except (BindingPending, RunRefused) as exc:
