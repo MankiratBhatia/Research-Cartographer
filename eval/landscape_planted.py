@@ -5,13 +5,11 @@ ids, read from the coverage of that topic's zero-spend build (B0), and served th
 factory by `FixtureProvider`. They measure the validators, not how often the model errs. P17 and
 P18 are **expected not to be caught**: they show what only a judgement of meaning could find.
 
-**Reply format (provisional).** The output schemas of `label_v1` and `overview_v1` are not part
-of the scoring contract yet, so `ReplyCodec` writes replies in an assumed shape: labels as
-`{"themes": [{"cluster": <theme rank>, "title", "description", "distinguishes_from"}]}` and the
-overview as `{"overview_md": "..."}`. The codec is the only place that knows the shape; once the
-contract fixes it (requested of the main session), only the codec changes. Until then a planted
-run against the real stage measures the codec as much as the validators, so no planted result
-is reported before the codec is bound to the contract's schema.
+**Reply format.** `ReplyCodec` writes replies in the contract's shapes,
+`app.landscape.replies.LabelReply` and `OverviewReply` (bound 2026-11-15; protocol section 17).
+Every well-formed planted reply is validated against those models before it is written, so a
+planted case tests the validators, not the codec; only the deliberately broken shapes of P6
+(a missing cluster id, non-JSON, a refusal) are written without validation.
 
 Every case gives each section's reply file one entry more than the expected path uses (the
 retry entry repeats or recovers), so an unexpected extra call shows up as an unexpected label
@@ -25,6 +23,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from app.landscape.dto import LandscapeDTO, ThemeDTO
+from app.landscape.replies import LabelReply, OverviewReply
 from eval import landscape_rules as rules
 from eval.landscape_providers import FATAL, NOT_JSON, REFUSAL, TRANSPORT, output
 
@@ -119,35 +118,34 @@ class Label:
     title: str
     description: str
     distinguishes_from: str | None = None
+    distinguishes_from_cluster: int | None = None
 
 
 @dataclass(frozen=True)
 class ReplyCodec:
-    """The assumed reply shape (module docstring); provisional until the contract fixes it."""
+    """Writes planted replies in the contract's shapes (`app.landscape.replies`)."""
 
-    themes_key: str = "themes"
-    cluster_key: str = "cluster"
-    title_key: str = "title"
-    description_key: str = "description"
-    distinguishes_key: str = "distinguishes_from"
-    overview_key: str = "overview_md"
-    provisional: bool = True
+    provisional: bool = False  # True only for a codec not bound to the contract
 
     def labels(self, labels: Sequence[Label]) -> dict[str, Any]:
         items = []
         for label in labels:
             item: dict[str, Any] = {
-                self.title_key: label.title,
-                self.description_key: label.description,
-                self.distinguishes_key: label.distinguishes_from,
+                "title": label.title,
+                "description": label.description,
+                "distinguishes_from": label.distinguishes_from,
+                "distinguishes_from_cluster": label.distinguishes_from_cluster,
             }
             if label.cluster is not None:
-                item[self.cluster_key] = label.cluster
+                item["cluster"] = label.cluster
             items.append(item)
-        return {self.themes_key: items}
+        reply = {"themes": items}
+        if all(label.cluster is not None for label in labels):
+            LabelReply.model_validate(reply)  # a well-formed reply must fit the contract
+        return reply
 
     def overview(self, text: str) -> dict[str, Any]:
-        return {self.overview_key: text}
+        return OverviewReply(overview_md=text).model_dump()
 
 
 # -------------------------------------------------------------------------- pieces
@@ -817,7 +815,12 @@ class Planter:
         vocabularies = [x.vocabulary for x in self.m.themes]
         word = oov_word(*vocabularies)
         good = valid_label(t)
-        label = replace(good, distinguishes_from=f"{good.title} rather than {word}")
+        other = next((x.rank for x in self.m.themes if x.rank != t.rank), None)
+        label = replace(
+            good,
+            distinguishes_from=f"{good.title} rather than {word}",
+            distinguishes_from_cluster=other,
+        )
 
         def dropped(dto: LandscapeDTO) -> tuple[bool, str]:
             theme = _theme(dto, t.rank)

@@ -201,6 +201,7 @@ def seed(session: Session, out_dir: Path) -> World:
         topic_id=topic.id,
         status=JobStatus.COMPLETE,
         stage=JobStage.DONE,
+        started_at=datetime(2026, 11, 1, 9, 0, tzinfo=UTC),
         finished_at=datetime(2026, 11, 1, tzinfo=UTC),
         checkpoint={
             "search": {
@@ -432,7 +433,11 @@ def build_dto(
         for k, g in enumerate(groups)
     ]
     clustering = ClusteringDTO(
-        k=4, k_before_merge=4, silhouette=sil, candidate_silhouettes={3: sil - 0.1, 4: sil, 5: sil}
+        k=4,
+        k_before_merge=4,
+        silhouette=sil,
+        candidate_silhouettes={3: sil - 0.1, 4: sil, 5: sil},
+        candidate_themes={3: 3, 4: 4, 5: 4},
     )
     statement = (
         "Built from 10 papers found by 2 queries; 12 ranked, 8 selected, 7 usable "

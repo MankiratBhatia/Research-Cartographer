@@ -9,10 +9,13 @@ any path outside the evaluation root) and then prepared offline for the landscap
    frame's order, is re-run through `extract_topic` with `ExtractionReplayProvider`: every
    recorded insight is a cache hit, so no request is made and no money is spent, and any
    request at all is refused as fatal (the job fails; nothing is invented).
-2. **Selection check.** `extract_topic` re-ranks with today's clock (recency moves), and it
-   takes no clock argument. The replay is accepted for a topic only if its new selection is the
+2. **Clock and selection check.** `extract_topic` re-ranks, and recency depends on the clock,
+   so the replay passes `now` = `jobs.started_at` of the source job (the latest completed job
+   with `rank` and `extract` checkpoints, whose ranking that checkpoint holds; naive values are
+   read as UTC). The ranking ran a few seconds after that time, so scores can still differ in
+   the last digits: the replay is accepted for a topic only if its new selection is the
    recorded one, as a set; a changed order is recorded. A changed set means the topic cannot be
-   prepared faithfully: it is listed with that outcome, never repaired.
+   prepared faithfully: it is listed as `selection_changed`, never repaired.
 3. **Graphs**, built in the same order with one shared concept set (as Phase 5 did).
 
 The manifest records the sha256 of the original file (read-only), of the copy as made, and of
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -34,6 +38,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.ml.embedder import Embedder
 from app.storage.db import make_engine
+from app.storage.models import Job
 from eval.landscape_checks import capture_inputs, db_state
 from eval.landscape_providers import ExtractionReplayProvider, client_factory
 from eval.our_topics import copy_database
@@ -64,6 +69,7 @@ class PreparedTopic:
     order_changed: bool = False
     replay_requests: int = 0  # must be 0
     usable: int | None = None
+    clock: str | None = None  # the `now` passed to the replay (the source job's started_at)
 
 
 def sha256(path: Path) -> str:
@@ -175,6 +181,15 @@ async def prepare_snapshot(
     return outcomes
 
 
+def recorded_clock(session: Session, job_id: str) -> datetime | None:
+    """The source job's `started_at`, as an aware UTC time (SQLite returns naive values)."""
+    job = session.get(Job, uuid.UUID(job_id))
+    if job is None or job.started_at is None:
+        return None
+    started = job.started_at
+    return started if started.tzinfo else started.replace(tzinfo=UTC)
+
+
 async def _prepare_one(
     session: Session,
     topic: SnapshotTopic,
@@ -190,6 +205,8 @@ async def _prepare_one(
     out = PreparedTopic(topic.id, topic.text, slug, "prepared")
     out.recorded_selection = len(before.selected)
     calls = db_state(session, before.topic_id).llm_calls
+    now = recorded_clock(session, before.source_job_id)
+    out.clock = now.isoformat() if now else None
     provider = ExtractionReplayProvider()
     try:
         await extract_topic(
@@ -198,6 +215,7 @@ async def _prepare_one(
             settings=settings,
             make_client=client_factory(provider),
             embedder=embedder,
+            now=now,
         )
     except Exception as exc:  # noqa: BLE001 - recorded with the topic, never repaired
         session.rollback()

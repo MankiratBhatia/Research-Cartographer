@@ -122,6 +122,9 @@ def test_silhouette_matches_a_hand_computation() -> None:
 def test_chosen_k_is_the_smallest_within_the_tie_tolerance() -> None:
     assert rules.chosen_k({3: 0.2, 4: 0.3, 5: 0.3 + 1e-12}) == 4
     assert rules.chosen_k({3: 0.2, 4: 0.3, 5: 0.31}) == 5
+    # Only cuts leaving at least 3 themes after the merge compete; if none does, all do.
+    assert rules.chosen_k({3: 0.5, 4: 0.3, 5: 0.31}, {3: 1, 4: 3, 5: 2}) == 4
+    assert rules.chosen_k({3: 0.5, 4: 0.3}, {3: 1, 4: 2}) == 3
 
 
 def test_bootstrap_is_seeded_and_topic_level() -> None:

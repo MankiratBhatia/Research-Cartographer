@@ -39,8 +39,10 @@ stripping; final = what is shown):
 - `labels`: `stoplist` (the validator's connectives), `retried` (bool), and `themes`: one
   entry per theme with `rank`, `vocabulary` (`{"concepts": [...], "titles": [...]}` exactly
   as supplied to the model), `raw` and `retry` (each None or `{"title", "description",
-  "distinguishes_from", "title_violations", "description_violations",
-  "distinguishes_from_violations"}`, the violations being the offending words),
+  "distinguishes_from", "distinguishes_from_cluster", "title_violations",
+  "description_violations", "distinguishes_from_violations"}`, the violations being the
+  offending words and `distinguishes_from_cluster` the reply's own value, kept even when
+  the clause is dropped),
   `label_source`, `fallback_basis`, `distinguishes_from`, `distinguishes_from_rank` (the
   rank of the theme the shown clause contrasts with, or None).
 - `overview`: `allowed_ids` (the arXiv ids supplied to the model), `replies` (first reply,
@@ -77,12 +79,20 @@ class ConceptRefDTO(_Frozen):
 
 
 class ClusteringDTO(_Frozen):
-    """How the themes were found (plan 12.1). Silhouettes use cosine distance."""
+    """How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine
+    distance and are computed on the assignment after singleton clusters were merged.
 
-    k: int  # final number of themes, after singleton clusters were merged
-    k_before_merge: int  # the k chosen by silhouette, in [3, 8]
-    silhouette: float  # of the final assignment
-    candidate_silhouettes: dict[int, float]  # every k tried -> its silhouette
+    For every k in [3, 8] (k <= papers - 1) the dendrogram is cut at k and singletons are
+    merged. The chosen k has the best silhouette among the candidates that leave at least
+    3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k.
+    A single remaining theme has silhouette 0.0 by convention.
+    """
+
+    k: int  # final number of themes: `candidate_themes[k_before_merge]`
+    k_before_merge: int  # the chosen cut
+    silhouette: float  # of the final assignment: `candidate_silhouettes[k_before_merge]`
+    candidate_silhouettes: dict[int, float]  # every k tried -> silhouette after the merge
+    candidate_themes: dict[int, int]  # every k tried -> number of themes after the merge
 
 
 class ThemeDTO(_Frozen):

@@ -137,8 +137,8 @@ def test_planted_cases_cover_every_type(world: World) -> None:
 
 
 def _first_label(case: Any, codec: ReplyCodec, rank: int, attempt: int = 0) -> dict[str, Any]:
-    entry = case.label_replies[attempt]["output"][codec.themes_key]
-    return next(t for t in entry if t.get(codec.cluster_key) == rank)
+    entry = case.label_replies[attempt]["output"]["themes"]
+    return next(t for t in entry if t.get("cluster") == rank)
 
 
 def test_planted_label_replies_break_exactly_the_planted_rule(world: World) -> None:
@@ -163,7 +163,7 @@ def test_planted_label_replies_break_exactly_the_planted_rule(world: World) -> N
     over = cases["P6:over-word-cap-repeated"]
     assert rules.word_count(_first_label(over, codec, 1)["title"]) > rules.TITLE_WORD_CAP
     missing = cases["P6:missing-cluster-id-repeated"].label_replies[0]["output"]["themes"]
-    assert sum(codec.cluster_key not in t for t in missing) == 1
+    assert sum("cluster" not in t for t in missing) == 1
     p19 = cases["P19:out-of-vocabulary-contrast"]
     clause = _first_label(p19, codec, 1)["distinguishes_from"]
     union = vocab
@@ -317,9 +317,41 @@ def test_held_out_scoring_refuses_a_provisional_codec(
     with pytest.raises(run.RunRefused, match="provisional"):
         asyncio.run(
             run.cmd_score(
-                "heldout", None, stub_stage(world), settings(), FakeEncoder(), root=tmp_path
+                "heldout",
+                None,
+                stub_stage(world),
+                settings(),
+                FakeEncoder(),
+                root=tmp_path,
+                codec=ReplyCodec(provisional=True),
             )
         )
+    assert ReplyCodec().provisional is False  # the default codec is bound to the contract
+
+
+def test_well_formed_planted_replies_fit_the_contract_shapes(world: World) -> None:
+    from app.landscape.replies import LabelReply, OverviewReply
+
+    broken = {"P6:missing-cluster-id-repeated", "P6:missing-cluster-id-then-valid"}
+    checked = 0
+    for case in Planter(material_from(world.dto)).cases():
+        for entry in (*case.label_replies, *case.overview_replies):
+            if "output" not in entry:
+                continue  # error, refusal or non-JSON entries
+            value = entry["output"]
+            if "overview_md" in value:
+                OverviewReply.model_validate(value)
+            elif case.id in broken and entry is case.label_replies[0]:
+                with pytest.raises(ValueError):
+                    LabelReply.model_validate(value)
+                continue
+            else:
+                LabelReply.model_validate(value)
+            checked += 1
+    assert checked > 50
+    p19 = next(c for c in Planter(material_from(world.dto)).cases() if c.type == "P19")
+    clause = p19.label_replies[0]["output"]["themes"][0]
+    assert clause["distinguishes_from_cluster"] == 2
 
 
 def test_snapshots_refuse_the_live_database_and_never_overwrite(
@@ -558,7 +590,8 @@ def test_development_scoring_runs_every_zero_spend_step_on_the_stub(
     from eval.landscape_report import render
 
     text = render(result)
-    assert "DEVELOPMENT" in text and "provisional" in text and "not measured" in text.lower()
+    assert "DEVELOPMENT" in text and "not measured" in text.lower()
+    assert "codec is provisional" not in text
 
 
 def test_abstention_below_the_minimum_is_recorded_without_requests(
@@ -635,7 +668,10 @@ def test_snapshot_preparation_records_replay_selection_and_graph_outcomes(world:
     topic = SnapshotTopic("toy", "toy topic", "development")
     graphs: list[str] = []
 
+    clocks: list[Any] = []
+
     async def same(text: str, s: Session, **kw: Any) -> None:
+        clocks.append(kw.get("now"))
         return None  # the replay changed nothing: every insight was a cache hit
 
     def graph(text: str, s: Session, **kw: Any) -> None:
@@ -645,6 +681,8 @@ def test_snapshot_preparation_records_replay_selection_and_graph_outcomes(world:
         snap._prepare_one(session, topic, SLUG, settings(), FakeEncoder(), same, graph)
     )  # type: ignore[arg-type]
     assert out.outcome == "prepared" and graphs == ["toy topic"] and out.usable == 7
+    assert clocks == [datetime(2026, 11, 1, 9, 0, tzinfo=UTC)]  # the source job's started_at
+    assert out.clock == "2026-11-01T09:00:00+00:00"
     assert out.replay_requests == 0 and not out.order_changed
 
     async def changed(text: str, s: Session, **kw: Any) -> None:
@@ -682,3 +720,27 @@ def test_snapshot_preparation_records_replay_selection_and_graph_outcomes(world:
         snap._prepare_one(session, topic, "nothing", settings(), FakeEncoder(), same, graph)
     )  # type: ignore[arg-type]
     assert missing.outcome == "no_extraction"
+
+
+def test_reply_rates_score_contrast_clauses_against_both_themes(world: World) -> None:
+    from eval import landscape_metrics as metrics
+
+    coverage = copy.deepcopy(world.dto.coverage)
+    themes = coverage["labels"]["themes"]
+    # Theme 1 contrasts with theme 2 using a word only theme 2 has: in the union, not flagged.
+    themes[0]["raw"]["distinguishes_from"] = "dense retrieval versus benchmarks"
+    themes[0]["distinguishes_from_rank"] = 2
+    # Theme 2's clause has a word in neither vocabulary and names theme 1 in its raw reply.
+    themes[1]["raw"]["distinguishes_from"] = "question answering unlike xylophone"
+    themes[1]["raw"]["distinguishes_from_cluster"] = 1
+    themes[1]["raw"]["distinguishes_from_violations"] = ["xylophone"]
+    # Theme 3's clause was dropped and its contrasted theme is not recorded: unresolved.
+    themes[2]["raw"]["distinguishes_from"] = "image fusion versus nothing"
+    rates = metrics.reply_rates(world.dto.model_copy(update={"coverage": coverage}))
+    assert (rates.contrasts, rates.contrasts_violating, rates.contrasts_violating_app) == (2, 1, 1)
+    assert rates.contrasts_unresolved == 1
+    assert rates.titles == 3 and rates.titles_violating == 0
+    assert (rates.sentences, rates.uncited, rates.stripped) == (3, 1, 1)
+    pooled = metrics.pooled_reply_rates({"toy": rates})
+    assert pooled["M2_distinguishes_from_violation"]["value"] == pytest.approx(0.5)
+    assert pooled["M2_distinguishes_from_violation"]["unresolved_clauses"] == 1

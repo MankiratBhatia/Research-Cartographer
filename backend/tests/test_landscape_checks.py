@@ -109,18 +109,58 @@ def test_s3_fails_on_a_silhouette_that_does_not_match(world: World) -> None:
     assert result.passed is False and "recomputed" in result.failures[0]
 
 
+def _clustered(w: World, **fields: Any) -> LandscapeDTO:
+    return w.dto.model_copy(update={"clustering": w.dto.clustering.model_copy(update=fields)})
+
+
 def test_s3_fails_on_a_wrong_chosen_k_or_coherence(world: World) -> None:
     c = world.dto.clustering
-    better = c.model_copy(
-        update={"candidate_silhouettes": {3: c.silhouette + 0.1, 4: c.silhouette}}
+    better = _clustered(
+        world,
+        candidate_silhouettes={3: c.silhouette + 0.1, 4: c.silhouette},
+        candidate_themes={3: 3, 4: 4},
     )
-    assert (
-        checks.check_s3(world.dto.model_copy(update={"clustering": better}), world.session).passed
-        is False
-    )
+    assert checks.check_s3(better, world.session).passed is False  # k = 3 should have won
     theme = world.dto.themes[0].model_copy(update={"coherence": 0.0})
     dto = world.dto.model_copy(update={"themes": [theme, *world.dto.themes[1:]]})
     assert checks.check_s3(dto, world.session).passed is False
+
+
+def test_s3_ignores_cuts_that_leave_fewer_than_three_themes(world: World) -> None:
+    c = world.dto.clustering
+    # k = 3 has the best silhouette but leaves 1 theme after the merge: k = 4 is right.
+    ok = _clustered(
+        world,
+        candidate_silhouettes={3: 0.9, 4: c.silhouette},
+        candidate_themes={3: 1, 4: 4},
+    )
+    assert checks.check_s3(ok, world.session).passed is True
+    # When no cut leaves 3 themes, all candidates count, so k = 3 would have been chosen.
+    none_eligible = _clustered(
+        world,
+        candidate_silhouettes={3: 0.9, 4: c.silhouette},
+        candidate_themes={3: 1, 4: 2},
+    )
+    assert checks.check_s3(none_eligible, world.session).passed is False
+
+
+def test_s3_fails_when_k_or_silhouette_is_not_the_chosen_candidates(world: World) -> None:
+    c = world.dto.clustering
+    themes_off = _clustered(world, candidate_themes={3: 3, 4: 5, 5: 4})
+    result = checks.check_s3(themes_off, world.session)
+    assert result.passed is False and any("candidate_themes[4] = 5" in f for f in result.failures)
+    sil_off = _clustered(
+        world,
+        candidate_silhouettes={
+            3: c.silhouette - 0.1,
+            4: c.silhouette - 0.01,
+            5: c.silhouette - 0.01,
+        },
+    )
+    result = checks.check_s3(sil_off, world.session)
+    assert any("candidate_silhouettes[4]" in f for f in result.failures)
+    keys_off = _clustered(world, candidate_themes={3: 3, 4: 4})
+    assert checks.check_s3(keys_off, world.session).passed is False
 
 
 # ------------------------------------------------------------------------- S4 to S7
@@ -158,8 +198,12 @@ def test_s5_fails_when_a_stripped_sentence_is_shown_or_text_is_added(world: Worl
     assert checks.check_s5(added).passed is False
     reordered = world.dto.model_copy(update={"overview_md": f"{S2_TEXT} {S1_TEXT}"})
     assert checks.check_s5(reordered).passed is False
-    heading = world.dto.model_copy(update={"overview_md": f"# Overview\n\n{S1_TEXT}\n- {S2_TEXT}"})
-    assert checks.check_s5(heading).passed is True
+    paragraphs = world.dto.model_copy(update={"overview_md": f"{S1_TEXT}\n\n{S2_TEXT}"})
+    assert checks.check_s5(paragraphs).passed is True
+    heading = world.dto.model_copy(update={"overview_md": f"# Overview\n\n{S1_TEXT}\n\n{S2_TEXT}"})
+    assert checks.check_s5(heading).passed is False  # paragraphs only (contract)
+    bullet = world.dto.model_copy(update={"overview_md": f"{S1_TEXT}\n\n- {S2_TEXT}"})
+    assert checks.check_s5(bullet).passed is False
 
 
 def test_s5_is_not_applicable_to_a_template_but_checks_the_flag(world: World) -> None:

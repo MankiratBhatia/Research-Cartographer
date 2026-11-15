@@ -326,8 +326,10 @@ def paper_vectors(session: Session, paper_ids: Sequence[str], model: str) -> dic
 
 def check_s3(dto: LandscapeDTO, session: Session) -> CheckResult:
     """S3: the evaluator's silhouette of the final memberships equals the reported one, each
-    theme's coherence equals its members' mean silhouette, and the chosen k is the smallest
-    reported candidate within 1e-9 of the best."""
+    theme's coherence equals its members' mean silhouette, and the reported candidates obey the
+    declared k rule (`k` and `silhouette` are the chosen candidate's; `k_before_merge` is the
+    smallest k within 1e-9 of the best silhouette among candidates leaving at least 3 themes).
+    The dendrogram itself is not re-implemented, so it is not independently checked."""
     failures: list[str] = []
     pids = [p for t in dto.themes for p in t.paper_ids]
     vectors = paper_vectors(session, pids, dto.provenance.embedding_model)
@@ -351,19 +353,38 @@ def check_s3(dto: LandscapeDTO, session: Session) -> CheckResult:
         mean = float(samples[lab == theme.rank].mean())
         if theme.coherence is None or abs(theme.coherence - mean) > rules.SILHOUETTE_TOLERANCE:
             failures.append(f"theme rank {theme.rank}: coherence {theme.coherence}, own {mean}")
-    candidates = {int(k): float(v) for k, v in dto.clustering.candidate_silhouettes.items()}
+    c = dto.clustering
+    candidates = {int(k): float(v) for k, v in c.candidate_silhouettes.items()}
+    themes = {int(k): int(v) for k, v in c.candidate_themes.items()}
     details["candidates"] = candidates
+    details["candidate_themes"] = themes
     outside = sorted(k for k in candidates if not rules.K_MIN <= k <= rules.K_MAX)
     if outside:
         failures.append(f"candidate k outside [{rules.K_MIN}, {rules.K_MAX}]: {outside}")
+    if set(themes) != set(candidates):
+        failures.append(
+            f"candidate_themes keys {sorted(themes)} differ from candidate_silhouettes "
+            f"keys {sorted(candidates)}"
+        )
     if not candidates:
         failures.append("no candidate silhouettes reported")
     else:
-        expected = rules.chosen_k(candidates)
-        if dto.clustering.k_before_merge != expected:
+        expected = rules.chosen_k(candidates, themes)
+        if c.k_before_merge != expected:
             failures.append(
-                f"k_before_merge {dto.clustering.k_before_merge}, but the smallest k within "
-                f"{rules.K_TIE_TOLERANCE} of the best reported candidate is {expected}"
+                f"k_before_merge {c.k_before_merge}, but the declared rule over the reported "
+                f"candidates chooses {expected}"
+            )
+        if c.k_before_merge in themes and themes[c.k_before_merge] != c.k:
+            failures.append(
+                f"k = {c.k}, candidate_themes[{c.k_before_merge}] = {themes[c.k_before_merge]}"
+            )
+        chosen = candidates.get(c.k_before_merge)
+        if chosen is None:
+            failures.append(f"k_before_merge {c.k_before_merge} is not a reported candidate")
+        elif abs(chosen - c.silhouette) > rules.SILHOUETTE_TOLERANCE:
+            failures.append(
+                f"silhouette {c.silhouette}, candidate_silhouettes[{c.k_before_merge}] = {chosen}"
             )
     return _result("S3", failures, details)
 
@@ -432,12 +453,12 @@ def split_disagreements(dto: LandscapeDTO) -> list[dict[str, Any]]:
     return [{"evaluator": ours, "application": theirs}]
 
 
-_RESIDUE_LINE = re.compile(r"^\s*(?:#.*|[-*+]|\d+[.)])?\s*$")
+_RESIDUE_LINE = re.compile(r"^\s*$")  # paragraphs only: no headings or bullets (contract)
 
 
 def check_s5(dto: LandscapeDTO) -> CheckResult:
     """S5: a model-written overview is exactly the kept sentences of the reply it came from, in
-    order. What may remain once they are removed: whitespace, heading lines and list bullets."""
+    order, as paragraphs: once they are removed in order, only whitespace may remain."""
     template = _coverage(dto, "overview", "template")
     failures: list[str] = []
     if template is not (dto.overview_source == "template"):

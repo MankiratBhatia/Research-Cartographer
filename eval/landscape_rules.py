@@ -287,10 +287,20 @@ def silhouette(vectors: np.ndarray, labels: Sequence[int]) -> float:
     return float(silhouette_samples(vectors, labels).mean())
 
 
-def chosen_k(candidates: Mapping[int, float], tolerance: float = K_TIE_TOLERANCE) -> int:
-    """The smallest candidate k within `tolerance` of the best silhouette."""
-    best = max(candidates.values())
-    return min(k for k, s in candidates.items() if s >= best - tolerance)
+def chosen_k(
+    candidates: Mapping[int, float],
+    themes: Mapping[int, int] | None = None,
+    tolerance: float = K_TIE_TOLERANCE,
+    min_themes: int = K_MIN,
+) -> int:
+    """The declared k rule (protocol section 3, as changed on 2026-11-15): among the candidates
+    whose cut leaves at least `min_themes` themes after the singleton merge (all candidates if
+    none does), the smallest k within `tolerance` of the best silhouette."""
+    eligible = {
+        k: s for k, s in candidates.items() if themes is None or themes.get(k, 0) >= min_themes
+    } or dict(candidates)
+    best = max(eligible.values())
+    return min(k for k, s in eligible.items() if s >= best - tolerance)
 
 
 # -------------------------------------------------------------------------- bootstrap

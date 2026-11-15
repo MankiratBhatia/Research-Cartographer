@@ -46,7 +46,9 @@ class ReplyRates:
     descriptions_violating: int  # evaluator (M2)
     descriptions_violating_app: int
     contrasts: int  # distinguishes_from clauses returned
-    contrasts_violating_app: int  # the evaluator's needs the contrasted theme (contract request)
+    contrasts_violating: int  # evaluator, against the union of the two themes' vocabularies
+    contrasts_violating_app: int
+    contrasts_unresolved: int  # clauses whose contrasted theme is not recorded (not scored)
     label_retry: bool  # M3
     themes: int
     fallback_themes: int
@@ -62,8 +64,9 @@ class ReplyRates:
 
 
 def reply_rates(dto: LandscapeDTO) -> ReplyRates:
-    titles = t_bad = t_app = descs = d_bad = d_app = contrasts = c_app = 0
+    titles = t_bad = t_app = descs = d_bad = d_app = contrasts = c_bad = c_app = c_none = 0
     disagreements: list[dict[str, Any]] = []
+    by_rank = {e.get("rank"): e for e in _entries(dto)}
     for entry in _entries(dto):
         raw = entry.get("raw")
         if not isinstance(raw, Mapping):
@@ -102,8 +105,28 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
                     }
                 )
         if raw.get("distinguishes_from"):
-            contrasts += 1
-            c_app += bool(raw.get("distinguishes_from_violations"))
+            # The contrasted theme: the raw reply's cluster if recorded, else the shown
+            # clause's `distinguishes_from_rank`; a dropped clause may have neither.
+            other = raw.get("distinguishes_from_cluster", entry.get("distinguishes_from_rank"))
+            theirs = bool(raw.get("distinguishes_from_violations"))
+            if other is None or other not in by_rank:
+                c_none += 1
+            else:
+                contrasts += 1
+                union = vocab.union(_vocab(by_rank[other]))
+                ours = rules.violates(str(raw["distinguishes_from"]), union)
+                c_bad += ours
+                c_app += theirs
+                if ours != theirs:
+                    disagreements.append(
+                        {
+                            "rank": entry.get("rank"),
+                            "field": "distinguishes_from",
+                            "text": raw["distinguishes_from"],
+                            "evaluator": rules.violations(str(raw["distinguishes_from"]), union),
+                            "application": raw.get("distinguishes_from_violations"),
+                        }
+                    )
     overview = dto.coverage.get("overview", {}) or {}
     allowed = overview.get("allowed_ids") or []
     replies = overview.get("replies") or []
@@ -146,7 +169,9 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
         descriptions_violating=d_bad,
         descriptions_violating_app=d_app,
         contrasts=contrasts,
+        contrasts_violating=c_bad,
         contrasts_violating_app=c_app,
+        contrasts_unresolved=c_none,
         label_retry=bool((dto.coverage.get("labels", {}) or {}).get("retried")),
         themes=len(dto.themes),
         fallback_themes=sum(t.label_source == "fallback" for t in dto.themes),
@@ -183,9 +208,11 @@ def pooled_reply_rates(per_topic: Mapping[str, ReplyRates]) -> dict[str, Any]:
             **_rate([(x.descriptions_violating, x.descriptions) for x in r]),
             "application": _rate([(x.descriptions_violating_app, x.descriptions) for x in r]),
         },
-        "M2_distinguishes_from_violation_application_only": _rate(
-            [(x.contrasts_violating_app, x.contrasts) for x in r]
-        ),
+        "M2_distinguishes_from_violation": {
+            **_rate([(x.contrasts_violating, x.contrasts) for x in r]),
+            "application": _rate([(x.contrasts_violating_app, x.contrasts) for x in r]),
+            "unresolved_clauses": sum(x.contrasts_unresolved for x in r),
+        },
         "M3_label_retry": _rate([(float(x.label_retry), 1.0) for x in r]),
         "M3_fallback_theme": _rate([(x.fallback_themes, x.themes) for x in r]),
         "M4_invalid_citation": {

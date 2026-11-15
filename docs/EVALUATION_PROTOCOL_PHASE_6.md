@@ -71,9 +71,12 @@ the implementation to adjust this protocol):
 - Stage `make landscape TOPIC=...` after `make graph`. Input: the topic's selected papers (up to
   40) with rank, score breakdown and role; their cached `bge-small-en-v1.5` embeddings; `ok`
   insights; the topic's graph.
-- **Clustering:** agglomerative, cosine, average linkage, in-repo numpy; k in [3, 8] by best
-  silhouette; singleton clusters merged into the nearest cluster; coherence = silhouette; no
-  randomness.
+- **Clustering** (changed 2026-11-15, section 17): agglomerative, Ward linkage on the unit
+  vectors, in-repo numpy. For every k in [3, 8] (k ≤ papers − 1) the dendrogram is cut at k,
+  singleton clusters are merged into the nearest cluster, and the cosine silhouette of the merged
+  assignment is recorded; the chosen k has the best such silhouette among candidates leaving at
+  least 3 themes (among all candidates if none does), ties to the smallest k; coherence =
+  silhouette; no randomness.
 - **Labels:** one call, prompt `label_v1`, model `claude-haiku-5-5`, over a fact sheet (no
   abstracts). Every content word of a title, and of a description, must be in the cluster's
   concept list or a member title. Violation → one retry → deterministic fallback (top-2 concepts;
@@ -145,8 +148,9 @@ before any held-out run, never after.
 **`LandscapeDTO` fields read**
 
 - `topic`, `slug`, `provenance` (models, prompt versions, embedding model, `generated_at`).
-- Landscape level: final silhouette; chosen k and k before the singleton merge; silhouette of
-  every candidate k.
+- Landscape level: final silhouette; chosen k and k before the singleton merge; for every
+  candidate k, the silhouette after the singleton merge (`candidate_silhouettes`) and the number
+  of themes after it (`candidate_themes`).
 - `themes[]`: `id`, `rank`, `title`, `description`, `distinguishes_from`, `paper_ids[]`,
   `concept_ids[]` with labels, `coherence`, `label_source` (`llm`, `llm_retry`, `fallback`) and
   `fallback_basis` (`concepts`, `top_paper_title`).
@@ -169,7 +173,14 @@ the evaluator's own rules in section 4 stay independent of them):
 - **Labels:** title at most 6 words (plan 12.2); description at most 2 sentences.
   `distinguishes_from` is held to the same closed vocabulary, against the union of the two
   clusters' vocabularies; a violation drops that field only (it is optional), with no retry.
-- **k selection:** best silhouette in [3, 8]; ties (within 1e-9 of the best) go to the smallest k.
+- **k selection** (changed 2026-11-15, section 17): Ward linkage (merge cost |A||B|/(|A|+|B|) ×
+  squared Euclidean distance between cluster means, on unit vectors, where squared Euclidean
+  distance is 2 × cosine distance). For every k in [3, 8] the cut is made, singletons are merged
+  (into the nearest cluster by average cosine distance, smallest input position first, ties to
+  the cluster with the smallest member position) and the cosine silhouette of the merged
+  assignment is recorded. The chosen k has the best such silhouette among candidates leaving at
+  least 3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k. A
+  point in a singleton cluster scores 0; a single remaining theme has silhouette 0.0.
 - **Open-problem grouping: greedy complete linkage.** Limitations are taken in paper rank order,
   then list order; each joins the existing group with the highest minimum cosine to its members if
   that minimum is ≥ 0.82, else starts a new group, so no group holds a pair below 0.82.
@@ -304,7 +315,7 @@ figures beside them.
 |---|---|---|---|
 | S1 | Number of themes | final themes per landscape; distribution reported | 4 to 8 (definition of done); see P6-D5 |
 | S2 | Singleton themes | themes with one paper | 0 |
-| S3 | Silhouette | evaluator's own numpy silhouette (cosine distance) from `paper_embeddings` and the final memberships; compared with the reported value (tolerance 1e-6); the chosen k is the smallest reported candidate within 1e-9 of the best | mean over landscapes ≥ 0.20 (17.1) |
+| S3 | Silhouette | evaluator's own numpy silhouette (cosine distance) from `paper_embeddings` and the final memberships; compared with the reported value (tolerance 1e-6); `k` = `candidate_themes[k_before_merge]`, `silhouette` = `candidate_silhouettes[k_before_merge]` (1e-6), and `k_before_merge` is the smallest candidate within 1e-9 of the best silhouette among candidates with `candidate_themes` ≥ 3 (all candidates if none). The dendrogram itself is **not** independently checked: only the choice rule over the reported candidates and the final silhouette are | mean over landscapes ≥ 0.20 (17.1) |
 | S4 | Final citation validity | markers in the final overview that are valid ÷ markers; and evaluator-split sentences with at least one valid and no invalid or malformed marker ÷ sentences. The allowed set must be a subset of the landscape's papers | 1.00 and 1.00 on every landscape |
 | S5 | Kept sentences unchanged | the final overview is exactly the kept sentences of the reply it came from, in order | every landscape |
 | S6 | Labels never empty; fallback basis | every final title has a content word; fallback titles built from the stated basis | every theme |
@@ -321,10 +332,10 @@ figures beside them.
 | S17 | LLM call sites (plan 13.3) | application test; the evaluator does not duplicate it | test passes |
 
 **Diagnostics beside S1 to S3 (no target):** theme size distribution and the largest theme's share
-of papers (average linkage often makes one large cluster); k before and after the singleton merge;
-the silhouette of every candidate k; themes with fewer than 3 papers; duplicate titles within a
-landscape (raw and final); membership change when the input order is shuffled (seeds 1 to 5; the
-product's order is rank order, so this only shows tie sensitivity). Beside S8: groups of size ≥ 2,
+of papers (linkage can make one large cluster); k before and after the singleton merge; the
+silhouette and number of themes of every candidate k; themes with fewer than 3 papers; duplicate
+titles within a landscape (raw and final). (The input-order shuffle diagnostic is dropped:
+section 17.) Beside S8: groups of size ≥ 2,
 share of limitations grouped, and the share of groups with a member pair below 0.82 (chaining;
 expected 0 under greedy complete linkage, kept as a check).
 Beside S4: sentences where the evaluator's and the application's splits disagree, listed.
@@ -387,7 +398,7 @@ judgement of meaning could find, and none is available (P6-D1).
 ## 9. Intervals and seeds
 
 - Unit: the topic. Bootstrap: 10,000 resamples of topics, percentile 95% intervals, seed
-  **20261115** for everything in this protocol; order-shuffle diagnostics use seeds 1 to 5.
+  **20261115** for everything in this protocol; the order-shuffle diagnostic that was to use seeds 1 to 5 is dropped (section 17).
 - With 12 topics, intervals are wide; they are reported, not narrowed by pooling items as if
   independent.
 - Counts (topics, themes, sentences, members) are reported with every figure.
@@ -573,3 +584,5 @@ the evaluator supplies at that point.
 | 2026-11-15 | **Readings of S5, S7, S9, S13 and S11.** S5: once the kept sentences are removed in order, only whitespace, heading lines and list-bullet markers may remain. S7: a supplied concept is real when a concept with that exact canonical label is reached from a member by a landscape-scoped edge. S9: a paper "mentions" a concept when a landscape-scoped edge goes from it to the concept. S13: "the topic's provenance-carrying edges" = global edges from the selected papers with `insight_id` set, counted just before the build; since `RELATED_TO` cannot be stored (the relation enum's CHECK), the check also fails on any `RELATED_TO` edge not marked derived in the document. S11: `coverage.numbers.generated_on` and that date in the statement are masked with `generated_at` (they are derived from it), with `coverage.llm` cost and latency keys | Same as above; these fix what each check reads, not what it requires | eval-engineer |
 | 2026-11-15 | **Snapshot preparation** (section 5.2 and the rank-checkpoint change of commit `67e0cb8`): each recorded topic is re-run through `extract_topic` with a provider that reports the recorded model (so every recorded insight is a cache hit) and refuses any request as fatal, rather than replaying replies through `FixtureProvider` (a replay under the fixture identity would make new insight rows, and a paper the run never extracted has no reply anyway). `extract_topic` re-ranks with today's clock and takes no clock argument, so a topic is prepared only if its replayed selection equals the recorded one as a set; otherwise it is listed `selection_changed` (or `replay_failed`), counted as not built, and never repaired | Needed to build landscapes from Phase 4's recordings with zero spend; the rule is fixed before any snapshot is made | eval-engineer |
 | 2026-11-15 | **Planted errors, S14 and M2/M9 mechanics.** The label_v1/overview_v1 reply schemas are not in the contract, so planted replies use a provisional codec; the held-out scoring command refuses to run until the codec is bound to the contract's schemas. S14 runs on the first 3 development topics with a stand-in that refuses one section and gives the other a fatal error; P16 is the same test through scripted replies on every topic. M2's `distinguishes_from` rate is reported with the application's figure only until coverage names the contrasted theme. M9's landscape worst case = 8 requests at the largest label request seen + 8 at the largest overview request seen (B0 and planted builds) | Contract gaps found in step 3; reported to the main session as contract requests | eval-engineer |
+| 2026-11-15 | **Clustering: Ward linkage replaces average linkage, and the k rule counts themes after the singleton merge** (sections 2, 3 and S3 edited to match). Ward linkage on the unit vectors (merge cost \|A\|\|B\|/(\|A\|+\|B\|) × squared Euclidean distance between cluster means; on unit vectors that distance is 2 × cosine distance). For every k in [3, 8] the cut is made, singletons are merged (nearest cluster by average cosine distance, smallest input position first, ties to the cluster with the smallest member position), and the cosine silhouette of the merged assignment is recorded. The chosen k has the best such silhouette among candidates that leave at least 3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k. A point in a singleton cluster scores 0; a single remaining theme has silhouette 0.0. S3 now checks `k = candidate_themes[k_before_merge]`, `silhouette = candidate_silhouettes[k_before_merge]` (1e-6) and the choice rule over the reported candidates, beside the evaluator's own silhouette of the final memberships; the dendrogram itself is not independently checked. **Clarifications in the same change (no measure changed):** the contract gains `clustering.candidate_themes` (k → number of themes after the merge); `candidate_silhouettes` now means the silhouette after the merge; `app/landscape/replies.py` fixes the reply shapes (`LabelReply`, `OverviewReply`), and the planted-error codec is bound to them; `coverage.labels.themes[].distinguishes_from_rank` exists, and the evaluator's M2 rate for `distinguishes_from` uses it; the generated-on date is volatile; `overview_md` is the kept sentences only, as paragraphs (no headings or bullets), so S5 no longer accepts heading or bullet residue; the output path is `<settings.data_dir>/out/<slug>.json`; `extract_topic` takes `now`, and the snapshot replay passes the recorded extraction job's `started_at` (keeping the `selection_changed` guard) | Found by the main session **on development data only, before any held-out snapshot or landscape output existed**: the pre-registered rule produced exactly one theme on all seven 40-paper development topics examined (the five frozen pools ranked offline to their top 40: `rag`, `grpo`, `mi`, `diffusion-models`, `speculative-decoding`; and `pilot-3`'s `hyperspectral-image-fusion` and `transformers`). Average linkage cut k = 3 as 38/1/1 or similar, the silhouette rule preferred that cut, and the singleton merge folded both outliers back. A read-only comparison of average, complete and Ward linkage under the new k rule on those seven topics (means): topics with 4 to 8 themes 0/7, 4/7, 6/7; largest theme's share of papers 0.78, 0.52, 0.39; silhouette 0.138, 0.112, 0.112; partition stability, mean adjusted Rand index over 60 resamples dropping 4 of 40 papers, 0.71, 0.49, 0.62 (10th percentile 0.38, 0.21, 0.39); share of resamples keeping the same number of themes 0.84, 0.47, 0.37; silhouette of the clusters in a TF-IDF space of titles and abstracts relative to random partitions of the same sizes, z = 2.2, 4.4, 6.0. Limits: seven development topics; structural and lexical diagnostics only, no judgement of theme quality (P6-D1); the 0.20 silhouette target is expected to be missed under every linkage (it stays the target and is judged as written); Ward's number of themes is the least stable under resampling; the comparison script was a one-off and is not part of the harness. The choice is frozen from here; held-out topics were not opened | owner |
+| 2026-11-15 | **The input-order shuffle diagnostic (section 6.2, seeds 1 to 5) is dropped.** It needs the clustering run on a shuffled paper order, and the stage takes its order from the stored rank checkpoint: through the contract the evaluator can only change that order by rewriting checkpoints in a copy (which changes ranks, roles and every rank-ordered field, not only tie order), or by calling the clustering code directly, which section 10 forbids. It was a diagnostic with no target | No contract-level way to measure it without breaking code independence | eval-engineer |
