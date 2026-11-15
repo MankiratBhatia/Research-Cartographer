@@ -10,8 +10,14 @@ Dependency rule: Pydantic and `app.graph.dto` only (itself Pydantic only), so a 
 Identity and stability. Themes are identified by `rank` (1-based, stable across builds of
 the same inputs). The volatile fields, which differ between two builds of the same inputs,
 are: `landscape_id`, `version`, `job_id`, `ThemeDTO.id`, every `theme_id`,
-`provenance.generated_at`, and the latency and cost figures inside `coverage["llm"]`.
-Everything else is byte-stable (`to_json`).
+`provenance.generated_at`, the date derived from it (`coverage["numbers"]["generated_on"]`
+and the date inside `coverage["statement"]`), and the latency and cost figures inside
+`coverage["llm"]`. Everything else is byte-stable (`to_json`).
+
+The model's replies have the shapes of `app.landscape.replies` (`LabelReply`,
+`OverviewReply`). `overview_md` is the kept sentences only, in the model's order, as
+paragraphs separated by one blank line: no headings, no list bullets, nothing added. The
+document is written to `<settings.data_dir>/out/<slug>.json`.
 
 What is persisted where (no schema change in Phase 6). Columns of `landscapes`, `themes` and
 `landscape_papers` hold what plan 6.2 lists. Everything this document has that those columns
@@ -35,7 +41,8 @@ stripping; final = what is shown):
   as supplied to the model), `raw` and `retry` (each None or `{"title", "description",
   "distinguishes_from", "title_violations", "description_violations",
   "distinguishes_from_violations"}`, the violations being the offending words),
-  `label_source`, `fallback_basis`, `distinguishes_from`.
+  `label_source`, `fallback_basis`, `distinguishes_from`, `distinguishes_from_rank` (the
+  rank of the theme the shown clause contrasts with, or None).
 - `overview`: `allowed_ids` (the arXiv ids supplied to the model), `replies` (first reply,
   then the retry if one was made; each `{"purpose", "sentences": [{"text", "markers",
   "status"}], "total", "stripped_invalid", "stripped_uncited"}` with `status` one of

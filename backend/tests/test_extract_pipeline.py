@@ -7,7 +7,7 @@ import asyncio
 import json
 import random
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -163,6 +163,35 @@ async def test_extracting_ranks_extracts_saves_and_completes_one_job(db_session:
         {"semantic", "lexical", "weights", "mmr_penalty"} <= set(s["breakdown"]) for s in selected
     )
     assert sorted(job.checkpoint["extract"]["insight_ids"]) == sorted(r.id for r in saved.values())
+
+
+async def test_the_ranking_clock_is_passed_through(
+    db_session: Session, monkeypatch: pytest.MonkeyPatch
+):
+    """A replay of a recorded run ranks with the recorded time, not today's."""
+    import app.pipeline.extract as stage
+
+    seen: list[Any] = []
+    real = stage.rank_topic
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        seen.append(kwargs.get("now"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(stage, "rank_topic", spy)
+    seed(db_session)
+    recorded = datetime(2026, 11, 11, tzinfo=UTC)
+    await extract_topic(
+        "rag",
+        db_session,
+        settings=settings(),
+        make_client=factory(good()),
+        embedder=Embedder(EMBEDDING_MODEL, backend=FakeBackend()),
+        ranking_config=CONFIG,
+        k=4,
+        now=recorded,
+    )
+    assert seen == [recorded]
 
 
 async def test_a_second_run_reuses_every_insight_and_sends_nothing(db_session: Session):
