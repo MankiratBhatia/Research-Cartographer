@@ -38,7 +38,9 @@ stripping; final = what is shown):
 - `clustering`, `overview_source`, `undated_papers`: copies of the document's fields.
 - `labels`: `stoplist` (the validator's connectives), `retried` (bool), and `themes`: one
   entry per theme with `rank`, `vocabulary` (`{"concepts": [...], "titles": [...]}` exactly
-  as supplied to the model), `raw` and `retry` (each None or `{"title", "description",
+  as rendered in the fact sheet, so after `app.landscape.factsheet.sanitise`; `titles` is
+  parallel to the theme's `paper_ids` and `concepts` to its `concept_ids`), `raw` and
+  `retry` (each None or `{"title", "description",
   "distinguishes_from", "distinguishes_from_cluster", "title_violations",
   "description_violations", "distinguishes_from_violations"}`, the violations being the
   offending words and `distinguishes_from_cluster` the reply's own value, kept even when
