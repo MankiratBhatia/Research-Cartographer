@@ -61,6 +61,10 @@ class LLMRequest:
     max_tokens: int
     effort: Effort
     paper_id: str | None = None
+    # Names the recorded response of a call that is not about one paper (a topic's theme
+    # labels or overview). Fixture mode only: it is never sent and never stored, and
+    # `paper_id` stays None for such calls (`llm_calls.paper_id` references `papers`).
+    fixture_key: str | None = None
 
     def size_bytes(self) -> int:
         """UTF-8 size of everything sent as input. A token is at least one byte, so this

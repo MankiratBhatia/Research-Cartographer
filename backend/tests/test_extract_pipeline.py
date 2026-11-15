@@ -33,6 +33,7 @@ from app.storage.models import (
     LLMCall,
     LLMCallStatus,
     Paper,
+    PaperRole,
 )
 from app.storage.repositories import (
     ABANDONED,
@@ -154,6 +155,13 @@ async def test_extracting_ranks_extracts_saves_and_completes_one_job(db_session:
     assert job.checkpoint["search"]["source_job_id"] == str(ingest.id)
     assert len(job.checkpoint["search"]["paper_ids"]) == 6
     assert len(job.checkpoint["rank"]["selected"]) == 4
+    # What the landscape stage stores per paper: position, role and the score breakdown.
+    selected = job.checkpoint["rank"]["selected"]
+    assert [s["rank"] for s in selected] == [1, 2, 3, 4]
+    assert all(s["role"] in {r.value for r in PaperRole} for s in selected)
+    assert all(
+        {"semantic", "lexical", "weights", "mmr_penalty"} <= set(s["breakdown"]) for s in selected
+    )
     assert sorted(job.checkpoint["extract"]["insight_ids"]) == sorted(r.id for r in saved.values())
 
 

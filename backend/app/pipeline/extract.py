@@ -272,7 +272,19 @@ async def _run(
         checkpoint={
             "search": search,
             "rank": {
-                "selected": [{"paper_id": p.paper_id, "score": p.final_score} for p in selected]
+                # `rank`, `role` and `breakdown` are what the landscape stage stores in
+                # `landscape_papers`; re-ranking there could select different papers, since
+                # recency depends on the clock.
+                "selected": [
+                    {
+                        "paper_id": p.paper_id,
+                        "score": p.final_score,
+                        "rank": p.rank,
+                        "role": p.role.value,
+                        "breakdown": p.breakdown.as_dict(),
+                    }
+                    for p in selected
+                ]
             },
         },
     )

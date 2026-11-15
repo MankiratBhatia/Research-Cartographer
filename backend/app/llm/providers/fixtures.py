@@ -1,7 +1,8 @@
 """Replay recorded responses instead of calling a provider (decision C3).
 
 Responses live in `<fixtures_dir>/<prompt_version>/<paper_id>.json` (a `/` in an old-style
-arXiv ID becomes `_`) as `{"responses": [...]}`, replayed in order across calls for that
+arXiv ID becomes `_`; a call that is not about one paper is found by its `fixture_key`, for
+example the topic slug, instead) as `{"responses": [...]}`, replayed in order across calls for that
 paper, so one file can script retries and repairs. Each entry is one of:
 
     {"output": {...}}  or  {"text": "..."}   plus optional "stop_reason" (default
@@ -58,9 +59,12 @@ class FixtureProvider:
         return f"{FIXTURE_PREFIX}{model}"
 
     def path_for(self, request: LLMRequest) -> Path:
-        if request.paper_id is None:
-            raise FixtureError("fixture mode needs a paper_id to find the recorded response")
-        return self.fixtures_dir / _safe(request.prompt_version) / f"{_safe(request.paper_id)}.json"
+        key = request.paper_id if request.paper_id is not None else request.fixture_key
+        if key is None:
+            raise FixtureError(
+                "fixture mode needs a paper_id or a fixture_key to find the recorded response"
+            )
+        return self.fixtures_dir / _safe(request.prompt_version) / f"{_safe(key)}.json"
 
     async def send(self, request: LLMRequest) -> ProviderReply:
         path = self.path_for(request)

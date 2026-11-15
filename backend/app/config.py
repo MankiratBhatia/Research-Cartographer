@@ -87,6 +87,18 @@ class Settings(BaseSettings):
     max_concept_nodes: int = Field(default=120, ge=1)
     max_related_edges: int = Field(default=200, ge=1)
 
+    # ---- Landscape generation (Phase 6) ----
+    # Both landscape calls (theme labels, overview). The only priced model; `narrative_model`
+    # above is unpriced and is not used (docs/EVALUATION_PROTOCOL_PHASE_6.md, section 2).
+    landscape_model: str = "claude-haiku-5-5"
+    landscape_effort: Literal["low", "medium", "high"] = "low"
+    landscape_max_tokens: int = Field(default=4096, ge=1)
+    # Fewer usable papers (selected, with an `ok` insight) than this: no landscape is built.
+    landscape_min_usable_papers: int = Field(default=6, ge=2)
+    # Limitations at or above this cosine are shown as one open problem (plan 12.5). The
+    # plan's value, never validated: frozen by the Phase 6 protocol, not to be tuned.
+    open_problem_threshold: float = Field(default=0.82, gt=0.0, le=1.0)
+
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.
