@@ -53,6 +53,7 @@ from pydantic import ValidationError
 from app.landscape.dto import FallbackBasis, LabelSource
 from app.landscape.factsheet import ClusterFacts, LabelSheet
 from app.landscape.replies import LabelReply, ThemeLabel
+from app.landscape.text import strip_fence
 from app.llm.client import Completion
 from app.llm.prompts.registry import Prompt
 from app.llm.schema import provider_schema
@@ -86,7 +87,6 @@ STOPLIST: tuple[str, ...] = (
 )  # fmt: skip
 _STOP = frozenset(STOPLIST)
 
-_FENCE = re.compile(r"\A\s*```[A-Za-z0-9_-]*[ \t]*\n?(?P<body>.*?)\n?[ \t]*```\s*\Z", re.DOTALL)
 # A sentence ends at a run of `.`, `!` or `?` followed by whitespace or the end. Stricter
 # than a full splitter on purpose ("e.g. x" counts two): a reply it rejects is retried.
 _SENTENCE_END = re.compile(r"[.!?]+(?:\s+|\Z)")
@@ -202,9 +202,8 @@ def make_parser(ranks: Sequence[int]) -> Callable[[str], LabelReply]:
     """`parse` for the client: a usable `LabelReply` or a `ValueError` naming the faults."""
 
     def parse(text: str) -> LabelReply:
-        fenced = _FENCE.match(text)
         try:
-            reply = LabelReply.model_validate_json(fenced.group("body") if fenced else text)
+            reply = LabelReply.model_validate_json(strip_fence(text))
         except ValidationError as exc:
             places = sorted({".".join(map(str, e["loc"])) or "(top level)" for e in exc.errors()})
             raise ValueError(

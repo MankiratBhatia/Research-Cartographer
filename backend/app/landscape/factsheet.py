@@ -53,6 +53,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 from app.landscape.cluster import ClusteringResult
+from app.landscape.text import ARXIV_ID
 
 TITLE_CAP = 150
 CONCEPT_LABEL_CAP = 48
@@ -72,7 +73,6 @@ BEGIN = "<<<BEGIN FACT SHEET>>>"
 END = "<<<END FACT SHEET>>>"
 UNTITLED = "(untitled)"
 
-_ARXIV_ID = re.compile(r"\d{4}\.\d{4,5}|[a-z][a-z\-]*(\.[A-Z]{2})?/\d{7}")
 _ANGLE_RUNS = re.compile(r"<{2,}|>{2,}")
 _SPACES = re.compile(r" {2,}")
 _REPLACE = str.maketrans({'"': "'", "[": "(", "]": ")"})
@@ -127,11 +127,26 @@ class LabelSheet:
 
 
 @dataclass(frozen=True)
+class OverviewTheme:
+    """One theme as the overview sheet shows it (for the narrator's template)."""
+
+    rank: int
+    title: str  # rendered
+    paper_count: int
+    representative_ids: tuple[str, ...]  # by rank; all in the allowed ids
+
+
+@dataclass(frozen=True)
 class OverviewSheet:
     text: str
     allowed_ids: tuple[str, ...]  # sheet order
     key_paper_ids: tuple[str, ...]
     cross_theme_concept_ids: tuple[int, ...]
+    topic: str  # rendered
+    papers_selected: int
+    year_min: int | None  # over the dated selected papers
+    year_max: int | None
+    themes: tuple[OverviewTheme, ...]  # by rank
 
 
 def sanitise(text: str | None, cap: int) -> str:
@@ -213,12 +228,17 @@ def build_overview_sheet(
         raise ValueError("the label sheet and the papers disagree")
     concept_sets = _usable_concepts(papers, mentions)
 
-    lines = [BEGIN, f"TOPIC: {sanitise(topic, TOPIC_CAP)}", "THEMES:"]
-    for rank in ranks:
-        theme = by_rank[rank]
+    shown_topic = sanitise(topic, TOPIC_CAP)
+    lines = [BEGIN, f"TOPIC: {shown_topic}", "THEMES:"]
+    overview_themes = []
+    for cluster in label_sheet.clusters:
+        theme = by_rank[cluster.rank]
         title = sanitise(theme.title, THEME_TITLE_CAP) or UNTITLED
         description = sanitise(theme.description, THEME_DESCRIPTION_CAP)
-        lines.append(f"  {rank}. {title}" + (f": {description}" if description else ""))
+        lines.append(f"  {cluster.rank}. {title}" + (f": {description}" if description else ""))
+        overview_themes.append(
+            OverviewTheme(cluster.rank, title, len(cluster.paper_ids), cluster.representative_ids)
+        )
 
     ordered = sorted(papers.values(), key=lambda p: (p.rank, p.paper_id))
     key = [p for p in ordered if p.usable][:KEY_PAPERS]
@@ -241,6 +261,7 @@ def build_overview_sheet(
         lines.append("  (all listed above)")
 
     lines.append("PAPERS PER YEAR: " + _histogram(ordered))
+    years = [p.year for p in ordered if p.year is not None]
 
     cross = _cross_theme(ordered, concept_sets, theme_of)
     rendered = [f"{label}({count})" for _, label, count in cross]
@@ -251,6 +272,11 @@ def build_overview_sheet(
         allowed_ids=tuple(listed),
         key_paper_ids=tuple(p.paper_id for p in key),
         cross_theme_concept_ids=tuple(c for c, _, _ in cross),
+        topic=shown_topic,
+        papers_selected=len(ordered),
+        year_min=min(years) if years else None,
+        year_max=max(years) if years else None,
+        themes=tuple(overview_themes),
     )
 
 
@@ -265,7 +291,7 @@ def _check(
     for paper_id, paper in papers.items():
         if paper.paper_id != paper_id:
             raise ValueError(f"paper keyed {paper_id!r} has id {paper.paper_id!r}")
-        if not _ARXIV_ID.fullmatch(paper_id):
+        if not ARXIV_ID.fullmatch(paper_id):
             raise ValueError(f"not an unversioned arXiv id: {paper_id!r}")
     if len({p.rank for p in papers.values()}) != len(papers):
         raise ValueError("paper ranks must be distinct")
