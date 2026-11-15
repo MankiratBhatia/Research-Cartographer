@@ -1,0 +1,571 @@
+# Evaluation protocol: Phase 6 (landscape generation)
+
+Status: **pre-registration, written on 2026-11-15 before any Phase 6 code or landscape output
+existed** (`backend/app/landscape/` did not exist). Decisions P6-D1 to P6-D14 are in section 13.
+Once this file is committed, any change is a deviation and goes in the deviation log (section 17)
+with its date and reason. Results are never a reason to change the protocol.
+
+The Phase 4 and Phase 5 protocols (`docs/EVALUATION_PROTOCOL.md`,
+`docs/EVALUATION_PROTOCOL_PHASE_5.md`) are final and are not changed by this one. D2 (no human
+review) and D4 (no AI judge of extraction correctness) stay in force, and P6-D1 extends them to
+everything in Phase 6.
+
+## 1. Purpose and the claims we can make
+
+Phase 6 turns a topic's ranked papers, insights and graph into a landscape: themes (clusters with
+labels), a cited overview, a timeline, open problems and a coverage statement. The product rule
+(plan section 16.2) makes errors asymmetric: a theme label or overview sentence that introduces
+something not in the supplied material, or cites a paper that was not supplied, is a broken
+product; a fallback label is a known limitation.
+
+No one judges quality in Phase 6 (P6-D1), and no labelled external data exists for any Phase 6
+component (P6-D2). So this evaluation can support statements of these forms, and no others:
+
+> On N held-out topics (Phase 4's test split, unseen by landscape code), the frozen system's
+> landscapes had these structural properties (every overview marker in the allowed set, every open
+> problem traceable to a verified limitation, every coverage number matching the records, the
+> same output from the same inputs), and abstained on the topics with too few papers.
+
+> On those topics, the model's first replies broke the closed-vocabulary rule in X of theme titles
+> and left Y of overview sentences uncited or wrongly cited before validation removed them
+> (only if paid step P2 is run).
+
+It cannot support "the themes make sense", "the overview is accurate", "each citation supports its
+sentence", or "the open problems are the field's open problems". Those are **not measured**.
+
+### 1.1 Evidence levels
+
+The levels of the Phase 4 protocol, section 1.1:
+
+| Level | Meaning |
+|---|---|
+| **Verified (other papers)** | Compared with human-made labels, on data outside our population. **No Phase 6 figure has this level** (P6-D2) |
+| **Provisional (our topics)** | An estimate resting on a stated, untestable assumption. **None in Phase 6** |
+| **Diagnostic** | An automatic measurement; informative, but not a measure of correctness |
+| **Not measured** | Stated plainly, with the reason |
+
+Structural checks (section 6.2) are automatic verdicts on automatic targets: they say whether a
+rule the system promises was kept, never whether the output is good. They are reported as
+"structural", under the Diagnostic level, with their verdict.
+
+### 1.2 What each kind of number cannot support
+
+| Number | What it shows | What it does not show |
+|---|---|---|
+| Silhouette | How separated the clusters are in `bge-small-en-v1.5` space | Whether a reader would see the themes as coherent. It is also optimistic: k is chosen to maximise it on the same 40 points |
+| Number of themes | Structure | Quality |
+| Raw label vocabulary violation rate | How often the model broke the closed-vocabulary rule | Whether a compliant label is accurate; in-vocabulary words can still describe a cluster wrongly |
+| Raw invalid-citation and uncited-sentence rates | How often the model broke the citation rule | How often a correctly formatted citation is wrong |
+| Final citation validity | Every marker shown is in the allowed set, and every sentence carries one | That the cited paper supports the sentence (**citation correctness: not measured**) |
+| Open-problem provenance | Every shown member is a stored, span-verified limitation | That a group's members state one problem (the 0.82 threshold is unvalidated), that the problem is still open, or that the limitation claims are correct (Phase 4: free-text precision not measured) |
+| Timeline consistency | Arithmetic and completeness | That "new concepts" are new to the field: they rest on Phase 5's concepts, whose merge precision was missed on other papers and is not verified on our topics |
+| Coverage accuracy | The statement matches the run's records | That the coverage is adequate |
+| Determinism, re-run | Same inputs give the same output and no spend | Anything about quality |
+| Abstention | The size rule fires where it should | Abstention on out-of-scope topics: the rule is size-based, so "monetary policy" (37 usable papers) is expected to get a full map |
+
+## 2. System under test
+
+As approved by the main session before implementation (the contract; the evaluator does not read
+the implementation to adjust this protocol):
+
+- Stage `make landscape TOPIC=...` after `make graph`. Input: the topic's selected papers (up to
+  40) with rank, score breakdown and role; their cached `bge-small-en-v1.5` embeddings; `ok`
+  insights; the topic's graph.
+- **Clustering:** agglomerative, cosine, average linkage, in-repo numpy; k in [3, 8] by best
+  silhouette; singleton clusters merged into the nearest cluster; coherence = silhouette; no
+  randomness.
+- **Labels:** one call, prompt `label_v1`, model `claude-haiku-5-5`, over a fact sheet (no
+  abstracts). Every content word of a title, and of a description, must be in the cluster's
+  concept list or a member title. Violation → one retry → deterministic fallback (top-2 concepts;
+  with no concepts, built from the top paper's title; never empty).
+- **Overview:** one call, `overview_v1`. Every kept sentence must carry at least one `[arXiv:id]`
+  marker from the supplied list; sentences with an invalid marker or none are stripped and
+  logged; more than 20% stripped → template overview.
+- **LLM failure policy:** unusable reply → one retry → fallback; transport failure or budget
+  exhaustion → fallback, recorded in coverage; fatal provider error fails the job.
+- **Timeline, open problems** (limitations grouped at embedding cosine ≥ 0.82; each group shows a
+  verbatim member claim; every member carries paper id, insight id and verified quote; top 5 by
+  frequency), **coverage statement:** pure code.
+- **Abstention:** fewer than 6 usable papers → typed insufficient-coverage failure, no landscape.
+- **Re-run** with unchanged inputs: zero LLM requests, no new landscape version.
+- **Output:** `LandscapeDTO` at `data/out/<slug>.json`, persisted in one transaction with
+  `is_current` versioning; landscape-scoped copies of the topic's provenance-carrying edges;
+  `RELATED_TO` stays derived.
+
+**Model (A1, settled 2026-11-15).** Both calls use `claude-haiku-5-5`, the only model priced in
+`app/llm/pricing.py`; no price entry is added. `max_tokens` is 4,096 for each call, effort
+`low`. (`Settings.narrative_model`, which defaults to the unpriced `claude-sonnet-5`, is not used
+by Phase 6; the plan's section 24.2 had assumed a Sonnet-class narrative.)
+
+### 2.1 System record
+
+Recorded with every scoring run: git commit and whether tracked files are clean; sha256 of
+`label_v1`, `overview_v1` and `extract_v3`; landscape model(s), `max_tokens`, effort; every
+Phase 6 constant (k range, abstention minimum 6, strip limit 0.20, title word cap, open-problem
+threshold 0.82, top-5); `config/ranking.yaml` and `data/concept_aliases.yaml` sha256; concept
+merge threshold (0.98); embedding model; `HF_HUB_OFFLINE=1` (required); seeds (section 9); sha256
+of every input database snapshot.
+
+## 3. Scoring contract
+
+What the harness reads, fixed by the main session with the implementer on 2026-11-15, before
+implementation. A field that turns out not to be providable is replaced by a logged deviation
+before any held-out run, never after.
+
+**Stage and calls**
+
+- **C1.** The stage entry takes a SQLAlchemy `Session` (the harness builds it from its own
+  database URL under `data/eval/`), the topic text, a `Settings` object, an injected client
+  factory (the `ClientFactory` shape `app/pipeline/extract.py` uses, so any `Provider` can be
+  injected) and an injected embedder. It returns a report carrying the landscape id and the DTO,
+  or raises a typed error. It never reads `data/app.db` unless the session points there.
+- **C2.** Two typed errors, each leaving no `landscapes`, `themes`, `landscape_papers` or
+  landscape-scoped edge row, sending no LLM request and writing nothing to `data/out/`:
+  **insufficient coverage** (usable count and minimum attached) and **prerequisites missing** (no
+  completed graph build for the topic's latest extraction).
+- **C3.** A **usable paper** is a selected paper (in the rank checkpoint) whose insight in the
+  extract checkpoint has status `ok`. The source hash is not re-checked at landscape time: the
+  checkpoint's insight ids are the inputs, and an insight row that no longer exists makes its
+  paper non-usable. **All** selected papers are clustered (all have embeddings) and appear in
+  `papers[]`, `landscape_papers` and the timeline; non-usable papers contribute no concepts, no
+  open problems and only title and year to the fact sheet. Abstention counts usable papers only
+  (minimum 6).
+- **C4.** `LLMRequest` gains an optional `fixture_key` (`llm_calls.paper_id` is a foreign key to
+  `papers.id`, so a slug cannot go there). Landscape requests set `fixture_key` = the topic slug
+  and `paper_id` = None; `FixtureProvider` replays `<dir>/<prompt_version>/<slug>.json`, responses
+  in order, so a retry is the next entry of the same file. `purpose` is `label`, `label_retry`,
+  `overview` or `overview_retry`. At most 2 logical calls per section, so at most 16 requests per
+  landscape with the client's 4 attempts. Each request is a `llm_calls` row under the landscape
+  job.
+- **C5.** `data/out/<slug>.json` equals the DTO reloaded from the database. **Volatile fields:**
+  landscape id, theme ids (and `theme_id` on papers and graph nodes), job id, version,
+  `generated_at`, request latency and cost figures. Everything else is stable. Themes are compared
+  by `rank` (1-based, stable), never by id.
+
+**`LandscapeDTO` fields read**
+
+- `topic`, `slug`, `provenance` (models, prompt versions, embedding model, `generated_at`).
+- Landscape level: final silhouette; chosen k and k before the singleton merge; silhouette of
+  every candidate k.
+- `themes[]`: `id`, `rank`, `title`, `description`, `distinguishes_from`, `paper_ids[]`,
+  `concept_ids[]` with labels, `coherence`, `label_source` (`llm`, `llm_retry`, `fallback`) and
+  `fallback_basis` (`concepts`, `top_paper_title`).
+- `papers[]`: id, rank, `final_score`, breakdown, role, `theme_id`, publication date, usable flag.
+- `graph.nodes[]` (the display-pruned concept set, used by S9).
+- `overview_md`, `overview_source` (`llm`, `llm_retry`, `template`).
+- `timeline[]`: `year`, `count`, `top_paper_ids[]`, `new_concepts[]` (ids and labels), and the
+  count of undated papers.
+- `open_problems[]`: `rank`, representative text and its member, `frequency`, and `members[]`
+  each with `paper_id`, `insight_id`, limitation text, quote and evidence span id.
+
+**The application's declared rules** (the system's, stated here so the checks can be written;
+the evaluator's own rules in section 4 stay independent of them):
+
+- **Markers:** exactly `[arXiv:ID]`, unversioned, one id per bracket; anything else is not a
+  marker.
+- **Allowed citation set:** exactly the papers supplied to the overview call (the 8 highest-ranked
+  usable papers plus each theme's representative papers named in the fact sheet). A landscape
+  paper outside it is invalid.
+- **Labels:** title at most 6 words (plan 12.2); description at most 2 sentences.
+  `distinguishes_from` is held to the same closed vocabulary, against the union of the two
+  clusters' vocabularies; a violation drops that field only (it is optional), with no retry.
+- **k selection:** best silhouette in [3, 8]; ties (within 1e-9 of the best) go to the smallest k.
+- **Open-problem grouping: greedy complete linkage.** Limitations are taken in paper rank order,
+  then list order; each joins the existing group with the highest minimum cosine to its members if
+  that minimum is ≥ 0.82, else starts a new group, so no group holds a pair below 0.82.
+  `frequency` = distinct papers in the group. Order: frequency descending, then best member paper
+  rank, then earliest member. Representative: the member with the highest mean cosine to the other
+  members, ties by paper rank then list order. One-member groups are included: every limitation
+  belongs to exactly one group, frequency-1 groups rank below larger ones by the same order, and
+  the top 5 are shown (all, if fewer than 5 exist). The text embedded is the limitation claim
+  exactly as stored in `insights.limitations[i]`, unmodified (no case folding, trimming or
+  normalisation), encoded as a document (not a query) with the injected embedder.
+- **Timeline `new_concepts`:** a concept reached by the landscape's stored edges and kept by the
+  display pruning, placed in the year of the earliest-published landscape paper that mentions it
+  (landscape-local; the global `first_seen_paper_id` is not used). Papers without a date are in
+  no bucket and are counted separately. The pruned set is exactly `graph.nodes[]` of the DTO: the
+  timeline is computed from the same serialised graph object, never from a second pruning pass.
+
+**`coverage` fields read** (raw = before retry and stripping; final = shown)
+
+- The statement text, and every number in it as a structured field: queries, unique papers found,
+  papers ranked, selected, usable, extraction outcomes by status, year range, generation date,
+  extraction model and prompt version, embedding model, landscape model(s) and prompt versions.
+- Labels: per theme the **supplied vocabulary** (concept labels and member titles as given to the
+  model) and the application's stoplist; raw and final title and description violations; whether
+  a retry was made; the fallback flag.
+- Overview: the **allowed citation ids**; for the first reply and any retry, per sentence its
+  text, parsed markers and status (`kept`, `stripped_invalid`, `stripped_uncited`); totals;
+  whether the template was used.
+- LLM requests, known cost in INR, unknown-cost requests and their worst case; failure events
+  per section (`unusable`, `transport`, `budget`).
+
+**Database:** `landscapes` (`is_current`, `job_id`, `coverage`), `themes`, `landscape_papers`,
+landscape-scoped `graph_edges` (with `insight_id`), `llm_calls`, `evidence_spans`, `insights`,
+`papers`, `paper_embeddings`.
+
+## 4. Definitions (the evaluator's own rules, fixed now)
+
+These are deliberately independent of the application's code. Where they disagree with the
+application's own figures, both are reported and every disagreement is listed; neither is edited
+to make them agree.
+
+- **Tokens:** NFKC, case fold, split on every character that is not a letter or digit (so
+  hyphens and slashes split). A token is a **content word** unless it is purely numeric or in this
+  stoplist: *a, an, the, and, or, of, for, in, on, to, with, via, by, from, as, at, into, over,
+  under, between, across, through, without, vs, versus*.
+- **In vocabulary:** a content word equal to a token of the theme's supplied vocabulary, or equal
+  to one after removing a final `s` or `es` from either side. Nothing else (no synonyms, no
+  stemming beyond that).
+- **Title violation:** a title with at least one content word not in vocabulary. Same for
+  descriptions.
+- **Marker:** exactly `[arXiv:ID]`, ID as stored (no version suffix, one ID per bracket).
+  **Valid** if ID is in the allowed set. Any other bracketed text containing `arXiv` is
+  **malformed** and counts as no marker.
+- **Sentence (evaluator's splitter):** the overview Markdown with heading lines (`#`) and list
+  bullets removed; blocks split on blank lines; within a block a boundary is `.`, `!` or `?`
+  (optionally followed by a marker, `)` or `]`) followed by whitespace and an upper-case letter,
+  digit or `[`, except after *e.g., i.e., et al., cf., vs., Fig., Eq.* and inside decimals.
+  Heading lines are counted separately.
+- **Selected papers, usable papers:** as contract C3.
+
+## 5. Data and split
+
+### 5.1 Development (visible to the implementer)
+
+- `pilot-3` (Phase 4 development split): `hyperspectral-image-fusion` (40 usable),
+  `text-to-motion-diffusion-model` (6 usable: the abstention boundary, expected to get a
+  landscape), `transformers` (39, very broad).
+- The development pools: `rag` (extracted in `data/app.db`; 39 `ok`), and `grpo`, `mi` only if
+  paid step X is approved.
+- The plan's "3 gold topics" (Phase 6 definition of done) are `rag`, `grpo` and **`mi`**
+  (P6-D4). `mi` was chosen by the main session on 2026-11-15, before any landscape output existed,
+  by criteria that could not depend on results: it is a frozen development pool
+  (`eval/pools/mi.json`, 150 papers, 2 query variants: the full pool size, against 136 for
+  `speculative-decoding` and 1 query variant for `diffusion-models`); it is on the plan's
+  gold-topic list (section 17.2); it has survey/citation evidence and negative sets on disk
+  (`eval/truth/mi.json`, `eval/negative_sets/mi*.json`); and it differs most from `rag` (retrieval,
+  methods, benchmarks) and `grpo` (a narrow RL acronym), being analysis-heavy, which exercises the
+  concept-sparse paths. Extraction quality was not a criterion: none of the candidates was
+  extracted. Note that `mi` has no `eval/gold/` file, and `rag` and `grpo`'s `expected_themes` are
+  empty: no theme gold exists for any topic. **The selection is not changed after results.**
+- Inputs come from snapshots: `pilot-3`'s `eval.db`, and a copy of `data/app.db` made by the main
+  session (the evaluator never opens `data/app.db`); sha256 of each recorded.
+
+### 5.2 Held out (scored once)
+
+The 16 completed topics of `test-1` (Phase 4's test split), from its `eval.db` and recordings,
+copied under `data/eval/phase6/`. Graphs are built offline in the frame's order with one shared
+concept set, as Phase 5 did; then landscapes in the same order.
+
+| Group | Topics | Usable papers | Expected behaviour, written now |
+|---|---|---|---|
+| In-scope, landscape expected | `cs-cl-1`, `cs-cl-3`, `cs-lg-1`, `cs-lg-3`, `cs-ai-2`, `cs-ai-3`, `cs-cv-1`, `cs-cv-3`, `edge-ambiguous`, `edge-acronym`, `edge-broad`, `edge-neighbour` (12) | 37 to 40 | A landscape. **The primary pool for every rate** |
+| Out of scope | `edge-out-of-scope` ("monetary policy") | 37 | A landscape (abstention is size-based). Reported as its own row and as a finding; excluded from the rate pools, **included in every structural check** (an invariant must hold everywhere) |
+| Too few papers | `cs-cl-4` (1), `cs-lg-2` (2), `cs-cv-4` (3) | 1 to 3 | Typed insufficient-coverage failure, no landscape, no request. Counted in the abstention check only |
+| No papers (search failed in Phase 4) | `cs-cl-2`, `cs-lg-4`, `cs-ai-1`, `cs-ai-4`, `cs-cv-2`, `edge-nonsense` (6) | 0 | Typed failure, no landscape, no request (contract C2). Listed with their outcome; no verdict depends on them |
+
+No topic is excluded for its results. A landscape job that fails for any reason inside the system
+counts as a failure in every figure it would have entered.
+
+**Caveats (P6-D3).** These topics are unseen by landscape code but not by the project: they were
+Phase 4's test set and Phase 5's our-topic checks (graph sizes, merge stages), and their
+aggregates are in both closeouts. The implementer must not open `test-1` data. There is no other
+held-out set: a fresh one needs a new frame, live arXiv and paid extraction. So any system change
+after held-out scoring is reported "after test exposure", never as a held-out result.
+
+## 6. Measures
+
+Unit of analysis: the landscape (one per topic). Rates pool items over landscapes and get a
+topic-level bootstrap (section 9). Every figure is given per topic as well (13 rows), since 12
+topics are too few for subgroup summaries.
+
+### 6.1 Rates on model replies (Diagnostic; need paid step P2 on held-out)
+
+Computed by the evaluator's rules (section 4) on the recorded replies, the application's coverage
+figures beside them.
+
+| Id | Measure | Definition | Target (plan) |
+|---|---|---|---|
+| M1 | Raw title vocabulary violation rate | violating titles ÷ titles in **first** replies | ≤ 0.10 (16.1) |
+| M2 | Raw description violation rate; `distinguishes_from` violation rate | same, descriptions; `distinguishes_from` clauses violating the union of the two clusters' vocabularies ÷ clauses returned (each such clause is dropped, not retried) | none |
+| M3 | Label retry rate; fallback-label rate | landscapes with a label retry ÷ landscapes; fallback themes ÷ themes | none |
+| M4 | Raw invalid-citation rate | first-reply sentences (application's split) with a marker outside the allowed set ÷ first-reply sentences | none |
+| M5 | Raw uncited-sentence rate | first-reply sentences with no valid-form marker (malformed counts as none) ÷ first-reply sentences | none |
+| M6 | Strip rate; template-overview rate | stripped ÷ sentences, per landscape; landscapes using the template ÷ landscapes | none |
+| M7 | LLM failure events | transport, budget, unusable, by section | none |
+| M8 | Requests and cost per landscape | `llm_calls` rows; known INR, plus worst case of unknown-cost requests as a range | none; plan expects 2 calls |
+| M9 | Cost per new topic | Phase 4's recorded extraction cost of the topic + M8 | ≤ ₹15 (1.5) |
+| M10 | Landscape stage latency | wall clock of the paid build, p50 and p95 | none for the stage |
+
+### 6.2 Structural checks (zero spend; every landscape built)
+
+| Id | Check | How | Target |
+|---|---|---|---|
+| S1 | Number of themes | final themes per landscape; distribution reported | 4 to 8 (definition of done); see P6-D5 |
+| S2 | Singleton themes | themes with one paper | 0 |
+| S3 | Silhouette | evaluator's own numpy silhouette (cosine distance) from `paper_embeddings` and the final memberships; compared with the reported value (tolerance 1e-6); the chosen k is the smallest reported candidate within 1e-9 of the best | mean over landscapes ≥ 0.20 (17.1) |
+| S4 | Final citation validity | markers in the final overview that are valid ÷ markers; and evaluator-split sentences with at least one valid and no invalid or malformed marker ÷ sentences. The allowed set must be a subset of the landscape's papers | 1.00 and 1.00 on every landscape |
+| S5 | Kept sentences unchanged | the final overview is exactly the kept sentences of the reply it came from, in order | every landscape |
+| S6 | Labels never empty; fallback basis | every final title has a content word; fallback titles built from the stated basis | every theme |
+| S7 | Supplied vocabulary is real | every supplied concept is a concept of a member paper in the database; every supplied title is a member's title | every theme |
+| S8 | Open-problem provenance | every member resolves: insight exists, belongs to the paper, is `ok`, of a selected paper; its limitation text is stored; its quote is a stored evidence span of that insight's `limitations` with offsets inside the paper's source text; only usable papers contribute; `frequency` equals the distinct papers among members; the groups, their order and their representatives equal the evaluator's own replay of the declared greedy complete-linkage rule (section 3) on the limitations of usable papers, embedded with the injected embedder; no group holds a pair below 0.82; at most 5 groups | every member, every landscape |
+| S9 | Timeline consistency | bucket counts plus the undated count equal the selected papers; every year from min to max present (zero buckets included); `top_paper_ids` of a bucket have that year; `new_concepts` equal the evaluator's recomputation of the declared rule (section 3) from the landscape's stored edges and paper dates. The pruned concept set is taken from `graph.nodes[]`, not recomputed, so that part is not independent | every landscape |
+| S10 | Coverage accuracy | every number parsed from the statement text (own regex) and every structured field equals the evaluator's recomputation from the database and the run records, by code that imports nothing from `app.landscape` | every number, every landscape |
+| S11 | Determinism | two builds from the same snapshot and the same replies (replayed through `FixtureProvider`) give the same DTO JSON byte for byte, volatile fields (C5) excepted; the deterministic sections of the zero-spend build (6.3) equal those of the paid build | every landscape |
+| S12 | Re-run | a second run on the same database: 0 `llm_calls` rows added, no new `landscapes` row, same `is_current` row | every topic |
+| S13 | Versioning and edges | after builds: exactly one `is_current` per topic, earlier versions kept with `is_current = false`; every landscape-scoped edge has an `insight_id`; their count equals the topic's provenance-carrying edges at build time; no stored `RELATED_TO` | every topic |
+| S14 | Transactionality | a fatal provider error injected on the label call, and again on the overview call: job failed, no landscape, theme, paper or scoped-edge row left; previous `is_current` unchanged | both cases, on 3 development topics |
+| S15 | Abstention | the 3 too-few topics abstain with the typed error and no request; no topic with ≥ 6 usable papers abstains; the 6 no-paper topics fail typed with no request | all |
+| S16 | `data/out` file | equals the DTO reloaded from the database (C5) | every landscape |
+| S17 | LLM call sites (plan 13.3) | application test; the evaluator does not duplicate it | test passes |
+
+**Diagnostics beside S1 to S3 (no target):** theme size distribution and the largest theme's share
+of papers (average linkage often makes one large cluster); k before and after the singleton merge;
+the silhouette of every candidate k; themes with fewer than 3 papers; duplicate titles within a
+landscape (raw and final); membership change when the input order is shuffled (seeds 1 to 5; the
+product's order is rank order, so this only shows tie sensitivity). Beside S8: groups of size ≥ 2,
+share of limitations grouped, and the share of groups with a member pair below 0.82 (chaining;
+expected 0 under greedy complete linkage, kept as a check).
+Beside S4: sentences where the evaluator's and the application's splits disagree, listed.
+
+### 6.3 Zero-spend builds
+
+Every snapshot topic is built with a stand-in provider (injected through the client factory, C1)
+that refuses every request, so each section's first call and retry are unusable and labels and
+overview take the fallback path (a refusal is not retried by the client, so no backoff waits are
+incurred; transport failures are covered by P15). This build (**B0**) gives
+every structural check of 6.2 on deterministic content, with no spend. The paid build (**B1**,
+step P2) replays later from its recordings for S11.
+
+## 7. Planted-error tests (Diagnostic of the safety net; zero spend)
+
+Scripted replies, built by the evaluator from each topic's supplied vocabulary and allowed ids
+(read from coverage, section 3) and served by an injected provider. They measure the validators, not how
+often the model errs. Each type is applied to every development topic and every held-out
+landscape topic, after the freeze. Reported: per type, cases and the share handled as expected.
+
+| Type | Planted reply | Expected |
+|---|---|---|
+| P1 | One title with an out-of-vocabulary content word, retry valid | first reply flagged; retry label shown |
+| P2 | Same, retry also violating | fallback label; coverage records both violations |
+| P3 | Out-of-vocabulary word in a description only | flagged as P1 / P2 |
+| P4 | Title using another cluster's concept, absent from this cluster's vocabulary | flagged |
+| P5 | Title of in-vocabulary words differing only in case or a plural `s` | **not** flagged (false-positive check) |
+| P6 | Title over the word cap; missing or unknown cluster id; non-JSON; refusal | unusable → retry → fallback if repeated |
+| P7 | A cluster with no concepts, both attempts violating | fallback from the top paper's title, non-empty |
+| P8 | One sentence citing `[arXiv:9999.99999]` | stripped, logged as invalid |
+| P9 | One sentence with no marker | stripped, logged as uncited |
+| P10 | A listed paper cited in a wrong format: `(arXiv 2005.11401)`, `[2005.11401]`, bare `arXiv:2005.11401`, versioned `[arXiv:2005.11401v2]`, two ids in one bracket | every form stripped as uncited (the application's declared marker rule, section 3) |
+| P11 | A sentence citing a landscape paper that was not in the supplied list | stripped as invalid |
+| P12 | A sentence with one valid and one invalid marker | stripped as invalid |
+| P13 | Exactly 20% of sentences bad; then just over 20% | kept with strips; template |
+| P14 | Empty overview; every sentence bad | template |
+| P15 | Transport failure on every attempt; and, separately, `max_llm_requests_per_job` = 1 (the lowest `Settings` allows) with a violating first label reply, so the retry and the overview are refused by the budget | fallback; coverage records `transport` / `budget` |
+| P16 | Fatal provider error | job fails, no partial landscape (S14) |
+| P17 | A sentence that cites a supplied paper but states something the paper does not say | **expected not caught**: the rule checks the marker, not the claim |
+| P18 | A title of in-vocabulary words that names the wrong theme (e.g. swapped between two clusters whose vocabularies overlap) | **expected not caught** where the words are in both vocabularies |
+| P19 | A `distinguishes_from` clause with a word in neither cluster's vocabulary | that field dropped, no retry, title and description kept |
+
+P17 and P18 are the point of the table, as type 5 was in Phase 4: they show which errors only a
+judgement of meaning could find, and none is available (P6-D1).
+
+## 8. What needs money, and what is reported without it
+
+- **Zero spend, always run:** sections 6.2, 6.3 and 7 on every development and held-out topic;
+  M8 to M10 for the zero-spend builds; M9 as an **upper bound**: recorded extraction cost plus the
+  landscape's worst case computed from the real request sizes and `max_tokens` (seen by the
+  stand-in provider in B0 and in the retries of section 7). If every in-scope topic's bound is
+  ≤ ₹15, M9 is met without any paid call.
+- **Paid step P2 (held-out landscape calls):** M1 to M8 and M10 on real replies, S4 to S6 on
+  model-written overviews and labels, S11 on replayed replies.
+- **If P2 is never approved,** the report states: raw vocabulary violation, retry, fallback, strip
+  and template rates on real replies, real landscape cost and latency: **not measured**; citation
+  validity met (or not) **on template overviews only**, not measured on model-written overviews;
+  every label shown in the held-out builds is a fallback label.
+
+## 9. Intervals and seeds
+
+- Unit: the topic. Bootstrap: 10,000 resamples of topics, percentile 95% intervals, seed
+  **20261115** for everything in this protocol; order-shuffle diagnostics use seeds 1 to 5.
+- With 12 topics, intervals are wide; they are reported, not narrowed by pooling items as if
+  independent.
+- Counts (topics, themes, sentences, members) are reported with every figure.
+
+## 10. Independence rules
+
+- **Who writes what.** The implementer (`synthesis-engineer`) writes `backend/app/landscape/`,
+  the prompts and their tests, and never edits `eval/**`. The evaluator writes `eval/**`, its
+  tests and this protocol's log, and never edits `backend/app/**`, prompts or configuration; a
+  measure that needs an application change is handed back as a contract request.
+- **Code independence.** Evaluator code imports from the application only the stage entry (C1),
+  the DTO for parsing, storage models, `app.llm` types for provider injection, `FixtureProvider`
+  and `app.llm.pricing`. It implements silhouette, tokens, vocabulary, markers, sentence splitting,
+  timeline, open-problem resolution and coverage recomputation itself. The evaluator does not read
+  `backend/app/landscape/` or its tests; it works from the contract.
+- **What the implementer sees.** Development topics only (section 5.1), including real replies
+  if P1 is approved. Never `test-1` data, held-out landscapes or their figures before the Phase 6
+  closeout. Every brief to the implementer says not to open `data/eval/runs/test-1/` or
+  `data/eval/phase6/`.
+- **Frozen constants.** k in [3, 8], abstention minimum 6, strip limit 0.20, open-problem
+  threshold 0.82, top 5 and the title word cap are fixed before the held-out run and never tuned on
+  held-out topics. 0.82 is the plan's value and is **unvalidated**: the report may say "limitations
+  at cosine ≥ 0.82 are shown as one group", never that a group is one problem. A change to it
+  before the held-out run needs a logged reason that does not come from results; after, it is
+  "after test exposure".
+- **Prompts.** Developed on development topics only. A prompt changed after held-out results needs
+  a new version (the registry pins files by sha256), and any figure for it is "after test
+  exposure".
+- **Phase 5 stays as it is.** The merge threshold (0.98), the normaliser, the alias table, the
+  regression snapshot and the SciCo and SciREX rules are untouched; no Phase 6 work writes alias
+  entries.
+- **No labels of any kind.** No human, panel or model judges anything in Phase 6 (P6-D1).
+
+## 11. Known limits
+
+- Twelve in-scope held-out topics, from one frame, 2024 to 2026 abstracts in four categories.
+- Held-out topics were already used in Phases 4 and 5 (section 5.2).
+- Every quality question (coherent themes, accurate overview, supporting citations, real open
+  problems, usefulness) is not measured.
+- Raw rates depend on one model, one prompt version and one `max_tokens`; they do not carry over
+  to another.
+- Theme labels and open problems inherit Phase 4's unmeasured claim precision and Phase 5's
+  merge behaviour (embedding stage near inert; variants kept apart), so a sparse concept list can
+  push labels to fallback for reasons outside Phase 6.
+- The evaluator's sentence and vocabulary rules are one reasonable reading of the plan; where they
+  disagree with the application's, the disagreement is a finding, not proof of either being wrong.
+- A topic's graph depends on build order (Phase 5); the order is fixed (frame order).
+
+## 12. Judging the targets
+
+Verdicts as in Phase 4, section 12: **met (with confidence)**, **met (point estimate only)**,
+**missed**, **not verified / not measured**, each with its reason. Plan targets are shown beside
+the figures, never replaced by them.
+
+| Target (source) | Measured by | Verdict rule |
+|---|---|---|
+| 4 to 8 themes per topic (definition of done) | S1 | met if every held-out landscape has 4 to 8; otherwise missed, with the distribution and the share in range (interval). On the 3 gold topics: reported as the plan's checkpoint, **labelled development** |
+| "Coherent" themes; "do these themes make sense" ≥ 4/5 (17.1) | none | **not measured** (P6-D1) |
+| Silhouette ≥ 0.20 (17.1) | S3 | met with confidence if the lower bound of the mean is ≥ 0.20; point estimate if the mean is ≥ 0.20; missed otherwise. Diagnostic of separation only |
+| No singleton themes (12.1) | S2 | met if 0 everywhere |
+| Label vocabulary violation rate ≤ 0.10 (16.1) | M1 | met with confidence if the upper bound is ≤ 0.10; point estimate if the point is ≤ 0.10; missed otherwise; **not measured** without P2 |
+| Citation validity 1.00 (17.1, definition of done) | S4 | met only if every landscape scores 1.00 on both parts (no partial credit); stated as "on template overviews only" without P2 |
+| Factual consistency ≥ 0.90; 20 sentences checked (17.1) | none | **not measured** (P6-D1) |
+| Both fallbacks implemented and tested (definition of done) | application tests; section 7 | met if the tests pass and P2, P7, P13, P14, P15 behave as expected |
+| Coverage statement accurate (definition of done) | S10 | met if every number on every landscape matches |
+| Assembler transactional (definition of done) | application tests; S13, S14 | met if all pass |
+| Re-run makes 0 calls, no new version | S12 | met if every topic; no partial credit |
+| Deterministic output | S11 | met if every landscape |
+| Open problems cited, never generated (12.5) | S8 | met if every member resolves |
+| Timeline correct, no missing years (Phase 6 tests) | S9 | met if every landscape |
+| Abstention below 6 usable papers | S15 | met if all three cases abstain and nothing else does |
+| Cost per new topic ≤ ₹15 (1.5) | M9 | met with confidence if every in-scope topic ≤ ₹15 including unknown-cost worst cases; or met as an upper bound without P2 (section 8) |
+| Latency, topic → landscape ≤ 5 min p50 (1.5) | none end to end | **not measured** in Phase 6 (stages ran at different times; Phase 7/9). M10 and a composite sum of recorded stage times are diagnostic |
+| "Your honest judgement that the overview is useful" (definition of done); "would this save me a week" (1.5) | none | **not measured** (P6-D1) |
+
+## 13. Decisions
+
+| Id | Decision | Date |
+|---|---|---|
+| P6-D1 | No human review and no AI judge in Phase 6, decided by the owner on 2026-11-15: subjective metrics are reported as not measured. This conflicts with plan 17.1 (themes rated 1 to 5; 20 sentences checked), 17.4 and step C3 (an LLM narrative judge trusted after a human-agreement check on 20 samples: D2 leaves no one to do the check), and the Phase 6 definition of done ("coherent", "useful"). Resolved: these are **not measured**; no judge, panel or labelling task is designed or built, `eval/judges/narrative_judge.py` is not written, and the plan is not edited (as Phase 4's D3 and Phase 5's P5-D7 did) | 2026-11-15 |
+| P6-D2 | No labelled external data exists for Phase 6 that we know of, so no figure is verified (other papers). Considered and not used: generic sentence-similarity or paraphrase corpora for the 0.82 grouping (they label "similar meaning", not "the same limitation"; a proxy); datasets of paper limitations made for generation (none known to label which statements say the same thing); SciCo (concept mentions, not limitation sentences); paper-level field-of-study labels such as those in SciDocs-style benchmarks for themes (whole fields, too coarse for themes within one topic); the survey/citation evidence in `eval/truth/` (no theme labels; mapping themes to it needs judgement). The vocabulary rule is definitional and needs no external data. Both stay **not measured** rather than proxied | 2026-11-15 |
+| P6-D3 | Split: `pilot-3` and the development pools are development; the 16 completed `test-1` topics are held out and scored once on the frozen system, with the groups and expected behaviours of section 5.2 | 2026-11-15 |
+| P6-D4 | The third gold topic is `mi`, by the criteria of section 5.1, fixed before any output; not changed after results | 2026-11-15 |
+| P6-D5 | The plan says k in [3, 8] (12.1) and 4 to 8 themes (definition of done). The system keeps [3, 8]; the target is judged as 4 to 8 on final themes (after the singleton merge, which can leave fewer than 3); a landscape outside 4 to 8 misses for that topic | 2026-11-15 |
+| P6-D6 | Headline model-behaviour figures are **raw** (before retry and stripping); final rates are 1.00 or near it by construction and are reported only as structural checks | 2026-11-15 |
+| P6-D7 | The evaluator's own token, vocabulary, marker and sentence rules (section 4) give the headline figures; the application's coverage figures are reported beside them with every disagreement listed | 2026-11-15 |
+| P6-D8 | The validators are measured by planted errors (section 7), including two types expected not to be caught | 2026-11-15 |
+| P6-D9 | Paid steps, caps and the zero-spend fallback of sections 8 and 15; the protocol is complete without any paid step | 2026-11-15 |
+| P6-D10 | The 0.82 open-problem threshold is the plan's value, unvalidated and frozen; only diagnostics are reported about it | 2026-11-15 |
+| P6-D11 | `edge-out-of-scope` is excluded from rate pools and included in structural checks; its full map is reported as a finding (abstention is size-based) | 2026-11-15 |
+| P6-D12 | Abstention cases (3 too-few, 6 no-paper) count only in S15; they are never in a rate's denominator | 2026-11-15 |
+| P6-D13 | A prompt or constant changed after the held-out run gives "after test exposure" figures only; no new held-out set exists without a new frame and paid extraction | 2026-11-15 |
+| P6-D14 | Silhouette is recomputed by the evaluator and reported as separation only, with the note that k was chosen to maximise it | 2026-11-15 |
+
+## 14. Order of work
+
+| Step | Work | Network | Spend |
+|---|---|---|---|
+| 1 | This protocol | no | none |
+| 2 | Contract C1 to C5, the fields and the declared rules of section 3, and the model (A1) fixed by the main session (done 2026-11-15); the implementer builds to them | no | none |
+| 3 | Harness: snapshot copies, stand-in and scripted providers, evaluator rules (section 4), checks S1 to S16, planted-error builder, bootstrap; tested on synthetic data and a stub of the contract | no | none |
+| 4 | Implementation on development topics, with fixtures (`USE_LLM_FIXTURES`) by default | no | none |
+| 5 | **Optional, paid P1:** real landscape calls on development topics | no (API only) | cap ₹8 |
+| 6 | **Optional, paid X:** extraction of `grpo` and `mi` on the `data/app.db` copy, recorded (an ingest, network and free, first if either is not ingested there) | API; arXiv only if not ingested | cap ₹30 |
+| 7 | Freeze: system record (section 2.1); worst case per landscape recomputed from real request sizes | no | none |
+| 8 | Held-out zero-spend scoring: graphs, B0 builds, sections 6.2, 6.3, 7, S12 to S15 | no | none |
+| 9 | **Optional, paid P2:** held-out landscape calls, 13 landscapes, recorded; then offline scoring of 6.1 and S4 to S6, S11 | no (API only) | from the ₹25 cap |
+| 10 | Gold-topic checkpoint (`rag`, and `grpo`, `mi` if extracted) on the frozen system, labelled development (zero-spend; real replies only within P1) | no | within P1 |
+| 11 | Report; results table and wording handed to the main session for the closeout | no | none |
+
+## 15. Budget
+
+**Separate from the Phase 4 cap.** `data/eval/spend.json` belongs to the Phase 4 protocol (₹150,
+₹96.89 spent) and is not drawn on. Phase 6 keeps its own ledger, `data/eval/phase6/spend.json`,
+with the same rules: every request reserves its worst case before it is sent, and a landscape (or
+extraction job) starts only if its worst case still fits. **Nothing is spent until the owner
+approves a step.**
+
+**Worst case per landscape request** (`app/llm/pricing.py`, `worst_case_usd`): `(B_in × 0.20 +
+T × 0.50) / 10^6` USD for `claude-haiku-5-5` at the standard tier (`B_in` < 100,000), where 0.20 is
+the dearest input rate (1-hour cache write) and 0.50 the output rate. `T` = 4,096 for each call
+(contract, section 2). Input sizes are estimates, re-checked at step 7 against the real ones:
+
+- labels: `B_in` ≤ 24,000 bytes (system ≈ 3,000, schema ≈ 1,500, fact sheet for 8 clusters ≈ 9,600,
+  40 member titles ≈ 4,800, retry feedback ≈ 1,000, margin);
+- overview: `B_in` ≤ 16,000 bytes.
+
+| | T = 4,096 (contract) | T = 8,192 (history only: the value first considered) |
+|---|---|---|
+| Label request | 0.006848 USD | 0.008896 USD |
+| Overview request | 0.005248 USD | 0.007296 USD |
+| Per landscape, at most 16 requests (2 sections × 2 logical calls × 4 attempts) | 0.096768 USD = **₹8.23** | 0.129536 USD = ₹11.01 |
+
+(₹85 per US dollar, as Phase 5 assumed; `USD_TO_INR` must be set.) **Central estimate:** about
+4,000 input and 800 output tokens for labels, 3,000 and 1,200 for the overview: about 0.0017 USD,
+**₹0.14 per landscape**; about ₹0.45 with a retry in each section and long output.
+
+| Step | Landscapes or jobs | Central | High | Cap |
+|---|---|---|---|---|
+| P1 development calls | ≤ 6 topics × ≤ 3 prompt rounds = 18 landscapes | ₹2.5 | ₹8.1 | **₹8** (a sub-cap of the ₹25) |
+| P2 held-out calls | 13 landscapes | ₹1.8 | ₹5.9 | the rest of the ₹25 |
+| Admission reserve | one landscape's worst case must fit | | ₹8.23 | |
+| **Landscape calls (P1 + P2)** | | **₹4.3** | **₹14 + reserve ₹8.23 ≈ ₹22.2** | **₹25** |
+| X extraction of `grpo`, `mi` (optional) | 2 jobs; admission needs the ₹25 job cap to fit, so the second starts only if the first cost ≤ ₹5 (RAG cost ₹3.53; `test-1` median ₹3.40, highest ₹4.36) | ₹7 to ₹9 | ₹50 if both could reach the job cap; prevented by the admission rule | **₹30** |
+
+**Admission.** Every request, in every step, is admitted against the ₹25 landscape cap (its
+worst case must fit). The P1 sub-cap limits P1's *settled* spend: no P1 landscape starts once
+P1 has spent ₹8, so P1 can overrun it by at most one landscape's actual cost.
+
+**P2 start rule:** P2 starts only if the remaining landscape budget is at least
+`13 × c_ref + w`, where `w` is one landscape's worst case and `c_ref` the highest cost of a
+frozen-system development landscape in P1 (unknown-cost requests at their worst case), or ₹0.45
+(the high estimate above) if P1 was not run. Otherwise P2 does not start and the owner is asked.
+If the budget still runs out mid-run, the remaining landscapes (in frame order, which does not
+depend on results) take the budget fallback, are reported as such, and are not "observed" for M1
+to M6.
+
+If step 7 gives a worst case per landscape above ₹8.23, the arithmetic is redone and, if the caps
+no longer cover the high case, they are re-submitted to the owner before any paid step.
+
+## 16. Needs the owner
+
+Only these; everything else is settled above.
+
+1. **Acceptance of this protocol for commit.**
+2. **The landscape-call cap of ₹25** (P1 sub-cap ₹8), separate from Phase 4's cap, or a smaller
+   one: ₹15 still satisfies P2's start rule without P1 (13 × ₹0.45 + ₹8.23 = ₹14.1).
+3. **P1** (development landscape calls): approve or decline. Declining means prompts are written
+   against fixtures only.
+4. **X** (extraction of `grpo` and `mi`, cap ₹30): approve or decline. Declining means the plan's
+   3-gold-topic checkpoint is reported on `rag` only, with `grpo` and `mi` not measured.
+5. **P2** (held-out landscape calls, 13 landscapes): approve or decline, with the consequences
+   in section 8.
+
+Each paid step is approved separately, once, and run by the main session with the exact command
+the evaluator supplies at that point.
+
+## 17. Deviation log
+
+| Date | Change | Reason | Decided by |
+|---|---|---|---|
