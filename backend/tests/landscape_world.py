@@ -197,6 +197,29 @@ def seed(session: Session, out_dir: Path) -> World:
                     insight_id=insights[n].id,
                 )
             )
+    # Global edges that are NOT landscape inputs (contract, 2026-11-16): the non-usable p8 and
+    # the usable p1 each carry an edge from an `ok` insight outside the extract checkpoint (as
+    # another topic's build or another model would leave). Neither is counted or scoped.
+    for n, concept in ((7, 3), (0, 1)):
+        foreign = Insight(
+            paper_id=PIDS[n],
+            prompt_version="extract_v2",
+            model="other",
+            source_hash="s",
+            status=InsightStatus.OK,
+        )
+        session.add(foreign)
+        session.flush()
+        session.add(
+            GraphEdge(
+                src_type=NodeType.PAPER,
+                src_id=PIDS[n],
+                dst_type=NodeType.CONCEPT,
+                dst_id=str(concepts[concept].id),
+                relation=Relation.USES,
+                insight_id=foreign.id,
+            )
+        )
     source = Job(
         topic_id=topic.id,
         status=JobStatus.COMPLETE,

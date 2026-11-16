@@ -18,8 +18,14 @@ existed, and logged in the protocol's section 17 (2026-11-15):
   checkpoint's entries; `papers_usable` = C3; `extraction` = statuses of the selected papers'
   checkpoint insights (`missing` = none, or the row is gone); `year_min`/`year_max` over the
   dated selected papers; `generated_on` = the UTC date of `provenance.generated_at`.
-- **Provenance-carrying edges (S13)**: global edges (`landscape_id IS NULL`) whose source is a
-  selected paper and whose `insight_id` is set, counted just before the build.
+- **Provenance-carrying edges (S13)**, as re-read on 2026-11-16 (the landscape-scoped edge
+  rule of the contract): global edges (`landscape_id IS NULL`) whose source is a USABLE
+  selected paper and whose `insight_id` is that paper's checkpoint insight id (the insight that
+  makes it usable, C3), counted just before the build. A selected paper's global edges from any
+  other insight (another topic's build, another model) are not counted, and a scoped edge with
+  such a source and insight fails S13. S13 is checked on the landscape just built, straight
+  after its build: scoped edges are `ON DELETE SET NULL` on `insight_id`, so an older version's
+  edges can lose their insight when a member paper is re-extracted later.
 - **Mentions (S9)**: a landscape paper mentions a concept when a landscape-scoped edge goes from
   the paper to the concept.
 - **Real vocabulary (S7)**: a supplied concept is real when a concept whose canonical label is
@@ -125,6 +131,12 @@ class BuildInputs:
         return tuple(p for p in self.selected if p.usable)
 
     @property
+    def scoped_sources(self) -> frozenset[tuple[str, int]]:
+        """(paper id, checkpoint insight id) of every usable selected paper: the only sources a
+        landscape-scoped edge may have (contract, 2026-11-16)."""
+        return frozenset((p.paper_id, p.insight_id) for p in self.usable if p.insight_id)
+
+    @property
     def rich_rank_checkpoint(self) -> bool:
         return bool(self.selected) and all(p.rank == p.position for p in self.selected)
 
@@ -178,15 +190,18 @@ def capture_inputs(session: Session, slug: str) -> BuildInputs | None:
                 published_at=paper.published_at if paper else None,
             )
         )
-    edges = session.scalar(
-        select(func.count())
-        .select_from(GraphEdge)
-        .where(
-            GraphEdge.landscape_id.is_(None),
-            GraphEdge.src_type == NodeType.PAPER,
-            GraphEdge.src_id.in_(pids),
-            GraphEdge.insight_id.is_not(None),
+    pairs = {(p.paper_id, p.insight_id) for p in selected if p.usable}
+    edges = sum(
+        1
+        for src_id, insight_id in session.execute(
+            select(GraphEdge.src_id, GraphEdge.insight_id).where(
+                GraphEdge.landscape_id.is_(None),
+                GraphEdge.src_type == NodeType.PAPER,
+                GraphEdge.src_id.in_([pid for pid, _ in pairs]),
+                GraphEdge.insight_id.in_([iid for _, iid in pairs]),
+            )
         )
+        if (src_id, insight_id) in pairs
     )
     return BuildInputs(
         slug=slug,
@@ -196,7 +211,7 @@ def capture_inputs(session: Session, slug: str) -> BuildInputs | None:
         extract=extract,
         expanded_queries=tuple(topic.expanded_queries or ()),
         selected=tuple(selected),
-        provenance_edges=int(edges or 0),
+        provenance_edges=edges,
     )
 
 
@@ -1298,7 +1313,9 @@ def check_s13(
 ) -> CheckResult:
     """S13: one current landscape per topic, earlier versions kept and not current; every
     scoped edge has an insight; their count equals the topic's provenance-carrying edges at
-    build time; no stored RELATED_TO anywhere."""
+    build time (usable selected papers' checkpoint insights only); no scoped edge has another
+    source or insight; no stored RELATED_TO anywhere. Run on the landscape just built, straight
+    after its build (older versions' edges may later lose their insight: ON DELETE SET NULL)."""
     session.expire_all()
     failures = []
     rows = session.scalars(select(Landscape).where(Landscape.topic_id == inputs.topic_id)).all()
@@ -1319,6 +1336,17 @@ def check_s13(
         failures.append(
             f"{len(edges)} landscape-scoped edges, {inputs.provenance_edges} provenance-carrying "
             "topic edges at build time"
+        )
+    outside = sorted(
+        f"{e.src_type.value}:{e.src_id} (insight {e.insight_id})"
+        for e in edges
+        if e.insight_id is not None
+        and (e.src_type != NodeType.PAPER or (e.src_id, e.insight_id) not in inputs.scoped_sources)
+    )
+    if outside:
+        failures.append(
+            "landscape-scoped edges not from a usable paper's checkpoint insight: "
+            + ", ".join(outside)
         )
     # `RELATED_TO` is not a storable relation (the enum's CHECK constraint), so "no stored
     # RELATED_TO" is checked where it could break: the document must mark it as derived.

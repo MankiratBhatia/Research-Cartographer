@@ -480,7 +480,10 @@ def stub_stage(world: World | None) -> run.Stage:
                     role=PaperRole.CORE,
                 )
             )
+        # Scoped edges per the contract (2026-11-16): a usable paper's checkpoint insight only.
         for e in session.scalars(select(GraphEdge).where(GraphEdge.landscape_id.is_(None))).all():
+            if (e.src_id, e.insight_id) not in inputs.scoped_sources:
+                continue
             session.add(
                 GraphEdge(
                     landscape_id=row.id,

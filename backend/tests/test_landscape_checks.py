@@ -507,6 +507,68 @@ def test_s13_fails_on_two_current_rows_or_an_edge_count_mismatch(world: World) -
     assert checks.check_s13(world.session, world.dto, world.inputs, [12345]).passed is False
 
 
+def _foreign_edges(world: World) -> dict[str, GraphEdge]:
+    """The world's two global edges from insights outside the extract checkpoint, by paper."""
+    rows = world.session.scalars(
+        select(GraphEdge).where(
+            GraphEdge.landscape_id.is_(None),
+            GraphEdge.insight_id.not_in(world.insight_ids),
+        )
+    ).all()
+    return {e.src_id: e for e in rows}
+
+
+def _scope(world: World, edge: GraphEdge) -> None:
+    world.session.add(
+        GraphEdge(
+            landscape_id=world.landscape_id,
+            src_type=edge.src_type,
+            src_id=edge.src_id,
+            dst_type=edge.dst_type,
+            dst_id=edge.dst_id,
+            relation=edge.relation,
+            insight_id=edge.insight_id,
+        )
+    )
+    world.session.commit()
+
+
+def test_s13_counts_only_usable_papers_checkpoint_insight_edges(world: World) -> None:
+    """2026-11-16: a non-usable selected paper's global edge with an `insight_id` (another
+    topic's build), and a usable paper's extra edge from a different insight, are neither
+    counted nor allowed among the scoped edges."""
+    foreign = _foreign_edges(world)
+    assert set(foreign) == {PIDS[7], PIDS[0]}
+    assert all(e.insight_id is not None for e in foreign.values())
+    assert world.inputs.provenance_edges == 7
+    assert checks.check_s13(world.session, world.dto, world.inputs, []).passed is True
+    _scope(world, foreign[PIDS[7]])
+    result = checks.check_s13(world.session, world.dto, world.inputs, [])
+    assert any("8 landscape-scoped edges, 7" in f for f in result.failures)
+    assert any(
+        "not from a usable paper's checkpoint insight" in f and PIDS[7] in f
+        for f in result.failures
+    )
+
+
+def test_s13_fails_on_a_usable_papers_edge_from_another_insight(world: World) -> None:
+    """Same count, wrong edge: the usable p1's foreign-insight edge replaces its checkpoint
+    edge, so the count still matches and only the source condition catches it."""
+    foreign = _foreign_edges(world)[PIDS[0]]
+    own = world.session.scalars(
+        select(GraphEdge).where(
+            GraphEdge.landscape_id == world.landscape_id, GraphEdge.src_id == PIDS[0]
+        )
+    ).one()
+    world.session.delete(own)
+    world.session.commit()
+    _scope(world, foreign)
+    result = checks.check_s13(world.session, world.dto, world.inputs, [])
+    assert result.passed is False
+    assert not any("landscape-scoped edges, 7" in f for f in result.failures)
+    assert any(f"{PIDS[0]} (insight {foreign.insight_id})" in f for f in result.failures)
+
+
 def test_s14_fails_when_rows_are_left_or_the_job_is_not_failed() -> None:
     before = _state()
     good = _state(jobs=(("j1", "complete"), ("j2", "failed")))

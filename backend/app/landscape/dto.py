@@ -34,8 +34,20 @@ What is persisted where (no schema change in Phase 6). Columns of `landscapes`, 
 `landscape_papers` hold what plan 6.2 lists. Everything this document has that those columns
 do not (clustering record, `label_source`, `fallback_basis`, `distinguishes_from`,
 `overview_source`, `undated_papers`, the provenance detail) is stored inside the
-`landscapes.coverage` JSON, so the document reloaded from the database equals the one
-written to `data/out/<slug>.json`.
+`landscapes.coverage` JSON, with two exceptions that live in the landscape job's checkpoint
+(`jobs.checkpoint["map"]`, written in the same transaction and never changed once the job is
+complete): `usable_paper_ids` (the `usable` flags) and `graph` (what the graph was serialised
+with: the graph job, its finish time, the display caps and the meta). So the document
+reloaded from the database equals the one written to `data/out/<slug>.json`, and a landscape
+whose job row is gone cannot be reloaded. The graph itself is not stored as JSON: it is
+re-serialised from the landscape-scoped edges and the shared `concepts` and `papers` rows, so
+a later change to those rows (a re-ingest, another topic's graph build, a re-extraction)
+makes a later reload differ from the file written at build time.
+
+Landscape-scoped edges are copies of the global edges that a USABLE selected paper's
+checkpoint insight produced (the edge's `insight_id` is that insight's id). Edges a selected
+paper carries from any other insight (another topic's build, another model) are not part of
+the landscape, so a non-usable paper contributes no concept to the graph or the timeline.
 
 `coverage` is a JSON object with these keys (raw = the model's reply before any retry or
 stripping; final = what is shown):

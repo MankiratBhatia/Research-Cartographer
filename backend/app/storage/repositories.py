@@ -43,14 +43,19 @@ from app.storage.models import (
     Job,
     JobStage,
     JobStatus,
+    Landscape,
+    LandscapePaper,
+    LandscapeStatus,
     LLMCall,
     LLMCallStatus,
     NodeType,
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperRole,
     PaperType,
     Relation,
+    Theme,
     Topic,
     utcnow,
 )
@@ -1226,7 +1231,7 @@ class MissingProvenance(ValueError):
 
 
 class GraphEdgeRepository:
-    """Global graph edges (`landscape_id IS NULL`)."""
+    """Global graph edges (`landscape_id IS NULL`), and their landscape-scoped copies."""
 
     def __init__(self, session: Session) -> None:
         self._s = session
@@ -1309,3 +1314,197 @@ class GraphEdgeRepository:
             )
         self._s.flush()
         return EdgeReplacement(deleted, len(records), frozenset(touched))
+
+    def for_landscape(self, landscape_id: int) -> list[GraphEdge]:
+        """The landscape-scoped edges of one landscape, in id order."""
+        stmt = select(GraphEdge).where(GraphEdge.landscape_id == landscape_id)
+        return sorted(self._s.scalars(stmt), key=lambda e: e.id)
+
+    def copy_to_landscape(self, landscape_id: int, edges: Iterable[EdgeRecord]) -> int:
+        """Insert landscape-scoped copies of `edges`; returns how many.
+
+        Every copy must carry an insight id (`MissingProvenance` otherwise, before anything
+        is written), so a landscape never stores an edge without a source.
+        """
+        records = list(edges)
+        for e in records:
+            if e.insight_id is None:
+                raise MissingProvenance(
+                    f"edge {e.src_id} -{e.relation.value}-> {e.dst_id} has no insight_id"
+                )
+        for e in records:
+            self._s.add(
+                GraphEdge(
+                    landscape_id=landscape_id,
+                    src_type=e.src_type,
+                    src_id=e.src_id,
+                    dst_type=e.dst_type,
+                    dst_id=e.dst_id,
+                    relation=e.relation,
+                    weight=e.weight,
+                    insight_id=e.insight_id,
+                )
+            )
+        self._s.flush()
+        return len(records)
+
+
+# ----------------------------------------------------------------------- landscapes
+@dataclass(frozen=True)
+class LandscapeRecord:
+    topic_id: int
+    job_id: UUID
+    version: int
+    generated_at: datetime
+    model: str
+    prompt_version: str
+    embedding_model: str
+
+
+@dataclass(frozen=True)
+class ThemeRecord:
+    rank: int
+    title: str
+    description: str
+    paper_ids: list[str]
+    concept_ids: list[int]
+    centroid: bytes | None
+    coherence: float | None
+
+
+@dataclass(frozen=True)
+class LandscapePaperRecord:
+    paper_id: str
+    theme_rank: int
+    rank: int
+    final_score: float
+    score_breakdown: dict[str, Any]
+    role: PaperRole
+
+
+class LandscapeRepository:
+    """Versioned landscapes with their themes and papers. At most one landscape per topic
+    is current (`is_current`; a partial unique index guarantees it): `create` makes the new
+    version current, so the caller retires the previous one first, in the same transaction.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get(self, landscape_id: int) -> Landscape | None:
+        return self._s.get(Landscape, landscape_id)
+
+    def current_for_topic(self, topic_id: int) -> Landscape | None:
+        stmt = select(Landscape).where(
+            Landscape.topic_id == topic_id, Landscape.is_current.is_(True)
+        )
+        return self._s.scalar(stmt)
+
+    def next_version(self, topic_id: int) -> int:
+        stmt = select(func.max(Landscape.version)).where(Landscape.topic_id == topic_id)
+        latest = self._s.scalar(stmt)
+        return 1 if latest is None else int(latest) + 1
+
+    def retire_current(self, topic_id: int) -> list[int]:
+        """Mark the topic's current landscape(s) not current; returns their ids."""
+        retired = []
+        for row in self._s.scalars(
+            select(Landscape).where(Landscape.topic_id == topic_id, Landscape.is_current.is_(True))
+        ).all():
+            row.is_current = False
+            retired.append(row.id)
+        self._s.flush()  # before the new current row meets the partial unique index
+        return retired
+
+    def create(self, record: LandscapeRecord) -> Landscape:
+        """Insert the new current landscape as `building` (retire the previous one first);
+        `set_document` completes it. Both belong in one transaction."""
+        row = Landscape(
+            topic_id=record.topic_id,
+            job_id=record.job_id,
+            version=record.version,
+            status=LandscapeStatus.BUILDING,
+            model=record.model,
+            prompt_version=record.prompt_version,
+            embedding_model=record.embedding_model,
+            generated_at=record.generated_at,
+            is_current=True,
+        )
+        self._s.add(row)
+        self._s.flush()
+        return row
+
+    def set_document(
+        self,
+        landscape: Landscape,
+        *,
+        overview_md: str,
+        coverage: dict[str, Any],
+        timeline: list[Any],
+        open_problems: list[Any],
+    ) -> Landscape:
+        """Store the document's own columns and mark the landscape `complete`."""
+        landscape.overview_md = overview_md
+        landscape.coverage = coverage
+        landscape.timeline = timeline
+        landscape.open_problems = open_problems
+        landscape.status = LandscapeStatus.COMPLETE
+        self._s.flush()
+        return landscape
+
+    def add_themes(self, landscape: Landscape, themes: Iterable[ThemeRecord]) -> dict[int, Theme]:
+        """Insert the themes; returns rank -> row (ids flushed)."""
+        rows: dict[int, Theme] = {}
+        for t in themes:
+            if t.rank in rows:
+                raise ValueError(f"theme rank {t.rank} added twice")
+            row = Theme(
+                landscape_id=landscape.id,
+                rank=t.rank,
+                title=t.title,
+                description=t.description,
+                paper_ids=list(t.paper_ids),
+                concept_ids=list(t.concept_ids),
+                centroid=t.centroid,
+                coherence=t.coherence,
+            )
+            self._s.add(row)
+            rows[t.rank] = row
+        self._s.flush()
+        return rows
+
+    def add_papers(
+        self,
+        landscape: Landscape,
+        themes: Mapping[int, Theme],
+        papers: Iterable[LandscapePaperRecord],
+    ) -> int:
+        """Insert the landscape's papers, each in the theme of its `theme_rank`."""
+        count = 0
+        for p in papers:
+            self._s.add(
+                LandscapePaper(
+                    landscape_id=landscape.id,
+                    paper_id=p.paper_id,
+                    theme_id=themes[p.theme_rank].id,
+                    rank=p.rank,
+                    final_score=p.final_score,
+                    score_breakdown=dict(p.score_breakdown),
+                    role=p.role,
+                )
+            )
+            count += 1
+        self._s.flush()
+        return count
+
+    def themes(self, landscape_id: int) -> list[Theme]:
+        stmt = select(Theme).where(Theme.landscape_id == landscape_id).order_by(Theme.rank)
+        return list(self._s.scalars(stmt))
+
+    def papers(self, landscape_id: int) -> list[LandscapePaper]:
+        stmt = (
+            select(LandscapePaper)
+            .where(LandscapePaper.landscape_id == landscape_id)
+            .order_by(LandscapePaper.rank, LandscapePaper.paper_id)
+        )
+        return list(self._s.scalars(stmt))
