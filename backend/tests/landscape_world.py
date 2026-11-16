@@ -340,13 +340,15 @@ def build_dto(
         members = [PIDS[n] for n in range(8) if THEME_OF[n] == rank]
         concept = CONCEPTS[rank - 1]
         fallback = rank == 4
-        title = " ".join(w.capitalize() for w in concept.split())
+        # A fallback label is exactly the contract's (2026-11-16): the plain concept labels
+        # as rendered, so "diffusion model" for both title and description.
+        title = concept if fallback else " ".join(w.capitalize() for w in concept.split())
         themes.append(
             ThemeDTO(
                 id=theme_ids[rank - 1],
                 rank=rank,
                 title=title,
-                description=f"{title} work.".replace(" work.", "."),
+                description=concept if fallback else f"{title}.",
                 paper_ids=members,
                 concept_ids=[concept_ids[rank - 1]],
                 concept_labels=[concept],
@@ -481,6 +483,7 @@ def build_dto(
                     "total": 3,
                     "stripped_invalid": 0,
                     "stripped_uncited": 1,
+                    "stripped_unsafe": 0,
                 }
             ],
             "template": False,

@@ -13,6 +13,9 @@ disagreement is listed; neither is edited to make them agree (P6-D7).
   set, invalid if not; any other bracketed text containing `arXiv` is malformed and counts as no
   marker.
 - Sentences: the splitter of section 4.
+- Plain text, sentence status and fallback labels (added 2026-11-16, protocol section 17):
+  written from the contract text; the fact-sheet number condition of `stripped_unsafe` is not
+  recomputable from coverage and is never guessed.
 - Silhouette: cosine distance, numpy only; a point in a one-member cluster scores 0.
 - Bootstrap: topics are the unit, 10,000 resamples, percentile 95% intervals, seed 20261115.
 """
@@ -184,6 +187,160 @@ def sentence_ok(text: str, allowed: Iterable[str]) -> bool:
     """S4's sentence rule: at least one valid marker, and no invalid or malformed one."""
     found = markers(text, allowed)
     return bool(found.valid) and not found.invalid and not found.malformed
+
+
+# ------------------------------------------------------------------ plain-text rule
+# The contract's plain-text rule (protocol section 3, changed 2026-11-16, section 17), written
+# here from the contract text: letters (`str.isalpha`), decimal digits (Unicode Nd), the space
+# character and this punctuation; any string containing `://` or `www.` (any case) fails.
+
+PLAIN_PUNCTUATION = frozenset(".,;:'\"()-/&%+!?‘’“”–—")
+# Invisible Hangul filler letters: `str.isalpha` is True, the rule rejects them.
+HANGUL_FILLERS = frozenset("ᅟᅠㅤﾠ")
+_ARXIV_ID_SHAPE = re.compile(r"(?<!\d)\d{4}\.\d{4,5}(?!\d)")
+NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")  # maximal digit runs, `.` or `,` between digits
+_BEFORE_MARKER = frozenset(" (")
+_AFTER_MARKER = frozenset(" .,;!?)")
+_SENTENCE_OPENERS = frozenset("'\"‘“(")
+_LIST_ITEM = re.compile(r"\d+[.)]")
+
+
+def _plain_char(ch: str) -> bool:
+    if ch in HANGUL_FILLERS:
+        return False
+    return ch == " " or ch.isalpha() or unicodedata.category(ch) == "Nd" or ch in PLAIN_PUNCTUATION
+
+
+def plain_text(text: str) -> bool:
+    """True when `text` satisfies the plain-text rule. Nothing is repaired."""
+    folded = text.casefold()
+    if "://" in folded or "www." in folded:
+        return False
+    return all(_plain_char(ch) for ch in text)
+
+
+def not_plain_characters(text: str) -> list[str]:
+    """The characters of `text` outside the plain-text rule, in order, without repeats."""
+    return list(dict.fromkeys(ch for ch in text if not _plain_char(ch)))
+
+
+def collapse_whitespace(text: str) -> str:
+    """Whitespace runs to one space (the label rule tests plainness after this)."""
+    return re.sub(r"\s+", " ", text)
+
+
+def residue(text: str) -> str:
+    """The sentence with every well-formed marker replaced by a space and nothing else changed
+    (the contract's `stripped_unsafe` residue; line breaks stay, so they fail the rule)."""
+    return MARKER.sub(" ", text)
+
+
+def number_tokens(text: str) -> list[str]:
+    return NUMBER_TOKEN.findall(text)
+
+
+def markers_standing_alone(text: str) -> bool:
+    """Condition (b): before every well-formed marker the start, a space or `(`; after it the
+    end, a space or one of `. , ; ! ? )`."""
+    for match in MARKER.finditer(text):
+        before = text[match.start() - 1] if match.start() > 0 else None
+        after = text[match.end()] if match.end() < len(text) else None
+        if before is not None and before not in _BEFORE_MARKER:
+            return False
+        if after is not None and after not in _AFTER_MARKER:
+            return False
+    return True
+
+
+def well_started(text: str) -> bool:
+    """Condition (d): starts with a letter, a digit, a straight or curly opening quote or `(`,
+    and not with digits followed by `.` or `)` (a list-item form). Read on the text as given."""
+    if not text:
+        return False
+    first = text[0]
+    opener = first.isalpha() or unicodedata.category(first) == "Nd" or first in _SENTENCE_OPENERS
+    return opener and first not in HANGUL_FILLERS and not _LIST_ITEM.match(text)
+
+
+def unsafe_reasons(text: str, allowed: Iterable[str]) -> list[str]:
+    """Why a validly cited sentence is `stripped_unsafe`, by every condition the evaluator can
+    recompute from coverage: (a) a malformed marker; (b) a marker not standing alone; (c) a `[`
+    or `]`, "arxiv" (any case), an arXiv-shaped id or a character outside the plain-text rule in
+    the residue; (d) a bad start. The fact-sheet number part of (c) is not recomputable (the
+    sheet text is not in coverage) and is not here: see `unknown_numbers`."""
+    reasons: list[str] = []
+    if markers(text, allowed).malformed:
+        reasons.append("malformed marker")
+    if not markers_standing_alone(text):
+        reasons.append("marker not standing alone")
+    rest = residue(text)
+    if "[" in rest or "]" in rest:
+        reasons.append("bracket outside a marker")
+    if "arxiv" in rest.casefold():
+        reasons.append("arxiv outside a marker")
+    if _ARXIV_ID_SHAPE.search(rest):
+        reasons.append("arXiv-shaped id outside a marker")
+    if not plain_text(rest):
+        reasons.append("not plain text")
+    if not well_started(text):
+        reasons.append("bad sentence start")
+    return reasons
+
+
+def unknown_numbers(text: str, known: Iterable[str]) -> list[str]:
+    """Number tokens of the residue that are not among `known`, a subset of the fact sheet's
+    numbers (the selected-paper count, theme ranks and theme paper counts). A token listed here
+    may still be in the sheet text, so it is never a verdict: only a sentence with no such token
+    can be judged on the number condition."""
+    known_set = set(known)
+    return [n for n in number_tokens(residue(text)) if n not in known_set]
+
+
+def sentence_status(
+    text: str, allowed: Iterable[str], known_numbers: Iterable[str] = ()
+) -> tuple[str, bool]:
+    """The evaluator's reading of the contract's sentence status (section 3, changed
+    2026-11-16), in the contract's order: `stripped_invalid`, `stripped_uncited`,
+    `stripped_unsafe`, `kept`. The second value is False when `kept` cannot be confirmed
+    because the residue holds a number outside `known_numbers` (the number condition is not
+    recomputable)."""
+    allowed_set = set(allowed)
+    found = markers(text, allowed_set)
+    if found.invalid:
+        return "stripped_invalid", True
+    if not found.valid or text.lstrip().startswith("#"):
+        return "stripped_uncited", True
+    if unsafe_reasons(text, allowed_set):
+        return "stripped_unsafe", True
+    return "kept", not unknown_numbers(text, known_numbers)
+
+
+# ------------------------------------------------------------------- fallback labels
+
+UNTITLED = "(untitled)"
+
+
+@dataclass(frozen=True)
+class FallbackLabel:
+    basis: str  # concepts | top_paper_title | theme_number
+    title: str
+    description: str
+
+
+def expected_fallback(
+    rank: int, concepts: Sequence[str], titles: Sequence[str], papers: int
+) -> FallbackLabel:
+    """The contract's fallback label (section 3, changed 2026-11-16) from the theme's rendered
+    vocabulary: plain concept labels in the supplied order; else the best-ranked plain member
+    title that is not the `(untitled)` placeholder (`titles` in member rank order); else the
+    theme number. Strings that fail the plain-text rule are skipped whole, never repaired."""
+    plain = [c for c in concepts if plain_text(c)]
+    if plain:
+        return FallbackLabel("concepts", " & ".join(plain[:2]), ", ".join(plain[:5]))
+    for title in titles:
+        if plain_text(title) and title != UNTITLED:
+            return FallbackLabel("top_paper_title", " ".join(title.split()[:6]), title)
+    return FallbackLabel("theme_number", f"Theme {rank}", f"A group of {papers} papers.")
 
 
 # -------------------------------------------------------------------------- sentences

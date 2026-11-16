@@ -31,6 +31,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -415,6 +416,19 @@ def check_s4(dto: LandscapeDTO) -> CheckResult:
     elif marker_share < 1.0:
         failures.append(f"invalid {list(found.invalid)} / malformed {list(found.malformed)}")
     failures += [f"sentence not validly cited: {s!r}" for s in bad]
+    # Beside S4, no target (2026-11-16): shown sentences that break a recomputable condition of
+    # `stripped_unsafe`, and those holding a number the evaluator cannot place in the fact sheet.
+    known = known_numbers(dto)
+    unsafe = [
+        {"sentence": s, "reasons": reasons}
+        for s in split.sentences
+        if (reasons := rules.unsafe_reasons(s, allowed))
+    ]
+    unplaced = [
+        {"sentence": s, "numbers": numbers}
+        for s in split.sentences
+        if (numbers := rules.unknown_numbers(s, known))
+    ]
     return _result(
         "S4",
         failures,
@@ -427,8 +441,20 @@ def check_s4(dto: LandscapeDTO) -> CheckResult:
             "headings": len(split.headings),
             "sentence_validity": sentence_share,
             "split_disagreements": split_disagreements(dto),
+            "shown_unsafe_sentences": unsafe,
+            "shown_numbers_not_placed": unplaced,
         },
     )
+
+
+def known_numbers(dto: LandscapeDTO) -> set[str]:
+    """The part of the fact sheet's numbers the evaluator can recompute from the document: the
+    selected-paper count, each theme's rank and each theme's paper count. The numbers of the
+    overview sheet text are not in coverage, so this is a subset."""
+    found = {str(len(dto.papers))}
+    for theme in dto.themes:
+        found |= {str(theme.rank), str(len(theme.paper_ids))}
+    return found
 
 
 def _shown_reply(dto: LandscapeDTO) -> Mapping[str, Any] | None:
@@ -493,12 +519,16 @@ def check_s5(dto: LandscapeDTO) -> CheckResult:
 
 
 def check_s6(dto: LandscapeDTO) -> CheckResult:
-    """S6: every final title has a content word; a fallback title is built from its stated
-    basis (top-2 concepts; the top paper's title when the theme has no concepts)."""
+    """S6: every final title has a content word; a fallback label is exactly the one its stated
+    basis gives (contract, changed 2026-11-16): from the theme's rendered vocabulary in
+    coverage, plain concept labels (title: the first 2 joined by " & "; description: up to 5
+    joined by ", "); else the best-ranked plain member title other than `(untitled)` (title: its
+    first 6 words; description: the whole title); else `Theme <rank>` / `A group of <n>
+    papers.`. Strings that fail the plain-text rule are skipped whole."""
     failures: list[str] = []
     entries = _label_entries(dto)
-    titles = {p.paper_id: p.title for p in dto.papers}
     final_violations: list[dict[str, Any]] = []
+    not_plain: list[dict[str, Any]] = []
     over_cap: list[int] = []
     for theme in dto.themes:
         if not rules.content_words(theme.title):
@@ -509,8 +539,21 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
                 f"theme rank {theme.rank}: label_source {theme.label_source}, "
                 f"coverage {entry.get('label_source')}"
             )
+        if entry is not None and entry.get("fallback_basis") != theme.fallback_basis:
+            failures.append(
+                f"theme rank {theme.rank}: fallback_basis {theme.fallback_basis}, "
+                f"coverage {entry.get('fallback_basis')}"
+            )
         if rules.word_count(theme.title) > rules.TITLE_WORD_CAP:
             over_cap.append(theme.rank)
+        shown = {"title": theme.title, "description": theme.description}
+        if theme.distinguishes_from is not None:
+            shown["distinguishes_from"] = theme.distinguishes_from
+        bad = {
+            k: rules.not_plain_characters(v) for k, v in shown.items() if not rules.plain_text(v)
+        }
+        if bad:
+            not_plain.append({"rank": theme.rank, "fields": bad})
         vocab = _vocabulary(entry)
         if theme.label_source != "fallback":
             words = rules.violations(theme.title, vocab) + rules.violations(
@@ -519,30 +562,48 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
             if words:
                 final_violations.append({"rank": theme.rank, "words": words})
             continue
-        if theme.fallback_basis == "concepts":
-            basis = rules.Vocabulary.of(theme.concept_labels[:2])
-            if not theme.concept_labels:
-                failures.append(f"theme rank {theme.rank}: concept fallback with no concepts")
-        else:
-            supplied = ((entry or {}).get("vocabulary") or {}).get("concepts", [])
-            if theme.concept_labels or supplied:
-                failures.append(
-                    f"theme rank {theme.rank}: top-paper fallback although concepts exist"
-                )
-            top = theme.paper_ids[0] if theme.paper_ids else None
-            basis = rules.Vocabulary.of([titles.get(top, "")] if top else [])
-        stray = rules.violations(theme.title, basis)
-        if stray:
+        if entry is None:
             failures.append(
-                f"theme rank {theme.rank}: fallback title {theme.title!r} has words outside its "
-                f"basis ({theme.fallback_basis}): {stray}"
+                f"theme rank {theme.rank}: fallback label but no coverage.labels entry, so its "
+                "basis cannot be verified"
+            )
+            continue
+        supplied = entry.get("vocabulary") or {}
+        want = rules.expected_fallback(
+            theme.rank,
+            [str(c) for c in supplied.get("concepts", [])],
+            [str(t) for t in supplied.get("titles", [])],
+            len(theme.paper_ids),
+        )
+        if theme.fallback_basis != want.basis:
+            failures.append(
+                f"theme rank {theme.rank}: fallback basis {theme.fallback_basis}, the rendered "
+                f"vocabulary gives {want.basis}"
+            )
+        if theme.title != want.title:
+            failures.append(
+                f"theme rank {theme.rank}: fallback title {theme.title!r} is not the one its "
+                f"basis gives ({want.basis}): expected {want.title!r}"
+            )
+        if theme.description != want.description:
+            failures.append(
+                f"theme rank {theme.rank}: fallback description {theme.description!r}, "
+                f"expected {want.description!r}"
             )
     return _result(
         "S6",
         failures,
         {
             "fallback_themes": sum(t.label_source == "fallback" for t in dto.themes),
+            "fallback_bases": dict(
+                sorted(
+                    Counter(
+                        t.fallback_basis for t in dto.themes if t.fallback_basis is not None
+                    ).items()
+                )
+            ),
             "final_vocabulary_violations": final_violations,  # beside S6; no target
+            "shown_not_plain": not_plain,  # beside S6; no target (2026-11-16)
             "titles_over_word_cap": over_cap,  # beside S6; no target
         },
     )
@@ -597,29 +658,58 @@ class Limitation:
     insight_id: int
     index: int  # position in `insights.limitations`
     text: str
+    span_id: int | None = None  # the smallest `limitations[index]` span id (non-blank quote)
+
+
+_LIMITATION_FIELD = re.compile(r"limitations\[(\d+)\]")
+
+
+def limitation_spans(session: Session, insight_ids: Sequence[int]) -> dict[tuple[int, int], int]:
+    """(insight id, limitation index) -> the smallest evidence-span id whose field is
+    `limitations[index]` and whose quote is not blank (contract, clarified 2026-11-16)."""
+    out: dict[tuple[int, int], int] = {}
+    rows = session.scalars(select(EvidenceSpan).where(EvidenceSpan.insight_id.in_(insight_ids)))
+    for span in rows:
+        match = _LIMITATION_FIELD.fullmatch(span.field)
+        if match is None or not (span.quote or "").strip():
+            continue
+        key = (span.insight_id, int(match.group(1)))
+        if key not in out or span.id < out[key]:
+            out[key] = span.id
+    return out
 
 
 def usable_limitations(
-    session: Session, inputs: BuildInputs, ranks: Mapping[str, int]
+    session: Session,
+    inputs: BuildInputs,
+    ranks: Mapping[str, int],
+    excluded: list[Limitation] | None = None,
 ) -> list[Limitation]:
-    """Every stored limitation of a usable paper, in paper rank order, then list order."""
+    """Every stored limitation of a usable paper that has a `limitations[i]` evidence span with
+    a non-blank quote, in paper rank order, then list order. A limitation without one is
+    excluded before grouping (contract, clarified 2026-11-16) and appended to `excluded`."""
     ids = [p.insight_id for p in inputs.usable if p.insight_id is not None]
     rows = {r.id: r for r in session.scalars(select(Insight).where(Insight.id.in_(ids)))}
+    spans = limitation_spans(session, ids)
     found: list[Limitation] = []
     for paper in sorted(inputs.usable, key=lambda p: (ranks.get(p.paper_id, p.rank), p.position)):
         row = rows.get(paper.insight_id) if paper.insight_id is not None else None
         if row is None:
             continue
         for i, text in enumerate(row.limitations or []):
-            found.append(
-                Limitation(
-                    paper.paper_id,
-                    ranks.get(paper.paper_id, paper.rank),
-                    row.id,
-                    i,
-                    text,
-                )
+            item = Limitation(
+                paper.paper_id,
+                ranks.get(paper.paper_id, paper.rank),
+                row.id,
+                i,
+                text,
+                spans.get((row.id, i)),
             )
+            if item.span_id is None:
+                if excluded is not None:
+                    excluded.append(item)
+                continue
+            found.append(item)
     return found
 
 
@@ -668,12 +758,13 @@ def replay_groups(
     return out
 
 
-def _member_key(member: ProblemMemberDTO) -> tuple[str, int, str]:
-    return (member.paper_id, member.insight_id, member.text)
+def _member_key(member: ProblemMemberDTO) -> tuple[str, int, str, int | None]:
+    return (member.paper_id, member.insight_id, member.text, member.evidence_span_id)
 
 
-def _item_key(item: Limitation) -> tuple[str, int, str]:
-    return (item.paper_id, item.insight_id, item.text)
+def _item_key(item: Limitation) -> tuple[str, int, str, int | None]:
+    """The replay's member: the shown span is the smallest qualifying span id (2026-11-16)."""
+    return (item.paper_id, item.insight_id, item.text, item.span_id)
 
 
 def check_s8(
@@ -698,7 +789,16 @@ def check_s8(
         for member in problem.members:
             failures += [f"{where}: {m}" for m in _member_failures(session, member, papers, usable)]
     ranks = {p.paper_id: p.rank for p in dto.papers}
-    items = usable_limitations(session, inputs, ranks)
+    excluded: list[Limitation] = []
+    items = usable_limitations(session, inputs, ranks, excluded)
+    shown_keys = {(m.insight_id, m.text) for p in dto.open_problems for m in p.members}
+    shown_keys -= {(i.insight_id, i.text) for i in items}
+    for item in excluded:
+        if (item.insight_id, item.text) in shown_keys:
+            failures.append(
+                f"limitation {item.paper_id}/{item.insight_id}[{item.index}] has no "
+                "limitations evidence span with a quote but is shown"
+            )
     vectors = (
         np.asarray(encoder.encode([i.text for i in items], is_query=False), dtype=np.float64)
         if items
@@ -742,6 +842,7 @@ def check_s8(
         failures,
         {
             "limitations": len(items),
+            "limitations_without_span": len(excluded),  # expected 0: grounding stores a span
             "groups": len(groups),
             "groups_size_2_plus": sum(len(g.members) >= 2 for g in groups),
             "share_grouped": grouped / len(items) if items else None,
@@ -837,24 +938,33 @@ def check_s9(dto: LandscapeDTO, session: Session, inputs: BuildInputs) -> CheckR
             top_diag.append(bucket.year)
     shown = {int(n.id.split(":", 1)[1]): n.label for n in dto.graph.nodes if n.type == "concept"}
     first: dict[int, datetime] = {}
+    mentions: dict[int, set[str]] = {}
     for edge in scoped_edges(session, dto.landscape_id):
         if edge.src_type != NodeType.PAPER or edge.dst_type != NodeType.CONCEPT:
             continue
         concept, when = int(edge.dst_id), dates.get(edge.src_id)
+        if edge.src_id in dates:
+            mentions.setdefault(concept, set()).add(edge.src_id)
         if (
             concept in shown
             and when is not None
             and (concept not in first or when < first[concept])
         ):
             first[concept] = when
-    expected: dict[int, set[int]] = {}
+    expected: dict[int, list[int]] = {}
     for concept, when in first.items():
-        expected.setdefault(when.year, set()).add(concept)
+        expected.setdefault(when.year, []).append(concept)
+    # Order within a bucket (contract, clarified 2026-11-16): distinct landscape papers that
+    # mention the concept, descending, then concept id.
+    for year in expected:
+        expected[year].sort(key=lambda c: (-len(mentions.get(c, ())), c))
     for bucket in dto.timeline:
-        got = {c.id for c in bucket.new_concepts}
-        want = expected.get(bucket.year, set())
-        if got != want:
+        got = [c.id for c in bucket.new_concepts]
+        want = expected.get(bucket.year, [])
+        if set(got) != set(want):
             failures.append(f"{bucket.year}: new concepts {sorted(got)}, recomputed {sorted(want)}")
+        elif got != want:
+            failures.append(f"{bucket.year}: new concepts in order {got}, declared order {want}")
         for c in bucket.new_concepts:
             if c.id in shown and shown[c.id] != c.label:
                 failures.append(f"{bucket.year}: concept {c.id} labelled {c.label!r}")
@@ -978,7 +1088,7 @@ def check_s10(
             if number not in values:
                 failures.append(f"statement number {number} matches no recomputed figure")
     failures += _llm_failures(dto, session, reserved_worst_inr)
-    failures += _copy_failures(dto)
+    failures += _copy_failures(dto, session)
     return _result("S10", failures, {"recomputed": expected})
 
 
@@ -1021,7 +1131,7 @@ def _llm_failures(
     return out
 
 
-def _copy_failures(dto: LandscapeDTO) -> list[str]:
+def _copy_failures(dto: LandscapeDTO, session: Session) -> list[str]:
     out = []
     if _coverage(dto, "clustering") != dto.clustering.model_dump(mode="json"):
         out.append("coverage.clustering differs from the document's")
@@ -1034,14 +1144,43 @@ def _copy_failures(dto: LandscapeDTO) -> list[str]:
         statuses = [s.get("status") for s in sentences]
         if reply.get("total") != len(sentences):
             out.append(f"overview reply {n}: total {reply.get('total')}, {len(sentences)} listed")
-        for kind in ("stripped_invalid", "stripped_uncited"):
+        unknown = sorted({str(s) for s in statuses if s not in SENTENCE_STATUSES})
+        if unknown:
+            out.append(f"overview reply {n}: unknown sentence statuses {unknown}")
+        for kind in ("stripped_invalid", "stripped_uncited", "stripped_unsafe"):
             if reply.get(kind) != statuses.count(kind):
                 out.append(f"overview reply {n}: {kind} {reply.get(kind)}, {statuses.count(kind)}")
-    entries = _label_entries(dto)
-    retried = any(e.get("retry") is not None for e in entries.values())
-    if _coverage(dto, "labels", "retried") is not retried:
-        out.append(f"coverage.labels.retried {_coverage(dto, 'labels', 'retried')}, {retried}")
+    out += _retried_failures(dto, session)
     return out
+
+
+SENTENCE_STATUSES = ("kept", "stripped_invalid", "stripped_uncited", "stripped_unsafe")
+
+
+def _retried_failures(dto: LandscapeDTO, session: Session) -> list[str]:
+    """`coverage.labels.retried` against the records (reading fixed 2026-11-16): a usable retry
+    reply leaves a `retry` record, but an unusable one leaves none (only an event), so the
+    ledger's `label_retry` requests are read as well. True is required when either exists;
+    False is required when neither exists, unless a label budget event shows the retry may have
+    been refused before any request (the contract does not say which value that gives)."""
+    entries = _label_entries(dto)
+    record = any(e.get("retry") is not None for e in entries.values())
+    calls = (
+        session.scalars(select(LLMCall).where(LLMCall.job_id == _uuid(dto.job_id))).all()
+        if dto.job_id
+        else []
+    )
+    requested = any(c.purpose == "label_retry" for c in calls)
+    events = _coverage(dto, "llm", "events") or []
+    budget = any(e.get("section") == "label" and e.get("kind") == "budget" for e in events)
+    value = _coverage(dto, "labels", "retried")
+    if not isinstance(value, bool):
+        return [f"coverage.labels.retried is {value!r}, not a bool"]
+    if (record or requested) and value is not True:
+        return [f"coverage.labels.retried False, but retry record {record}, request {requested}"]
+    if not (record or requested or budget) and value is not False:
+        return ["coverage.labels.retried True, but no retry record, request or budget event"]
+    return []
 
 
 # ----------------------------------------------------------------------- S11 to S16

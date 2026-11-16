@@ -20,6 +20,7 @@ import numpy as np
 
 from app.landscape.dto import LandscapeDTO
 from eval import landscape_rules as rules
+from eval.landscape_checks import known_numbers
 
 EVIDENCE = "Diagnostic"
 STRUCTURAL = "Structural (under Diagnostic)"
@@ -57,7 +58,10 @@ class ReplyRates:
     uncited: int
     invalid_cited_app: int
     uncited_app: int
-    stripped: int  # M6
+    stripped: int  # M6: every status other than `kept`, `stripped_unsafe` included
+    unsafe: int  # M6u, evaluator: recomputable unsafe conditions (no fact-sheet number test)
+    unsafe_app: int  # M6u, application: status `stripped_unsafe`
+    unsafe_unconfirmable: int  # application unsafe, evaluator kept but for an unplaced number
     template: bool
     events: dict[str, int]  # M7: "section/kind" -> count
     disagreements: list[dict[str, Any]]  # where evaluator and application differ
@@ -72,6 +76,20 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
         if not isinstance(raw, Mapping):
             continue
         vocab = _vocab(entry)
+        for key in ("title", "description"):
+            # A non-plain title or description makes the whole reply unusable (no record), so a
+            # record holding one is an inconsistency, listed (2026-11-16).
+            value = raw.get(key)
+            if value is not None and not rules.plain_text(rules.collapse_whitespace(str(value))):
+                disagreements.append(
+                    {
+                        "rank": entry.get("rank"),
+                        "field": f"{key}_not_plain_but_recorded",
+                        "text": value,
+                        "evaluator": "unusable reply (no record expected)",
+                        "application": "recorded",
+                    }
+                )
         if raw.get("title") is not None:
             titles += 1
             ours = rules.violates(str(raw["title"]), vocab)
@@ -117,7 +135,10 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
                 ours = rules.violates(str(raw["distinguishes_from"]), union)
                 c_bad += ours
                 c_app += theirs
-                if ours != theirs:
+                # A clause dropped for the plain-text rule may or may not be listed among its
+                # violations (the contract does not say): no disagreement is drawn for one.
+                plain = rules.plain_text(str(raw["distinguishes_from"]))
+                if ours != theirs and plain:
                     disagreements.append(
                         {
                             "rank": entry.get("rank"),
@@ -131,24 +152,27 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
     allowed = overview.get("allowed_ids") or []
     replies = overview.get("replies") or []
     sentences = invalid = uncited = invalid_app = uncited_app = stripped = 0
+    unsafe = unsafe_app = unconfirmable = 0
+    known = known_numbers(dto)
     if replies:
         for s in replies[0].get("sentences", []):
             sentences += 1
-            found = rules.markers(str(s.get("text", "")), allowed)
+            text = str(s.get("text", ""))
+            found = rules.markers(text, allowed)
             invalid += bool(found.invalid)
             uncited += not found.well_formed
             status = s.get("status")
             invalid_app += status == "stripped_invalid"
             uncited_app += status == "stripped_uncited"
+            unsafe_app += status == "stripped_unsafe"
             stripped += status != "kept"
-            verdict = (
-                "stripped_invalid"
-                if found.invalid
-                else "stripped_uncited"
-                if not found.well_formed
-                else "kept"
-            )
-            if verdict != status:
+            verdict, confirmed = rules.sentence_status(text, allowed, known)
+            unsafe += verdict == "stripped_unsafe"
+            if verdict == "kept" and status == "stripped_unsafe" and not confirmed:
+                # A number the evaluator cannot place in the fact sheet: the application's
+                # verdict cannot be checked (the sheet text is not in coverage).
+                unconfirmable += 1
+            elif verdict != status:
                 disagreements.append(
                     {
                         "field": "sentence",
@@ -181,6 +205,9 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
         invalid_cited_app=invalid_app,
         uncited_app=uncited_app,
         stripped=stripped,
+        unsafe=unsafe,
+        unsafe_app=unsafe_app,
+        unsafe_unconfirmable=unconfirmable,
         template=dto.overview_source == "template",
         events=dict(sorted(events.items())),
         disagreements=disagreements,
@@ -224,6 +251,14 @@ def pooled_reply_rates(per_topic: Mapping[str, ReplyRates]) -> dict[str, Any]:
             "application": _rate([(x.uncited_app, x.sentences) for x in r]),
         },
         "M6_strip": _rate([(x.stripped, x.sentences) for x in r]),
+        # Added 2026-11-16, diagnostic, no target. The evaluator's figure leaves out the
+        # fact-sheet number condition (not recomputable), so it is a lower bound of the rule.
+        "M6u_unsafe_sentence": {
+            **_rate([(x.unsafe, x.sentences) for x in r]),
+            "application": _rate([(x.unsafe_app, x.sentences) for x in r]),
+            "unconfirmable_number_only": sum(x.unsafe_unconfirmable for x in r),
+            "note": "evaluator excludes the fact-sheet number condition (not recomputable)",
+        },
         "M6_template": _rate([(float(x.template), 1.0) for x in r]),
         "M7_events": dict(sum((Counter(x.events) for x in r), Counter())),
     }

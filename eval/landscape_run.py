@@ -1352,10 +1352,10 @@ def _plan(command: str, args: argparse.Namespace) -> str:
         ),
         "dev": (
             f"development scoring {getattr(args, 'run_id', '')}: B0 builds (refusing stand-in), "
-            "S1-S16, planted P1-P19, S14 on 3 topics. Offline, zero spend."
+            "S1-S16, planted P1-P21, S14 on 3 topics. Offline, zero spend."
         ),
         "score-heldout": (
-            f"held-out scoring ONCE into {HELDOUT_SCORE}: B0 builds, S1-S16, planted P1-P19. "
+            f"held-out scoring ONCE into {HELDOUT_SCORE}: B0 builds, S1-S16, planted P1-P21. "
             "Offline, zero spend. Refuses if run before."
         ),
         "paid-dev": (

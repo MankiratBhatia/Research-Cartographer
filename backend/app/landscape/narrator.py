@@ -25,16 +25,32 @@ whitespace) starts a new block, and the bullet itself is removed. Within a block
 ends at `.`, `!` or `?` followed by whitespace and then an upper-case letter, a digit, `[`,
 `"` or `'`, or at the end of the block. Markers (well-formed or malformed) at the start of a
 piece belong to the sentence before it in the same block. A sentence's text is its exact
-span, with the surrounding whitespace stripped; empty pieces are dropped. No abbreviation is
+span, with the surrounding whitespace stripped; empty pieces are dropped. (A sentence that
+spans a line break is recorded exactly and then stripped as unsafe, see Status.) No abbreviation is
 special-cased: a mis-split piece without a marker is simply stripped.
 
-Status. `kept`: at least one valid marker and no invalid or malformed one (and not a
-heading). `stripped_invalid`: any invalid marker, or a malformed marker beside a valid one.
-`stripped_uncited`: everything else (no marker, malformed only, or a heading whose markers
-are all valid). The reply is shown when there is at least one sentence and stripped / total
-<= 0.20 (exactly 20% is kept); otherwise the template is used. Shown text: the kept
-sentences, exact, in order; within a block joined by one space; blocks with no kept
-sentence dropped; blocks joined by one blank line. Nothing is added.
+Status, decided in this order. `stripped_invalid`: any well-formed marker outside the
+allowed ids. `stripped_uncited`: no valid marker (none at all, or malformed ones only), or a
+heading. `stripped_unsafe`: validly cited, but any of these holds. (a) It holds a malformed
+marker. (b) A well-formed marker does not stand alone: the character before it must be the
+start of the sentence, a space or `(`, and the character after it the end of the sentence,
+a space or one of `. , ; ! ? )`; so a marker can never be the text of a Markdown link,
+image or reference definition (`[arXiv:ID](x)`, `![arXiv:ID]`, `[arXiv:ID]: x`,
+`[arXiv:ID][arXiv:ID]`). (c) Its residue (the text with every well-formed marker replaced
+by a space and nothing else changed) holds a `[` or `]`; "arxiv" in any case; an
+arXiv-shaped id (`dddd.dddd`, `dddd.ddddd` or old style `archive/ddddddd`); a character
+outside the plain-text rule of
+`app.landscape.text` (so no markup, no line break or tab inside a sentence); or a number
+token that is not one of the sheet's numbers. (d) It does not start with a letter, a digit,
+an opening quote or `(`, or it starts with digits followed by `.` or `)` (a list item).
+`kept`: everything else. The sheet's numbers (`sheet_numbers`) are the number tokens of the
+sheet text plus the sheet's own counts that the text does not print: the selected-paper
+count and every theme's rank and paper count. The number test is membership only: it never
+checks what a number refers to. The reply is shown when
+there is at least one sentence and stripped / total <= 0.20 (exactly 20% is kept);
+otherwise the template is used. Shown text: the kept sentences, exact, in order; within a
+block joined by one space; blocks with no kept sentence dropped; blocks joined by one blank
+line. Nothing is added.
 
 Template (only the sheet's own facts; every sentence `kept` under these rules, checked):
 
@@ -44,8 +60,9 @@ Template (only the sheet's own facts; every sentence `kept` under these rules, c
     Theme <rank>, <title>, groups <count> papers such as [arXiv:<its best representative>].
     ... one sentence per theme, in rank order.
 
-A sentence whose free text (topic or theme title) is empty, mentions "arxiv" in any case, or
-would split the sentence or leave it not kept uses the guarded form without it: "This
+A sentence whose free text (topic or theme title) is empty, mentions "arxiv" in any case,
+breaks the plain-text rule, or would split the sentence or leave it not kept (an unlisted
+number, for one) uses the guarded form without it: "This
 landscape covers ..." / "Theme 2 groups 7 papers such as [arXiv:X].". The year phrase is
 "published in <y>" for one year and left out when no paper is dated; with no key paper the
 first allowed id is cited.
@@ -56,7 +73,7 @@ Dependency rule: may import `app.landscape.*` and `app.llm.*`; never storage.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
@@ -65,8 +82,8 @@ from pydantic import ValidationError
 
 from app.landscape.dto import OverviewSource
 from app.landscape.factsheet import OverviewSheet
-from app.landscape.replies import OverviewReply
-from app.landscape.text import ARXIV_ID, strip_fence
+from app.landscape.replies import OverviewReply, fault_places
+from app.landscape.text import ARXIV_ID, is_plain_text, number_tokens, strip_fence
 from app.llm.client import Completion
 from app.llm.prompts.registry import Prompt
 from app.llm.schema import provider_schema
@@ -86,7 +103,7 @@ MAX_OVERVIEW_CHARS = 6000
 # Stripped / total above this gives the template; compared as integers (stripped * 5 > total).
 STRIP_LIMIT_NUMERATOR, STRIP_LIMIT_DENOMINATOR = 1, 5
 
-Status = Literal["kept", "stripped_invalid", "stripped_uncited"]
+Status = Literal["kept", "stripped_invalid", "stripped_uncited", "stripped_unsafe"]
 EventKind = Literal["unusable", "transport", "budget"]
 
 _BRACKET = re.compile(r"\[([^\[\]]*)\]")
@@ -95,6 +112,13 @@ _MARKER_BODY = re.compile(r"arXiv:(?P<id>.+)")
 _HEADING = re.compile(r"[ ]{0,3}#{1,6}(?:[ \t]|$)")
 _BULLET = re.compile(r"\s*(?:[-*+]|\d{1,3}[.)])\s+")
 _END = re.compile(r"[.!?]\s+")
+_WELL_FORMED = re.compile(r"\[arXiv:(?P<id>[^\[\]]*)\]")
+_ID_SHAPED = re.compile(r"(?<!\d)\d{4}\.\d{4,5}(?!\d)")
+_OLD_ID_SHAPED = re.compile(r"[a-z][a-z\-]*(?:\.[A-Z]{2})?/\d{7}(?!\d)")
+_LIST_ITEM = re.compile(r"\d+[.)]")
+_BEFORE_MARKER = " ("
+_AFTER_MARKER = " .,;!?)"
+_OPENERS = "'\"(\u2018\u201c"
 
 log = structlog.get_logger(__name__)
 
@@ -161,7 +185,62 @@ def _split(block: str) -> list[str]:
     return [piece for piece in pieces if piece]
 
 
-def classify(text: str, allowed: frozenset[str], *, heading: bool = False) -> Sentence:
+def sheet_numbers(sheet: OverviewSheet) -> frozenset[str]:
+    """The numbers a sentence may state (module docstring)."""
+    counts = [sheet.papers_selected]
+    for theme in sheet.themes:
+        counts += [theme.rank, theme.paper_count]
+    return frozenset(number_tokens(sheet.text)) | frozenset(str(n) for n in counts)
+
+
+def _markers(text: str) -> list[re.Match[str]]:
+    return [m for m in _WELL_FORMED.finditer(text) if ARXIV_ID.fullmatch(m.group("id"))]
+
+
+def _residue(text: str) -> str:
+    """`text` with every well-formed marker replaced by a space; nothing else changes."""
+    pieces = []
+    start = 0
+    for marker in _markers(text):
+        pieces += [text[start : marker.start()], " "]
+        start = marker.end()
+    return "".join(pieces) + text[start:]
+
+
+def _marker_not_alone(text: str) -> bool:
+    """A well-formed marker touching text that could make it a link, image or definition."""
+    for marker in _markers(text):
+        before = text[marker.start() - 1] if marker.start() else " "
+        after = text[marker.end()] if marker.end() < len(text) else " "
+        if before not in _BEFORE_MARKER or after not in _AFTER_MARKER:
+            return True
+    return False
+
+
+def _bad_start(text: str) -> bool:
+    first = text[:1]
+    return not (first.isalnum() or first in _OPENERS) or _LIST_ITEM.match(text) is not None
+
+
+def _unsafe(text: str, numbers: frozenset[str]) -> bool:
+    """Conditions (b), (c) and (d) of `stripped_unsafe` (module docstring)."""
+    residue = _residue(text)
+    return (
+        _marker_not_alone(text)
+        or _bad_start(text)
+        or "[" in residue
+        or "]" in residue
+        or "arxiv" in residue.casefold()
+        or _ID_SHAPED.search(residue) is not None
+        or _OLD_ID_SHAPED.search(residue) is not None
+        or not is_plain_text(residue)
+        or any(number not in numbers for number in number_tokens(residue))
+    )
+
+
+def classify(
+    text: str, allowed: frozenset[str], numbers: frozenset[str], *, heading: bool = False
+) -> Sentence:
     ids: list[str] = []
     valid = invalid = malformed = 0
     for bracket in _BRACKET.finditer(text):
@@ -178,23 +257,27 @@ def classify(text: str, allowed: frozenset[str], *, heading: bool = False) -> Se
         else:
             malformed += 1
     status: Status
-    if invalid or (malformed and valid):
+    if invalid:
         status = "stripped_invalid"
-    elif valid and not heading:
-        status = "kept"
-    else:
+    elif not valid or heading:
         status = "stripped_uncited"
+    elif malformed or _unsafe(text, numbers):
+        status = "stripped_unsafe"
+    else:
+        status = "kept"
     return Sentence(0, text, tuple(ids), status, heading)
 
 
-def analyse(markdown: str, allowed: Sequence[str]) -> list[Sentence]:
-    """Every sentence of `markdown` with its markers and status."""
+def analyse(markdown: str, allowed: Sequence[str], numbers: Collection[str]) -> list[Sentence]:
+    """Every sentence of `markdown` with its markers and status; `numbers` are the number
+    tokens a sentence may state (`sheet_numbers`)."""
     allowed_set = frozenset(allowed)
+    number_set = frozenset(numbers)
     sentences: list[Sentence] = []
     for index, (block, heading) in enumerate(_blocks(markdown)):
         pieces = [block.strip()] if heading else _split(block)
         for piece in pieces:
-            judged = classify(piece, allowed_set, heading=heading)
+            judged = classify(piece, allowed_set, number_set, heading=heading)
             sentences.append(
                 Sentence(index, judged.text, judged.markers, judged.status, judged.heading)
             )
@@ -225,6 +308,7 @@ def reply_record(purpose: str, sentences: Sequence[Sentence]) -> dict[str, Any]:
         "total": len(sentences),
         "stripped_invalid": sum(1 for s in sentences if s.status == "stripped_invalid"),
         "stripped_uncited": sum(1 for s in sentences if s.status == "stripped_uncited"),
+        "stripped_unsafe": sum(1 for s in sentences if s.status == "stripped_unsafe"),
     }
 
 
@@ -233,10 +317,9 @@ def make_parser() -> Callable[[str], OverviewReply]:
         try:
             reply = OverviewReply.model_validate_json(strip_fence(text))
         except ValidationError as exc:
-            places = sorted({".".join(map(str, e["loc"])) or "(top level)" for e in exc.errors()})
             raise ValueError(
                 "the reply is not a JSON object of the required shape (problems at: "
-                + ", ".join(places[:10])
+                + fault_places(exc, OverviewReply)
                 + ")"
             ) from None
         if len(reply.overview_md) > MAX_OVERVIEW_CHARS:
@@ -254,14 +337,14 @@ def _papers(n: int) -> str:
     return f"{n} paper" if n == 1 else f"{n} papers"
 
 
-def _unsafe(free_text: str) -> bool:
-    """Free text the template never shows: empty, or mentioning arXiv in any form (it could
-    read as a citation, even where it is not a marker)."""
-    return not free_text or "arxiv" in free_text.casefold()
+def _unshowable(free_text: str) -> bool:
+    """Free text the template never shows: empty, mentioning arXiv in any form (it could
+    read as a citation, even where it is not a marker), or not plain text."""
+    return not free_text or "arxiv" in free_text.casefold() or not is_plain_text(free_text)
 
 
-def _single_kept(sentence: str, allowed: frozenset[str]) -> bool:
-    found = analyse(sentence, sorted(allowed))
+def _single_kept(sentence: str, allowed: frozenset[str], numbers: frozenset[str]) -> bool:
+    found = analyse(sentence, sorted(allowed), numbers)
     return len(found) == 1 and found[0].status == "kept" and found[0].text == sentence
 
 
@@ -270,6 +353,7 @@ def template_overview(sheet: OverviewSheet) -> str:
     if not sheet.allowed_ids:
         raise ValueError("the overview sheet lists no paper to cite")
     allowed = frozenset(sheet.allowed_ids)
+    numbers = sheet_numbers(sheet)
     lead = sheet.key_paper_ids[0] if sheet.key_paper_ids else sheet.allowed_ids[0]
     if sheet.year_min is None or sheet.year_max is None:
         years = ""
@@ -281,7 +365,7 @@ def template_overview(sheet: OverviewSheet) -> str:
     if sheet.papers_selected == 1:
         tail = f"covers 1 selected paper{years} [arXiv:{lead}]."
     first = f"This landscape of {sheet.topic} {tail}"
-    if _unsafe(sheet.topic) or not _single_kept(first, allowed):
+    if _unshowable(sheet.topic) or not _single_kept(first, allowed, numbers):
         first = f"This landscape {tail}"
 
     lines = []
@@ -289,12 +373,12 @@ def template_overview(sheet: OverviewSheet) -> str:
         cite = theme.representative_ids[0] if theme.representative_ids else lead
         rest = f"groups {_papers(theme.paper_count)} such as [arXiv:{cite}]."
         sentence = f"Theme {theme.rank}, {theme.title}, {rest}"
-        if _unsafe(theme.title) or not _single_kept(sentence, allowed):
+        if _unshowable(theme.title) or not _single_kept(sentence, allowed, numbers):
             sentence = f"Theme {theme.rank} {rest}"
         lines.append(sentence)
 
     markdown = first + ("\n\n" + " ".join(lines) if lines else "")
-    checked = analyse(markdown, sheet.allowed_ids)
+    checked = analyse(markdown, sheet.allowed_ids, numbers)
     if len(checked) != 1 + len(lines) or any(s.status != "kept" for s in checked):
         raise AssertionError("the template overview is not fully kept by its own rules")
     if compose(checked) != markdown:
@@ -342,6 +426,7 @@ class Narrator:
         """The overview for `sheet`. Raises only what must stop the stage."""
         template = template_overview(sheet)  # built first: a bad sheet fails before any call
         parse = make_parser()
+        numbers = sheet_numbers(sheet)
         events: list[dict[str, str]] = []
         replies: list[dict[str, Any]] = []
         cost = 0.0
@@ -371,7 +456,7 @@ class Narrator:
                 log.info("overview_call_stopped", purpose=purpose, kind="budget")
                 break
             cost += completion.cost_usd
-            sentences = analyse(completion.value.overview_md, sheet.allowed_ids)
+            sentences = analyse(completion.value.overview_md, sheet.allowed_ids, numbers)
             for sentence in sentences:
                 if sentence.status != "kept":
                     log.info("overview_sentence_stripped", purpose=purpose,

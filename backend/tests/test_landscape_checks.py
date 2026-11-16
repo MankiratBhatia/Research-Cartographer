@@ -219,7 +219,7 @@ def test_s6_fails_on_a_fallback_title_outside_its_basis(world: World) -> None:
     theme = world.dto.themes[3].model_copy(update={"title": "Diffusion Sampling"})
     dto = world.dto.model_copy(update={"themes": [*world.dto.themes[:3], theme]})
     result = checks.check_s6(dto)
-    assert result.passed is False and "outside its basis" in result.failures[0]
+    assert result.passed is False and "not the one its basis gives" in result.failures[0]
 
 
 def test_s6_fails_on_a_title_without_a_content_word(world: World) -> None:
@@ -590,3 +590,158 @@ def test_capture_inputs_reads_the_rank_and_extract_checkpoints(world: World) -> 
     assert [p.status for p in inputs.selected][-1] == "unusable"
     assert checks.capture_inputs(world.session, "no-such-topic") is None
     assert world.session.scalars(select(Theme)).first() is not None
+
+
+# ------------------------------------------------------------- contract change of 2026-11-16
+
+
+def _fallback_theme(w: World, rank: int, title: str, description: str, basis: str) -> LandscapeDTO:
+    themes = [
+        t.model_copy(
+            update={
+                "title": title,
+                "description": description,
+                "label_source": "fallback",
+                "fallback_basis": basis,
+            }
+        )
+        if t.rank == rank
+        else t
+        for t in w.dto.themes
+    ]
+    coverage = __import__("copy").deepcopy(w.dto.coverage)
+    for entry in coverage["labels"]["themes"]:
+        if entry["rank"] == rank:
+            entry.update(label_source="fallback", fallback_basis=basis, raw=None)
+    return w.dto.model_copy(update={"themes": themes, "coverage": coverage})
+
+
+def _vocab(dto: LandscapeDTO, rank: int, concepts: list[str], titles: list[str]) -> LandscapeDTO:
+    coverage = __import__("copy").deepcopy(dto.coverage)
+    for entry in coverage["labels"]["themes"]:
+        if entry["rank"] == rank:
+            entry["vocabulary"] = {"concepts": concepts, "titles": titles}
+    return dto.model_copy(update={"coverage": coverage})
+
+
+def test_s6_verifies_the_fallback_chain_and_skips_strings_that_are_not_plain(world: World) -> None:
+    # Theme 1 has members "Dense retrieval for question answering", "Dense retrieval at scale".
+    titles = ["Dense retrieval for question answering", "Dense retrieval at scale"]
+    by_title = _fallback_theme(
+        world, 1, "Dense retrieval for question answering", titles[0], "top_paper_title"
+    )
+    assert checks.check_s6(_vocab(by_title, 1, ["dense **retrieval**"], titles)).passed is True
+    skipped = _fallback_theme(world, 1, "Dense retrieval at scale", titles[1], "top_paper_title")
+    assert (
+        checks.check_s6(_vocab(skipped, 1, [], ["(untitled)", titles[1]])).passed is True
+    )  # the placeholder is skipped
+    number = _fallback_theme(world, 1, "Theme 1", "A group of 2 papers.", "theme_number")
+    assert checks.check_s6(_vocab(number, 1, ["<b>x</b>"], ["http://x", "(untitled)"])).passed
+    # The same label where a plain title exists is the wrong basis.
+    wrong = checks.check_s6(_vocab(number, 1, [], titles))
+    assert wrong.passed is False and any(
+        "vocabulary gives top_paper_title" in f for f in wrong.failures
+    )
+    # A concept fallback with a non-plain first concept uses the next plain ones.
+    concepts = _fallback_theme(world, 1, "b & c", "b, c", "concepts")
+    assert checks.check_s6(_vocab(concepts, 1, ["**a**", "b", "c"], titles)).passed is True
+    assert checks.check_s6(_vocab(concepts, 1, ["a", "b", "c"], titles)).passed is False
+
+
+def test_s6_reports_shown_strings_that_are_not_plain_beside_the_verdict(world: World) -> None:
+    theme = world.dto.themes[0].model_copy(update={"description": "Dense **retrieval**."})
+    dto = world.dto.model_copy(update={"themes": [theme, *world.dto.themes[1:]]})
+    result = checks.check_s6(dto)
+    assert result.details["shown_not_plain"] == [{"rank": 1, "fields": {"description": ["*"]}}]
+
+
+def test_s4_lists_shown_sentences_that_are_unsafe_or_hold_unplaced_numbers(world: World) -> None:
+    md = (
+        f"{S1_TEXT} Shown with **markup** [arXiv:{PIDS[2]}]. "
+        f"It has 4 themes and 1234 more [arXiv:{PIDS[0]}]."
+    )
+    result = checks.check_s4(world.dto.model_copy(update={"overview_md": md}))
+    assert result.passed is True  # a diagnostic, not a verdict
+    assert [u["reasons"] for u in result.details["shown_unsafe_sentences"]] == [["not plain text"]]
+    assert [u["numbers"] for u in result.details["shown_numbers_not_placed"]] == [["1234"]]
+
+
+def test_s8_excludes_a_limitation_without_a_span_and_shows_the_smallest_span(world: World) -> None:
+    span = world.session.get(EvidenceSpan, world.span_ids[(3, 0)])
+    assert span is not None
+    world.session.add(
+        EvidenceSpan(
+            insight_id=span.insight_id,
+            field=span.field,
+            quote=span.quote,
+            source=span.source,
+            char_start=span.char_start,
+            char_end=span.char_end,
+            match_score=1.0,
+        )
+    )
+    world.session.commit()
+    assert checks.check_s8(world.dto, world.session, world.inputs, FakeEncoder()).passed is True
+    later = max(s.id for s in world.session.scalars(select(EvidenceSpan)))
+    member = world.dto.open_problems[2].members[0].model_copy(update={"evidence_span_id": later})
+    problem = OpenProblemDTO(
+        rank=3, text=member.text, representative=member, frequency=1, members=[member]
+    )
+    result = checks.check_s8(
+        _with_problem(world, problem, 2), world.session, world.inputs, FakeEncoder()
+    )
+    assert result.passed is False and any("replay" in f for f in result.failures)
+    blank = world.session.get(EvidenceSpan, world.span_ids[(1, 0)])
+    assert blank is not None
+    blank.quote = "   "
+    world.session.commit()
+    result = checks.check_s8(world.dto, world.session, world.inputs, FakeEncoder())
+    assert result.details["limitations_without_span"] == 1
+    assert any("is shown" in f for f in result.failures)
+
+
+def test_s9_checks_the_declared_order_of_new_concepts(world: World) -> None:
+    t = list(world.dto.timeline)
+    t[2] = t[2].model_copy(update={"new_concepts": list(reversed(t[2].new_concepts))})
+    result = checks.check_s9(
+        world.dto.model_copy(update={"timeline": t}), world.session, world.inputs
+    )
+    assert result.passed is False and any("declared order" in f for f in result.failures)
+
+
+def test_s10_reads_the_unsafe_count_statuses_and_retried_from_the_ledger(world: World) -> None:
+    from app.storage.models import LLMCall, LLMCallStatus
+
+    kw: dict[str, Any] = {"landscape_model": "claude-haiku-5-5", "topic_text": "toy topic"}
+    replies = world.dto.coverage["overview"]["replies"]
+    missing = __import__("copy").deepcopy(replies)
+    del missing[0]["stripped_unsafe"]
+    result = checks.check_s10(
+        cov(world.dto, ("overview", "replies"), missing), world.session, world.inputs, **kw
+    )
+    assert any("stripped_unsafe None, 0" in f for f in result.failures)
+    odd = __import__("copy").deepcopy(replies)
+    odd[0]["sentences"][1]["status"] = "stripped_odd"
+    result = checks.check_s10(
+        cov(world.dto, ("overview", "replies"), odd), world.session, world.inputs, **kw
+    )
+    assert any("unknown sentence statuses" in f for f in result.failures)
+    # An unusable retry leaves no record, but its request is in the ledger: retried is True.
+    world.session.add(
+        LLMCall(
+            job_id=__import__("uuid").UUID(world.job_id),
+            purpose="label_retry",
+            model="claude-haiku-5-5",
+            prompt_version="label_v1",
+            attempt=1,
+            status=LLMCallStatus.REFUSED,
+            cost_usd=0.0,
+            cost_inr=0.0,
+        )
+    )
+    world.session.commit()
+    stated = cov(world.dto, ("llm", "requests"), 3)
+    assert checks.check_s10(stated, world.session, world.inputs, **kw).passed is False
+    retried = cov(stated, ("labels", "retried"), True)
+    result = checks.check_s10(retried, world.session, world.inputs, **kw)
+    assert result.passed is True, result.failures

@@ -130,7 +130,7 @@ def test_scripts_are_replayed_in_order_by_fixture_key(tmp_path: Path) -> None:
 def test_planted_cases_cover_every_type(world: World) -> None:
     cases = Planter(material_from(world.dto)).cases()
     types = {c.type for c in cases}
-    assert types == {f"P{n}" for n in range(1, 20)}
+    assert types == {f"P{n}" for n in range(1, 22)}
     assert {c.type for c in cases if not c.expected_caught} == {"P17", "P18"}
     assert {c.type for c in cases if not c.applicable} == {"P7"}  # every theme has concepts
     assert next(c for c in cases if c.type == "P11").applicable  # landscape papers outside the list
@@ -584,7 +584,7 @@ def test_development_scoring_runs_every_zero_spend_step_on_the_stub(
     assert planted["P16:fatal-on-label"]["handled_as_expected"] is True, planted[
         "P16:fatal-on-label"
     ]
-    assert len({o["type"] for o in result["planted"]}) == 19
+    assert len({o["type"] for o in result["planted"]}) == 21
     with pytest.raises(run.RunRefused, match="run once"):
         asyncio.run(run.cmd_score("dev", "r1", stage, settings(), FakeEncoder(), root=tmp_path))
     from eval.landscape_report import render
@@ -744,3 +744,143 @@ def test_reply_rates_score_contrast_clauses_against_both_themes(world: World) ->
     pooled = metrics.pooled_reply_rates({"toy": rates})
     assert pooled["M2_distinguishes_from_violation"]["value"] == pytest.approx(0.5)
     assert pooled["M2_distinguishes_from_violation"]["unresolved_clauses"] == 1
+
+
+# ------------------------------------------------------------- contract change of 2026-11-16
+
+
+def test_good_planted_sentences_are_kept_by_every_rule_including_numbers(world: World) -> None:
+    material = material_from(world.dto)
+    planter = Planter(material)
+    allowed = set(material.allowed_ids)
+    for case in planter.cases():
+        if case.type not in {"P8", "P13", "P17", "P20"}:
+            continue
+        for sentence in _sentences(case):
+            status, confirmed = rules.sentence_status(sentence, allowed)
+            if case.planted.get("sentence") == sentence:
+                continue
+            if status == "kept":
+                assert confirmed and not rules.number_tokens(rules.residue(sentence)), sentence
+
+
+def test_p20_plants_validly_cited_sentences_that_only_the_unsafe_rule_removes(
+    world: World,
+) -> None:
+    material = material_from(world.dto)
+    allowed = set(material.allowed_ids)
+    cases = [c for c in Planter(material).cases() if c.type == "P20"]
+    assert {c.variant for c in cases} >= {
+        "markdown-emphasis",
+        "link",
+        "numbered-reference",
+        "valid-and-malformed",
+        "marker-as-link-text",
+        "image",
+        "line-break",
+    }
+    for case in cases:
+        bad = case.planted["sentence"]
+        found = rules.markers(bad, allowed)
+        assert found.valid and not found.invalid, case.id
+        assert rules.sentence_status(bad, allowed)[0] == "stripped_unsafe", case.id
+        assert case.planted["expected_status"] == "stripped_unsafe"
+        text = case.overview_replies[0]["output"]["overview_md"]
+        assert text.count(bad) == 1 and text.count(" line of work in this field ") == 9
+
+
+def test_p21_labels_break_only_the_plain_text_rule(world: World) -> None:
+    material = material_from(world.dto)
+    codec = ReplyCodec()
+    cases = {c.id: c for c in Planter(material, codec).cases() if c.type == "P21"}
+    vocab = material.theme(1).vocabulary
+    title = _first_label(cases["P21:title-markup-repeated"], codec, 1)["title"]
+    assert not rules.plain_text(title) and not rules.violates(title, vocab)
+    assert rules.word_count(title) <= rules.TITLE_WORD_CAP
+    description = _first_label(cases["P21:description-link-repeated"], codec, 1)["description"]
+    assert not rules.plain_text(description) and not rules.violates(description, vocab)
+    retry = _first_label(cases["P21:title-markup-then-valid"], codec, 1, 1)
+    assert rules.plain_text(retry["title"])
+    clause = _first_label(cases["P21:contrast-markup"], codec, 1)["distinguishes_from"]
+    assert not rules.plain_text(clause) and not rules.violates(clause, vocab)
+
+
+def test_p21_whole_reply_expectation_needs_no_records_and_an_unusable_event(
+    world: World,
+) -> None:
+    cases = {c.id: c for c in Planter(material_from(world.dto)).cases()}
+    case = cases["P21:title-markup-repeated"]
+    coverage = copy.deepcopy(world.dto.coverage)
+    for entry in coverage["labels"]["themes"]:
+        entry["raw"] = None
+    coverage["llm"]["events"] = [{"section": "label", "kind": "unusable"}] * 2
+    themes = [
+        t.model_copy(update={"label_source": "fallback", "fallback_basis": "concepts"})
+        for t in world.dto.themes
+    ]
+    dto = world.dto.model_copy(update={"themes": themes, "coverage": coverage})
+    assert judge(case, "t", dto, None).handled_as_expected is True
+    assert judge(case, "t", world.dto, None).handled_as_expected is False
+
+
+def test_p7_applies_to_a_theme_whose_concepts_are_all_not_plain(world: World) -> None:
+    material = material_from(world.dto)
+    first = material.themes[0]
+    marked = Material(
+        **{
+            **material.__dict__,
+            "themes": (
+                first.__class__(
+                    rank=1,
+                    concepts=("**dense retrieval**",),
+                    titles=first.titles,
+                    paper_ids=first.paper_ids,
+                ),
+                *material.themes[1:],
+            ),
+        }
+    )
+    p7 = next(c for c in Planter(marked).cases() if c.type == "P7")
+    assert p7.applicable and p7.planted["expected_basis"] == "top_paper_title"
+
+
+def test_reply_rates_count_unsafe_sentences_both_ways(world: World) -> None:
+    from eval import landscape_metrics as metrics
+
+    from tests.landscape_world import PIDS
+
+    coverage = copy.deepcopy(world.dto.coverage)
+    sentences = coverage["overview"]["replies"][0]["sentences"]
+    sentences += [
+        {
+            "text": f"Markup **here** [arXiv:{PIDS[0]}].",
+            "markers": [PIDS[0]],
+            "status": "stripped_unsafe",
+        },
+        {
+            "text": f"It counts 98765 papers [arXiv:{PIDS[0]}].",
+            "markers": [PIDS[0]],
+            "status": "stripped_unsafe",
+        },
+        {
+            "text": f"Joined [arXiv:{PIDS[0]}][arXiv:{PIDS[2]}].",
+            "markers": [PIDS[0], PIDS[2]],
+            "status": "kept",
+        },
+    ]
+    rates = metrics.reply_rates(world.dto.model_copy(update={"coverage": coverage}))
+    assert (rates.sentences, rates.unsafe, rates.unsafe_app) == (6, 2, 2)
+    assert rates.unsafe_unconfirmable == 1  # 98765 may be in the sheet text: not judged
+    assert rates.stripped == 3  # unsafe counts as stripped (M6)
+    sentence_rows = [d for d in rates.disagreements if d["field"] == "sentence"]
+    assert sentence_rows == [
+        {
+            "field": "sentence",
+            "text": f"Joined [arXiv:{PIDS[0]}][arXiv:{PIDS[2]}].",
+            "evaluator": "stripped_unsafe",
+            "application": "kept",
+        }
+    ]
+    pooled = metrics.pooled_reply_rates({"toy": rates})
+    assert pooled["M6u_unsafe_sentence"]["value"] == pytest.approx(2 / 6)
+    assert pooled["M6u_unsafe_sentence"]["application"]["value"] == pytest.approx(2 / 6)

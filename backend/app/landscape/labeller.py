@@ -11,8 +11,9 @@ are the client's. The flow:
 - Structural validity is decided in `parse`, so the ledger records `invalid_output`: the
   reply is a `LabelReply`; every cluster of the sheet appears exactly once and no other;
   each title is non-empty, at most 6 words (whitespace-separated) and 60 characters; each
-  description is non-empty, at most 2 sentences and 200 characters. Any fault makes the
-  whole reply unusable.
+  description is non-empty, at most 2 sentences and 200 characters; each title and
+  description, as shown, satisfies the plain-text rule of `app.landscape.text` (no
+  markup, no link). Any fault makes the whole reply unusable.
 - On a usable reply, each theme's title and description are checked against that
   cluster's vocabulary (`ClusterFacts.vocabulary()`). A theme that passes keeps its label.
 - One retry is made if the first reply was unusable (`UnusableReply`) or any theme failed.
@@ -22,19 +23,22 @@ are the client's. The flow:
   fallback; the event is recorded. Anything else (a fatal provider error, a stopped job, a
   fixture error, cancellation) propagates.
 - `distinguishes_from` is kept only when `distinguishes_from_cluster` names another
-  cluster of the sheet, the clause is at most 200 characters and every content word is in
-  the union of the two clusters' vocabularies. Otherwise that field alone is dropped; it
-  never triggers a retry.
+  cluster of the sheet, the clause is at most 200 characters, satisfies the plain-text
+  rule and every content word is in the union of the two clusters' vocabularies. Otherwise
+  that field alone is dropped; it never triggers a retry.
 
 Shown text: a kept title, description or clause is the reply's text with whitespace runs
 collapsed to one space and the ends stripped (nothing else changes); coverage records the
 reply's text exactly.
 
-Fallback (never empty, only the cluster's own rendered vocabulary, nothing reworded): title
-= the top 2 concept labels joined by " & " (one if only one), description = up to 5 top
-concept labels joined by ", ", basis `concepts`; with no concepts, title = the first 6
-words of the top-ranked member's rendered title and description = that whole title, basis
-`top_paper_title`. A fallback has no `distinguishes_from`.
+Fallback (never empty, plain text, nothing reworded). Only rendered concept labels and
+member titles that satisfy the plain-text rule are used; the others are skipped whole, never
+cleaned. Title = the first 2 such concept labels joined by " & " (one if only one),
+description = up to 5 of them joined by ", ", basis `concepts`. With no such concept: title
+= the first 6 words of the best-ranked member title that is plain text and not the
+`(untitled)` placeholder, description = that whole title, basis `top_paper_title`. With no
+such title either: title = "Theme <rank>", description = "A group of <n> papers.", basis
+`theme_number`. A fallback has no `distinguishes_from`.
 
 Dependency rule: may import `app.landscape.*` and `app.llm.*`; never storage.
 """
@@ -51,9 +55,9 @@ import structlog
 from pydantic import ValidationError
 
 from app.landscape.dto import FallbackBasis, LabelSource
-from app.landscape.factsheet import ClusterFacts, LabelSheet
-from app.landscape.replies import LabelReply, ThemeLabel
-from app.landscape.text import strip_fence
+from app.landscape.factsheet import UNTITLED, ClusterFacts, LabelSheet
+from app.landscape.replies import LabelReply, ThemeLabel, fault_places
+from app.landscape.text import is_plain_text, strip_fence
 from app.llm.client import Completion
 from app.llm.prompts.registry import Prompt
 from app.llm.schema import provider_schema
@@ -92,6 +96,12 @@ _STOP = frozenset(STOPLIST)
 _SENTENCE_END = re.compile(r"[.!?]+(?:\s+|\Z)")
 
 EventKind = Literal["unusable", "transport", "budget"]
+
+# Quotes no reply text; the rule is `app.landscape.text.is_plain_text`.
+_NOT_PLAIN = (
+    "is not plain text (only letters, digits, spaces and . , ; : ' \" ( ) - / & % + ! ? "
+    "are allowed, and no link)"
+)
 
 log = structlog.get_logger(__name__)
 
@@ -182,6 +192,10 @@ def structural_faults(reply: LabelReply, ranks: Sequence[int]) -> list[str]:
                 f"cluster {n}: the title has {len(theme.title)} characters "
                 f"(at most {MAX_TITLE_CHARS})"
             )
+        if not is_plain_text(_shown(theme.title)):
+            faults.append(f"cluster {n}: the title {_NOT_PLAIN}")
+        if not is_plain_text(_shown(theme.description)):
+            faults.append(f"cluster {n}: the description {_NOT_PLAIN}")
         sentences = count_sentences(theme.description)
         if sentences == 0:
             faults.append(f"cluster {n}: the description is empty")
@@ -205,10 +219,9 @@ def make_parser(ranks: Sequence[int]) -> Callable[[str], LabelReply]:
         try:
             reply = LabelReply.model_validate_json(strip_fence(text))
         except ValidationError as exc:
-            places = sorted({".".join(map(str, e["loc"])) or "(top level)" for e in exc.errors()})
             raise ValueError(
                 "the reply is not a JSON object of the required shape (problems at: "
-                + ", ".join(places[:10])
+                + fault_places(exc, LabelReply)
                 + ")"
             ) from None
         faults = structural_faults(reply, ranks)
@@ -271,19 +284,26 @@ def _shown(text: str) -> str:
 
 
 def fallback_label(facts: ClusterFacts) -> ThemeLabelResult:
-    """The deterministic label: from the top concepts, else from the top paper's title."""
-    concepts = list(facts.concept_labels)
+    """The deterministic label (module docstring): from the top concepts, else from a
+    member title, else the theme's number. Always non-empty plain text."""
+    concepts = [c for c in facts.concept_labels if c.strip() and is_plain_text(c)]
+    # Members are listed in rank order.
+    titles = [
+        t for t in facts.vocabulary_titles if t.strip() and t != UNTITLED and is_plain_text(t)
+    ]
     if concepts:
         title = " & ".join(concepts[:FALLBACK_TITLE_CONCEPTS])
         description = ", ".join(concepts[:FALLBACK_DESCRIPTION_CONCEPTS])
         basis: FallbackBasis = "concepts"
-    else:
-        top_title = facts.vocabulary_titles[0]  # members are listed in rank order
-        title = " ".join(top_title.split()[:FALLBACK_TITLE_WORDS])
-        description = top_title
+    elif titles:
+        title = " ".join(titles[0].split()[:FALLBACK_TITLE_WORDS])
+        description = titles[0]
         basis = "top_paper_title"
-    if not title.strip():
-        raise ValueError(f"cluster {facts.rank} has nothing to build a fallback label from")
+    else:
+        title = f"Theme {facts.rank}"
+        description = f"A group of {len(facts.paper_ids)} papers."
+        basis = "theme_number"
+    assert title.strip() and is_plain_text(title) and is_plain_text(description)
     return ThemeLabelResult(facts.rank, title, description, None, None, "fallback", basis)
 
 
@@ -428,6 +448,9 @@ class Labeller:
                     if len(clause) > MAX_CLAUSE_CHARS:
                         log.info("label_clause_dropped", purpose=purpose, cluster=rank,
                                  reason="length")  # fmt: skip
+                    elif not is_plain_text(_shown(clause)):
+                        log.info("label_clause_dropped", purpose=purpose, cluster=rank,
+                                 reason="unsafe")  # fmt: skip
                     elif clause_v:
                         log.info("label_clause_dropped", purpose=purpose, cluster=rank,
                                  reason="vocabulary", words=clause_v)  # fmt: skip

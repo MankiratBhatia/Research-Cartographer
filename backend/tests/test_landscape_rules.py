@@ -153,3 +153,96 @@ def test_verdicts_follow_section_12() -> None:
     )
     assert rules.verdict_lower(rules.Interval(0.1, 0.0, 0.2, 0, 0, 12), 0.2) == "missed"
     assert rules.verdict_upper(rules.Interval(None, None, None, 0, 0, 0), 0.1) == "not measured"
+
+
+# --------------------------------------------- plain text, sentence status, fallback (2026-11-16)
+
+
+@pytest.mark.parametrize(
+    ("text", "plain"),
+    [
+        ("Dense retrieval (RAG) - 3.5% faster & cheaper; why? yes!", True),
+        ("“Quoted” ‘words’ – dash — dash: a/b + c", True),
+        ("Arabic-Indic digits ١٢", True),  # Unicode Nd
+        ("Superscript ²", False),  # a digit, but not Nd
+        ("**bold**", False),
+        ("<b>tag</b>", False),
+        ("line\nbreak", False),
+        ("tab\there", False),
+        ("see http://x", False),
+        ("visit WWW.example", False),
+        ("example.com/x and mailto:x", True),  # accepted limit: no `://` and no `www.`
+        ("fillerㅤletter", False),  # invisible Hangul filler, although isalpha
+        ("ᅟᅠﾠ", False),
+        ("`code`", False),
+        ("#heading", False),
+    ],
+)
+def test_plain_text_rule(text: str, plain: bool) -> None:
+    assert rules.plain_text(text) is plain
+
+
+ID = "2005.11401"
+ALLOWED = {ID}
+
+
+@pytest.mark.parametrize(
+    ("sentence", "status"),
+    [
+        (f"Dense retrieval works [arXiv:{ID}].", "kept"),
+        (f"(Dense retrieval works [arXiv:{ID}]).", "kept"),
+        (f"“Dense” retrieval works [arXiv:{ID}].", "kept"),
+        (f"Dense retrieval works [arXiv:{ID}] [arXiv:9999.99999].", "stripped_invalid"),
+        (f"Mixed [arXiv:9999.99999] **bold** [arXiv:{ID}].", "stripped_invalid"),
+        ("No marker at all.", "stripped_uncited"),
+        (f"Malformed only [arXiv:{ID}v2].", "stripped_uncited"),
+        (f"# Heading [arXiv:{ID}]", "stripped_uncited"),
+        # (a) a malformed marker beside a valid one (was stripped_invalid before 2026-11-16)
+        (f"Twice [arXiv:{ID}] [arXiv:{ID}v2].", "stripped_unsafe"),
+        # (b) a marker that does not stand alone
+        (f"Link text [arXiv:{ID}](javascript:x).", "stripped_unsafe"),
+        (f"An image ![arXiv:{ID}](//host/p.png).", "stripped_unsafe"),
+        (f"A label [arXiv:{ID}]: x.", "stripped_unsafe"),
+        (f"Joined [arXiv:{ID}][arXiv:{ID}].", "stripped_unsafe"),
+        # (c) the residue
+        (f"Reference [1] [arXiv:{ID}].", "stripped_unsafe"),
+        (f"Also on arXiv [arXiv:{ID}].", "stripped_unsafe"),
+        (f"Also 2101.00001 here [arXiv:{ID}].", "stripped_unsafe"),
+        (f"Markup **here** [arXiv:{ID}].", "stripped_unsafe"),
+        (f"A link https://x.org [arXiv:{ID}].", "stripped_unsafe"),
+        (f"A line\nbreak [arXiv:{ID}].", "stripped_unsafe"),
+        # (d) the start
+        (f"- Bullet form [arXiv:{ID}].", "stripped_unsafe"),
+        (f"1. List item [arXiv:{ID}].", "stripped_unsafe"),
+        (f"2) List item [arXiv:{ID}].", "stripped_unsafe"),
+        (f"[arXiv:{ID}] starts the sentence.", "stripped_unsafe"),
+    ],
+)
+def test_sentence_status_follows_the_contract_order(sentence: str, status: str) -> None:
+    assert rules.sentence_status(sentence, ALLOWED)[0] == status
+
+
+def test_an_id_shape_needs_no_digit_around_it_and_numbers_are_judged_only_when_placed() -> None:
+    # "12345.678901" holds no 4.4-5 run free of neighbouring digits: not id-shaped.
+    status, confirmed = rules.sentence_status(f"Scale 12345.678901 [arXiv:{ID}].", ALLOWED)
+    assert status == "kept" and not confirmed  # the number cannot be placed in the sheet
+    status, confirmed = rules.sentence_status(
+        f"Theme 3 has 12 papers [arXiv:{ID}].", ALLOWED, {"3", "12"}
+    )
+    assert status == "kept" and confirmed
+    assert rules.number_tokens("1,000 and 3.5 and 2024.") == ["1,000", "3.5", "2024"]
+
+
+def test_fallback_skips_strings_that_are_not_plain_text() -> None:
+    concepts = ["dense **retrieval**", "question answering", "rag", "bm25", "colbert", "dpr", "x"]
+    got = rules.expected_fallback(2, concepts, ["T"], 3)
+    assert got == rules.FallbackLabel(
+        "concepts", "question answering & rag", "question answering, rag, bm25, colbert, dpr"
+    )
+    titles = ["(untitled)", "A <b>bold</b> title", "One two three four five six seven", "Later"]
+    got = rules.expected_fallback(2, ["only **markup**"], titles, 4)
+    assert got == rules.FallbackLabel(
+        "top_paper_title", "One two three four five six", "One two three four five six seven"
+    )
+    got = rules.expected_fallback(5, [], ["(untitled)", "http://x"], 2)
+    assert got == rules.FallbackLabel("theme_number", "Theme 5", "A group of 2 papers.")

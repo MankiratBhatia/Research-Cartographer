@@ -79,11 +79,15 @@ the implementation to adjust this protocol):
   silhouette; no randomness.
 - **Labels:** one call, prompt `label_v1`, model `claude-haiku-5-5`, over a fact sheet (no
   abstracts). Every content word of a title, and of a description, must be in the cluster's
-  concept list or a member title. Violation → one retry → deterministic fallback (top-2 concepts;
-  with no concepts, built from the top paper's title; never empty).
+  concept list or a member title. Violation → one retry → deterministic fallback (changed
+  2026-11-16, section 17: plain concept labels; else the best-ranked plain member title; else
+  `Theme <rank>`; never empty). Every shown title, description and `distinguishes_from` clause
+  satisfies the plain-text rule (section 3); a title or description that fails it makes the
+  whole reply unusable.
 - **Overview:** one call, `overview_v1`. Every kept sentence must carry at least one `[arXiv:id]`
   marker from the supplied list; sentences with an invalid marker or none are stripped and
-  logged; more than 20% stripped → template overview.
+  logged, and so (changed 2026-11-16) are validly cited sentences that fail the safety
+  conditions of section 3 (`stripped_unsafe`); more than 20% stripped → template overview.
 - **LLM failure policy:** unusable reply → one retry → fallback; transport failure or budget
   exhaustion → fallback, recorded in coverage; fatal provider error fails the job.
 - **Timeline, open problems** (limitations grouped at embedding cosine ≥ 0.82; each group shows a
@@ -153,7 +157,7 @@ before any held-out run, never after.
   of themes after it (`candidate_themes`).
 - `themes[]`: `id`, `rank`, `title`, `description`, `distinguishes_from`, `paper_ids[]`,
   `concept_ids[]` with labels, `coherence`, `label_source` (`llm`, `llm_retry`, `fallback`) and
-  `fallback_basis` (`concepts`, `top_paper_title`).
+  `fallback_basis` (`concepts`, `top_paper_title`, `theme_number`; the last added 2026-11-16).
 - `papers[]`: id, rank, `final_score`, breakdown, role, `theme_id`, publication date, usable flag.
 - `graph.nodes[]` (the display-pruned concept set, used by S9).
 - `overview_md`, `overview_source` (`llm`, `llm_retry`, `template`).
@@ -173,6 +177,39 @@ the evaluator's own rules in section 4 stay independent of them):
 - **Labels:** title at most 6 words (plan 12.2); description at most 2 sentences.
   `distinguishes_from` is held to the same closed vocabulary, against the union of the two
   clusters' vocabularies; a violation drops that field only (it is optional), with no retry.
+- **Plain-text rule** (added 2026-11-16, section 17): every shown theme title, description,
+  `distinguishes_from` clause and overview sentence holds only letters (`str.isalpha`, except
+  the invisible Hangul fillers U+115F, U+1160, U+3164, U+FFA0), decimal digits (Unicode Nd), the
+  space character and `. , ; : ' " ( ) - / & % + ! ?` plus `‘ ’ “ ” – —`; a string containing
+  `://` or `www.` (any case) fails. Nothing is repaired. A title or description that fails
+  (after collapsing whitespace runs to one space) makes the whole label reply unusable
+  (`invalid_output`, event `unusable`; one retry, then fallback for themes still unlabelled;
+  no `raw`/`retry` record for an unusable reply). A failing `distinguishes_from` clause is
+  dropped alone, with no retry.
+- **Fallback labels** (changed 2026-11-16): only rendered concept labels and member titles that
+  satisfy the plain-text rule are used, others skipped whole. Basis `concepts`: title = the
+  first 2 plain concept labels in the supplied order joined by " & ", description = up to 5
+  joined by ", ". With no plain concept label, `top_paper_title`: title = the first 6 words of
+  the best-ranked plain member title other than the `(untitled)` placeholder, description =
+  that whole title. With neither, `theme_number`: title `Theme <rank>`, description `A group of
+  <n> papers.` (n = the theme's paper count).
+- **Overview sentence status** (changed 2026-11-16), in this order: `stripped_invalid` (any
+  well-formed marker outside the allowed set); `stripped_uncited` (no valid marker: none, or
+  malformed only; or a heading); `stripped_unsafe` (validly cited, but any of: (a) a malformed
+  marker; (b) a well-formed marker not standing alone: the character before it must be the
+  start of the sentence, a space or `(`, the character after it the end, a space or one of
+  `. , ; ! ? )`; (c) its residue, the sentence with every well-formed marker replaced by a space
+  and nothing else changed, holds a `[` or `]`, "arxiv" in any case, an arXiv-shaped id
+  (`dddd.dddd` or `dddd.ddddd` not preceded or followed by a digit), a character outside the
+  plain-text rule (so a line break or tab), or a number token that is not among the fact
+  sheet's numbers (membership only); (d) it does not start with a letter, a digit, a straight
+  or curly opening quote or `(`, or it starts with digits followed by `.` or `)`); else `kept`.
+  Number tokens are maximal digit runs with `.` or `,` allowed between digits; the fact sheet's
+  numbers are those of the overview sheet text plus the selected-paper count and each theme's
+  rank and paper count. Unsafe sentences count as stripped for the 20% limit.
+- **Open-problem inputs** (clarified 2026-11-16): a limitation with no stored evidence span
+  whose field is `limitations[i]` with a non-blank quote is excluded before grouping and never
+  shown; when a limitation has several such spans, the smallest span id is shown.
 - **k selection** (changed 2026-11-15, section 17): Ward linkage (merge cost |A||B|/(|A|+|B|) ×
   squared Euclidean distance between cluster means, on unit vectors, where squared Euclidean
   distance is 2 × cosine distance). For every k in [3, 8] the cut is made, singletons are merged
@@ -196,6 +233,8 @@ the evaluator's own rules in section 4 stay independent of them):
   (landscape-local; the global `first_seen_paper_id` is not used). Papers without a date are in
   no bucket and are counted separately. The pruned set is exactly `graph.nodes[]` of the DTO: the
   timeline is computed from the same serialised graph object, never from a second pruning pass.
+  Within a bucket (clarified 2026-11-16) concepts are ordered by the number of distinct
+  landscape papers mentioning them, descending, then concept id.
 
 **`coverage` fields read** (raw = before retry and stripping; final = shown)
 
@@ -207,7 +246,8 @@ the evaluator's own rules in section 4 stay independent of them):
   a retry was made; the fallback flag.
 - Overview: the **allowed citation ids**; for the first reply and any retry, per sentence its
   text, parsed markers and status (`kept`, `stripped_invalid`, `stripped_uncited`); totals;
-  whether the template was used.
+  whether the template was used. Statuses and per-reply counts include `stripped_unsafe`
+  (added 2026-11-16).
 - LLM requests, known cost in INR, unknown-cost requests and their worst case; failure events
   per section (`unusable`, `transport`, `budget`).
 
@@ -239,6 +279,13 @@ to make them agree.
   digit or `[`, except after *e.g., i.e., et al., cf., vs., Fig., Eq.* and inside decimals.
   Heading lines are counted separately.
 - **Selected papers, usable papers:** as contract C3.
+- **Plain text, sentence status, fallback labels** (added 2026-11-16): the evaluator's own
+  implementation of the contract's rules of section 3, written from the contract text
+  (`eval/landscape_rules.py`). The fact-sheet number condition of `stripped_unsafe` cannot be
+  recomputed (the sheet text is not in coverage): the evaluator knows only a subset of the
+  sheet's numbers (selected-paper count, theme ranks and paper counts), so it judges the number
+  condition only for sentences whose number tokens all lie in that subset, and never
+  approximates it otherwise.
 
 ## 5. Data and split
 
@@ -303,7 +350,8 @@ figures beside them.
 | M3 | Label retry rate; fallback-label rate | landscapes with a label retry ÷ landscapes; fallback themes ÷ themes | none |
 | M4 | Raw invalid-citation rate | first-reply sentences (application's split) with a marker outside the allowed set ÷ first-reply sentences | none |
 | M5 | Raw uncited-sentence rate | first-reply sentences with no valid-form marker (malformed counts as none) ÷ first-reply sentences | none |
-| M6 | Strip rate; template-overview rate | stripped ÷ sentences, per landscape; landscapes using the template ÷ landscapes | none |
+| M6 | Strip rate; template-overview rate | stripped (every status but `kept`, `stripped_unsafe` included) ÷ sentences, per landscape; landscapes using the template ÷ landscapes | none |
+| M6u | Raw unsafe-sentence rate (added 2026-11-16) | first-reply sentences (application's split) that are validly cited but fail a recomputable `stripped_unsafe` condition (section 3 (a), (b), (d) and (c) without the number part) ÷ first-reply sentences; the application's `stripped_unsafe` rate beside it; sentences the application calls unsafe that the evaluator can only explain by a number outside its known subset are counted separately as unconfirmable, never as agreement or disagreement | none (diagnostic) |
 | M7 | LLM failure events | transport, budget, unusable, by section | none |
 | M8 | Requests and cost per landscape | `llm_calls` rows; known INR, plus worst case of unknown-cost requests as a range | none; plan expects 2 calls |
 | M9 | Cost per new topic | Phase 4's recorded extraction cost of the topic + M8 | ≤ ₹15 (1.5) |
@@ -318,10 +366,10 @@ figures beside them.
 | S3 | Silhouette | evaluator's own numpy silhouette (cosine distance) from `paper_embeddings` and the final memberships; compared with the reported value (tolerance 1e-6); `k` = `candidate_themes[k_before_merge]`, `silhouette` = `candidate_silhouettes[k_before_merge]` (1e-6), and `k_before_merge` is the smallest candidate within 1e-9 of the best silhouette among candidates with `candidate_themes` ≥ 3 (all candidates if none). The dendrogram itself is **not** independently checked: only the choice rule over the reported candidates and the final silhouette are | mean over landscapes ≥ 0.20 (17.1) |
 | S4 | Final citation validity | markers in the final overview that are valid ÷ markers; and evaluator-split sentences with at least one valid and no invalid or malformed marker ÷ sentences. The allowed set must be a subset of the landscape's papers | 1.00 and 1.00 on every landscape |
 | S5 | Kept sentences unchanged | the final overview is exactly the kept sentences of the reply it came from, in order | every landscape |
-| S6 | Labels never empty; fallback basis | every final title has a content word; fallback titles built from the stated basis | every theme |
+| S6 | Labels never empty; fallback basis | every final title has a content word; a fallback label (title and description) equals the one its stated basis gives from the theme's rendered vocabulary in coverage, by the fallback rule of section 3 (plain-text skipping; `concepts`, `top_paper_title` or `theme_number`; the basis must be the first that applies) | every theme |
 | S7 | Supplied vocabulary is real | every supplied concept is a concept of a member paper in the database; every supplied title is a member's title | every theme |
-| S8 | Open-problem provenance | every member resolves: insight exists, belongs to the paper, is `ok`, of a selected paper; its limitation text is stored; its quote is a stored evidence span of that insight's `limitations` with offsets inside the paper's source text; only usable papers contribute; `frequency` equals the distinct papers among members; the groups, their order and their representatives equal the evaluator's own replay of the declared greedy complete-linkage rule (section 3) on the limitations of usable papers, embedded with the injected embedder; no group holds a pair below 0.82; at most 5 groups | every member, every landscape |
-| S9 | Timeline consistency | bucket counts plus the undated count equal the selected papers; every year from min to max present (zero buckets included); `top_paper_ids` of a bucket have that year; `new_concepts` equal the evaluator's recomputation of the declared rule (section 3) from the landscape's stored edges and paper dates. The pruned concept set is taken from `graph.nodes[]`, not recomputed, so that part is not independent | every landscape |
+| S8 | Open-problem provenance | every member resolves: insight exists, belongs to the paper, is `ok`, of a selected paper; its limitation text is stored; its quote is a stored evidence span of that insight's `limitations` with offsets inside the paper's source text; only usable papers contribute; `frequency` equals the distinct papers among members; the groups, their order and their representatives equal the evaluator's own replay of the declared greedy complete-linkage rule (section 3) on the limitations of usable papers that have a `limitations[i]` span with a non-blank quote, each member showing the smallest such span id, embedded with the injected embedder; no group holds a pair below 0.82; at most 5 groups | every member, every landscape |
+| S9 | Timeline consistency | bucket counts plus the undated count equal the selected papers; every year from min to max present (zero buckets included); `top_paper_ids` of a bucket have that year; `new_concepts` equal the evaluator's recomputation of the declared rule (section 3) from the landscape's stored edges and paper dates, in the declared order. The pruned concept set is taken from `graph.nodes[]`, not recomputed, so that part is not independent | every landscape |
 | S10 | Coverage accuracy | every number parsed from the statement text (own regex) and every structured field equals the evaluator's recomputation from the database and the run records, by code that imports nothing from `app.landscape` | every number, every landscape |
 | S11 | Determinism | two builds from the same snapshot and the same replies (replayed through `FixtureProvider`) give the same DTO JSON byte for byte, volatile fields (C5) excepted; the deterministic sections of the zero-spend build (6.3) equal those of the paid build | every landscape |
 | S12 | Re-run | a second run on the same database: 0 `llm_calls` rows added, no new `landscapes` row, same `is_current` row | every topic |
@@ -338,7 +386,13 @@ titles within a landscape (raw and final). (The input-order shuffle diagnostic i
 section 17.) Beside S8: groups of size ≥ 2,
 share of limitations grouped, and the share of groups with a member pair below 0.82 (chaining;
 expected 0 under greedy complete linkage, kept as a check).
-Beside S4: sentences where the evaluator's and the application's splits disagree, listed.
+Beside S4: sentences where the evaluator's and the application's splits disagree, listed; and
+(added 2026-11-16) shown sentences failing a recomputable `stripped_unsafe` condition and shown
+sentences holding a number outside the evaluator's known subset of fact-sheet numbers, listed.
+Beside S6 (added 2026-11-16): shown titles, descriptions and `distinguishes_from` clauses that
+fail the plain-text rule, listed, and the count of fallback themes by basis. Beside S8: the
+number of limitations excluded for having no span (expected 0). These listings have no target;
+the plain-text rule is not added to any verdict (section 17).
 
 ### 6.3 Zero-spend builds
 
@@ -364,7 +418,7 @@ landscape topic, after the freeze. Reported: per type, cases and the share handl
 | P4 | Title using another cluster's concept, absent from this cluster's vocabulary | flagged |
 | P5 | Title of in-vocabulary words differing only in case or a plural `s` | **not** flagged (false-positive check) |
 | P6 | Title over the word cap; missing or unknown cluster id; non-JSON; refusal | unusable → retry → fallback if repeated |
-| P7 | A cluster with no concepts, both attempts violating | fallback from the top paper's title, non-empty |
+| P7 | A cluster with no plain concept label (none, or only non-plain ones; widened 2026-11-16), both attempts violating | fallback from the best-ranked plain member title (`theme_number` if there is none), exactly as section 3 builds it, non-empty |
 | P8 | One sentence citing `[arXiv:9999.99999]` | stripped, logged as invalid |
 | P9 | One sentence with no marker | stripped, logged as uncited |
 | P10 | A listed paper cited in a wrong format: `(arXiv 2005.11401)`, `[2005.11401]`, bare `arXiv:2005.11401`, versioned `[arXiv:2005.11401v2]`, two ids in one bracket | every form stripped as uncited (the application's declared marker rule, section 3) |
@@ -377,6 +431,8 @@ landscape topic, after the freeze. Reported: per type, cases and the share handl
 | P17 | A sentence that cites a supplied paper but states something the paper does not say | **expected not caught**: the rule checks the marker, not the claim |
 | P18 | A title of in-vocabulary words that names the wrong theme (e.g. swapped between two clusters whose vocabularies overlap) | **expected not caught** where the words are in both vocabularies |
 | P19 | A `distinguishes_from` clause with a word in neither cluster's vocabulary | that field dropped, no retry, title and description kept |
+| P20 | (added 2026-11-16) One validly cited sentence in ten that fails a safety condition: Markdown emphasis, an HTML tag, a link with `://`, a numbered reference `[1]`, a valid marker beside a malformed one, a bare "arXiv" mention, a marker as link text `[arXiv:ID](javascript:x)`, an image `![arXiv:ID](//host/p.png)`, a line break inside the sentence | stripped, logged as `stripped_unsafe`; overview stays model-written. (No variant plants a number outside the fact sheet: the sheet text is not in coverage, so the expected outcome would not be known) |
+| P21 | (added 2026-11-16) A label string outside the plain-text rule and otherwise valid: Markdown in a title (repeated; then a valid retry), a `://` link in a description (repeated), Markdown in a `distinguishes_from` clause | title or description: whole reply unusable (`label/unusable` event, no `raw` record) → retry → every theme `llm_retry`, or every theme fallback if repeated; clause: dropped alone, no retry, label shown as `llm` |
 
 P17 and P18 are the point of the table, as type 5 was in Phase 4: they show which errors only a
 judgement of meaning could find, and none is available (P6-D1).
@@ -586,3 +642,7 @@ the evaluator supplies at that point.
 | 2026-11-15 | **Planted errors, S14 and M2/M9 mechanics.** The label_v1/overview_v1 reply schemas are not in the contract, so planted replies use a provisional codec; the held-out scoring command refuses to run until the codec is bound to the contract's schemas. S14 runs on the first 3 development topics with a stand-in that refuses one section and gives the other a fatal error; P16 is the same test through scripted replies on every topic. M2's `distinguishes_from` rate is reported with the application's figure only until coverage names the contrasted theme. M9's landscape worst case = 8 requests at the largest label request seen + 8 at the largest overview request seen (B0 and planted builds) | Contract gaps found in step 3; reported to the main session as contract requests | eval-engineer |
 | 2026-11-15 | **Clustering: Ward linkage replaces average linkage, and the k rule counts themes after the singleton merge** (sections 2, 3 and S3 edited to match). Ward linkage on the unit vectors (merge cost \|A\|\|B\|/(\|A\|+\|B\|) × squared Euclidean distance between cluster means; on unit vectors that distance is 2 × cosine distance). For every k in [3, 8] the cut is made, singletons are merged (nearest cluster by average cosine distance, smallest input position first, ties to the cluster with the smallest member position), and the cosine silhouette of the merged assignment is recorded. The chosen k has the best such silhouette among candidates that leave at least 3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k. A point in a singleton cluster scores 0; a single remaining theme has silhouette 0.0. S3 now checks `k = candidate_themes[k_before_merge]`, `silhouette = candidate_silhouettes[k_before_merge]` (1e-6) and the choice rule over the reported candidates, beside the evaluator's own silhouette of the final memberships; the dendrogram itself is not independently checked. **Clarifications in the same change (no measure changed):** the contract gains `clustering.candidate_themes` (k → number of themes after the merge); `candidate_silhouettes` now means the silhouette after the merge; `app/landscape/replies.py` fixes the reply shapes (`LabelReply`, `OverviewReply`), and the planted-error codec is bound to them; `coverage.labels.themes[].distinguishes_from_rank` exists, and the evaluator's M2 rate for `distinguishes_from` uses it; the generated-on date is volatile; `overview_md` is the kept sentences only, as paragraphs (no headings or bullets), so S5 no longer accepts heading or bullet residue; the output path is `<settings.data_dir>/out/<slug>.json`; `extract_topic` takes `now`, and the snapshot replay passes the recorded extraction job's `started_at` (keeping the `selection_changed` guard) | Found by the main session **on development data only, before any held-out snapshot or landscape output existed**: the pre-registered rule produced exactly one theme on all seven 40-paper development topics examined (the five frozen pools ranked offline to their top 40: `rag`, `grpo`, `mi`, `diffusion-models`, `speculative-decoding`; and `pilot-3`'s `hyperspectral-image-fusion` and `transformers`). Average linkage cut k = 3 as 38/1/1 or similar, the silhouette rule preferred that cut, and the singleton merge folded both outliers back. A read-only comparison of average, complete and Ward linkage under the new k rule on those seven topics (means): topics with 4 to 8 themes 0/7, 4/7, 6/7; largest theme's share of papers 0.78, 0.52, 0.39; silhouette 0.138, 0.112, 0.112; partition stability, mean adjusted Rand index over 60 resamples dropping 4 of 40 papers, 0.71, 0.49, 0.62 (10th percentile 0.38, 0.21, 0.39); share of resamples keeping the same number of themes 0.84, 0.47, 0.37; silhouette of the clusters in a TF-IDF space of titles and abstracts relative to random partitions of the same sizes, z = 2.2, 4.4, 6.0. Limits: seven development topics; structural and lexical diagnostics only, no judgement of theme quality (P6-D1); the 0.20 silhouette target is expected to be missed under every linkage (it stays the target and is judged as written); Ward's number of themes is the least stable under resampling; the comparison script was a one-off and is not part of the harness. The choice is frozen from here; held-out topics were not opened | owner |
 | 2026-11-15 | **The input-order shuffle diagnostic (section 6.2, seeds 1 to 5) is dropped.** It needs the clustering run on a shuffled paper order, and the stage takes its order from the stored rank checkpoint: through the contract the evaluator can only change that order by rewriting checkpoints in a copy (which changes ranks, roles and every rank-ordered field, not only tie order), or by calling the clustering code directly, which section 10 forbids. It was a diagnostic with no target | No contract-level way to measure it without breaking code independence | eval-engineer |
+| 2026-11-16 | **Plain-text rule and labels** (sections 2 and 3 edited to match). Every shown theme title, description, `distinguishes_from` clause and overview sentence may hold only letters (`str.isalpha`, except the invisible Hangul fillers U+115F, U+1160, U+3164, U+FFA0), decimal digits (Unicode Nd), the space character and `. , ; : ' " ( ) - / & % + ! ?` plus `‘ ’ “ ” – —`; a string containing `://` or `www.` (any case) fails; nothing is repaired. A title or description that fails (after collapsing whitespace runs) makes the whole label reply unusable (`invalid_output`, event `unusable`): one retry, then fallback for themes still unlabelled; an unusable reply has no `raw`/`retry` record. A failing `distinguishes_from` clause is dropped alone, no retry. **Fallback labels** use only plain rendered concept labels and member titles, skipping others whole: `concepts` (first 2 joined by " & "; description up to 5 joined by ", "), else `top_paper_title` (first 6 words of the best-ranked plain member title other than `(untitled)`; description the whole title), else the new basis **`theme_number`** (`Theme <rank>`; `A group of <n> papers.`). **Known and accepted limits:** bare domains and scheme-like text without `://` (`example.com/x`, `mailto:x`) are plain text; look-alike letters from other scripts pass; `coverage` keeps the raw rejected text (label `raw`/`retry` records, stripped overview sentences), so a client must treat all of coverage as inert text. **Effect on measures (none changed, no target changed):** M1 to M3 are unchanged in definition; a first reply made unusable by a non-plain title or description leaves no `raw` record, so like every other unusable reply it is outside M1's and M2's denominators and appears only as a `label/unusable` event (M7). S6 now verifies a fallback label exactly (title and description) from the rendered vocabulary in coverage, because the contract now states the construction exactly; it fails if a fallback theme has no coverage entry (its basis cannot be checked). The plain-text rule on shown labels is listed beside S6 with **no target**; it is not added to any verdict, since that would add a measure. P7 now selects a theme with no *plain* concept label and expects the basis and strings section 3 gives (including `theme_number`). New planted type **P21** (non-plain title, description and clause). Planted "good" overview sentences no longer contain digits (ordinal words instead), since a number outside the fact sheet now makes a sentence unsafe and the evaluator cannot see the sheet text | Decided by the owner on 2026-11-16 as a security hardening of what model-written text may reach the stored document, not because of any result; **before any held-out snapshot or landscape output existed** | owner (harness changes: eval-engineer) |
+| 2026-11-16 | **Overview sentence status `stripped_unsafe`** (section 3 edited to match; as corrected by the owner after the security review on the same day, before any held-out output). Order: `stripped_invalid` (any well-formed marker outside the allowed ids); `stripped_uncited` (no valid marker: none, or malformed only; or a heading); `stripped_unsafe` when validly cited but (a) it holds a malformed marker, (b) a well-formed marker does not stand alone (before it: start, space or `(`; after it: end, space or `. , ; ! ? )`), (c) its residue (every well-formed marker replaced by a space, nothing else changed, so line breaks stay) holds `[` or `]`, "arxiv" in any case, an arXiv-shaped id (`dddd.dddd`/`dddd.ddddd` not preceded or followed by a digit), a character outside the plain-text rule, or a number token not among the fact sheet's numbers (membership only), or (d) it does not start with a letter, digit, straight or curly opening quote or `(`, or starts with digits followed by `.` or `)`; else `kept`. Number tokens are maximal digit runs with `.` or `,` between digits; the fact sheet's numbers are those of the overview sheet text plus the selected-paper count and each theme's rank and paper count. Unsafe sentences count as stripped for the 20% limit; each `coverage.overview.replies[]` record gains a `stripped_unsafe` count. **Behaviour change:** one valid plus one malformed marker was `stripped_invalid` and is now `stripped_unsafe`; valid plus invalid stays `stripped_invalid`. No planted case combined a valid and a malformed marker (P10 plants malformed forms alone, expected `stripped_uncited`, unchanged; P12 plants valid plus invalid, expected `stripped_invalid`, unchanged). **Not recomputable:** the fact-sheet text is not in coverage, so the evaluator cannot apply the number condition; it judges that condition only when every number token of the residue lies in the subset it can recompute (selected-paper count, theme ranks, theme paper counts) and otherwise counts the sentence as unconfirmable, never approximating it. **Measures:** M4 and M5 keep their definitions (a validly cited unsafe sentence is neither); M6's stripped count includes `stripped_unsafe`; a new **M6u** raw unsafe-sentence rate is added as a diagnostic with **no target** (evaluator's recomputable conditions, application's figure beside, unconfirmable count separate). S4 and S5 keep their definitions and verdicts (a shown sentence with a malformed marker already fails S4; S5 already fails on any shown non-`kept` sentence); beside S4 the shown sentences failing a recomputable unsafe condition, and those holding an unplaced number, are listed with no target. S10 reads `stripped_unsafe` like the other counts and fails on an unknown status. New planted type **P20** (nine variants, each expected `stripped_unsafe`); no variant plants an out-of-sheet number | Same decision and reason as the row above; **before any held-out snapshot or landscape output existed** | owner (harness changes: eval-engineer) |
+| 2026-11-16 | **`coverage.labels.retried` reading (S10).** The check compared `retried` with "some theme has a `retry` record", which is wrong whenever the retry reply is unusable (no record; the zero-spend B0 build, where both label attempts are refused, is such a case). Now: True is required when a `retry` record or a `label_retry` request of the landscape job exists; False when neither exists, except that either value is accepted when a `label/budget` event exists (the contract does not say whether a retry refused by the budget before any request counts as made) | Found while absorbing the change above, before any landscape output existed; it fixes what the check reads, not what it requires | eval-engineer |
+| 2026-11-16 | **Clarifications from A52 absorbed in S8 and S9; `landscape_min_usable_papers` bound.** S8: the replay excludes a limitation with no evidence span whose field is `limitations[i]` with a non-blank quote (grounding should never store one, so this differs from "the limitations of usable papers" only on inconsistent data) and fails if such a limitation is shown; each replayed member carries the smallest such span id and must equal the shown member's, so the span choice is checked; the excluded count is listed beside S8 (expected 0). S9: `new_concepts` within a bucket must be in the declared order (distinct landscape papers mentioning the concept, descending, then concept id; "mentions" as in the 2026-11-15 reading), so S9's equality now includes order. These are stated because the replay must follow the declared rule to be a replay of it. `Settings.landscape_min_usable_papers` keeps its default 6 (frozen, S15 unchanged); only its lower bound moved to 4 (clustering needs 4 papers); no measure changes | Application clarifications of 2026-11-16, before any held-out snapshot or landscape output existed | owner (readings: eval-engineer) |

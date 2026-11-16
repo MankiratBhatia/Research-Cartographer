@@ -14,6 +14,17 @@ are: `landscape_id`, `version`, `job_id`, `ThemeDTO.id`, every `theme_id`,
 and the date inside `coverage["statement"]`), and the latency and cost figures inside
 `coverage["llm"]`. Everything else is byte-stable (`to_json`).
 
+Every shown string that comes from a model or from paper text (theme titles, descriptions,
+`distinguishes_from`, overview sentences) satisfies the plain-text rule of
+`app.landscape.text`: letters, digits, spaces and a short list of punctuation; no markup, no
+URLs. `overview_md` is citation-marked plain prose, never Markdown or HTML to be rendered:
+a client shows it as text and builds links only from `[arXiv:ID]` markers. Paper titles,
+concept labels and open-problem text and quotes are stored text shown verbatim: they are NOT
+held to that rule, so a client must render them as text too, never as markup. The same
+holds for everything inside `coverage`: its `raw` / `retry` label records and its stripped
+overview sentences are the model's rejected text, kept for the record and never to be shown
+as anything but inert text.
+
 The model's replies have the shapes of `app.landscape.replies` (`LabelReply`,
 `OverviewReply`). `overview_md` is the kept sentences only, in the model's order, as
 paragraphs separated by one blank line: no headings, no list bullets, nothing added. The
@@ -47,10 +58,18 @@ stripping; final = what is shown):
   the clause is dropped),
   `label_source`, `fallback_basis`, `distinguishes_from`, `distinguishes_from_rank` (the
   rank of the theme the shown clause contrasts with, or None).
-- `overview`: `allowed_ids` (the arXiv ids supplied to the model), `replies` (first reply,
-  then the retry if one was made; each `{"purpose", "sentences": [{"text", "markers",
-  "status"}], "total", "stripped_invalid", "stripped_uncited"}` with `status` one of
-  `kept`, `stripped_invalid`, `stripped_uncited`), `template` (bool).
+- `overview`: `allowed_ids` (the arXiv ids supplied to the model), `replies` (one entry per
+  usable reply, in order, told apart by `purpose`; an unusable reply has no entry, only an
+  event; each `{"purpose", "sentences": [{"text", "markers", "status"}], "total",
+  "stripped_invalid", "stripped_uncited", "stripped_unsafe"}`), `template` (bool). A
+  sentence's `status` is `kept`; `stripped_invalid` (a well-formed marker outside the
+  allowed set); `stripped_uncited` (no valid marker, or a heading line, whatever it
+  cites); or `stripped_unsafe` (validly cited,
+  but it holds a malformed marker, a marker that does not stand alone, citation-like text
+  outside a marker, a character outside the plain-text rule of `app.landscape.text` (a line
+  break included), a number that is neither in the fact sheet's text nor one of its
+  counts (papers selected, a theme's rank or size), or a list-item or symbol start;
+  the exact rule is in `app.landscape.narrator`).
 - `llm`: `requests`, `cost_inr` (known spend), `unknown_cost_requests`,
   `unknown_cost_worst_inr`, and `events`: `[{"section": "label" | "overview", "kind":
   "unusable" | "transport" | "budget"}]`.
@@ -67,7 +86,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.graph.dto import GraphDTO
 
 LabelSource = Literal["llm", "llm_retry", "fallback"]
-FallbackBasis = Literal["concepts", "top_paper_title"]
+# `theme_number`: no concept label and no member title gave a usable title ("Theme 3").
+FallbackBasis = Literal["concepts", "top_paper_title", "theme_number"]
 OverviewSource = Literal["llm", "llm_retry", "template"]
 
 

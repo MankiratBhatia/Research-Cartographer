@@ -1,4 +1,4 @@
-"""Planted-error tests P1 to P19 (docs/EVALUATION_PROTOCOL_PHASE_6.md, section 7).
+"""Planted-error tests P1 to P21 (docs/EVALUATION_PROTOCOL_PHASE_6.md, section 7).
 
 Scripted replies are built by the evaluator from each topic's supplied vocabulary and allowed
 ids, read from the coverage of that topic's zero-spend build (B0), and served through the client
@@ -59,7 +59,7 @@ class ThemeMaterial:
         """Content words of the theme's vocabulary, concepts first, in order, no repeats."""
         words: list[str] = []
         for phrase in (*self.concepts, *self.titles):
-            words += rules.content_words(phrase)
+            words += [w for w in rules.content_words(phrase) if rules.plain_text(w)]
         return list(dict.fromkeys(words))
 
 
@@ -172,8 +172,30 @@ def oov_word(*vocabularies: rules.Vocabulary) -> str:
     raise MaterialError("every out-of-vocabulary candidate is in a vocabulary")
 
 
+ORDINALS = (
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+)
+
+
 def cited(index: int, paper_id: str) -> str:
-    return f"Theme {index + 1} of this field is represented by one paper [arXiv:{paper_id}]."
+    """A sentence every rule keeps: validly cited, plain, and with no number token (a number
+    outside the fact sheet makes a sentence `stripped_unsafe`, and the evaluator cannot see
+    the sheet's text; 2026-11-16)."""
+    return (
+        f"The {ORDINALS[index % len(ORDINALS)]} line of work in this field is represented "
+        f"by one paper [arXiv:{paper_id}]."
+    )
 
 
 def good_sentences(material: Material, n: int) -> list[str]:
@@ -388,9 +410,139 @@ class Planter:
             self.p17,
             self.p18,
             self.p19,
+            self.p20,
+            self.p21,
         ):
             out += build()
         return out
+
+    def p20(self) -> list[PlantedCase]:
+        """Added 2026-11-16: a validly cited sentence that the contract's `stripped_unsafe`
+        conditions remove (markup, a link, a numbered reference, a malformed marker beside a
+        valid one, a bare arXiv mention, a marker as link text, an image, a line break). One
+        bad sentence among ten: the overview stays model-written. No variant plants a number
+        outside the fact sheet, since the sheet text is not in coverage."""
+        first = self.m.allowed_ids[0]
+        good = good_sentences(self.m, GOOD_SENTENCES)
+        plants = {
+            "markdown-emphasis": f"This line of work is **widely** studied [arXiv:{first}].",
+            "html-tag": f"This line of work is <b>widely</b> studied [arXiv:{first}].",
+            "link": (
+                "Code for this line of work is published at https://example.org/code "
+                f"[arXiv:{first}]."
+            ),
+            "numbered-reference": f"This line of work is surveyed in reference [1] [arXiv:{first}].",
+            "valid-and-malformed": (
+                f"One sentence cites a listed paper twice [arXiv:{first}] [arXiv:{first}v2]."
+            ),
+            "bare-arxiv-mention": f"This line of work also appears on arXiv [arXiv:{first}].",
+            "marker-as-link-text": (
+                f"This line of work is described in [arXiv:{first}](javascript:x)."
+            ),
+            "image": f"This line of work is shown in a figure ![arXiv:{first}](//host/p.png).",
+            "line-break": f"This line of work\nis widely studied [arXiv:{first}].",
+        }
+        return [
+            self._overview_case(
+                "P20",
+                variant,
+                _overview([*good[:4], bad, *good[4:]]),
+                self._sentence(bad, "stripped_unsafe"),
+                {"sentence": bad, "expected_status": "stripped_unsafe"},
+            )
+            for variant, bad in plants.items()
+        ]
+
+    def p21(self) -> list[PlantedCase]:
+        """Added 2026-11-16: a label string outside the plain-text rule, with no other fault
+        (its words stay in vocabulary and under the cap). A non-plain title or description
+        makes the whole reply unusable: one retry, then fallback for every theme still
+        unlabelled, and no `raw`/`retry` record for an unusable reply. A non-plain
+        `distinguishes_from` clause is dropped alone, with no retry."""
+        t = self.target
+        good = valid_label(t)
+        words = t.phrase_words()
+        second = words[1] if len(words) > 1 else words[0]
+        title = replace(good, title=f"**{good.title}**")
+        link = replace(good, description=f"{_cap(words[0])} and {second} at {words[0]}://{second}.")
+        ranks = [x.rank for x in self.m.themes]
+
+        def whole(source: str, retry_records: bool) -> Expectation:
+            def expect(dto: LandscapeDTO) -> tuple[bool, str]:
+                got = {r: (x.label_source if (x := _theme(dto, r)) else None) for r in ranks}
+                raws = [_entry(dto, r).get("raw") for r in ranks]
+                retries = [_entry(dto, r).get("retry") for r in ranks]
+                ok = all(v == source for v in got.values())
+                ok = ok and all(r is None for r in raws)
+                ok = ok and all((r is not None) == retry_records for r in retries)
+                ok = ok and ("label", "unusable") in _events(dto)
+                return ok, (
+                    f"label sources {got}, raw records {sum(r is not None for r in raws)}, "
+                    f"retry records {sum(r is not None for r in retries)}, {_events(dto)}"
+                )
+
+            return expect
+
+        other = next((x.rank for x in self.m.themes if x.rank != t.rank), None)
+        contrast = replace(
+            good, distinguishes_from=f"*{good.title}*", distinguishes_from_cluster=other
+        )
+
+        def dropped(dto: LandscapeDTO) -> tuple[bool, str]:
+            theme = _theme(dto, t.rank)
+            ok = theme is not None and theme.distinguishes_from is None
+            ok = ok and theme is not None and theme.label_source == "llm"
+            ok = (
+                ok
+                and theme is not None
+                and (theme.title, theme.description)
+                == (
+                    good.title,
+                    good.description,
+                )
+            )
+            return ok, (
+                f"distinguishes_from {theme and theme.distinguishes_from!r}, "
+                f"source {theme and theme.label_source}"
+            )
+
+        bad_title = self._labels({t.rank: title})
+        bad_link = self._labels({t.rank: link})
+        contrast_reply = self._labels({t.rank: contrast})
+        return [
+            self._label_case(
+                "P21",
+                "title-markup-repeated",
+                bad_title,
+                bad_title,
+                whole("fallback", retry_records=False),
+                {"theme": t.rank, "title": title.title},
+            ),
+            self._label_case(
+                "P21",
+                "title-markup-then-valid",
+                bad_title,
+                self._valid_labels(),
+                whole("llm_retry", retry_records=True),
+                {"theme": t.rank, "title": title.title},
+            ),
+            self._label_case(
+                "P21",
+                "description-link-repeated",
+                bad_link,
+                bad_link,
+                whole("fallback", retry_records=False),
+                {"theme": t.rank, "description": link.description},
+            ),
+            self._label_case(
+                "P21",
+                "contrast-markup",
+                contrast_reply,
+                contrast_reply,
+                dropped,
+                {"theme": t.rank, "distinguishes_from": contrast.distinguishes_from},
+            ),
+        ]
 
     def p1_p2(self) -> list[PlantedCase]:
         t = self.target
@@ -549,21 +701,36 @@ class Planter:
         return out
 
     def p7(self) -> list[PlantedCase]:
-        bare = [t for t in self.m.themes if not t.concepts]
+        """A theme with no plain concept label (none at all, or only non-plain ones, which the
+        fallback skips; 2026-11-16), both attempts violating: the fallback comes from the
+        best-ranked plain member title, or is `Theme <rank>` if there is none."""
+        bare = [t for t in self.m.themes if not any(rules.plain_text(c) for c in t.concepts)]
         if not bare:
-            return [_na("P7", "no-concepts", "every theme has concepts")]
+            return [_na("P7", "no-concepts", "every theme has a plain concept label")]
         t = bare[0]
         word = oov_word(t.vocabulary)
         good = valid_label(t)
         bad = replace(good, title=f"{_cap(word)} {good.title}")
+        want = rules.expected_fallback(t.rank, t.concepts, t.titles, len(t.paper_ids))
+        basis = self._fallback("title_violations", t.rank, want.basis)
+
+        def expect(dto: LandscapeDTO) -> tuple[bool, str]:
+            ok, detail = basis(dto)
+            theme = _theme(dto, t.rank)
+            exact = theme is not None and (theme.title, theme.description) == (
+                want.title,
+                want.description,
+            )
+            return ok and exact, f"{detail}, exact {exact} (expected {want.title!r})"
+
         return [
             self._label_case(
                 "P7",
                 "no-concepts",
                 self._labels({t.rank: bad}),
                 self._labels({t.rank: bad}),
-                self._fallback("title_violations", t.rank, "top_paper_title"),
-                {"theme": t.rank, "word": word},
+                expect,
+                {"theme": t.rank, "word": word, "expected_basis": want.basis},
             )
         ]
 

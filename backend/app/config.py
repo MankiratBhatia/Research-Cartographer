@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     landscape_effort: Literal["low", "medium", "high"] = "low"
     landscape_max_tokens: int = Field(default=4096, ge=1)
     # Fewer usable papers (selected, with an `ok` insight) than this: no landscape is built.
-    landscape_min_usable_papers: int = Field(default=6, ge=2)
+    landscape_min_usable_papers: int = Field(default=6, ge=4)  # clustering needs 4
     # Limitations at or above this cosine are shown as one open problem (plan 12.5). The
     # plan's value, never validated: frozen by the Phase 6 protocol, not to be tuned.
     open_problem_threshold: float = Field(default=0.82, gt=0.0, le=1.0)
