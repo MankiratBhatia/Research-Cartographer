@@ -28,8 +28,12 @@ existed, and logged in the protocol's section 17 (2026-11-15):
   edges can lose their insight when a member paper is re-extracted later.
 - **Mentions (S9)**: a landscape paper mentions a concept when a landscape-scoped edge goes from
   the paper to the concept.
-- **Real vocabulary (S7)**: a supplied concept is real when a concept whose canonical label is
-  that exact string is reached from a member paper by a landscape-scoped edge.
+- **Real vocabulary (S7)**: a supplied concept is real when a concept reached from a member
+  paper by a landscape-scoped edge has a canonical label that, rendered by the contract's
+  fact-sheet sanitisation (`rules.rendered_concept`, cap 48), equals it; a supplied title is
+  real when it equals a member's stored title so rendered (`rules.rendered_title`, cap 150, or
+  `(untitled)`). Exact equality is the special case of a label the sanitiser leaves unchanged
+  (reading corrected 2026-11-17; it was exact equality only).
 - **The fact sheet (S4, M6u)**, from 2026-11-17: `coverage.overview.sheet` is the overview fact
   sheet as sent. The allowed ids must equal the ids of its well-formed markers in order of first
   appearance (`rules.sheet_ids`), and the fact sheet's numbers are recomputed from it
@@ -654,7 +658,8 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
 
 def check_s7(dto: LandscapeDTO, session: Session) -> CheckResult:
     """S7: every supplied concept is a concept of a member paper (reached by a landscape-scoped
-    edge), every supplied title is a member's stored title."""
+    edge), every supplied title is a member's stored title, both as rendered in the fact sheet
+    (the contract's sanitisation, `rules.rendered_concept` / `rules.rendered_title`)."""
     failures: list[str] = []
     entries = _label_entries(dto)
     edges = scoped_edges(session, dto.landscape_id)
@@ -670,7 +675,7 @@ def check_s7(dto: LandscapeDTO, session: Session) -> CheckResult:
             continue
         members = set(theme.paper_ids)
         reached = {
-            labels[int(e.dst_id)]
+            rules.rendered_concept(labels[int(e.dst_id)])
             for e in edges
             if e.src_type == NodeType.PAPER
             and e.src_id in members
@@ -684,7 +689,7 @@ def check_s7(dto: LandscapeDTO, session: Session) -> CheckResult:
         for concept in supplied.get("concepts", []):
             if concept not in reached:
                 failures.append(f"theme rank {theme.rank}: concept {concept!r} not of a member")
-        member_titles = set(stored.values())
+        member_titles = {rules.rendered_title(t or "") for t in stored.values()}
         for title in supplied.get("titles", []):
             if title not in member_titles:
                 failures.append(f"theme rank {theme.rank}: title {title!r} is not a member's")

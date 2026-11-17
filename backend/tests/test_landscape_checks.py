@@ -253,6 +253,36 @@ def test_s7_fails_on_a_supplied_concept_or_title_that_is_not_a_members(world: Wo
     assert checks.check_s7(cov(world.dto, ("labels", "themes"), bad), world.session).passed is False
 
 
+def test_s7_compares_the_vocabulary_as_rendered_by_the_contracts_sanitisation(
+    world: World,
+) -> None:
+    from app.storage.models import Concept, Paper
+
+    long_label = 'Data set simulated using a real "hyperspectral" image [HSI] of a city'
+    world.session.get(Concept, world.concept_ids[0]).canonical_label = long_label  # type: ignore[union-attr]
+    world.session.get(Paper, PIDS[1]).title = 'Dense  "retrieval"\n[at] scale <<x>>'  # type: ignore[union-attr]
+    world.session.commit()
+    # Rendered by hand from the documented rules: `"` -> `'`, `[`/`]` -> `(`/`)`, whitespace to
+    # spaces, runs collapsed, angle runs to one, cut at 48 / 150 code points and stripped.
+    concept = "Data set simulated using a real 'hyperspectral'"
+    assert len(concept) == 47  # the 48th code point is a space, stripped after the cut
+    title = "Dense 'retrieval' (at) scale <x>"
+    themes = [dict(t) for t in world.dto.coverage["labels"]["themes"]]
+    titles = ["Dense retrieval for question answering", title]
+    themes[0] = {**themes[0], "vocabulary": {"concepts": [concept], "titles": titles}}
+    ok = cov(world.dto, ("labels", "themes"), themes)
+    assert checks.check_s7(ok, world.session).failures == []
+    # The stored text itself was never supplied: it fails, as does a wrong cut.
+    for concepts, shown in (
+        ([long_label], titles),
+        ([concept[:-1]], titles),
+        ([concept], [titles[0], 'Dense  "retrieval" [at] scale <<x>>']),
+    ):
+        themes[0] = {**themes[0], "vocabulary": {"concepts": concepts, "titles": shown}}
+        bad = cov(world.dto, ("labels", "themes"), themes)
+        assert checks.check_s7(bad, world.session).passed is False, (concepts, shown)
+
+
 # ------------------------------------------------------------------------------- S8
 
 

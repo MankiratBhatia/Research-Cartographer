@@ -348,6 +348,43 @@ def sheet_delimited(sheet: str) -> bool:
     return 0 <= begin < end
 
 
+# ------------------------------------------------------------------- the rendering
+# The contract's fact-sheet sanitisation (`coverage.labels.themes[].vocabulary` is "exactly as
+# rendered in the fact sheet"), written here from its documented rules, not from the
+# application's code (S7 reading corrected 2026-11-17, protocol section 17).
+
+CONCEPT_LABEL_CAP = 48
+TITLE_CAP = 150
+_ANGLE_RUNS = re.compile(r"<{2,}|>{2,}")
+_SPACE_RUNS = re.compile(r" {2,}")
+
+
+def sanitise(text: str, cap: int) -> str:
+    """In order: every whitespace character becomes a space; other control and format
+    characters (Unicode Cc, Cf) are removed; `"` becomes `'`; `[` becomes `(` and `]` becomes
+    `)`; a run of two or more `<` (or of `>`) becomes one; runs of spaces collapse to one; the
+    ends are stripped; the text is cut at `cap` code points (no ellipsis) and stripped again."""
+    out = "".join(
+        " " if ch.isspace() else "" if unicodedata.category(ch) in ("Cc", "Cf") else ch
+        for ch in text
+    )
+    out = out.replace('"', "'").replace("[", "(").replace("]", ")")
+    out = _ANGLE_RUNS.sub(lambda m: m.group(0)[0], out)
+    out = _SPACE_RUNS.sub(" ", out).strip()
+    return out[:cap].strip()
+
+
+def rendered_concept(label: str) -> str | None:
+    """A concept label as supplied: sanitised at 48 code points; None when it becomes empty
+    (such a label is dropped, never supplied)."""
+    return sanitise(label, CONCEPT_LABEL_CAP) or None
+
+
+def rendered_title(title: str) -> str:
+    """A member title as supplied: sanitised at 150 code points; `(untitled)` when empty."""
+    return sanitise(title, TITLE_CAP) or UNTITLED
+
+
 # ------------------------------------------------------------------- fallback labels
 
 UNTITLED = "(untitled)"

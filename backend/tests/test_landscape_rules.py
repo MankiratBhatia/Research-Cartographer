@@ -292,3 +292,12 @@ def test_fallback_skips_strings_that_are_not_plain_text() -> None:
     )
     got = rules.expected_fallback(5, [], ["(untitled)", "http://x"], 2)
     assert got == rules.FallbackLabel("theme_number", "Theme 5", "A group of 2 papers.")
+
+
+def test_sanitise_follows_the_documented_order() -> None:
+    assert rules.sanitise('A\t"b"\n[c]\u200b  <<d>>> ', 48) == "A 'b' (c) <d>"
+    assert rules.sanitise("x" * 47 + " yz", 48) == "x" * 47  # cut, then stripped again
+    assert rules.sanitise("é" * 60, 48) == "é" * 48  # code points, no ellipsis
+    assert rules.rendered_concept("\u200b\n ") is None  # empty: dropped, never supplied
+    assert rules.rendered_title("\u2060") == "(untitled)"
+    assert rules.rendered_title("t" * 200) == "t" * 150
