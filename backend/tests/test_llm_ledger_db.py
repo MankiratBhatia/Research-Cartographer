@@ -209,3 +209,55 @@ async def test_through_the_client_a_cancelled_request_is_settled_in_the_database
 
     (row,) = rows(db_engine)
     assert row.status is LLMCallStatus.CLIENT_ERROR and "CancelledError" in (row.error or "")
+
+
+# ------------------------------------------------------- Phase 7: one budget per stage
+LABEL = AttemptInfo("label", "claude-haiku-5-5", "label_v1", None, 1)
+
+
+def test_a_scoped_ledger_counts_only_its_own_purposes(db_engine: Engine):
+    """One worker job runs both LLM stages: the landscape's budget is not used up by the
+    extraction requests the same job made before it."""
+    with Session(db_engine) as session:
+        job = running_job(session)
+        extraction = DatabaseLedger(session, job, policy(max_requests=2), purposes={"extract"})
+        extraction.reserve(INFO, 0.0)
+        extraction.reserve(INFO, 0.0)
+        with pytest.raises(BudgetExhausted, match="2 of 2"):
+            extraction.reserve(INFO, 0.0)
+
+        landscape = DatabaseLedger(
+            session, job, policy(max_requests=2), purposes={"label", "overview"}
+        )
+        landscape.reserve(LABEL, 0.0)
+        landscape.reserve(LABEL, 0.0)
+        with pytest.raises(BudgetExhausted, match="2 of 2"):
+            landscape.reserve(LABEL, 0.0)
+
+        calls = LLMCallRepository(session)
+        assert calls.usage_for_job(job.id).requests == 4
+        assert calls.usage_for_job(job.id, purposes={"extract"}).requests == 2
+        assert calls.usage_for_job(job.id, purposes={"label", "overview"}).requests == 2
+
+
+def test_an_unscoped_ledger_still_counts_every_request_of_the_job(db_engine: Engine):
+    with Session(db_engine) as session:
+        job = running_job(session)
+        DatabaseLedger(session, job, policy(), purposes={"label"}).reserve(LABEL, 0.0)
+        ledger = DatabaseLedger(session, job, policy(max_requests=2))
+        ledger.reserve(INFO, 0.0)
+        with pytest.raises(BudgetExhausted, match="2 of 2"):
+            ledger.reserve(INFO, 0.0)
+
+
+def test_a_scoped_ledger_refuses_a_purpose_it_would_not_count(db_engine: Engine):
+    with Session(db_engine) as session:
+        job = running_job(session)
+        ledger = DatabaseLedger(session, job, policy(), purposes={"extract"})
+        with pytest.raises(ValueError, match="outside this ledger's scope"):
+            ledger.reserve(LABEL, 0.0)
+        with pytest.raises(ValueError, match="at least one purpose"):
+            DatabaseLedger(session, job, policy(), purposes=set())
+        with pytest.raises(ValueError, match="at least one purpose"):
+            LLMCallRepository(session).usage_for_job(job.id, purposes=())
+    assert rows(db_engine) == []

@@ -32,6 +32,26 @@ from app.storage.repositories import (
 log = structlog.get_logger(__name__)
 
 
+class TopicMismatch(ValueError):
+    """An in-job stage was given topic text whose slug is not the job's topic."""
+
+
+def check_job_topic(session: Session, topic_id: int, topic_text: str) -> None:
+    """Raise `TopicMismatch` unless `topic_text` resolves to the job's own topic.
+
+    The in-job stages take the topic text (the search needs it), but write to the topic the
+    text resolves to: text for another topic would store papers under that topic while the
+    checkpoint is recorded on this job.
+    """
+    topic = session.get(Topic, topic_id)
+    slug = expand_topic(topic_text).slug
+    if topic is None or topic.slug != slug:
+        found = topic.slug if topic is not None else None
+        raise TopicMismatch(
+            f"topic text {topic_text!r} is {slug!r}, but the job's topic is {found!r}"
+        )
+
+
 @dataclass(frozen=True)
 class IngestReport:
     topic_slug: str
@@ -74,6 +94,56 @@ def _still_running(jobs: JobRepository, job_id: UUID) -> bool:
     return job is not None and job.status is JobStatus.RUNNING
 
 
+async def search_in_job(
+    session: Session,
+    job_id: UUID,
+    topic_text: str,
+    *,
+    client: ArxivClient | None = None,
+    max_results: int | None = None,
+) -> IngestReport:
+    """Run the search stage inside an existing `running` job (the worker's, or the CLI's).
+
+    Searches arXiv, then checks the job is still running (and, in a session bound to a
+    worker, still this worker's), stores topic and papers, and records the `search`
+    checkpoint on the job. Creates no job, does not complete it and does not commit: the
+    caller commits, together with whatever it records next. Exceptions propagate; handling
+    them (rollback, fail or cancel) is the caller's job. Closes a client it created.
+    """
+    slug = expand_topic(topic_text).slug
+    jobs = JobRepository(session)
+    check_job_topic(session, jobs.ensure_running(job_id).topic_id, topic_text)
+    owns_client = client is None
+    arxiv = client or ArxivClient.from_settings()
+    try:
+        result = await arxiv.search_papers(topic_text, max_results)
+    finally:
+        if owns_client:
+            await arxiv.aclose()
+    # The search can outlast the lease; if the job was reaped meanwhile, a newer job may own
+    # this topic, so write nothing.
+    job = jobs.ensure_running(job_id)
+    _, upsert = store_search_result(session, result)
+    jobs.update_progress(
+        job,
+        detail={"papers_found": result.unique_count, "papers_stored": upsert.total},
+        checkpoint={"search": _checkpoint(job.topic_id, result)},
+    )
+    return IngestReport(
+        topic_slug=slug,
+        job_id=job_id,
+        raw_count=result.raw_count,
+        unique_count=result.unique_count,
+        inserted=upsert.inserted,
+        updated=upsert.updated,
+        stale=upsert.stale,
+        requests_made=result.requests_made,
+        cache_hits=result.cache_hits,
+        learned_expansions=result.learned_expansions,
+        warnings=result.warnings,
+    )
+
+
 async def ingest_topic(
     topic_text: str,
     session: Session,
@@ -101,20 +171,14 @@ async def ingest_topic(
     job = jobs.create(topic.id)
     jobs.start(job)
     session.commit()  # visible to other callers before the long network call
-    job_id, topic_id = job.id, topic.id
+    job_id = job.id
 
     owns_client = client is None
     arxiv = client or ArxivClient.from_settings()
     try:
-        result = await arxiv.search_papers(topic_text, max_results)
-        # The search can outlast the lease; if the job was reaped meanwhile, a newer job may
-        # own this topic, so write nothing.
-        job = jobs.ensure_running(job_id)
-        _, upsert = store_search_result(session, result)
-        jobs.update_progress(
-            job,
-            detail={"papers_found": result.unique_count, "papers_stored": upsert.total},
-            checkpoint={"search": _checkpoint(topic_id, result)},
+        # The search, the stored results and the completion commit as one transaction.
+        report = await search_in_job(
+            session, job_id, topic_text, client=arxiv, max_results=max_results
         )
         jobs.complete(job)
         session.commit()
@@ -140,19 +204,7 @@ async def ingest_topic(
         "ingest_done",
         topic=expanded.slug,
         job_id=str(job_id),
-        inserted=upsert.inserted,
-        updated=upsert.updated,
+        inserted=report.inserted,
+        updated=report.updated,
     )
-    return IngestReport(
-        topic_slug=expanded.slug,
-        job_id=job_id,
-        raw_count=result.raw_count,
-        unique_count=result.unique_count,
-        inserted=upsert.inserted,
-        updated=upsert.updated,
-        stale=upsert.stale,
-        requests_made=result.requests_made,
-        cache_hits=result.cache_hits,
-        learned_expansions=result.learned_expansions,
-        warnings=result.warnings,
-    )
+    return report

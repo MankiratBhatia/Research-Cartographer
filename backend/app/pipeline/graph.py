@@ -28,6 +28,16 @@ The graph is global and the registry is seeded from the database, so results dep
 the order in which topics are graphed, and a paper shared by two topics takes the edges
 of whichever graph run was last.
 
+The stage itself is `build_graph_in_job`, which works inside a job that is already running
+and reads its inputs (`extract`, `rank`) from that job's own checkpoint, so a worker can run
+it in its one job per landscape. It writes the `graph` checkpoint, with `built_at` (when the
+graph was written; inside one job the landscape stage reads the graph before the job has
+finished), and leaves it UNCOMMITTED: the caller commits it with what follows.
+`build_topic_graph` is the CLI's wrapper: it owns its job (fail_stale, create, start, carry
+the checkpoints forward, complete in the checkpoint's transaction) and its error handling.
+Its checkpoint has no `built_at`: its graph job is finished when anything reads it, and its
+`finished_at` is the graph's time, exactly as before the split.
+
 Vectors are stored as float32 little-endian bytes in `concepts.embedding`. There is no
 model marker column: a stored vector whose dimension differs from the embedder's is
 treated as missing, recomputed and rewritten, but a different model with the same
@@ -61,6 +71,8 @@ from app.storage.models import (
     JobStatus,
     NodeType,
     Paper,
+    Topic,
+    utcnow,
 )
 from app.storage.repositories import (
     ConceptRepository,
@@ -162,7 +174,23 @@ def build_topic_graph(
     job_id = job.id
 
     try:
-        report = _run(session, job_id, expanded.slug, carried, table, alias_sha, embedder, limit)
+        report = _run(
+            session,
+            job_id,
+            expanded.slug,
+            carried["extract"],
+            carried.get("rank", {}),
+            table,
+            alias_sha,
+            embedder,
+            limit,
+            entry_checkpoint=carried,
+            record_built_at=False,
+        )
+        job = jobs.ensure_running(job_id)
+        jobs.complete(job)  # in the graph checkpoint's transaction
+        session.commit()
+        log.info("graph_done", topic=expanded.slug, job_id=str(job_id), **_written(report))
     except KeyboardInterrupt:
         session.rollback()
         if _still_running(jobs, job_id):
@@ -178,6 +206,70 @@ def build_topic_graph(
         log.warning("graph_failed", topic=expanded.slug, job_id=str(job_id), error=str(exc))
         raise
     return replace(report, seconds=time.monotonic() - started)
+
+
+def build_graph_in_job(
+    session: Session,
+    job_id: UUID,
+    *,
+    settings: Settings | None = None,
+    embedder: Embedder | None = None,
+    alias_path: Path | None = None,
+    threshold: float | None = None,
+) -> GraphReport:
+    """Run the graph stage inside an existing `running` job; do not complete the job.
+
+    The insights are the job's own `extract` checkpoint, in its own `rank` order (`GraphError`
+    if either is missing). Enters stage `graph` (or re-enters it on a resumed job), writes the
+    concepts, aliases and edges, and records the `graph` checkpoint with `built_at`; all of
+    that is flushed but NOT committed: the caller commits it with what follows. Raises
+    `AliasTableError` for a bad alias file, and `JobAbandoned` / `LeaseLost` when the job is no
+    longer this caller's; handling them (rollback, failing the job) is the caller's job.
+    """
+    started = time.monotonic()
+    settings = settings or get_settings()
+    path = alias_path or settings.concept_aliases_path
+    table = load_alias_table(path)
+    alias_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    limit = settings.concept_merge_threshold if threshold is None else threshold
+
+    job = JobRepository(session).ensure_running(job_id)
+    extract, rank = job.checkpoint.get("extract"), job.checkpoint.get("rank")
+    if not isinstance(extract, dict) or not isinstance(rank, dict):
+        raise GraphError(
+            f"job {job_id} has no extract or rank checkpoint; the extract stage must run first"
+        )
+    topic = session.get(Topic, job.topic_id)
+    if topic is None:
+        raise GraphError(f"job {job_id} names a topic that does not exist")
+    embedder = embedder or get_embedder()
+    report = _run(
+        session,
+        job_id,
+        topic.slug,
+        extract,
+        rank,
+        table,
+        alias_sha,
+        embedder,
+        limit,
+        entry_checkpoint=None,
+        record_built_at=True,
+    )
+    return replace(report, seconds=time.monotonic() - started)
+
+
+def _written(report: GraphReport) -> dict[str, int]:
+    """The write counts the `graph_done` log line has always carried."""
+    return {
+        "edges_deleted": report.edges_deleted,
+        "edges_written": report.edges_written,
+        "concepts_touched": report.concepts_touched,
+        "aliases_written": report.aliases_written,
+        "vectors_rewritten": report.vectors_rewritten,
+        "edges_without_provenance_deleted": report.edges_without_provenance_deleted,
+        "aliases_deleted": report.aliases_deleted,
+    }
 
 
 def _carry(source: Job) -> dict[str, dict[str, Any]]:
@@ -228,20 +320,25 @@ def _run(
     session: Session,
     job_id: UUID,
     slug: str,
-    carried: dict[str, dict[str, Any]],
+    extract: dict[str, Any],
+    rank: dict[str, Any],
     table: AliasTable,
     alias_sha: str,
     embedder: Embedder,
     threshold: float,
+    *,
+    entry_checkpoint: dict[str, dict[str, Any]] | None,
+    record_built_at: bool,
 ) -> GraphReport:
+    """The stage: enter `graph` (merging `entry_checkpoint`, the CLI's carried checkpoints),
+    build, write, and record the `graph` checkpoint. Leaves that last transaction open."""
     jobs = JobRepository(session)
     concepts_repo, edges_repo = ConceptRepository(session), GraphEdgeRepository(session)
 
     job = jobs.ensure_running(job_id)
-    jobs.advance_stage(job, JobStage.GRAPH, progress=0.0, checkpoint=carried)
+    jobs.enter_stage(job, JobStage.GRAPH, progress=0.0, checkpoint=entry_checkpoint)
     session.commit()
 
-    extract, rank = carried["extract"], carried.get("rank", {})
     rows = _ordered_insights(session, extract, rank)
     titles = {
         p.id: p.title
@@ -317,9 +414,10 @@ def _run(
         "embedding_model": embedder.model_name,
         "alias_file_sha256": alias_sha,
     }
+    if record_built_at:
+        graph_checkpoint["built_at"] = utcnow().isoformat()
     jobs.update_progress(job, 1.0, checkpoint={"graph": graph_checkpoint})
-    jobs.complete(job)
-    session.commit()
+    # Not committed here: the caller commits the checkpoint with what follows.
 
     warnings = []
     if build.seed_conflicts:
@@ -329,7 +427,6 @@ def _run(
             "repointed and alias rows whose norm became a new concept are deleted; other "
             "conflicting rows are not repaired"
         )
-    log.info("graph_done", topic=slug, job_id=str(job_id), **written)
     return GraphReport(
         topic_slug=slug,
         job_id=job_id,

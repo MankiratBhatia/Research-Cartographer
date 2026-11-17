@@ -6,6 +6,12 @@ that produced the pool, with that job's id), `rank` and `extract`. The copy matt
 next `make rank` finds its pool through the topic's latest completed job, which is now
 this one.
 
+The stage itself is `rank_in_job` and `extract_in_job`, which work inside a job that is
+already running and read their inputs from that job's own checkpoint (`search`, then
+`rank`), so a worker can run them in its one job per landscape and resume a job at its
+recorded stage. `extract_topic` is the CLI's wrapper: it owns its job (fail_stale, create,
+start, complete) and its error handling.
+
 What is reused and what is retried (decision D4, clarification 2):
 
 - a cached `ok`, `unusable` or `failed` insight whose paper text is unchanged is reused
@@ -24,7 +30,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -35,6 +41,8 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.core.topic import expand_topic
 from app.extraction.extractor import (
+    PURPOSE_EXTRACT,
+    PURPOSE_REPAIR,
     ExtractionFailed,
     ExtractionResult,
     Extractor,
@@ -47,17 +55,28 @@ from app.llm.ledger import BudgetPolicy, RequestLedger
 from app.llm.prompts.registry import Prompt, extraction_prompt
 from app.llm.providers import make_provider
 from app.ml.embedder import Embedder
+from app.pipeline.ingest import check_job_topic
 from app.pipeline.llm_ledger import DatabaseLedger
-from app.pipeline.rank import rank_topic
+from app.pipeline.rank import RankError, RankReport, rank_topic
 from app.ranking.config import RankingConfig
 from app.ranking.models import ScoredPaper
-from app.storage.models import EvidenceSource, Insight, JobStage, JobStatus, Paper, PaperType
+from app.storage.models import (
+    EvidenceSource,
+    Insight,
+    Job,
+    JobStage,
+    JobStatus,
+    Paper,
+    PaperType,
+)
 from app.storage.repositories import (
+    LEASE_OWNER_KEY,
     InsightContent,
     InsightKey,
     InsightRepository,
     JobRepository,
     LLMCallRepository,
+    PaperRepository,
     SpanRecord,
     TopicRepository,
     insight_source_hash,
@@ -66,6 +85,10 @@ from app.storage.repositories import (
 log = structlog.get_logger(__name__)
 
 ClientFactory = Callable[[RequestLedger], LLMClient]
+
+# The request purposes the extract stage sends and budgets. One worker job also runs the
+# landscape stage, whose requests count against its own budget, not this one.
+EXTRACTION_PURPOSES = frozenset({PURPOSE_EXTRACT, PURPOSE_REPAIR})
 
 
 class ExtractError(Exception):
@@ -102,6 +125,26 @@ class ExtractReport:
     warnings: list[str] = field(default_factory=list)
     seconds: float = 0.0  # end to end, rank and extraction included
     rank_seconds: float = 0.0  # ranking, embedding included
+    extract_seconds: float = 0.0  # the extraction run itself (requests and grounding)
+
+    def count(self, source: str) -> int:
+        return sum(1 for row in self.rows if row.source == source)
+
+
+@dataclass(frozen=True)
+class ExtractStageReport:
+    """What `extract_in_job` did. Counts and costs cover the job's extraction requests only
+    (`EXTRACTION_PURPOSES`), from every attempt of the job, a resumed one included."""
+
+    job_id: UUID
+    model: str  # the ledger identity insights are cached under
+    prompt_version: str
+    rows: list[PaperRow]
+    requests: int
+    unknown_cost_requests: int
+    cost_usd: float  # known spend only
+    cost_inr: float
+    warnings: list[str] = field(default_factory=list)
     extract_seconds: float = 0.0  # the extraction run itself (requests and grounding)
 
     def count(self, source: str) -> int:
@@ -219,21 +262,31 @@ async def extract_topic(
     job_id = job.id
 
     try:
-        report = await _run(
+        rank_started = time.monotonic()
+        rank_in_job(
             session,
             job_id,
-            expanded.slug,
             topic_text,
-            search,
-            settings,
-            policy,
-            prompt,
-            client_factory,
-            embedder,
-            ranking_config,
-            k,
-            now,
+            search=search,
+            embedder=embedder,
+            ranking_config=ranking_config,
+            k=k,
+            now=now,
         )
+        rank_seconds = time.monotonic() - rank_started
+        stage = await extract_in_job(
+            session,
+            job_id,
+            settings=settings,
+            policy=policy,
+            prompt=prompt,
+            make_client=client_factory,
+        )
+        job = jobs.ensure_running(job_id)
+        # The job's whole known cost; a CLI job holds extraction requests only.
+        total = LLMCallRepository(session).usage_for_job(job_id)
+        jobs.complete(job, cost_inr=total.cost_inr)
+        session.commit()
     except asyncio.CancelledError:
         session.rollback()
         if _still_running(jobs, job_id):
@@ -248,57 +301,118 @@ async def extract_topic(
             session.commit()
         log.warning("extract_failed", topic=expanded.slug, job_id=str(job_id), error=str(exc))
         raise
-    return replace(report, seconds=time.monotonic() - started)
+
+    log.info(
+        "extract_done",
+        topic=expanded.slug,
+        job_id=str(job_id),
+        cached=stage.count("cached"),
+        extracted=stage.count("new"),
+        transport_failed=stage.count("transport_failed"),
+        skipped_budget=stage.count("skipped_budget"),
+        requests=stage.requests,
+        cost_inr=round(stage.cost_inr, 4),
+    )
+    return ExtractReport(
+        topic_slug=expanded.slug,
+        job_id=job_id,
+        model=stage.model,
+        prompt_version=stage.prompt_version,
+        rows=stage.rows,
+        requests=stage.requests,
+        unknown_cost_requests=stage.unknown_cost_requests,
+        cost_usd=stage.cost_usd,
+        cost_inr=stage.cost_inr,
+        warnings=stage.warnings,
+        seconds=time.monotonic() - started,
+        rank_seconds=rank_seconds,
+        extract_seconds=stage.extract_seconds,
+    )
 
 
-async def _run(
+def rank_in_job(
     session: Session,
     job_id: UUID,
-    slug: str,
     topic_text: str,
+    *,
     search: dict[str, Any],
+    embedder: Embedder | None = None,
+    ranking_config: RankingConfig | None = None,
+    k: int | None = None,
+    now: datetime | None = None,
+) -> RankReport:
+    """Run the rank stage inside an existing `running` job and commit its checkpoint.
+
+    Ranks exactly `search["paper_ids"]` (the job's own `search` checkpoint), never the pool
+    of whichever job completed last for the topic. Enters stage `rank` with the checkpoint
+    `{"search": search, "rank": {"selected": [...]}}`. Raises `RankError` when the pool is
+    empty or none of its papers are stored, and `JobAbandoned` / `LeaseLost` when the job
+    is no longer this caller's; handling them is the caller's job.
+
+    A job that already has a `rank` checkpoint is refused (`RankError`): ranking is never
+    recomputed for a job, since recency depends on the clock and a second ranking could
+    select other papers than the ones already extracted or paid for. Topic text that is not
+    the job's topic is refused (`TopicMismatch`).
+    """
+    current = JobRepository(session).ensure_running(job_id)
+    if "rank" in current.checkpoint:
+        raise RankError(
+            f"job {job_id} already has a rank checkpoint; a job's ranking is never recomputed"
+        )
+    check_job_topic(session, current.topic_id, topic_text)
+    ranked = rank_topic(
+        topic_text,
+        session,
+        embedder=embedder,
+        config=ranking_config,
+        k=k,
+        now=now,
+        pool_ids=list(search.get("paper_ids") or []),
+    )
+    jobs = JobRepository(session)
+    job = jobs.ensure_running(job_id)
+    jobs.enter_stage(
+        job,
+        JobStage.RANK,
+        checkpoint={"search": search, "rank": _rank_checkpoint(ranked.result.papers)},
+    )
+    session.commit()
+    return ranked
+
+
+async def extract_in_job(
+    session: Session,
+    job_id: UUID,
+    *,
     settings: Settings,
     policy: BudgetPolicy,
     prompt: Prompt,
     make_client: ClientFactory,
-    embedder: Embedder | None,
-    ranking_config: RankingConfig | None,
-    k: int | None,
-    now: datetime | None,
-) -> ExtractReport:
+) -> ExtractStageReport:
+    """Run the extract stage inside an existing `running` job; do not complete the job.
+
+    The papers are the job's own `rank` checkpoint selection, never a new ranking (recency
+    depends on the clock, so a resumed job keeps its selection). Cached insights are
+    reused, so a job resumed at stage `extract` sends no request for a paper it already
+    saved. Requests are reserved on a ledger scoped to `EXTRACTION_PURPOSES`, and every
+    count and cost reported or stored here is that scope's. The `extract` checkpoint is
+    written at the end but NOT committed: the caller commits it together with what follows
+    (the CLI completes the job in the same transaction, as before the split).
+
+    In a session bound to a worker (`bind_lease_owner`) each insight is saved only while the
+    worker still holds the job, checked in the saving transaction, so a worker that lost the
+    job saves nothing more and gets `LeaseLost`. An unbound session (the CLI) commits each
+    insight even if the job was reaped meanwhile: paid work is kept.
+    """
     jobs, insights = JobRepository(session), InsightRepository(session)
-
-    rank_started = time.monotonic()
-    ranked = rank_topic(topic_text, session, embedder=embedder, config=ranking_config, k=k, now=now)
-    rank_seconds = time.monotonic() - rank_started
-    selected = ranked.result.papers
     job = jobs.ensure_running(job_id)
-    jobs.advance_stage(
-        job,
-        JobStage.RANK,
-        checkpoint={
-            "search": search,
-            "rank": {
-                # `rank`, `role` and `breakdown` are what the landscape stage stores in
-                # `landscape_papers`; re-ranking there could select different papers, since
-                # recency depends on the clock.
-                "selected": [
-                    {
-                        "paper_id": p.paper_id,
-                        "score": p.final_score,
-                        "rank": p.rank,
-                        "role": p.role.value,
-                        "breakdown": p.breakdown.as_dict(),
-                    }
-                    for p in selected
-                ]
-            },
-        },
-    )
-    session.commit()
+    selection = _selection(job)
+    papers = {p.id: p for p in PaperRepository(session).get_by_ids([pid for pid, _ in selection])}
+    if missing := [pid for pid, _ in selection if pid not in papers]:
+        raise ExtractError(f"{len(missing)} selected papers are not in the database: {missing}")
+    fenced = LEASE_OWNER_KEY in session.info
 
-    job = jobs.ensure_running(job_id)
-    ledger = DatabaseLedger(session, job, policy)
+    ledger = DatabaseLedger(session, job, policy, purposes=EXTRACTION_PURPOSES)
     client = make_client(ledger)
     extractor = Extractor(
         client,
@@ -309,26 +423,23 @@ async def _run(
     )
     model = extractor.ledger_model
 
-    texts: dict[str, PaperText] = {}
     hashes: dict[str, str] = {}
     cached: list[str] = []
     to_extract: list[PaperText] = []
-    for scored in selected:
-        paper = ranked.papers[scored.paper_id]
-        text = PaperText(paper.id, paper.title, paper.abstract)
-        texts[paper.id] = text
+    for paper_id, _ in selection:
+        paper = papers[paper_id]
         hashes[paper.id] = insight_source_hash(paper.title, paper.abstract)
         key = InsightKey(paper.id, prompt.version, model)
         if insights.get_reusable(key, hashes[paper.id]) is not None:
             cached.append(paper.id)
         else:
-            to_extract.append(text)
+            to_extract.append(PaperText(paper.id, paper.title, paper.abstract))
 
-    jobs.advance_stage(
+    jobs.enter_stage(
         job,
         JobStage.EXTRACT,
-        progress=_fraction(len(cached), len(selected)),
-        detail={"papers_total": len(selected), "papers_cached": len(cached)},
+        progress=_fraction(len(cached), len(selection)),
+        detail={"papers_total": len(selection), "papers_cached": len(cached)},
     )
     session.commit()
 
@@ -338,18 +449,23 @@ async def _run(
     def on_result(result: ExtractionResult) -> None:
         key = InsightKey(result.paper_id, prompt.version, model)
         try:
+            if fenced:
+                # Insights replace rows by (paper, prompt, model): a worker that lost the job
+                # must not replace a row whose id the new owner already recorded.
+                jobs.hold(job)
             row = save_result(insights, key, hashes[result.paper_id], result)
             outcomes[result.paper_id] = row.status.value
-            session.commit()  # the insight is kept even if the job turns out to be reaped
+            session.commit()  # unbound: the insight is kept even if the job was reaped
         except BaseException:
             session.rollback()
             raise
         new.append(result.paper_id)
         try:
             current = jobs.ensure_running(job_id)
+            done = _fraction(len(cached) + len(new), len(selection))
             jobs.update_progress(
                 current,
-                _fraction(len(cached) + len(new), len(selected)),
+                max(done, current.progress),  # a resumed stage may have counted more before
                 detail={"papers_done": len(cached) + len(new)},
             )
             session.commit()
@@ -365,7 +481,7 @@ async def _run(
     if summary.error is not None:
         raise summary.error
 
-    usage = LLMCallRepository(session).usage_for_job(job_id)
+    usage = LLMCallRepository(session).usage_for_job(job_id, purposes=EXTRACTION_PURPOSES)
     warnings = _warnings(summary, usage.unknown_cost)
     job = jobs.ensure_running(job_id)
     jobs.update_progress(
@@ -388,23 +504,10 @@ async def _run(
             }
         },
     )
-    jobs.complete(job, cost_inr=usage.cost_inr)
-    session.commit()
+    # Not committed here: see the docstring.
 
-    rows = _rows(selected, ranked.papers, insights, prompt.version, model, hashes, cached, summary)
-    log.info(
-        "extract_done",
-        topic=slug,
-        job_id=str(job_id),
-        cached=len(cached),
-        extracted=len(new),
-        transport_failed=len(summary.transport_failed),
-        skipped_budget=len(summary.skipped_budget),
-        requests=usage.requests,
-        cost_inr=round(usage.cost_inr, 4),
-    )
-    return ExtractReport(
-        topic_slug=slug,
+    rows = _rows(selection, papers, insights, prompt.version, model, hashes, cached, summary)
+    return ExtractStageReport(
         job_id=job_id,
         model=model,
         prompt_version=prompt.version,
@@ -414,9 +517,35 @@ async def _run(
         cost_usd=usage.cost_usd,
         cost_inr=usage.cost_inr,
         warnings=warnings,
-        rank_seconds=rank_seconds,
         extract_seconds=extract_seconds,
     )
+
+
+def _rank_checkpoint(selected: Sequence[ScoredPaper]) -> dict[str, Any]:
+    # `rank`, `role` and `breakdown` are what the landscape stage stores in
+    # `landscape_papers`; re-ranking there could select different papers, since recency
+    # depends on the clock.
+    return {
+        "selected": [
+            {
+                "paper_id": p.paper_id,
+                "score": p.final_score,
+                "rank": p.rank,
+                "role": p.role.value,
+                "breakdown": p.breakdown.as_dict(),
+            }
+            for p in selected
+        ]
+    }
+
+
+def _selection(job: Job) -> list[tuple[str, int]]:
+    """The job's ranked selection as (paper id, rank), in rank order."""
+    rank = job.checkpoint.get("rank")
+    selected = rank.get("selected") if isinstance(rank, dict) else None
+    if not isinstance(selected, list):
+        raise ExtractError(f"job {job.id} has no rank checkpoint; the rank stage must run first")
+    return [(str(entry["paper_id"]), int(entry["rank"])) for entry in selected]
 
 
 def _fraction(done: int, total: int) -> float:
@@ -454,7 +583,7 @@ def _warnings(summary: RunSummary, unknown_cost: int) -> list[str]:
 
 
 def _rows(
-    selected: Sequence[ScoredPaper],
+    selected: Sequence[tuple[str, int]],
     papers: dict[str, Paper],
     insights: InsightRepository,
     prompt_version: str,
@@ -466,18 +595,17 @@ def _rows(
     not_done = dict.fromkeys(summary.transport_failed, "transport_failed")
     not_done.update(dict.fromkeys(summary.skipped_budget, "skipped_budget"))
     rows: list[PaperRow] = []
-    for scored in selected:
-        pid = scored.paper_id
+    for pid, rank in selected:
         title = papers[pid].title
         if pid in not_done:
-            rows.append(PaperRow(pid, scored.rank, title, not_done[pid], None))
+            rows.append(PaperRow(pid, rank, title, not_done[pid], None))
             continue
         row = _cached_row(insights, pid, prompt_version, model, hashes)
         assert row is not None  # every other paper was saved or found in the cache
         rows.append(
             PaperRow(
                 paper_id=pid,
-                rank=scored.rank,
+                rank=rank,
                 title=title,
                 source="cached" if pid in cached else "new",
                 status=row.status.value,

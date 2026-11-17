@@ -5,9 +5,10 @@ ML layer (reusing the `paper_embeddings` cache), and hands plain data to the ran
 ranker and embedder never see the database.
 
 The candidate pool is the paper list that the topic's latest completed ingest job saved in
-its checkpoint. Query variants are the topic's natural-language phrasings only: the stored
-arXiv query strings (`abs:"..." AND (cat:...)`) are search syntax, not meaning, and are
-never embedded.
+its checkpoint, unless the caller passes the ids itself (a job ranking what its own search
+stage found, so a later ingest of the same topic cannot change its pool). Query variants are
+the topic's natural-language phrasings only: the stored arXiv query strings
+(`abs:"..." AND (cat:...)`) are search syntax, not meaning, and are never embedded.
 """
 
 from __future__ import annotations
@@ -119,20 +120,31 @@ class StoredPool:
     papers: list[Paper]  # sorted by id, so downstream work is deterministic
 
 
-def stored_pool(session: Session, topic_text: str) -> StoredPool:
+def stored_pool(
+    session: Session, topic_text: str, *, pool_ids: Sequence[str] | None = None
+) -> StoredPool:
+    """The topic's pool: `pool_ids` when given (a job ranking the papers its own search
+    stage found), else the papers of the topic's latest completed job's `search` checkpoint.
+    """
     expanded = expand_topic(topic_text)
     topic = TopicRepository(session).get_by_slug(expanded.slug)
     if topic is None:
         raise RankError(f"topic '{expanded.slug}' has not been ingested; run `make ingest` first")
-    job = JobRepository(session).latest_complete(topic.id)
-    pool_ids: list[str] = job.checkpoint.get("search", {}).get("paper_ids", []) if job else []
-    if not pool_ids:
-        raise RankError(f"topic '{expanded.slug}' has no completed ingest with papers")
+    ids: list[str]
+    if pool_ids is not None:
+        ids = list(pool_ids)
+        if not ids:
+            raise RankError(f"topic '{expanded.slug}': the job's search found no papers")
+    else:
+        job = JobRepository(session).latest_complete(topic.id)
+        ids = job.checkpoint.get("search", {}).get("paper_ids", []) if job else []
+        if not ids:
+            raise RankError(f"topic '{expanded.slug}' has no completed ingest with papers")
 
-    papers = sorted(PaperRepository(session).get_by_ids(pool_ids), key=lambda p: p.id)
+    papers = sorted(PaperRepository(session).get_by_ids(ids), key=lambda p: p.id)
     if not papers:
-        raise RankError(f"none of the {len(pool_ids)} pooled papers are in the database")
-    return StoredPool(topic, pool_ids, papers)
+        raise RankError(f"none of the {len(ids)} pooled papers are in the database")
+    return StoredPool(topic, ids, papers)
 
 
 def rank_topic(
@@ -143,9 +155,14 @@ def rank_topic(
     config: RankingConfig | None = None,
     k: int | None = None,
     now: datetime | None = None,
+    pool_ids: Sequence[str] | None = None,
 ) -> RankReport:
-    """Rank the stored candidate pool for `topic_text`. Commits the embedding cache only."""
-    pool = stored_pool(session, topic_text)
+    """Rank the stored candidate pool for `topic_text`. Commits the embedding cache only.
+
+    `pool_ids` ranks exactly those papers (see `stored_pool`); by default the pool is the
+    one the topic's latest completed job recorded.
+    """
+    pool = stored_pool(session, topic_text, pool_ids=pool_ids)
     topic, papers = pool.topic, pool.papers
     embedder = embedder or get_embedder()
     started = time.monotonic()

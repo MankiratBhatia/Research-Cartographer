@@ -81,6 +81,18 @@ insight in that window fails the job after the calls were paid for. And a landsc
 labels or overview fell back after a transport or budget failure is reused by the re-run
 rule like any other, until its inputs change or `force=True` is passed.
 
+In one job (Phase 7). `build_landscape_in_job` runs the same stage inside a job that is
+already running and has gone through rank, extract and graph: its inputs are that job's OWN
+checkpoints (`rank`, `extract`, `graph`), with the same C2 checks raised before any request or
+landscape row (the job exists; the caller fails it). The graph's `as_of` is the finish time of
+the job that wrote the `graph` checkpoint, or, when that job is this unfinished one, the
+checkpoint's `built_at`. Requests go through a ledger scoped to `LANDSCAPE_PURPOSES`, and the
+coverage `llm` figures count only those, so a job that also ran extraction reports only the
+landscape's requests; the job's completion records its whole known cost. There is no re-run
+check (the inputs key names this job's graph, so it never equals an earlier landscape's) but
+`map.inputs` is recorded as for the CLI. `build_landscape` is the CLI's wrapper around the
+same stage and keeps contract C1.
+
 Layering: the only module that touches both storage and `app.landscape` / `app.llm`; the
 model is called only inside the labeller and the narrator (plan 13.3).
 """
@@ -133,8 +145,8 @@ from app.landscape.factsheet import (
     build_label_sheet,
     build_overview_sheet,
 )
-from app.landscape.labeller import Labeller
-from app.landscape.narrator import Narrator
+from app.landscape.labeller import PURPOSE_LABEL, PURPOSE_LABEL_RETRY, Labeller
+from app.landscape.narrator import PURPOSE_OVERVIEW, PURPOSE_OVERVIEW_RETRY, Narrator
 from app.landscape.problems import LimitationSpan, ProblemPaper, find_open_problems
 from app.landscape.timeline import TimelinePaper, build_timeline
 from app.llm.ledger import BudgetPolicy, RequestLedger, Reservation
@@ -175,6 +187,12 @@ log = structlog.get_logger(__name__)
 
 CHECKPOINT = "map"
 _CARRIED = ("search", "rank", "extract", "graph")
+
+# The request purposes the landscape stage sends and budgets. One worker job also runs the
+# extract stage, whose requests count against its own budget, not this one.
+LANDSCAPE_PURPOSES = frozenset(
+    {PURPOSE_LABEL, PURPOSE_LABEL_RETRY, PURPOSE_OVERVIEW, PURPOSE_OVERVIEW_RETRY}
+)
 
 
 class LandscapeError(Exception):
@@ -273,16 +291,37 @@ def _carry(source: Job) -> dict[str, dict[str, Any]]:
 
 
 def _read_inputs(session: Session, slug: str, settings: Settings) -> _Inputs:
-    """Everything the build reads, as plain values. Raises the C2 errors; writes nothing."""
+    """The CLI's inputs: the topic's latest completed job. Raises the C2 errors; writes
+    nothing."""
     topic = TopicRepository(session).get_by_slug(slug)
     if topic is None:
         raise _not_ready(slug, "not ingested; run `make ingest`")
-    jobs = JobRepository(session)
-    source = jobs.latest_complete(topic.id)
+    source = JobRepository(session).latest_complete(topic.id)
     if source is None or "graph" not in source.checkpoint:
         raise _not_ready(
             slug, "no completed graph build for its latest extraction; run `make graph`"
         )
+    return _inputs_from(session, topic, source, slug, settings)
+
+
+def _read_job_inputs(session: Session, job: Job, settings: Settings) -> _Inputs:
+    """A worker job's inputs: its own checkpoints. Raises the C2 errors; writes nothing."""
+    topic = session.get(Topic, job.topic_id)
+    if topic is None:
+        raise LandscapeError(f"job {job.id} names a topic that does not exist")
+    if "graph" not in job.checkpoint:
+        raise _not_ready(
+            topic.slug, f"job {job.id} has no graph checkpoint; the graph stage must run first"
+        )
+    return _inputs_from(session, topic, job, topic.slug, settings)
+
+
+def _inputs_from(
+    session: Session, topic: Topic, source: Job, slug: str, settings: Settings
+) -> _Inputs:
+    """Everything the build reads from `source`'s checkpoints (which carry `graph`), as plain
+    values. Raises the C2 errors; writes nothing."""
+    jobs = JobRepository(session)
     if "rank" not in source.checkpoint or "extract" not in source.checkpoint:
         raise _not_ready(slug, "the graph build carries no rank or extract checkpoint")
     carried = _carry(source)
@@ -355,7 +394,12 @@ def _read_inputs(session: Session, slug: str, settings: Settings) -> _Inputs:
     graph_job_id = str(graph_cp["source_job_id"])
     graph_uuid = _uuid(graph_job_id)
     graph_job = jobs.get(graph_uuid) if graph_uuid is not None else None
-    as_of = as_utc(graph_job.finished_at) if graph_job and graph_job.finished_at else None
+    as_of: datetime | None = None
+    if graph_job is not None and graph_job.finished_at is not None:
+        as_of = as_utc(graph_job.finished_at)
+    elif graph_job is not None and graph_job.id == source.id and graph_cp.get("built_at"):
+        # Written earlier in this same, still running job: the graph's own time.
+        as_of = as_utc(datetime.fromisoformat(str(graph_cp["built_at"])))
     graph = {
         "source_job_id": graph_job_id,
         "as_of": as_of.isoformat() if as_of else None,
@@ -431,11 +475,18 @@ class _MeteredLedger:
     def __init__(self, inner: RequestLedger) -> None:
         self._inner = inner
         self._unknown: dict[int, float] = {}
+        self.largest_worst_usd = 0.0  # the dearest request this attempt reserved
 
     def reserve(self, info: AttemptInfo, worst_case_usd: float) -> Reservation:
         reservation = self._inner.reserve(info, worst_case_usd)
         self._unknown[reservation.id] = worst_case_usd
+        self.largest_worst_usd = max(self.largest_worst_usd, worst_case_usd)
         return reservation
+
+    @property
+    def unknown_count(self) -> int:
+        """This attempt's requests whose cost is not known."""
+        return len(self._unknown)
 
     def settle(self, reservation: Reservation, outcome: AttemptOutcome) -> None:
         self._inner.settle(reservation, outcome)
@@ -532,7 +583,7 @@ async def build_landscape(
     try:
         report = await _run(
             session, job_id, inputs, vectors, settings, policy, prompts, client_factory,
-            embedder, key, out_path,
+            embedder, key, out_path, entry_checkpoint=inputs.carried,
         )  # fmt: skip
     except asyncio.CancelledError:
         session.rollback()
@@ -552,6 +603,53 @@ async def build_landscape(
     return replace(report, seconds=time.monotonic() - started)
 
 
+async def build_landscape_in_job(
+    session: Session,
+    job_id: UUID,
+    *,
+    settings: Settings | None = None,
+    make_client: ClientFactory | None = None,
+    embedder: Embedder | None = None,
+) -> LandscapeReport:
+    """Run the landscape stage inside an existing `running` job and complete the job.
+
+    The inputs are the job's own `rank`, `extract` and `graph` checkpoints. Raises
+    `LandscapeNotReady` / `InsufficientCoverage` before any request or landscape row, and
+    `LLMConfigError` before any request. The landscape, its rows, the `map` checkpoint and the
+    job's completion (`cost_inr`: the whole job's known cost) are committed in ONE transaction;
+    the file is written after it. On any error, the session is rolled back (nothing of the
+    landscape is kept) and the error is re-raised with the job left as it is: failing it is the
+    caller's job. A worker that lost the job (`LeaseLost`) or whose job was reaped
+    (`JobAbandoned`) stores nothing. Requests already recorded on the job under
+    `LANDSCAPE_PURPOSES` (an earlier attempt of a resumed job) count against this stage's
+    budget and appear in its coverage figures.
+    """
+    started = time.monotonic()
+    settings = settings or get_settings()
+    try:
+        job = JobRepository(session).ensure_running(job_id)
+        inputs = _read_job_inputs(session, job, settings)
+        prompts = (label_prompt(), overview_prompt())
+        client_factory = make_client or default_client_factory(settings)
+        embedder = embedder or get_embedder()
+        ledger_model = client_factory(_NoRequests()).ledger_model(settings.landscape_model)
+        key = _inputs_key(inputs, settings, prompts, ledger_model, embedder)
+        out_path = settings.data_dir / "out" / f"{inputs.slug}.json"
+        policy = BudgetPolicy.from_settings(settings)
+        ranked_papers = PaperRepository(session).get_by_ids([p.paper_id for p in inputs.selected])
+        vectors, _ = embed_papers(session, embedder, ranked_papers)
+        session.commit()  # the embedding cache only
+        report = await _run(
+            session, job_id, inputs, vectors, settings, policy, prompts, client_factory,
+            embedder, key, out_path, entry_checkpoint=None,
+        )  # fmt: skip
+    except BaseException:
+        session.rollback()  # never leave part of a landscape for the caller to commit
+        raise
+    _write(out_path, report.dto)  # after the commit, from the reloaded document
+    return replace(report, seconds=time.monotonic() - started)
+
+
 async def _run(
     session: Session,
     job_id: UUID,
@@ -564,10 +662,14 @@ async def _run(
     embedder: Embedder,
     key: dict[str, Any],
     out_path: Path,
+    *,
+    entry_checkpoint: dict[str, dict[str, Any]] | None,
 ) -> LandscapeReport:
+    """The stage: enter `map` (merging `entry_checkpoint`, the CLI's carried checkpoints),
+    compute, call the model, persist and complete the job in one transaction."""
     jobs = JobRepository(session)
     job = jobs.ensure_running(job_id)
-    jobs.advance_stage(job, JobStage.MAP, progress=0.0, checkpoint=inputs.carried)
+    jobs.enter_stage(job, JobStage.MAP, progress=0.0, checkpoint=entry_checkpoint)
     session.commit()
 
     # Deterministic work first: nothing is paid for before it has succeeded.
@@ -593,10 +695,10 @@ async def _run(
                     count=len(problems.unquoted))  # fmt: skip
 
     job = jobs.ensure_running(job_id)
-    jobs.update_progress(job, 0.2)  # renews the lease before the first request
+    jobs.update_progress(job, max(0.2, job.progress))  # renews the lease before a request
     session.commit()
 
-    ledger = _MeteredLedger(DatabaseLedger(session, job, policy))
+    ledger = _MeteredLedger(DatabaseLedger(session, job, policy, purposes=LANDSCAPE_PURPOSES))
     client = make_client(ledger)
     model, effort, max_tokens = (
         settings.landscape_model,
@@ -608,7 +710,7 @@ async def _run(
     labels = await labeller.label(label_sheet, fixture_key=inputs.slug)
 
     job = jobs.ensure_running(job_id)
-    jobs.update_progress(job, 0.5)
+    jobs.update_progress(job, max(0.5, job.progress))
     session.commit()
 
     overview_sheet = build_overview_sheet(
@@ -622,15 +724,26 @@ async def _run(
     overview = await narrator.narrate(overview_sheet, fixture_key=inputs.slug)
 
     job = jobs.ensure_running(job_id)
-    jobs.update_progress(job, 0.8)
+    jobs.update_progress(job, max(0.8, job.progress))
     session.commit()
 
-    usage = LLMCallRepository(session).usage_for_job(job_id)
+    calls = LLMCallRepository(session)
+    usage = calls.usage_for_job(job_id, purposes=LANDSCAPE_PURPOSES)  # this stage's requests
+    job_cost_inr = calls.usage_for_job(job_id).cost_inr  # the whole job's known cost
+    # A resumed map stage may find unknown-cost requests of an earlier attempt (a process
+    # that died with requests in flight). Their own worst case was not stored, so each
+    # counts at this attempt's dearest request, the rule the request ledger uses, or, if
+    # this attempt reserved none, at the stage's whole cost cap: the budget admitted it
+    # under that cap. A fresh stage (every CLI build) has none, so this adds nothing.
+    earlier_unknown = max(0, usage.unknown_cost - ledger.unknown_count)
+    worst_inr = policy.to_inr(ledger.unknown_worst_usd + earlier_unknown * ledger.largest_worst_usd)
+    if earlier_unknown and ledger.largest_worst_usd == 0.0:
+        worst_inr += earlier_unknown * policy.max_cost_inr
     llm = LLMUsage(
         requests=usage.requests,
         cost_inr=usage.cost_inr,
         unknown_cost_requests=usage.unknown_cost,
-        unknown_cost_worst_inr=policy.to_inr(ledger.unknown_worst_usd),
+        unknown_cost_worst_inr=worst_inr,
     )
 
     # From here on, one transaction: the landscape, its rows, the checkpoint, completion.
@@ -751,7 +864,7 @@ async def _run(
     landscape_id = row.id
     jobs.update_progress(
         job,
-        0.9,
+        max(0.9, job.progress),
         checkpoint={
             CHECKPOINT: {
                 "inputs": key,
@@ -773,7 +886,7 @@ async def _run(
         raise LandscapeError(f"landscape {landscape_id} does not reload to the document built")
 
     job = jobs.ensure_running(job_id)
-    jobs.complete(job, cost_inr=usage.cost_inr)
+    jobs.complete(job, cost_inr=job_cost_inr)
     session.commit()
 
     warnings = _warnings(dto)
