@@ -295,10 +295,23 @@ class Job(Base):
     # Beyond plan 6.2: a running job renews this as it makes progress; once it passes, the
     # job is presumed dead. NULL until the job starts (and on jobs that never ran).
     lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Migration 0005 (Phase 7 queue). When the job was queued: the worker takes queued jobs
+    # oldest first. Rows that predate the column got their `started_at` (else the upgrade time).
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    # The worker that holds the lease (fencing token). NULL for jobs run by the CLI, which
+    # a worker never resumes. Every write a worker makes is conditional on this value, so a
+    # worker that lost the job to another cannot overwrite it.
+    lease_owner: Mapped[str | None] = mapped_column(String)
+    # How many times a worker has claimed the job; a job that keeps dying stops being resumed.
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     __table_args__ = (
         CheckConstraint("progress >= 0 AND progress <= 1", name="progress_range"),
+        CheckConstraint("attempts >= 0", name="attempts_non_negative"),
         Index("ix_jobs_topic_id", "topic_id"),
+        Index("ix_jobs_status_created_at", "status", "created_at"),
         # At most one queued/running job per topic: blocks duplicate concurrent builds.
         Index(
             "uq_jobs_active_topic",

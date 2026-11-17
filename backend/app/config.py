@@ -99,6 +99,19 @@ class Settings(BaseSettings):
     # plan's value, never validated: frozen by the Phase 6 protocol, not to be tuned.
     open_problem_threshold: float = Field(default=0.82, gt=0.0, le=1.0)
 
+    # ---- API and worker (Phase 7) ----
+    # A running worker job whose lease expired is resumed from its checkpoint (plan 14.3);
+    # false fails it as abandoned instead. Jobs started by the CLI are never resumed.
+    resume_jobs: bool = True
+    # A job claimed this many times without finishing is failed, not resumed again.
+    worker_max_attempts: int = Field(default=3, ge=1)
+    # How often an idle worker looks for queued or abandoned jobs, and polls for cancellation.
+    worker_poll_seconds: float = Field(default=2.0, gt=0.0)
+    # POST /api/landscapes per client IP per hour (plan 14.2's cost circuit-breaker).
+    landscape_rate_limit_per_hour: int = Field(default=10, ge=1)
+    # Longest accepted topic text; bounds the slug, which names data/out/<slug>.json.
+    topic_max_length: int = Field(default=200, ge=1, le=1000)
+
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.

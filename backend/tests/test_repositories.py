@@ -1232,3 +1232,45 @@ def test_a_request_recorded_before_a_crash_still_counts_after_restart(db_engine)
         usage = LLMCallRepository(restarted).usage_for_job(job_id)
         assert (usage.requests, usage.unsettled, usage.unknown_cost) == (1, 1, 1)
         assert restarted.scalar(select(LLMCall.cached)) is False  # never a cache event
+
+
+# ------------------------------------------------ Phase 7: stages of one long job
+def test_progress_is_per_stage_and_resets_when_a_stage_begins(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.update_progress(job, 1.0)
+    jobs.advance_stage(job, JobStage.RANK)
+    assert (job.stage, job.progress) == (JobStage.RANK, 0.0)
+    jobs.update_progress(job, 0.6)
+    jobs.advance_stage(job, JobStage.EXTRACT, progress=0.25)
+    assert job.progress == 0.25
+    with pytest.raises(ValueError, match="decrease"):
+        jobs.update_progress(job, 0.1)
+
+
+def test_enter_stage_advances_or_continues_a_resumed_stage(db_session: Session, topic: Topic):
+    jobs, job = running_job(db_session, topic)
+    jobs.enter_stage(job, JobStage.RANK, checkpoint={"rank": {"selected": [1]}})
+    assert (job.stage, job.progress) == (JobStage.RANK, 0.0)
+    jobs.enter_stage(job, JobStage.EXTRACT, progress=0.5, detail={"papers_done": 20})
+
+    # A resumed extraction re-enters its stage: no error, progress never goes back.
+    jobs.enter_stage(job, JobStage.EXTRACT, progress=0.3, detail={"papers_cached": 12})
+    assert (job.stage, job.progress) == (JobStage.EXTRACT, 0.5)
+    assert job.stage_detail == {"papers_done": 20, "papers_cached": 12}
+    assert job.checkpoint == {"rank": {"selected": [1]}}
+    jobs.enter_stage(job, JobStage.EXTRACT, progress=0.8)
+    assert job.progress == 0.8
+
+    with pytest.raises(InvalidJobTransition, match="cannot move from extract to rank"):
+        jobs.enter_stage(job, JobStage.RANK)
+    with pytest.raises(InvalidJobTransition, match="complete"):
+        jobs.enter_stage(job, JobStage.DONE)
+    with pytest.raises(ValueError, match="within"):
+        jobs.enter_stage(job, JobStage.EXTRACT, progress=1.5)
+
+
+def test_enter_stage_refuses_a_job_that_is_not_running(db_session: Session, topic: Topic):
+    jobs = JobRepository(db_session)
+    job = jobs.create(topic.id)
+    with pytest.raises(InvalidJobTransition, match="queued"):
+        jobs.enter_stage(job, JobStage.RANK)
