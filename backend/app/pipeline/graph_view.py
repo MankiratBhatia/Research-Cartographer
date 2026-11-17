@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -47,6 +48,19 @@ def _paper_ids(session: Session, checkpoint: dict[str, Any]) -> list[str]:
 def _as_of(job: Job) -> datetime | None:
     """The graph job's finish time (UTC): the same database always gives the same JSON."""
     return as_utc(job.finished_at) if job.finished_at is not None else None
+
+
+def _graph_job(session: Session, job: Job) -> Job:
+    """The job that built the graph: `job` itself, or the one its copied `graph` checkpoint
+    names (`source_job_id`) when a later stage carried the checkpoint forward."""
+    source = job.checkpoint["graph"].get("source_job_id")
+    if source is None:
+        return job
+    try:
+        found = JobRepository(session).get(UUID(str(source)))
+    except ValueError:
+        found = None
+    return found if found is not None else job
 
 
 def _not_built_message(session: Session, slug: str, topic_id: int, latest: Job | None) -> str:
@@ -112,16 +126,17 @@ def load_topic_graph(
         for c in ConceptRepository(session).by_ids(concept_ids).values()
     }
     graph = job.checkpoint["graph"]
+    graph_job = _graph_job(session, job)
     return serialise_graph(
         papers,
         concepts,
         edges,
         max_concept_nodes=settings.max_concept_nodes,
         max_related_edges=settings.max_related_edges,
-        as_of=as_of if as_of is not None else _as_of(job),
+        as_of=as_of if as_of is not None else _as_of(graph_job),
         extra_meta={
             "topic": slug,
-            "graph_job_id": str(job.id),
+            "graph_job_id": str(graph_job.id),
             "threshold": graph.get("threshold"),
             "embedding_model": graph.get("embedding_model"),
             "alias_file_sha256": graph.get("alias_file_sha256"),

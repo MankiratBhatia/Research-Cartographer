@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +68,26 @@ async def test_a_missing_fixture_is_an_error(tmp_path: Path):
         await FixtureProvider(tmp_path).send(request())
     with pytest.raises(FixtureError, match="paper_id"):
         await FixtureProvider(tmp_path).send(request(paper_id=None))
+
+
+async def test_a_call_without_a_paper_is_found_by_its_fixture_key(tmp_path: Path):
+    write(tmp_path, "rag", [{"output": {"first": 1}}, {"output": {"second": 2}}])
+    fixtures = FixtureProvider(tmp_path)
+    topic_call = replace(request(paper_id=None), fixture_key="rag")
+    assert fixtures.path_for(topic_call) == tmp_path / "extract_v1" / "rag.json"
+    assert json.loads((await fixtures.send(topic_call)).text) == {"first": 1}
+    assert json.loads((await fixtures.send(topic_call)).text) == {"second": 2}  # e.g. a retry
+    with pytest.raises(FixtureError):
+        fixtures.path_for(replace(request(paper_id=None), fixture_key="../secret"))
+
+
+def test_the_paper_id_wins_over_a_fixture_key(tmp_path: Path):
+    both = replace(request(), fixture_key="rag")
+    assert FixtureProvider(tmp_path).path_for(both) == tmp_path / "extract_v1" / "2401.00001.json"
+
+
+def test_the_fixture_key_is_not_part_of_what_is_sent():
+    assert replace(request(), fixture_key="rag").size_bytes() == request().size_bytes()
 
 
 def test_old_style_ids_map_to_a_safe_file_name(tmp_path: Path):

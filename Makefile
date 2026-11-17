@@ -4,7 +4,7 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup migrate ingest truth rank extract graph run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -14,6 +14,7 @@ help:
 	@echo "rank          Rank a stored topic's papers: make rank TOPIC=\"rag\""
 	@echo "extract       Extract insights for a topic's top papers (LLM): make extract TOPIC=\"rag\""
 	@echo "graph         Build a topic's knowledge graph, no LLM; writes data/out/<slug>.graph.json: make graph TOPIC=\"rag\""
+	@echo "landscape     Build a topic's landscape (LLM: labels and overview); writes data/out/<slug>.json: make landscape TOPIC=\"rag\" [FORCE=1]"
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
 	@echo "lint          Check code style and import order"
@@ -55,6 +56,13 @@ extract: migrate
 graph: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make graph TOPIC="rag"' >&2; exit 2)
 	$(PYTHON) -m scripts.graph "$(TOPIC)"
+
+# Calls the Anthropic API (at most 16 requests) unless USE_LLM_FIXTURES=true; needs USD_TO_INR.
+# An unchanged re-run sends nothing. FORCE=1 (exactly 1; any other value is ignored) builds
+# a new version and pays again.
+landscape: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make landscape TOPIC="rag" [FORCE=1]' >&2; exit 2)
+	$(PYTHON) -m scripts.landscape "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

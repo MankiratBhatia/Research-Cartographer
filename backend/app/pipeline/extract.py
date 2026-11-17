@@ -25,6 +25,7 @@ import asyncio
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -178,8 +179,12 @@ async def extract_topic(
     embedder: Embedder | None = None,
     ranking_config: RankingConfig | None = None,
     k: int | None = None,
+    now: datetime | None = None,
 ) -> ExtractReport:
     """Rank `topic_text`'s stored pool and extract insights for the selected papers.
+
+    `now` is the ranking clock (recency is measured from it); the default is the current
+    time. Replaying a recorded run passes the recorded time so the same papers are selected.
 
     Everything that can be checked before any work (settings, prompt, provider, an
     ingested pool) is checked before a job is created. Raises `ExtractError`,
@@ -227,6 +232,7 @@ async def extract_topic(
             embedder,
             ranking_config,
             k,
+            now,
         )
     except asyncio.CancelledError:
         session.rollback()
@@ -258,11 +264,12 @@ async def _run(
     embedder: Embedder | None,
     ranking_config: RankingConfig | None,
     k: int | None,
+    now: datetime | None,
 ) -> ExtractReport:
     jobs, insights = JobRepository(session), InsightRepository(session)
 
     rank_started = time.monotonic()
-    ranked = rank_topic(topic_text, session, embedder=embedder, config=ranking_config, k=k)
+    ranked = rank_topic(topic_text, session, embedder=embedder, config=ranking_config, k=k, now=now)
     rank_seconds = time.monotonic() - rank_started
     selected = ranked.result.papers
     job = jobs.ensure_running(job_id)
@@ -272,7 +279,19 @@ async def _run(
         checkpoint={
             "search": search,
             "rank": {
-                "selected": [{"paper_id": p.paper_id, "score": p.final_score} for p in selected]
+                # `rank`, `role` and `breakdown` are what the landscape stage stores in
+                # `landscape_papers`; re-ranking there could select different papers, since
+                # recency depends on the clock.
+                "selected": [
+                    {
+                        "paper_id": p.paper_id,
+                        "score": p.final_score,
+                        "rank": p.rank,
+                        "role": p.role.value,
+                        "breakdown": p.breakdown.as_dict(),
+                    }
+                    for p in selected
+                ]
             },
         },
     )
