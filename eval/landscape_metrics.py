@@ -59,12 +59,12 @@ class ReplyRates:
     invalid_cited_app: int
     uncited_app: int
     stripped: int  # M6: every status other than `kept`, `stripped_unsafe` included
-    unsafe: int  # M6u, evaluator: recomputable unsafe conditions (no fact-sheet number test)
+    unsafe: int  # M6u, evaluator: every unsafe condition, numbers from the fact sheet
     unsafe_app: int  # M6u, application: status `stripped_unsafe`
-    unsafe_unconfirmable: int  # application unsafe, evaluator kept but for an unplaced number
     template: bool
     events: dict[str, int]  # M7: "section/kind" -> count
     disagreements: list[dict[str, Any]]  # where evaluator and application differ
+    contract_failures: list[str]  # e.g. no `coverage.overview.sheet` (2026-11-17)
 
 
 def reply_rates(dto: LandscapeDTO) -> ReplyRates:
@@ -152,8 +152,9 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
     allowed = overview.get("allowed_ids") or []
     replies = overview.get("replies") or []
     sentences = invalid = uncited = invalid_app = uncited_app = stripped = 0
-    unsafe = unsafe_app = unconfirmable = 0
+    unsafe = unsafe_app = 0
     known = known_numbers(dto)
+    contract_failures = [known.contract_failure] if known.contract_failure else []
     if replies:
         for s in replies[0].get("sentences", []):
             sentences += 1
@@ -166,13 +167,11 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
             uncited_app += status == "stripped_uncited"
             unsafe_app += status == "stripped_unsafe"
             stripped += status != "kept"
-            verdict, confirmed = rules.sentence_status(text, allowed, known)
+            # Fully recomputable since 2026-11-17 (the sheet is in coverage): a status the
+            # evaluator does not reproduce is a disagreement, never "unconfirmable".
+            verdict = rules.sentence_status(text, allowed, known.numbers)
             unsafe += verdict == "stripped_unsafe"
-            if verdict == "kept" and status == "stripped_unsafe" and not confirmed:
-                # A number the evaluator cannot place in the fact sheet: the application's
-                # verdict cannot be checked (the sheet text is not in coverage).
-                unconfirmable += 1
-            elif verdict != status:
+            if verdict != status:
                 disagreements.append(
                     {
                         "field": "sentence",
@@ -207,10 +206,10 @@ def reply_rates(dto: LandscapeDTO) -> ReplyRates:
         stripped=stripped,
         unsafe=unsafe,
         unsafe_app=unsafe_app,
-        unsafe_unconfirmable=unconfirmable,
         template=dto.overview_source == "template",
         events=dict(sorted(events.items())),
         disagreements=disagreements,
+        contract_failures=contract_failures,
     )
 
 
@@ -251,13 +250,17 @@ def pooled_reply_rates(per_topic: Mapping[str, ReplyRates]) -> dict[str, Any]:
             "application": _rate([(x.uncited_app, x.sentences) for x in r]),
         },
         "M6_strip": _rate([(x.stripped, x.sentences) for x in r]),
-        # Added 2026-11-16, diagnostic, no target. The evaluator's figure leaves out the
-        # fact-sheet number condition (not recomputable), so it is a lower bound of the rule.
+        # Added 2026-11-16, diagnostic, no target. Since 2026-11-17 every condition is
+        # recomputed (the fact sheet is in coverage); disagreements are listed per topic.
         "M6u_unsafe_sentence": {
             **_rate([(x.unsafe, x.sentences) for x in r]),
             "application": _rate([(x.unsafe_app, x.sentences) for x in r]),
-            "unconfirmable_number_only": sum(x.unsafe_unconfirmable for x in r),
-            "note": "evaluator excludes the fact-sheet number condition (not recomputable)",
+            "status_disagreements": sum(
+                1 for x in r for d in x.disagreements if d.get("field") == "sentence"
+            ),
+        },
+        "contract_failures": {
+            k: v.contract_failures for k, v in per_topic.items() if v.contract_failures
         },
         "M6_template": _rate([(float(x.template), 1.0) for x in r]),
         "M7_events": dict(sum((Counter(x.events) for x in r), Counter())),
@@ -270,8 +273,9 @@ def pooled_reply_rates(per_topic: Mapping[str, ReplyRates]) -> dict[str, Any]:
 def structural_summary(
     topics: Sequence[Mapping[str, Any]], in_scope: Sequence[str]
 ) -> dict[str, Any]:
-    """S1 to S16 across landscapes: passes, failures, not-applicable; the S1 share in range and
-    the S3 mean silhouette with intervals over the in-scope topics."""
+    """S1 to S19 across landscapes: passes, failures, not-applicable; the S1 share in range and
+    the S3 mean silhouette with intervals over the in-scope topics; the "every landscape"
+    verdicts of S18 and S19 (section 12, 2026-11-17)."""
     counts: dict[str, Counter[str]] = {}
     for topic in topics:
         for check in topic.get("checks", {}).values():
@@ -296,6 +300,7 @@ def structural_summary(
         else "missed"
         if in_range
         else "not measured",
+        **{f"{c}_verdict": _every_landscape(built, c) for c in ("S18", "S19")},
         "S3_mean_silhouette_in_scope": {
             **asdict(mean),
             "target": rules.SILHOUETTE_TARGET,
@@ -303,6 +308,15 @@ def structural_summary(
             "note": "separation in bge-small space only; k was chosen to maximise it (P6-D14)",
         },
     }
+
+
+def _every_landscape(built: Sequence[Mapping[str, Any]], check: str) -> str:
+    """Section 12's "met if every landscape": no partial credit; a built landscape without the
+    check counts against it."""
+    if not built:
+        return "not measured"
+    ok = all(t["checks"].get(check, {}).get("passed") is True for t in built)
+    return "met" if ok else "missed"
 
 
 def planted_summary(outcomes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

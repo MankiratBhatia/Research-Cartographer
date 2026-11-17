@@ -113,7 +113,12 @@ def pieces() -> dict[str, Any]:
     overview = OverviewOutcome(
         overview_md=template,
         overview_source="template",
-        coverage={"allowed_ids": list(overview_sheet.allowed_ids), "replies": [], "template": True},
+        coverage={
+            "allowed_ids": list(overview_sheet.allowed_ids),
+            "sheet": overview_sheet.text,
+            "replies": [],
+            "template": True,
+        },
         events=({"section": "overview", "kind": "transport"},),
         logical_calls=1,
         cost_usd=0.0,

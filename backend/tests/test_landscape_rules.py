@@ -219,18 +219,64 @@ ALLOWED = {ID}
     ],
 )
 def test_sentence_status_follows_the_contract_order(sentence: str, status: str) -> None:
-    assert rules.sentence_status(sentence, ALLOWED)[0] == status
+    assert rules.sentence_status(sentence, ALLOWED, frozenset()) == status
 
 
-def test_an_id_shape_needs_no_digit_around_it_and_numbers_are_judged_only_when_placed() -> None:
+def test_an_id_shape_needs_no_digit_around_it_and_numbers_must_be_in_the_sheet() -> None:
     # "12345.678901" holds no 4.4-5 run free of neighbouring digits: not id-shaped.
-    status, confirmed = rules.sentence_status(f"Scale 12345.678901 [arXiv:{ID}].", ALLOWED)
-    assert status == "kept" and not confirmed  # the number cannot be placed in the sheet
-    status, confirmed = rules.sentence_status(
-        f"Theme 3 has 12 papers [arXiv:{ID}].", ALLOWED, {"3", "12"}
-    )
-    assert status == "kept" and confirmed
+    sentence = f"Scale 12345.678901 [arXiv:{ID}]."
+    assert rules.sentence_status(sentence, ALLOWED, frozenset()) == "stripped_unsafe"
+    assert rules.unsafe_reasons(sentence, ALLOWED, frozenset()) == [
+        "number not in the fact sheet: 12345.678901"
+    ]
+    assert rules.sentence_status(sentence, ALLOWED, {"12345.678901"}) == "kept"
     assert rules.number_tokens("1,000 and 3.5 and 2024.") == ["1,000", "3.5", "2024"]
+
+
+SHEET = (
+    "<<<BEGIN FACT SHEET>>>\n"
+    "Papers selected: 40. Theme 1 (12 papers), years 2023 to 2,025.\n"
+    f"[arXiv:{ID}] A title, 2024; [arXiv:2101.00001] Another; [arXiv:{ID}] again;"
+    " [arXiv:2101.00002v2] versioned, [arXiv 2101.00003] malformed.\n"
+    "<<<END FACT SHEET>>>"
+)
+
+
+def test_the_number_rule_is_reproduced_from_the_sheet() -> None:
+    numbers = rules.sheet_numbers(SHEET, 40, {1: 12, 2: 9, 3: 19})
+    # The sheet's own tokens (markers and malformed text included) plus the counts.
+    assert {"40", "1", "12", "2023", "2,025", "2024", "2101.00001", "2", "9", "3", "19"} <= numbers
+    assert "2025" not in numbers  # "2,025" is one token: membership is on the token
+    assert rules.sentence_status(f"It spans 2023 to 2024 [arXiv:{ID}].", {ID}, numbers) == "kept"
+    assert rules.sentence_status(f"Theme 3 has 19 papers [arXiv:{ID}].", {ID}, numbers) == "kept"
+    assert (
+        rules.sentence_status(f"It spans 2023 to 2026 [arXiv:{ID}].", {ID}, numbers)
+        == "stripped_unsafe"
+    )
+    assert (
+        rules.sentence_status(f"It has 2025 papers [arXiv:{ID}].", {ID}, numbers)
+        == "stripped_unsafe"
+    )
+
+
+def test_sheet_ids_are_the_well_formed_markers_in_order_of_first_appearance() -> None:
+    assert rules.sheet_ids(SHEET) == [ID, "2101.00001"]
+    assert rules.sheet_ids("no markers") == []
+    assert rules.sheet_delimited(SHEET) and not rules.sheet_delimited("Papers: 3.")
+
+
+def test_shown_sentences_keep_every_character_inside_a_sentence() -> None:
+    md = f"First one [arXiv:{ID}]. Second\nhalf [arXiv:{ID}].\n\nThird\tpart [arXiv:{ID}]."
+    assert rules.shown_sentences(md) == [
+        f"First one [arXiv:{ID}].",
+        f"Second\nhalf [arXiv:{ID}].",
+        f"Third\tpart [arXiv:{ID}].",
+    ]
+    # The ordinary split joins the lines and loses the break; the shown split keeps it.
+    assert rules.split_sentences(md).sentences[1] == f"Second half [arXiv:{ID}]."
+    assert rules.shown_sentences("# Heading\nBody [x].") == ["# Heading", "Body [x]."]
+    assert rules.plain_faults("Body text.") == []
+    assert rules.plain_faults("a\tb http://x") == ["'\\t'", "://"]
 
 
 def test_fallback_skips_strings_that_are_not_plain_text() -> None:

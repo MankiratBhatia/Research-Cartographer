@@ -1,4 +1,4 @@
-"""Structural checks S1 to S16 (`eval/landscape_checks.py`) on a synthetic world built with the
+"""Structural checks S1 to S19 (`eval/landscape_checks.py`) on a synthetic world built with the
 real migration. Every check passes on the consistent document and fails on a broken one: a check
 that cannot fail is not a check."""
 
@@ -26,6 +26,7 @@ from tests.landscape_world import (
     PIDS,
     S1_TEXT,
     S2_TEXT,
+    SHEET,
     FakeEncoder,
     World,
     seed,
@@ -67,6 +68,8 @@ def all_checks(w: World, dto: LandscapeDTO | None = None) -> dict[str, checks.Ch
             ),
             checks.check_s13(s, d, w.inputs, []),
             checks.check_s16(d, w.out_file),
+            checks.check_s18(d),
+            checks.check_s19(d, w.inputs),
         )
     }
 
@@ -710,22 +713,98 @@ def test_s6_verifies_the_fallback_chain_and_skips_strings_that_are_not_plain(wor
     assert checks.check_s6(_vocab(concepts, 1, ["a", "b", "c"], titles)).passed is False
 
 
-def test_s6_reports_shown_strings_that_are_not_plain_beside_the_verdict(world: World) -> None:
-    theme = world.dto.themes[0].model_copy(update={"description": "Dense **retrieval**."})
-    dto = world.dto.model_copy(update={"themes": [theme, *world.dto.themes[1:]]})
-    result = checks.check_s6(dto)
-    assert result.details["shown_not_plain"] == [{"rank": 1, "fields": {"description": ["*"]}}]
-
-
-def test_s4_lists_shown_sentences_that_are_unsafe_or_hold_unplaced_numbers(world: World) -> None:
+def test_s4_lists_shown_unsafe_sentences_with_numbers_from_the_sheet(world: World) -> None:
     md = (
         f"{S1_TEXT} Shown with **markup** [arXiv:{PIDS[2]}]. "
-        f"It has 4 themes and 1234 more [arXiv:{PIDS[0]}]."
+        f"It has 4 themes, 17 citations and 1234 more [arXiv:{PIDS[0]}]."
     )
     result = checks.check_s4(world.dto.model_copy(update={"overview_md": md}))
     assert result.passed is True  # a diagnostic, not a verdict
-    assert [u["reasons"] for u in result.details["shown_unsafe_sentences"]] == [["not plain text"]]
-    assert [u["numbers"] for u in result.details["shown_numbers_not_placed"]] == [["1234"]]
+    # 4 is a theme rank, 17 is in the sheet text, 1234 is in neither; markup is S18's.
+    assert [u["reasons"] for u in result.details["shown_unsafe_sentences"]] == [
+        ["number not in the fact sheet: 1234"]
+    ]
+    assert result.details["sheet_ids"] == ALLOWED and result.details["sheet_delimited"]
+
+
+def test_s4_fails_when_the_allowed_ids_differ_from_the_sheets_markers(world: World) -> None:
+    reordered = cov(world.dto, ("overview", "allowed_ids"), [ALLOWED[1], ALLOWED[0], *ALLOWED[2:]])
+    result = checks.check_s4(reordered)
+    assert result.passed is False and "differ from the ids of the markers" in result.failures[0]
+    short = cov(world.dto, ("overview", "allowed_ids"), ALLOWED[:3])
+    assert checks.check_s4(short).passed is False
+    unlisted = cov(world.dto, ("overview", "sheet"), SHEET.replace(f"[arXiv:{PIDS[4]}]", ""))
+    assert checks.check_s4(unlisted).passed is False
+
+
+def test_a_document_without_the_sheet_is_a_contract_failure(world: World) -> None:
+    coverage = __import__("copy").deepcopy(world.dto.coverage)
+    del coverage["overview"]["sheet"]
+    dto = world.dto.model_copy(update={"coverage": coverage})
+    result = checks.check_s4(dto)
+    assert result.passed is False and result.failures == [checks.MISSING_SHEET]
+    numbers = checks.known_numbers(dto)
+    assert numbers.contract_failure == checks.MISSING_SHEET
+    assert numbers.numbers == {"8", "1", "2", "3", "4"}  # the subset only, flagged
+    assert checks.known_numbers(world.dto).contract_failure is None
+    assert "17" in checks.known_numbers(world.dto).numbers
+
+
+# ----------------------------------------------------------------------- S18 and S19
+
+
+def _theme(dto: LandscapeDTO, rank: int, **update: Any) -> LandscapeDTO:
+    themes = [t.model_copy(update=update) if t.rank == rank else t for t in dto.themes]
+    return dto.model_copy(update={"themes": themes})
+
+
+def test_s18_fails_on_markup_in_a_shown_label(world: World) -> None:
+    title = checks.check_s18(_theme(world.dto, 1, title="Dense **Retrieval**"))
+    assert title.passed is False
+    assert title.details["not_plain"] == [
+        {"rank": 1, "field": "title", "text": "Dense **Retrieval**", "faults": ["'*'"]}
+    ]
+    assert checks.check_s6(_theme(world.dto, 1, description="Dense <b>x</b>.")).passed is True
+    assert checks.check_s18(_theme(world.dto, 1, description="Dense <b>x</b>.")).passed is False
+    clause = _theme(world.dto, 2, distinguishes_from="see https://x.org")
+    assert checks.check_s18(clause).details["not_plain"][0]["faults"] == ["://"]
+    # A fallback label is held to the rule as well.
+    assert checks.check_s18(_theme(world.dto, 4, title="diffusion `model`")).passed is False
+
+
+def test_s18_fails_on_a_line_break_or_tab_inside_a_shown_sentence(world: World) -> None:
+    broken = S2_TEXT.replace("builds on", "builds\non")
+    result = checks.check_s18(world.dto.model_copy(update={"overview_md": f"{S1_TEXT} {broken}"}))
+    assert result.passed is False and result.details["not_plain"][0]["faults"] == ["'\\n'"]
+    tab = S2_TEXT.replace(" on", "\ton")
+    assert checks.check_s18(world.dto.model_copy(update={"overview_md": tab})).passed is False
+    # Paragraph breaks between sentences are not inside a sentence; markers are removed first.
+    ok = world.dto.model_copy(update={"overview_md": f"{S1_TEXT}\n\n{S2_TEXT}"})
+    assert checks.check_s18(ok).passed is True
+    assert checks.check_s18(ok).details["strings"] == 4 + 4 + 2  # titles, descriptions, sentences
+
+
+def test_s19_fails_on_a_wrong_usable_flag_or_count(world: World) -> None:
+    papers = list(world.dto.papers)
+    papers[7] = papers[7].model_copy(update={"usable": True})  # p8's insight is `unusable`
+    result = checks.check_s19(world.dto.model_copy(update={"papers": papers}), world.inputs)
+    assert result.passed is False
+    assert f"{PIDS[7]}: usable True, C3 gives False" in result.failures
+    assert any("papers_usable 7, 8 true usable flags" in f for f in result.failures)
+    count = cov(world.dto, ("numbers", "papers_usable"), 6)
+    assert checks.check_s19(count, world.inputs).passed is False
+
+
+def test_s19_fails_on_a_missing_extra_or_reordered_paper(world: World) -> None:
+    papers = list(world.dto.papers)
+    missing = checks.check_s19(world.dto.model_copy(update={"papers": papers[:-1]}), world.inputs)
+    assert missing.passed is False and f"[{PIDS[7]!r}]" in missing.failures[0]
+    swapped = [papers[1], papers[0], *papers[2:]]
+    reordered = checks.check_s19(world.dto.model_copy(update={"papers": swapped}), world.inputs)
+    assert reordered.passed is False and "rank order" in reordered.failures[0]
+    extra = papers[0].model_copy(update={"paper_id": "2401.99999"})
+    added = world.dto.model_copy(update={"papers": [*papers, extra]})
+    assert any("not selected" in f for f in checks.check_s19(added, world.inputs).failures)
 
 
 def test_s8_excludes_a_limitation_without_a_span_and_shows_the_smallest_span(world: World) -> None:

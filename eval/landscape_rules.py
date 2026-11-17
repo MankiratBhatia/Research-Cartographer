@@ -14,8 +14,9 @@ disagreement is listed; neither is edited to make them agree (P6-D7).
   marker.
 - Sentences: the splitter of section 4.
 - Plain text, sentence status and fallback labels (added 2026-11-16, protocol section 17):
-  written from the contract text; the fact-sheet number condition of `stripped_unsafe` is not
-  recomputable from coverage and is never guessed.
+  written from the contract text. Since 2026-11-17 coverage carries the overview fact sheet
+  (`coverage.overview.sheet`), so the fact-sheet number condition of `stripped_unsafe` and the
+  allowed citation ids are recomputed from it (`sheet_numbers`, `sheet_ids`).
 - Silhouette: cosine distance, numpy only; a point in a one-member cluster scores 0.
 - Bootstrap: topics are the unit, 10,000 resamples, percentile 95% intervals, seed 20261115.
 """
@@ -262,12 +263,11 @@ def well_started(text: str) -> bool:
     return opener and first not in HANGUL_FILLERS and not _LIST_ITEM.match(text)
 
 
-def unsafe_reasons(text: str, allowed: Iterable[str]) -> list[str]:
-    """Why a validly cited sentence is `stripped_unsafe`, by every condition the evaluator can
-    recompute from coverage: (a) a malformed marker; (b) a marker not standing alone; (c) a `[`
-    or `]`, "arxiv" (any case), an arXiv-shaped id or a character outside the plain-text rule in
-    the residue; (d) a bad start. The fact-sheet number part of (c) is not recomputable (the
-    sheet text is not in coverage) and is not here: see `unknown_numbers`."""
+def unsafe_reasons(text: str, allowed: Iterable[str], numbers: Iterable[str]) -> list[str]:
+    """Why a validly cited sentence is `stripped_unsafe`: (a) a malformed marker; (b) a marker
+    not standing alone; (c) a `[` or `]`, "arxiv" (any case), an arXiv-shaped id, a character
+    outside the plain-text rule, or a number token not among `numbers` (the fact sheet's
+    numbers, `sheet_numbers`; membership only) in the residue; (d) a bad start."""
     reasons: list[str] = []
     if markers(text, allowed).malformed:
         reasons.append("malformed marker")
@@ -281,38 +281,71 @@ def unsafe_reasons(text: str, allowed: Iterable[str]) -> list[str]:
     if _ARXIV_ID_SHAPE.search(rest):
         reasons.append("arXiv-shaped id outside a marker")
     if not plain_text(rest):
-        reasons.append("not plain text")
+        reasons.append(NOT_PLAIN)
+    if unknown := unknown_numbers(text, numbers):
+        reasons.append(f"{NOT_IN_SHEET}: {', '.join(unknown)}")
     if not well_started(text):
         reasons.append("bad sentence start")
     return reasons
 
 
-def unknown_numbers(text: str, known: Iterable[str]) -> list[str]:
-    """Number tokens of the residue that are not among `known`, a subset of the fact sheet's
-    numbers (the selected-paper count, theme ranks and theme paper counts). A token listed here
-    may still be in the sheet text, so it is never a verdict: only a sentence with no such token
-    can be judged on the number condition."""
-    known_set = set(known)
-    return [n for n in number_tokens(residue(text)) if n not in known_set]
+NOT_PLAIN = "not plain text"
+NOT_IN_SHEET = "number not in the fact sheet"
 
 
-def sentence_status(
-    text: str, allowed: Iterable[str], known_numbers: Iterable[str] = ()
-) -> tuple[str, bool]:
+def unknown_numbers(text: str, numbers: Iterable[str]) -> list[str]:
+    """Number tokens of the residue that are not among `numbers` (the fact sheet's numbers)."""
+    known = set(numbers)
+    return [n for n in number_tokens(residue(text)) if n not in known]
+
+
+def sentence_status(text: str, allowed: Iterable[str], numbers: Iterable[str]) -> str:
     """The evaluator's reading of the contract's sentence status (section 3, changed
     2026-11-16), in the contract's order: `stripped_invalid`, `stripped_uncited`,
-    `stripped_unsafe`, `kept`. The second value is False when `kept` cannot be confirmed
-    because the residue holds a number outside `known_numbers` (the number condition is not
-    recomputable)."""
+    `stripped_unsafe`, `kept`. `numbers` are the fact sheet's numbers (`sheet_numbers`); since
+    2026-11-17 the number condition is fully recomputed, so every verdict is a verdict."""
     allowed_set = set(allowed)
     found = markers(text, allowed_set)
     if found.invalid:
-        return "stripped_invalid", True
+        return "stripped_invalid"
     if not found.valid or text.lstrip().startswith("#"):
-        return "stripped_uncited", True
-    if unsafe_reasons(text, allowed_set):
-        return "stripped_unsafe", True
-    return "kept", not unknown_numbers(text, known_numbers)
+        return "stripped_uncited"
+    if unsafe_reasons(text, allowed_set, numbers):
+        return "stripped_unsafe"
+    return "kept"
+
+
+# ------------------------------------------------------------------- the fact sheet
+# `coverage.overview.sheet` (contract change of 2026-11-17): the overview fact sheet exactly as
+# sent to the model, block delimiters included.
+
+SHEET_BEGIN = "<<<BEGIN FACT SHEET>>>"
+SHEET_END = "<<<END FACT SHEET>>>"
+
+
+def sheet_ids(sheet: str) -> list[str]:
+    """The allowed citation ids by the protocol's definition ("exactly the papers supplied to
+    the overview call"): the ids of the well-formed `[arXiv:ID]` markers printed in the sheet,
+    in order of first appearance, without repeats."""
+    return list(dict.fromkeys(m.group(1) for m in MARKER.finditer(sheet)))
+
+
+def sheet_numbers(
+    sheet: str, papers_selected: int, theme_sizes: Mapping[int, int]
+) -> frozenset[str]:
+    """The fact sheet's numbers: the number tokens of the sheet text (this module's
+    `number_tokens`, on the whole text, delimiters and markers included) together with the
+    selected-paper count and every theme's rank and paper count (`theme_sizes`: rank -> papers)."""
+    found = set(number_tokens(sheet)) | {str(papers_selected)}
+    for rank, size in theme_sizes.items():
+        found |= {str(rank), str(size)}
+    return frozenset(found)
+
+
+def sheet_delimited(sheet: str) -> bool:
+    """Whether the sheet carries its block delimiters, begin before end (a diagnostic)."""
+    begin, end = sheet.find(SHEET_BEGIN), sheet.rfind(SHEET_END)
+    return 0 <= begin < end
 
 
 # ------------------------------------------------------------------- fallback labels
@@ -408,6 +441,42 @@ def split_sentences(markdown: str) -> SplitText:
         if text:
             sentences.extend(split_block(text))
     return SplitText(tuple(sentences), tuple(headings))
+
+
+def shown_sentences(markdown: str) -> list[str]:
+    """Section 4's split applied to the text exactly as shown (S18, 2026-11-17): blocks split on
+    blank lines and sentence boundaries found as in `split_block`, but no character inside a
+    sentence is changed (a line break, tab, bullet or heading character stays, so it can fail
+    the plain-text rule); only the whitespace around a sentence is dropped. A heading line is
+    its own item (the ordinary split removes it and counts it separately; it is shown text)."""
+    out: list[str] = []
+    block: list[str] = []
+
+    def flush() -> None:
+        text = "\n".join(block).strip()
+        if text:
+            out.extend(split_block(text))
+        block.clear()
+
+    for line in markdown.split("\n"):
+        if not line.strip():
+            flush()
+        elif _HEADING.match(line):
+            flush()
+            out.append(line.strip())
+        else:
+            block.append(line)
+    flush()
+    return out
+
+
+def plain_faults(text: str) -> list[str]:
+    """Why `text` fails the plain-text rule: each character outside it (in order, no repeats,
+    as `repr`), and `://` or `www.` if present. Empty when the text is plain."""
+    faults = [repr(ch) for ch in not_plain_characters(text)]
+    folded = text.casefold()
+    faults += [s for s in ("://", "www.") if s in folded]
+    return faults
 
 
 # ------------------------------------------------------------------------- silhouette

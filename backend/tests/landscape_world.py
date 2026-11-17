@@ -83,6 +83,21 @@ LIMITATIONS: dict[int, list[str]] = {
     3: ["The evaluation set is small"],
 }
 ALLOWED = [PIDS[0], PIDS[1], PIDS[2], PIDS[4]]
+# The overview fact sheet as sent (contract, 2026-11-17): delimiters included; its markers are
+# exactly ALLOWED, in order of first appearance (PIDS[0] is printed twice), and its numbers are
+# its own tokens (years, counts, ids) plus the selected-paper count and theme ranks and sizes.
+SHEET = "\n".join(
+    [
+        "<<<BEGIN FACT SHEET>>>",
+        "Topic: toy topic. Papers selected: 8.",
+        f"Theme 1 (2 papers): [arXiv:{PIDS[0]}] Dense retrieval for question answering, 2023;"
+        f" [arXiv:{PIDS[1]}] Dense retrieval at scale, 2023.",
+        f"Theme 2: [arXiv:{PIDS[2]}] Question answering with retrieval, 2023.",
+        f"Theme 3: [arXiv:{PIDS[4]}] Image fusion networks, 2025; cited 17 times.",
+        f"Most cited: [arXiv:{PIDS[0]}].",
+        "<<<END FACT SHEET>>>",
+    ]
+)
 S1_TEXT = f"Dense retrieval is a main line of work [arXiv:{PIDS[0]}]."
 S2_TEXT = f"Question answering builds on it [arXiv:{PIDS[2]}]."
 STRIPPED_TEXT = "A sentence with no citation."
@@ -495,6 +510,7 @@ def build_dto(
         "labels": {"stoplist": sorted(rules.STOPLIST), "retried": False, "themes": labels_cov},
         "overview": {
             "allowed_ids": ALLOWED,
+            "sheet": SHEET,
             "replies": [
                 {
                     "purpose": "overview",

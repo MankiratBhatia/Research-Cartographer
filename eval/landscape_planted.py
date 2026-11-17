@@ -69,8 +69,9 @@ class Material:
     label_version: str
     overview_version: str
     themes: tuple[ThemeMaterial, ...]
-    allowed_ids: tuple[str, ...]
+    allowed_ids: tuple[str, ...]  # the fact sheet's markers, equal to coverage's
     landscape_ids: tuple[str, ...]
+    sheet_numbers: frozenset[str] = frozenset()  # the fact sheet's numbers (2026-11-17)
 
     def theme(self, rank: int) -> ThemeMaterial:
         return next(t for t in self.themes if t.rank == rank)
@@ -96,9 +97,18 @@ def material_from(dto: LandscapeDTO) -> Material:
                 paper_ids=tuple(theme.paper_ids),
             )
         )
-    allowed = (dto.coverage.get("overview", {}) or {}).get("allowed_ids")
+    overview = dto.coverage.get("overview", {}) or {}
+    allowed = overview.get("allowed_ids")
     if not isinstance(allowed, list) or not allowed:
         raise MaterialError(f"{dto.slug}: no allowed citation ids in coverage")
+    # Bound to the fact sheet (2026-11-17): the allowed ids are the sheet's markers, and a
+    # document without the sheet, or whose allowed ids differ from it, is a contract failure.
+    sheet = overview.get("sheet")
+    if not isinstance(sheet, str):
+        raise MaterialError(f"{dto.slug}: no coverage.overview.sheet (contract failure)")
+    if rules.sheet_ids(sheet) != allowed:
+        raise MaterialError(f"{dto.slug}: allowed ids differ from the fact sheet's markers")
+    sizes = {t.rank: len(t.paper_ids) for t in dto.themes}
     return Material(
         slug=dto.slug,
         label_version=dto.provenance.label_prompt_version,
@@ -106,6 +116,7 @@ def material_from(dto: LandscapeDTO) -> Material:
         themes=tuple(themes),
         allowed_ids=tuple(allowed),
         landscape_ids=tuple(p.paper_id for p in dto.papers),
+        sheet_numbers=rules.sheet_numbers(sheet, len(dto.papers), sizes),
     )
 
 
@@ -189,9 +200,9 @@ ORDINALS = (
 
 
 def cited(index: int, paper_id: str) -> str:
-    """A sentence every rule keeps: validly cited, plain, and with no number token (a number
-    outside the fact sheet makes a sentence `stripped_unsafe`, and the evaluator cannot see
-    the sheet's text; 2026-11-16)."""
+    """A sentence every rule keeps: validly cited, plain, and with no number token (written so
+    on 2026-11-16, when the sheet text was not in coverage; kept unchanged after 2026-11-17 so
+    the planted cases stay as pre-registered)."""
     return (
         f"The {ORDINALS[index % len(ORDINALS)]} line of work in this field is represented "
         f"by one paper [arXiv:{paper_id}]."
@@ -421,7 +432,8 @@ class Planter:
         conditions remove (markup, a link, a numbered reference, a malformed marker beside a
         valid one, a bare arXiv mention, a marker as link text, an image, a line break). One
         bad sentence among ten: the overview stays model-written. No variant plants a number
-        outside the fact sheet, since the sheet text is not in coverage."""
+        outside the fact sheet: the variants were fixed on 2026-11-16, when the sheet text was
+        not in coverage, and are not extended after the freeze."""
         first = self.m.allowed_ids[0]
         good = good_sentences(self.m, GOOD_SENTENCES)
         plants = {

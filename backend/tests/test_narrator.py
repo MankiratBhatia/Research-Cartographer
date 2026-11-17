@@ -133,7 +133,8 @@ async def run(
 
 def _check_coverage_shape(outcome: OverviewOutcome) -> None:
     coverage = outcome.coverage
-    assert set(coverage) == {"allowed_ids", "replies", "template"}
+    assert set(coverage) == {"allowed_ids", "sheet", "replies", "template"}
+    assert coverage["sheet"] == SHEET.text
     assert coverage["allowed_ids"] == list(SHEET.allowed_ids)
     assert coverage["template"] == (outcome.overview_source == "template")
     json.dumps(coverage)

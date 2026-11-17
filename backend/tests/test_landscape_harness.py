@@ -578,6 +578,9 @@ def test_development_scoring_runs_every_zero_spend_step_on_the_stub(
     (topic,) = result["topics"]
     failing = {k: v["failures"] for k, v in topic["checks"].items() if v["passed"] is False}
     assert failing == {}
+    assert topic["checks"]["S18"]["passed"] is True and topic["checks"]["S19"]["passed"] is True
+    structural = result["summary"]["structural"]
+    assert structural["S18_verdict"] == "met" and structural["S19_verdict"] == "met"
     assert topic["s12"]["passed"] is True
     assert result["S11"]["toy"]["passed"] is True
     assert [c["passed"] for c in result["S14"]] == [True, True]
@@ -760,11 +763,11 @@ def test_good_planted_sentences_are_kept_by_every_rule_including_numbers(world: 
         if case.type not in {"P8", "P13", "P17", "P20"}:
             continue
         for sentence in _sentences(case):
-            status, confirmed = rules.sentence_status(sentence, allowed)
+            status = rules.sentence_status(sentence, allowed, material.sheet_numbers)
             if case.planted.get("sentence") == sentence:
                 continue
             if status == "kept":
-                assert confirmed and not rules.number_tokens(rules.residue(sentence)), sentence
+                assert not rules.number_tokens(rules.residue(sentence)), sentence
 
 
 def test_p20_plants_validly_cited_sentences_that_only_the_unsafe_rule_removes(
@@ -786,7 +789,8 @@ def test_p20_plants_validly_cited_sentences_that_only_the_unsafe_rule_removes(
         bad = case.planted["sentence"]
         found = rules.markers(bad, allowed)
         assert found.valid and not found.invalid, case.id
-        assert rules.sentence_status(bad, allowed)[0] == "stripped_unsafe", case.id
+        status = rules.sentence_status(bad, allowed, material.sheet_numbers)
+        assert status == "stripped_unsafe", case.id
         assert case.planted["expected_status"] == "stripped_unsafe"
         text = case.overview_replies[0]["output"]["overview_md"]
         assert text.count(bad) == 1 and text.count(" line of work in this field ") == 9
@@ -871,10 +875,19 @@ def test_reply_rates_count_unsafe_sentences_both_ways(world: World) -> None:
             "status": "kept",
         },
     ]
+    sentences += [
+        {
+            "text": f"It was cited 17 times [arXiv:{PIDS[0]}].",  # 17 is in the sheet text
+            "markers": [PIDS[0]],
+            "status": "stripped_unsafe",
+        },
+    ]
     rates = metrics.reply_rates(world.dto.model_copy(update={"coverage": coverage}))
-    assert (rates.sentences, rates.unsafe, rates.unsafe_app) == (6, 2, 2)
-    assert rates.unsafe_unconfirmable == 1  # 98765 may be in the sheet text: not judged
-    assert rates.stripped == 3  # unsafe counts as stripped (M6)
+    # Evaluator: markup, 98765 (not in the sheet) and the joined markers are unsafe; the
+    # sheet's 17 is kept. Application: markup, 98765 and 17 unsafe; joined kept.
+    assert (rates.sentences, rates.unsafe, rates.unsafe_app) == (7, 3, 3)
+    assert rates.stripped == 4  # unsafe counts as stripped (M6)
+    assert rates.contract_failures == []
     sentence_rows = [d for d in rates.disagreements if d["field"] == "sentence"]
     assert sentence_rows == [
         {
@@ -882,8 +895,44 @@ def test_reply_rates_count_unsafe_sentences_both_ways(world: World) -> None:
             "text": f"Joined [arXiv:{PIDS[0]}][arXiv:{PIDS[2]}].",
             "evaluator": "stripped_unsafe",
             "application": "kept",
-        }
+        },
+        {
+            "field": "sentence",
+            "text": f"It was cited 17 times [arXiv:{PIDS[0]}].",
+            "evaluator": "kept",
+            "application": "stripped_unsafe",
+        },
     ]
     pooled = metrics.pooled_reply_rates({"toy": rates})
-    assert pooled["M6u_unsafe_sentence"]["value"] == pytest.approx(2 / 6)
-    assert pooled["M6u_unsafe_sentence"]["application"]["value"] == pytest.approx(2 / 6)
+    assert pooled["M6u_unsafe_sentence"]["value"] == pytest.approx(3 / 7)
+    assert pooled["M6u_unsafe_sentence"]["application"]["value"] == pytest.approx(3 / 7)
+    assert pooled["M6u_unsafe_sentence"]["status_disagreements"] == 2
+    assert pooled["contract_failures"] == {}
+
+
+def test_without_the_sheet_rates_and_material_fail_loudly(world: World) -> None:
+    from eval import landscape_metrics as metrics
+    from eval.landscape_planted import MaterialError
+
+    coverage = copy.deepcopy(world.dto.coverage)
+    del coverage["overview"]["sheet"]
+    bare = world.dto.model_copy(update={"coverage": coverage})
+    rates = metrics.reply_rates(bare)
+    assert rates.contract_failures == [checks.MISSING_SHEET]
+    assert metrics.pooled_reply_rates({"toy": rates})["contract_failures"] == {
+        "toy": [checks.MISSING_SHEET]
+    }
+    with pytest.raises(MaterialError, match="sheet"):
+        material_from(bare)
+    coverage = copy.deepcopy(world.dto.coverage)
+    coverage["overview"]["allowed_ids"] = coverage["overview"]["allowed_ids"][::-1]
+    with pytest.raises(MaterialError, match="differ from the fact sheet"):
+        material_from(world.dto.model_copy(update={"coverage": coverage}))
+
+
+def test_planted_material_reads_ids_and_numbers_from_the_sheet(world: World) -> None:
+    from tests.landscape_world import ALLOWED
+
+    material = material_from(world.dto)
+    assert list(material.allowed_ids) == ALLOWED
+    assert {"17", "2023", "2025", "8", "1", "2", "3", "4"} <= material.sheet_numbers

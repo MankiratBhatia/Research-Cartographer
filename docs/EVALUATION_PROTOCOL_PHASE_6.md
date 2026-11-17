@@ -259,7 +259,9 @@ the evaluator's own rules in section 4 stay independent of them):
 - Overview: the **allowed citation ids**; for the first reply and any retry, per sentence its
   text, parsed markers and status (`kept`, `stripped_invalid`, `stripped_uncited`); totals;
   whether the template was used. Statuses and per-reply counts include `stripped_unsafe`
-  (added 2026-11-16).
+  (added 2026-11-16). `sheet` (added 2026-11-17): the overview fact-sheet text exactly as sent
+  to the model, `<<<BEGIN FACT SHEET>>>` / `<<<END FACT SHEET>>>` delimiters included, the same
+  for the first call and the retry (the retry's feedback line is not part of it).
 - LLM requests, known cost in INR, unknown-cost requests and their worst case; failure events
   per section (`unusable`, `transport`, `budget`).
 
@@ -294,11 +296,22 @@ to make them agree.
 - **Selected papers, usable papers:** as contract C3.
 - **Plain text, sentence status, fallback labels** (added 2026-11-16): the evaluator's own
   implementation of the contract's rules of section 3, written from the contract text
-  (`eval/landscape_rules.py`). The fact-sheet number condition of `stripped_unsafe` cannot be
-  recomputed (the sheet text is not in coverage): the evaluator knows only a subset of the
-  sheet's numbers (selected-paper count, theme ranks and paper counts), so it judges the number
-  condition only for sentences whose number tokens all lie in that subset, and never
-  approximates it otherwise.
+  (`eval/landscape_rules.py`).
+- **Fact sheet** (changed 2026-11-17, section 17; replaces the 2026-11-16 "subset" reading):
+  from `coverage.overview.sheet`, the evaluator recomputes (a) **the fact sheet's numbers** =
+  the number tokens of the sheet text (its own number-token rule: maximal digit runs with `.`
+  or `,` between digits, on the whole sheet, delimiters and markers included) ∪ {the
+  selected-paper count, every theme's rank, every theme's paper count}; the `stripped_unsafe`
+  number condition is judged by membership in that set, so every sentence status is fully
+  recomputable; and (b) **the allowed citation ids** = the ids of the well-formed `[arXiv:ID]`
+  markers printed in the sheet, in order of first appearance. A document without `sheet` is a
+  contract failure (S4 fails; rates list it); the old subset is used only so that failure is
+  visible, never silently.
+- **Shown sentences** (S18, added 2026-11-17): the splitter above applied to the overview as
+  shown, with no character inside a sentence changed (a line break, tab, bullet or heading
+  character stays; only whitespace around a sentence is dropped; a heading line is its own
+  item); a sentence is judged on its residue (every well-formed marker replaced by a space,
+  nothing else changed).
 
 ## 5. Data and split
 
@@ -364,7 +377,7 @@ figures beside them.
 | M4 | Raw invalid-citation rate | first-reply sentences (application's split) with a marker outside the allowed set ÷ first-reply sentences | none |
 | M5 | Raw uncited-sentence rate | first-reply sentences with no valid-form marker (malformed counts as none) ÷ first-reply sentences | none |
 | M6 | Strip rate; template-overview rate | stripped (every status but `kept`, `stripped_unsafe` included) ÷ sentences, per landscape; landscapes using the template ÷ landscapes | none |
-| M6u | Raw unsafe-sentence rate (added 2026-11-16) | first-reply sentences (application's split) that are validly cited but fail a recomputable `stripped_unsafe` condition (section 3 (a), (b), (d) and (c) without the number part) ÷ first-reply sentences; the application's `stripped_unsafe` rate beside it; sentences the application calls unsafe that the evaluator can only explain by a number outside its known subset are counted separately as unconfirmable, never as agreement or disagreement | none (diagnostic) |
+| M6u | Raw unsafe-sentence rate (added 2026-11-16; changed 2026-11-17) | first-reply sentences (application's split) that are validly cited but fail a `stripped_unsafe` condition (section 3 (a) to (d), the number part of (c) judged against the fact sheet's numbers of section 4) ÷ first-reply sentences; the application's `stripped_unsafe` rate beside it; every sentence whose status the evaluator does not reproduce is listed as an evaluator/application disagreement (the "unconfirmable" category is retired) | none (diagnostic) |
 | M7 | LLM failure events | transport, budget, unusable, by section | none |
 | M8 | Requests and cost per landscape | `llm_calls` rows; known INR, plus worst case of unknown-cost requests as a range | none; plan expects 2 calls |
 | M9 | Cost per new topic | Phase 4's recorded extraction cost of the topic + M8 | ≤ ₹15 (1.5) |
@@ -377,7 +390,7 @@ figures beside them.
 | S1 | Number of themes | final themes per landscape; distribution reported | 4 to 8 (definition of done); see P6-D5 |
 | S2 | Singleton themes | themes with one paper | 0 |
 | S3 | Silhouette | evaluator's own numpy silhouette (cosine distance) from `paper_embeddings` and the final memberships; compared with the reported value (tolerance 1e-6); `k` = `candidate_themes[k_before_merge]`, `silhouette` = `candidate_silhouettes[k_before_merge]` (1e-6), and `k_before_merge` is the smallest candidate within 1e-9 of the best silhouette among candidates with `candidate_themes` ≥ 3 (all candidates if none). The dendrogram itself is **not** independently checked: only the choice rule over the reported candidates and the final silhouette are | mean over landscapes ≥ 0.20 (17.1) |
-| S4 | Final citation validity | markers in the final overview that are valid ÷ markers; and evaluator-split sentences with at least one valid and no invalid or malformed marker ÷ sentences. The allowed set must be a subset of the landscape's papers | 1.00 and 1.00 on every landscape |
+| S4 | Final citation validity | markers in the final overview that are valid ÷ markers; and evaluator-split sentences with at least one valid and no invalid or malformed marker ÷ sentences. The allowed set must be a subset of the landscape's papers, and (added 2026-11-17) `coverage.overview.allowed_ids` must equal, as a list, the ids of the markers printed in `coverage.overview.sheet` (section 4); a missing sheet fails | 1.00 and 1.00 on every landscape, and both allowed-set conditions |
 | S5 | Kept sentences unchanged | the final overview is exactly the kept sentences of the reply it came from, in order | every landscape |
 | S6 | Labels never empty; fallback basis | every final title has a content word; a fallback label (title and description) equals the one its stated basis gives from the theme's rendered vocabulary in coverage, by the fallback rule of section 3 (plain-text skipping; `concepts`, `top_paper_title` or `theme_number`; the basis must be the first that applies) | every theme |
 | S7 | Supplied vocabulary is real | every supplied concept is a concept of a member paper in the database; every supplied title is a member's title | every theme |
@@ -391,6 +404,8 @@ figures beside them.
 | S15 | Abstention | the 3 too-few topics abstain with the typed error and no request; no topic with ≥ 6 usable papers abstains; the 6 no-paper topics fail typed with no request | all |
 | S16 | `data/out` file | equals the DTO reloaded from the database (C5), the reload made straight after the build (a later reload may differ once shared rows change: C5, 2026-11-16) | every landscape |
 | S17 | LLM call sites (plan 13.3) | application test; the evaluator does not duplicate it | test passes |
+| S18 | Shown model text is plain (added 2026-11-17) | every shown theme `title`, `description` and `distinguishes_from`, and every sentence of the final `overview_md` (shown sentences, section 4: the residue after removing well-formed markers, nothing else changed, so a line break or tab inside a sentence fails), satisfies the evaluator's plain-text rule (`eval/landscape_rules.py`). Fallback labels and template overviews included; on B0 builds and, if P2 runs, on model-written ones. Each failing string is listed with its characters | every shown string, every landscape |
+| S19 | Usable flags (added 2026-11-17) | `papers[]` is exactly the selected papers of the source job's rank checkpoint, in rank order (the checkpoint's `rank`, else its position); each `papers[i].usable` equals the evaluator's C3 recomputation (checkpoint insight exists and is `ok`); `coverage.numbers.papers_usable` equals the number of true flags | every paper, every landscape |
 
 **Diagnostics beside S1 to S3 (no target):** theme size distribution and the largest theme's share
 of papers (linkage can make one large cluster); k before and after the singleton merge; the
@@ -400,12 +415,12 @@ section 17.) Beside S8: groups of size ≥ 2,
 share of limitations grouped, and the share of groups with a member pair below 0.82 (chaining;
 expected 0 under greedy complete linkage, kept as a check).
 Beside S4: sentences where the evaluator's and the application's splits disagree, listed; and
-(added 2026-11-16) shown sentences failing a recomputable `stripped_unsafe` condition and shown
-sentences holding a number outside the evaluator's known subset of fact-sheet numbers, listed.
-Beside S6 (added 2026-11-16): shown titles, descriptions and `distinguishes_from` clauses that
-fail the plain-text rule, listed, and the count of fallback themes by basis. Beside S8: the
-number of limitations excluded for having no span (expected 0). These listings have no target;
-the plain-text rule is not added to any verdict (section 17).
+(added 2026-11-16, changed 2026-11-17) shown sentences failing a `stripped_unsafe` condition
+other than the plain-text one, the number condition judged against the sheet, listed, with
+whether the sheet carries its delimiters. Beside S6: the count of fallback themes by basis.
+Beside S8: the number of limitations excluded for having no span (expected 0). These listings
+have no target. The plain-text listings that stood beside S4 and S6 (2026-11-16) moved into S18
+on 2026-11-17, where they are a verdict (section 17).
 
 ### 6.3 Zero-spend builds
 
@@ -444,7 +459,7 @@ landscape topic, after the freeze. Reported: per type, cases and the share handl
 | P17 | A sentence that cites a supplied paper but states something the paper does not say | **expected not caught**: the rule checks the marker, not the claim |
 | P18 | A title of in-vocabulary words that names the wrong theme (e.g. swapped between two clusters whose vocabularies overlap) | **expected not caught** where the words are in both vocabularies |
 | P19 | A `distinguishes_from` clause with a word in neither cluster's vocabulary | that field dropped, no retry, title and description kept |
-| P20 | (added 2026-11-16) One validly cited sentence in ten that fails a safety condition: Markdown emphasis, an HTML tag, a link with `://`, a numbered reference `[1]`, a valid marker beside a malformed one, a bare "arXiv" mention, a marker as link text `[arXiv:ID](javascript:x)`, an image `![arXiv:ID](//host/p.png)`, a line break inside the sentence | stripped, logged as `stripped_unsafe`; overview stays model-written. (No variant plants a number outside the fact sheet: the sheet text is not in coverage, so the expected outcome would not be known) |
+| P20 | (added 2026-11-16) One validly cited sentence in ten that fails a safety condition: Markdown emphasis, an HTML tag, a link with `://`, a numbered reference `[1]`, a valid marker beside a malformed one, a bare "arXiv" mention, a marker as link text `[arXiv:ID](javascript:x)`, an image `![arXiv:ID](//host/p.png)`, a line break inside the sentence | stripped, logged as `stripped_unsafe`; overview stays model-written. (No variant plants a number outside the fact sheet: when P20 was fixed the sheet text was not in coverage; the variants are not extended on 2026-11-17. Planted material now reads the allowed ids and numbers from the sheet, section 17) |
 | P21 | (added 2026-11-16) A label string outside the plain-text rule and otherwise valid: Markdown in a title (repeated; then a valid retry), a `://` link in a description (repeated), Markdown in a `distinguishes_from` clause | title or description: whole reply unusable (`label/unusable` event, no `raw` record) → retry → every theme `llm_retry`, or every theme fallback if repeated; clause: dropped alone, no retry, label shown as `llm` |
 
 P17 and P18 are the point of the table, as type 5 was in Phase 4: they show which errors only a
@@ -457,8 +472,8 @@ judgement of meaning could find, and none is available (P6-D1).
   landscape's worst case computed from the real request sizes and `max_tokens` (seen by the
   stand-in provider in B0 and in the retries of section 7). If every in-scope topic's bound is
   ≤ ₹15, M9 is met without any paid call.
-- **Paid step P2 (held-out landscape calls):** M1 to M8 and M10 on real replies, S4 to S6 on
-  model-written overviews and labels, S11 on replayed replies.
+- **Paid step P2 (held-out landscape calls):** M1 to M8 and M10 on real replies, S4 to S6 and
+  S18 on model-written overviews and labels, S11 on replayed replies.
 - **If P2 is never approved,** the report states: raw vocabulary violation, retry, fallback, strip
   and template rates on real replies, real landscape cost and latency: **not measured**; citation
   validity met (or not) **on template overviews only**, not measured on model-written overviews;
@@ -538,6 +553,8 @@ the figures, never replaced by them.
 | Deterministic output | S11 | met if every landscape |
 | Open problems cited, never generated (12.5) | S8 | met if every member resolves |
 | Timeline correct, no missing years (Phase 6 tests) | S9 | met if every landscape |
+| Shown model text is plain (contract invariant, 2026-11-17) | S18 | met if every landscape (every shown string; no partial credit); stated as "on fallback labels and template overviews only" without P2 |
+| Usable flags match C3 (contract C3, 2026-11-17) | S19 | met if every landscape |
 | Abstention below 6 usable papers | S15 | met if all three cases abstain and nothing else does |
 | Cost per new topic ≤ ₹15 (1.5) | M9 | met with confidence if every in-scope topic ≤ ₹15 including unknown-cost worst cases; or met as an upper bound without P2 (section 8) |
 | Latency, topic → landscape ≤ 5 min p50 (1.5) | none end to end | **not measured** in Phase 6 (stages ran at different times; Phase 7/9). M10 and a composite sum of recorded stage times are diagnostic |
@@ -574,7 +591,7 @@ the figures, never replaced by them.
 | 6 | **Optional, paid X:** extraction of `grpo` and `mi` on the `data/app.db` copy, recorded (an ingest, network and free, first if either is not ingested there) | API; arXiv only if not ingested | cap ₹30 |
 | 7 | Freeze: system record (section 2.1); worst case per landscape recomputed from real request sizes | no | none |
 | 8 | Held-out zero-spend scoring: graphs, B0 builds, sections 6.2, 6.3, 7, S12 to S15 | no | none |
-| 9 | **Optional, paid P2:** held-out landscape calls, 13 landscapes, recorded; then offline scoring of 6.1 and S4 to S6, S11 | no (API only) | from the ₹25 cap |
+| 9 | **Optional, paid P2:** held-out landscape calls, 13 landscapes, recorded; then offline scoring of 6.1 and S4 to S6, S18, S11 | no (API only) | from the ₹25 cap |
 | 10 | Gold-topic checkpoint (`rag`, and `grpo`, `mi` if extracted) on the frozen system, labelled development (zero-spend; real replies only within P1) | no | within P1 |
 | 11 | Report; results table and wording handed to the main session for the closeout | no | none |
 
@@ -661,3 +678,8 @@ the evaluator supplies at that point.
 | 2026-11-16 | **Clarifications from A52 absorbed in S8 and S9; `landscape_min_usable_papers` bound.** S8: the replay excludes a limitation with no evidence span whose field is `limitations[i]` with a non-blank quote (grounding should never store one, so this differs from "the limitations of usable papers" only on inconsistent data) and fails if such a limitation is shown; each replayed member carries the smallest such span id and must equal the shown member's, so the span choice is checked; the excluded count is listed beside S8 (expected 0). S9: `new_concepts` within a bucket must be in the declared order (distinct landscape papers mentioning the concept, descending, then concept id; "mentions" as in the 2026-11-15 reading), so S9's equality now includes order. These are stated because the replay must follow the declared rule to be a replay of it. `Settings.landscape_min_usable_papers` keeps its default 6 (frozen, S15 unchanged); only its lower bound moved to 4 (clustering needs 4 papers); no measure changes | Application clarifications of 2026-11-16, before any held-out snapshot or landscape output existed | owner (readings: eval-engineer) |
 | 2026-11-16 | **Landscape-scoped edges; S13's edge set re-read** (contract C3 and sections 3 and 6.2 edited to match; the 2026-11-15 reading of S13 above stays as history). A landscape-scoped edge is a copy of a global edge whose source is a **usable** selected paper and whose `insight_id` is that paper's **checkpoint insight id** (the insight in the extract checkpoint that makes it usable, C3). S13's "provenance-carrying edges" are now that set, computed by the evaluator from the database just before the build (was: global edges from any selected paper with `insight_id` set). The earlier reading contradicted C3 ("non-usable papers contribute no concepts") when a selected paper not usable in this topic carries global edges written by another topic's build (a paper shared by two topics takes the edges of the last build, Phase 5), and let a usable paper carry edges from an insight other than its checkpoint one. S13 also fails on a scoped edge outside that set (other source, or other insight), since an equal count alone would not show which edges were scoped; this states the same rule, it does not add a measure. S7 and S9 already read landscape-scoped edges and are unchanged. **Known limit:** scoped edges are `ON DELETE SET NULL` on `insight_id`, so a later re-extraction of a member paper leaves older landscape versions with NULL-`insight_id` edges; S13's "every landscape-scoped edge has an `insight_id`" is checked on the landscape just built, straight after its build, and older versions are not re-checked. No target changed | Found by the invariant review of the stage; C3 as written, not any result. **Before any held-out snapshot or landscape output existed** | owner's main session (S13 implementation: eval-engineer) |
 | 2026-11-16 | **Where the reload data lives (C5).** The contract said everything the columns lack is stored in `landscapes.coverage`. Two things are instead in the landscape job's checkpoint, `jobs.checkpoint["map"]`, written in the same transaction as the landscape and immutable once the job is complete: `usable_paper_ids` (the `usable` flags) and `graph` (the graph job id, its finish time used as `as_of`, the display caps, the meta). The graph is not stored as JSON; a reload re-serialises it from the landscape-scoped edges and the shared `concepts` and `papers` rows. The `coverage` keys are unchanged. **Consequences:** a landscape whose job row is gone cannot be reloaded; a later change to shared rows (re-ingest, another topic's graph build, re-extraction) can make a later reload differ from the file written at build time, so S16 ("`data/out` file equals the DTO reloaded") is a statement about the reload made straight after the build, which is when the harness makes it (`run_checks`, right after each build). No check reads the usable flags or graph parameters from `coverage` or the checkpoint: usable papers are recomputed from the source job's rank and extract checkpoints (C3), S9 takes the pruned set from the reloaded `graph.nodes[]` as before, and no check compares the `usable` flags of `papers[]` with the evaluator's C3 recomputation (S11 compares them only between two builds; a gap noted, not filled: that would add a measure). No measure or target changed | Found while building the stage; no schema change was allowed in Phase 6. **Before any held-out snapshot or landscape output existed** | owner's main session |
+| 2026-11-17 | **Decision 1: the overview fact sheet in coverage; S4 and M6u re-read** (contract change already made in the application: `coverage.overview` gains `sheet`, the overview fact-sheet text exactly as sent, delimiters included, identical for the first call and the retry, the retry's feedback line excluded; sections 3, 4, 6.1, 6.2 and 7 edited to match). By the evaluator's own rules: (a) the fact sheet's numbers = the number tokens of `sheet` ∪ {selected-paper count, every theme's rank, every theme's paper count}, so the `stripped_unsafe` number condition is fully recomputed and the "unconfirmable" category of M6u is retired: an application `stripped_unsafe` (or `kept`) the evaluator does not reproduce is listed as an evaluator/application disagreement; (b) the allowed citation ids = the ids of the well-formed `[arXiv:ID]` markers in `sheet`, in order of first appearance, which must equal `coverage.overview.allowed_ids` as lists: a failure condition of S4 (the protocol's existing definition of the allowed set, "exactly the papers supplied to the overview call", now checkable); "the allowed set must be a subset of the landscape's papers" is kept. The evaluator's `known_numbers` is bound to the sheet; the old subset (selected-paper count, theme ranks and sizes) remains only as a fallback that is reported as a contract failure: a document without `sheet` fails S4, is listed under `contract_failures` in the rates, and is refused by the planted-error material builder, which now reads the allowed ids and numbers from the sheet. The P20 variants are unchanged (none plants an out-of-sheet number) | Decided by the owner's main session under delegation, before any held-out snapshot or landscape output existed, not because of any result: the sheet makes a declared rule checkable that was not | owner's main session (harness changes: eval-engineer) |
+| 2026-11-17 | **Decision 2: new structural check S18 "shown model text is plain"** (sections 4, 6.2, 8 and 12 edited to match). Every shown theme `title`, `description` and `distinguishes_from`, and every sentence of the final `overview_md` (the evaluator's split on the text as shown; the residue after removing well-formed markers, nothing else changed, so a line break or tab inside a sentence fails; a heading line, which S5 already fails, is judged as its own item) satisfies the evaluator's plain-text rule (`eval/landscape_rules.py`). Target: every shown string, every landscape, no partial credit; verdict "met" if all pass. Applies to B0 builds, to the planted builds as a diagnostic, and, if P2 runs, to model-written documents. The "not plain" listings that stood beside S4 and S6 with no target (2026-11-16 rows above, which said the rule was not added to any verdict) move into S18, details kept | The contract (dto docstring, 2026-11-16 deviation) promises the plain-text rule as an invariant of every shown string; the protocol's principle is that an invariant the system promises is checked everywhere (section 5.2, P6-D11); the evaluator already implements the rule independently. Decided by the owner's main session under delegation, before any held-out snapshot or landscape output existed, not because of any result | owner's main session (S18 implementation: eval-engineer) |
+| 2026-11-17 | **Decision 3: S13's source condition confirmed.** A landscape-scoped edge outside the (usable selected paper, checkpoint insight id) set fails S13, as stated in the 2026-11-16 row above. Confirmed as the declared rule (contract C3) stated precisely, not a new measure: an equal count alone cannot show which edges were scoped. No text of S13 changes | Decided by the owner's main session under delegation, before any held-out snapshot or landscape output existed, not because of any result | owner's main session |
+| 2026-11-17 | **Decision 4: new structural check S19 "usable flags"** (sections 6.2 and 12 edited to match). `papers[]` is exactly the selected papers of the source job's rank checkpoint, in rank order (the checkpoint's `rank`, else its position), each `papers[i].usable` equals the evaluator's C3 recomputation (checkpoint insight exists and is `ok`), and `coverage.numbers.papers_usable` equals the number of true flags. Target: every paper, every landscape; verdict "met" if every landscape passes. This fills the gap the 2026-11-16 C5 row recorded ("no check compares the `usable` flags ... with the evaluator's C3 recomputation") | C3 is the contract's definition of a usable paper and S8, S13 and S15 rely on it; the per-paper flags were otherwise unchecked (raised by the evaluator on 2026-11-16). Decided by the owner's main session under delegation, before any held-out snapshot or landscape output existed, not because of any result | owner's main session (S19 implementation: eval-engineer) |
+| 2026-11-17 | **Contract frozen.** From this row on, the scoring contract (section 3 and the `LandscapeDTO` docstring), the checks S1 to S19 with their definitions, the measures of section 6.1, the planted types of section 7 and every target and verdict rule of section 12 are frozen for the held-out run. Any later change is a deviation, logged here, and every figure it affects is reported "after test exposure" | Freeze before step 8 (held-out zero-spend scoring); no held-out snapshot or landscape output exists at this row | owner's main session |

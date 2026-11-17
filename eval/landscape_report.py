@@ -124,6 +124,8 @@ def render(
         f"- by check (passed / failed / not applicable): {structural.get('by_check')}",
         f"- S1 4 to 8 themes: {structural.get('S1_verdict')}; share in range "
         f"{_interval(structural.get('S1_share_in_range_all_built', {}))}",
+        f"- S18 shown model text is plain: {structural.get('S18_verdict')}",
+        f"- S19 usable flags: {structural.get('S19_verdict')}",
         f"- S3 mean silhouette (in scope): {_interval(mean)}; target 0.20: {mean.get('verdict')} "
         f"({mean.get('note')})",
         f"- S11 determinism: {summary.get('S11_passed')} of {summary.get('S11_compared')}",

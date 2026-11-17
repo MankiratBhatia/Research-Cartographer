@@ -386,7 +386,7 @@ def run_checks(
     outcome: BuildOutcome,
     encoder: Any,
 ) -> tuple[dict[str, Any], LandscapeDTO | None]:
-    """S1 to S10, S13 and S16 on one built landscape."""
+    """S1 to S10, S13, S16, S18 and S19 on one built landscape."""
     assert outcome.dto is not None and outcome.inputs is not None
     loaded = stage.load(text, session)
     found: list[checks.CheckResult] = [
@@ -424,6 +424,7 @@ def run_checks(
         s16.failures.append("the build wrote to data/out outside the evaluation root")
         s16.passed = False
     found.append(s16)
+    found += [checks.check_s18(loaded), checks.check_s19(loaded, outcome.inputs)]
     return {c.id: asdict(c) for c in found}, loaded
 
 
@@ -756,6 +757,7 @@ async def run_case(
                 checks.check_s4(outcome.dto),
                 checks.check_s5(outcome.dto),
                 checks.check_s6(outcome.dto),
+                checks.check_s18(outcome.dto),
             )
         }
     return row
@@ -1118,8 +1120,8 @@ async def cmd_paid_extract(
 async def cmd_score_paid(
     stage: Stage, base: Settings, embedder: Any, *, root: Path = EVAL_ROOT
 ) -> dict[str, Any]:
-    """Step 9, offline, once: M1 to M8 and M10 on P2's recorded replies, S4 to S6 on the
-    model-written documents, S11 by replaying the recordings through `FixtureProvider` on a
+    """Step 9, offline, once: M1 to M8 and M10 on P2's recorded replies, S4 to S6 and S18 on
+    the model-written documents, S11 by replaying the recordings through `FixtureProvider` on a
     fresh copy, and B0 against B1 on the deterministic sections."""
     require_offline()
     paid_root = root / "phase6" / "paid-heldout"
@@ -1164,6 +1166,7 @@ async def cmd_score_paid(
                         "S4": asdict(checks.check_s4(dto)),
                         "S5": asdict(checks.check_s5(dto)),
                         "S6": asdict(checks.check_s6(dto)),
+                        "S18": asdict(checks.check_s18(dto)),
                         "requests": len(entry.get("requests", [])),
                         "known_inr": entry.get("known_inr"),
                         "unknown_worst_inr": entry.get("unknown_worst_inr"),
@@ -1352,10 +1355,10 @@ def _plan(command: str, args: argparse.Namespace) -> str:
         ),
         "dev": (
             f"development scoring {getattr(args, 'run_id', '')}: B0 builds (refusing stand-in), "
-            "S1-S16, planted P1-P21, S14 on 3 topics. Offline, zero spend."
+            "S1-S19, planted P1-P21, S14 on 3 topics. Offline, zero spend."
         ),
         "score-heldout": (
-            f"held-out scoring ONCE into {HELDOUT_SCORE}: B0 builds, S1-S16, planted P1-P21. "
+            f"held-out scoring ONCE into {HELDOUT_SCORE}: B0 builds, S1-S19, planted P1-P21. "
             "Offline, zero spend. Refuses if run before."
         ),
         "paid-dev": (
@@ -1370,7 +1373,7 @@ def _plan(command: str, args: argparse.Namespace) -> str:
             "PAID P2: 13 held-out landscapes, recorded, once; P2 start rule of section 15. "
             "Anthropic API only."
         ),
-        "score-paid": "offline scoring of P2's recorded replies ONCE: M1-M8, M10, S4-S6, S11.",
+        "score-paid": "offline scoring of P2's recorded replies ONCE: M1-M8, M10, S4-S6, S18, S11.",
     }
     return plans[command]
 

@@ -1,4 +1,4 @@
-"""Structural checks S1 to S16 of the Phase 6 protocol (docs/EVALUATION_PROTOCOL_PHASE_6.md,
+"""Structural checks S1 to S19 of the Phase 6 protocol (docs/EVALUATION_PROTOCOL_PHASE_6.md,
 section 6.2), as functions over a `LandscapeDTO` and database rows.
 
 Each check returns a `CheckResult`: `passed` is True, False, or None when the check does not
@@ -30,6 +30,11 @@ existed, and logged in the protocol's section 17 (2026-11-15):
   the paper to the concept.
 - **Real vocabulary (S7)**: a supplied concept is real when a concept whose canonical label is
   that exact string is reached from a member paper by a landscape-scoped edge.
+- **The fact sheet (S4, M6u)**, from 2026-11-17: `coverage.overview.sheet` is the overview fact
+  sheet as sent. The allowed ids must equal the ids of its well-formed markers in order of first
+  appearance (`rules.sheet_ids`), and the fact sheet's numbers are recomputed from it
+  (`rules.sheet_numbers`). A document without the sheet is a contract failure: S4 fails, and the
+  number condition falls back to the recomputable subset only so the failure is visible.
 """
 
 from __future__ import annotations
@@ -410,7 +415,9 @@ def check_s3(dto: LandscapeDTO, session: Session) -> CheckResult:
 
 def check_s4(dto: LandscapeDTO) -> CheckResult:
     """S4: every marker in the final overview valid, every sentence cited with at least one
-    valid and no invalid or malformed marker; the allowed set inside the landscape's papers."""
+    valid and no invalid or malformed marker; the allowed set inside the landscape's papers and
+    (2026-11-17) equal, as a list, to the ids of the markers printed in the overview fact sheet
+    (`coverage.overview.sheet`), which is the protocol's definition of the allowed set."""
     allowed = _coverage(dto, "overview", "allowed_ids")
     if not isinstance(allowed, list):
         return _result("S4", ["coverage.overview.allowed_ids is missing"])
@@ -419,6 +426,17 @@ def check_s4(dto: LandscapeDTO) -> CheckResult:
     outside = sorted(set(allowed) - landscape)
     if outside:
         failures.append(f"allowed ids outside the landscape's papers: {outside}")
+    sheet = sheet_text(dto)
+    listed: list[str] | None = None
+    if sheet is None:
+        failures.append(MISSING_SHEET)
+    else:
+        listed = rules.sheet_ids(sheet)
+        if listed != list(allowed):
+            failures.append(
+                f"coverage.overview.allowed_ids {list(allowed)} differ from the ids of the "
+                f"markers in the fact sheet {listed}"
+            )
     split = rules.split_sentences(dto.overview_md)
     found = rules.markers(dto.overview_md, allowed)
     bad = [s for s in split.sentences if not rules.sentence_ok(s, allowed)]
@@ -431,18 +449,18 @@ def check_s4(dto: LandscapeDTO) -> CheckResult:
     elif marker_share < 1.0:
         failures.append(f"invalid {list(found.invalid)} / malformed {list(found.malformed)}")
     failures += [f"sentence not validly cited: {s!r}" for s in bad]
-    # Beside S4, no target (2026-11-16): shown sentences that break a recomputable condition of
-    # `stripped_unsafe`, and those holding a number the evaluator cannot place in the fact sheet.
-    known = known_numbers(dto)
+    # Beside S4, no target: shown sentences that break a condition of `stripped_unsafe`, the
+    # number condition included (recomputed from the sheet since 2026-11-17). The plain-text
+    # condition is reported by S18, so it is left out here.
+    numbers = known_numbers(dto)
     unsafe = [
         {"sentence": s, "reasons": reasons}
         for s in split.sentences
-        if (reasons := rules.unsafe_reasons(s, allowed))
-    ]
-    unplaced = [
-        {"sentence": s, "numbers": numbers}
-        for s in split.sentences
-        if (numbers := rules.unknown_numbers(s, known))
+        if (
+            reasons := [
+                r for r in rules.unsafe_reasons(s, allowed, numbers.numbers) if r != rules.NOT_PLAIN
+            ]
+        )
     ]
     return _result(
         "S4",
@@ -455,21 +473,41 @@ def check_s4(dto: LandscapeDTO) -> CheckResult:
             "sentences": len(split.sentences),
             "headings": len(split.headings),
             "sentence_validity": sentence_share,
+            "sheet_ids": listed,
+            "sheet_delimited": rules.sheet_delimited(sheet) if sheet is not None else None,
             "split_disagreements": split_disagreements(dto),
             "shown_unsafe_sentences": unsafe,
-            "shown_numbers_not_placed": unplaced,
         },
     )
 
 
-def known_numbers(dto: LandscapeDTO) -> set[str]:
-    """The part of the fact sheet's numbers the evaluator can recompute from the document: the
-    selected-paper count, each theme's rank and each theme's paper count. The numbers of the
-    overview sheet text are not in coverage, so this is a subset."""
-    found = {str(len(dto.papers))}
-    for theme in dto.themes:
-        found |= {str(theme.rank), str(len(theme.paper_ids))}
-    return found
+MISSING_SHEET = (
+    "coverage.overview.sheet is missing: contract failure (2026-11-17); the allowed ids and "
+    "the fact sheet's numbers cannot be recomputed"
+)
+
+
+def sheet_text(dto: LandscapeDTO) -> str | None:
+    sheet = _coverage(dto, "overview", "sheet")
+    return sheet if isinstance(sheet, str) else None
+
+
+@dataclass(frozen=True)
+class SheetNumbers:
+    numbers: frozenset[str]
+    contract_failure: str | None  # set when the sheet is missing (subset fallback in use)
+
+
+def known_numbers(dto: LandscapeDTO) -> SheetNumbers:
+    """The fact sheet's numbers (contract section 3), recomputed by the evaluator: the number
+    tokens of `coverage.overview.sheet` plus the selected-paper count and every theme's rank and
+    paper count. Without the sheet only that subset is known, and `contract_failure` says so:
+    every caller must report it, never use the subset silently."""
+    sizes = {t.rank: len(t.paper_ids) for t in dto.themes}
+    sheet = sheet_text(dto)
+    if sheet is None:
+        return SheetNumbers(rules.sheet_numbers("", len(dto.papers), sizes), MISSING_SHEET)
+    return SheetNumbers(rules.sheet_numbers(sheet, len(dto.papers), sizes), None)
 
 
 def _shown_reply(dto: LandscapeDTO) -> Mapping[str, Any] | None:
@@ -543,7 +581,6 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
     failures: list[str] = []
     entries = _label_entries(dto)
     final_violations: list[dict[str, Any]] = []
-    not_plain: list[dict[str, Any]] = []
     over_cap: list[int] = []
     for theme in dto.themes:
         if not rules.content_words(theme.title):
@@ -561,14 +598,6 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
             )
         if rules.word_count(theme.title) > rules.TITLE_WORD_CAP:
             over_cap.append(theme.rank)
-        shown = {"title": theme.title, "description": theme.description}
-        if theme.distinguishes_from is not None:
-            shown["distinguishes_from"] = theme.distinguishes_from
-        bad = {
-            k: rules.not_plain_characters(v) for k, v in shown.items() if not rules.plain_text(v)
-        }
-        if bad:
-            not_plain.append({"rank": theme.rank, "fields": bad})
         vocab = _vocabulary(entry)
         if theme.label_source != "fallback":
             words = rules.violations(theme.title, vocab) + rules.violations(
@@ -618,7 +647,6 @@ def check_s6(dto: LandscapeDTO) -> CheckResult:
                 )
             ),
             "final_vocabulary_violations": final_violations,  # beside S6; no target
-            "shown_not_plain": not_plain,  # beside S6; no target (2026-11-16)
             "titles_over_word_cap": over_cap,  # beside S6; no target
         },
     )
@@ -1443,3 +1471,72 @@ def check_s16(loaded: LandscapeDTO, out_file: Path) -> CheckResult:
     if text != to_json(loaded):
         failures.append("the file's text is not the reloaded document's stable JSON")
     return _result("S16", failures)
+
+
+# ----------------------------------------------------------------------- S18 and S19
+
+
+def check_s18(dto: LandscapeDTO) -> CheckResult:
+    """S18 (2026-11-17): shown model text is plain. Every shown theme title, description and
+    `distinguishes_from` clause, and every sentence of the final overview (the evaluator's split
+    on the text as shown, `rules.shown_sentences`; its residue after removing well-formed
+    markers, nothing else changed, so a line break or tab inside a sentence fails) satisfies the
+    evaluator's plain-text rule. Fallback labels and template overviews are included: the
+    contract promises the rule for every shown string."""
+    failures: list[str] = []
+    not_plain: list[dict[str, Any]] = []
+    strings = 0
+    for theme in dto.themes:
+        shown = {"title": theme.title, "description": theme.description}
+        if theme.distinguishes_from is not None:
+            shown["distinguishes_from"] = theme.distinguishes_from
+        for field_name, text in shown.items():
+            strings += 1
+            if faults := rules.plain_faults(text):
+                not_plain.append(
+                    {"rank": theme.rank, "field": field_name, "text": text, "faults": faults}
+                )
+                failures.append(f"theme rank {theme.rank}: {field_name} {text!r} is not plain")
+    for sentence in rules.shown_sentences(dto.overview_md):
+        strings += 1
+        if faults := rules.plain_faults(rules.residue(sentence)):
+            not_plain.append({"field": "overview", "text": sentence, "faults": faults})
+            failures.append(f"overview sentence {sentence!r} is not plain")
+    return _result("S18", failures, {"strings": strings, "not_plain": not_plain})
+
+
+def check_s19(dto: LandscapeDTO, inputs: BuildInputs) -> CheckResult:
+    """S19 (2026-11-17): usable flags. `papers[]` is exactly the selected papers of the source
+    job's rank checkpoint, in rank order (the checkpoint's `rank`, else its position); each
+    `usable` flag equals the evaluator's C3 recomputation (the checkpoint insight exists and is
+    `ok`); `coverage.numbers.papers_usable` equals the number of true flags."""
+    failures: list[str] = []
+    want = [p.paper_id for p in sorted(inputs.selected, key=lambda p: (p.rank, p.position))]
+    got = [p.paper_id for p in dto.papers]
+    if got != want:
+        missing = [pid for pid in want if pid not in got]
+        extra = [pid for pid in got if pid not in want]
+        repeated = sorted(pid for pid, n in Counter(got).items() if n > 1)
+        if missing:
+            failures.append(f"selected papers missing from papers[]: {missing}")
+        if extra:
+            failures.append(f"papers[] holds papers that are not selected: {extra}")
+        if repeated:
+            failures.append(f"papers[] repeats {repeated}")
+        if not (missing or extra or repeated):
+            failures.append(f"papers[] order {got}, rank order {want}")
+    usable = {p.paper_id: p.usable for p in inputs.selected}
+    for paper in dto.papers:
+        if paper.paper_id in usable and paper.usable != usable[paper.paper_id]:
+            failures.append(
+                f"{paper.paper_id}: usable {paper.usable}, C3 gives {usable[paper.paper_id]}"
+            )
+    flags = sum(p.usable for p in dto.papers)
+    reported = _coverage(dto, "numbers", "papers_usable")
+    if reported != flags:
+        failures.append(f"coverage.numbers.papers_usable {reported!r}, {flags} true usable flags")
+    return _result(
+        "S19",
+        failures,
+        {"papers": len(got), "usable_flags": flags, "usable_c3": sum(usable.values())},
+    )

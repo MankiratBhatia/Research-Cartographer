@@ -474,6 +474,7 @@ class Narrator:
         overview_md, overview_source = shown if shown is not None else (template, "template")
         coverage = {
             "allowed_ids": list(sheet.allowed_ids),
+            "sheet": sheet.text,  # exactly what the model saw, so every rule can be replayed
             "replies": replies,
             "template": overview_source == "template",
         }

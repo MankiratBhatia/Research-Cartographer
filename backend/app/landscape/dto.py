@@ -70,7 +70,9 @@ stripping; final = what is shown):
   the clause is dropped),
   `label_source`, `fallback_basis`, `distinguishes_from`, `distinguishes_from_rank` (the
   rank of the theme the shown clause contrasts with, or None).
-- `overview`: `allowed_ids` (the arXiv ids supplied to the model), `replies` (one entry per
+- `overview`: `allowed_ids` (the arXiv ids supplied to the model), `sheet` (the overview fact
+  sheet text exactly as sent, the block delimiters included: its number tokens and listed ids
+  are what the sentence rules are checked against), `replies` (one entry per
   usable reply, in order, told apart by `purpose`; an unusable reply has no entry, only an
   event; each `{"purpose", "sentences": [{"text", "markers", "status"}], "total",
   "stripped_invalid", "stripped_uncited", "stripped_unsafe"}`), `template` (bool). A
