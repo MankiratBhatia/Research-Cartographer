@@ -511,6 +511,7 @@ async def build_landscape(
             out_path=out_path,
             requests=0,
             cost_inr=0.0,
+            warnings=_warnings(dto),  # a reused fallback is still a fallback
             seconds=time.monotonic() - started,
         )
 
