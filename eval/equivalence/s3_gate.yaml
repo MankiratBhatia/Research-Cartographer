@@ -1,0 +1,13 @@
+# Expected differences for the S3 equivalence gate: M (data/eval/phase7/s2-migrated/phase6/
+# dev-score/s2-migrated-s1) against the zero-spend scoring of the refactored tree, made the
+# same way. Used with: python -m eval.run_equivalence M CANDIDATE --expected <this> --out ...
+# Written 2026-11-17, before any S3 code or output exists. Only provenance of the code under
+# test is listed: S3 changes the code by definition. Nothing produced by the pipeline is.
+note: >-
+  Proposed by eval-engineer for the main session's acceptance; the gate with an empty list is
+  the stricter alternative (it would then fail on the git record alone).
+expected:
+  - pattern: "result.json::.system.git.*"
+    reason: >-
+      The system record's commit and tracked-changes list name the code that ran; S3 is a code
+      change, so they must differ. They are provenance, not a Phase 6 output.
