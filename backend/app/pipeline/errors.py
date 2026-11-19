@@ -26,6 +26,10 @@ Codes and how they are reached (`classify`):
 - `TOPIC_TOO_BROAD`: never emitted. It is in the catalogue for the API, but there is no
   validated detector (owner decision).
 
+Not classified: a transient database error (`is_transient_database_error`: SQLite's
+`database is locked` / busy). The orchestrator does not fail the job for it; it returns the
+outcome `interrupted` and the worker gives the job back for a bounded retry (S5 decision).
+
 Reaped jobs. Jobs failed by recovery (`JobRepository.fail_stale` / `fail_unresumable`) keep
 their existing `error_type`, `ABANDONED` ("Abandoned"), and their recovery message, which
 holds only a duration and an attempt count. The orchestrator never stores `JOB_ABANDONED`:
@@ -45,6 +49,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from sqlalchemy.exc import OperationalError
 
 from app.core.topic import TopicError
 from app.graph.concepts import AliasTableError
@@ -186,6 +191,25 @@ def classify(
         message = MESSAGES[rule.code] + (rule.facts(exc) if rule.facts else "")
         return Failure(rule.code, message)
     return Failure(PipelineErrorCode.INTERNAL_ERROR, MESSAGES[PipelineErrorCode.INTERNAL_ERROR])
+
+
+# SQLite primary result codes for "another connection holds the lock" (extended codes keep
+# the primary code in their low byte).
+_SQLITE_BUSY, _SQLITE_LOCKED = 5, 6
+_LOCK_PHRASES = ("database is locked", "database table is locked")
+
+
+def is_transient_database_error(exc: BaseException) -> bool:
+    """Whether `exc` is a database error that a retry of the same work can clear: SQLite's
+    busy / locked errors, which another connection holding the write lock past the driver's
+    busy timeout causes. Every other database error is a real failure. Pure."""
+    if not isinstance(exc, OperationalError):
+        return False
+    code = getattr(exc.orig, "sqlite_errorcode", None)
+    if isinstance(code, int):
+        return code & 0xFF in (_SQLITE_BUSY, _SQLITE_LOCKED)
+    text = str(exc.orig).lower()
+    return any(phrase in text for phrase in _LOCK_PHRASES)
 
 
 def code_for_error_type(error_type: str | None) -> PipelineErrorCode | None:

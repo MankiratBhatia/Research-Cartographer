@@ -679,12 +679,14 @@ class JobRepository:
             )
         return reaped
 
-    def release(self, job: Job, *, now: datetime | None = None) -> Job:
+    def release(self, job: Job, *, now: datetime | None = None, count_attempt: bool = False) -> Job:
         """Give a running job back without an outcome (graceful worker shutdown).
 
         The lease is ended now, so any worker may reclaim the job at once and resume it from
         its checkpoint, and the claim this worker made is not counted against the job's
-        attempts. Fenced: only the current owner can release. Does not commit.
+        attempts. `count_attempt=True` keeps the claim counted: a worker giving a job back
+        after a transient error, so that retrying it stays bounded by `max_attempts`.
+        Fenced: only the current owner can release. Does not commit.
 
         The releasing worker must stop writing to the job: its session still passes the
         fence (it remains `lease_owner` until another worker reclaims), and a progress
@@ -696,7 +698,8 @@ class JobRepository:
             raise InvalidJobTransition("only the worker holding the lease can release the job")
         self._guard(job)
         job.lease_expires_at = now or utcnow()
-        job.attempts = max(0, job.attempts - 1)
+        if not count_attempt:
+            job.attempts = max(0, job.attempts - 1)
         self._s.flush()
         return job
 

@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # /repo/backend/app/config.py -> parents[0]=app, [1]=backend, [2]=repo root
@@ -56,7 +56,9 @@ class Settings(BaseSettings):
     # ---- LLM providers (Phase 4) ----
     # "gemini" is accepted here but deferred (decision D6): building a client for it fails.
     llm_provider: Literal["anthropic", "gemini"] = "anthropic"
-    anthropic_api_key: str = ""
+    # SecretStr: its repr, str() and JSON dump are masked, so a traceback, a log line or a
+    # settings dump cannot show the key. Read it with `.get_secret_value()`.
+    anthropic_api_key: SecretStr = SecretStr("")
     extraction_model: str = "claude-haiku-5-5"
     narrative_model: str = "claude-sonnet-5"
     extraction_effort: Literal["low", "medium", "high"] = "low"

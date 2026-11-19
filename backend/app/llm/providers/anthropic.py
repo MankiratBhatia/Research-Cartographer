@@ -54,6 +54,10 @@ class AnthropicProvider:
     def ledger_model(self, model: str) -> str:
         return model
 
+    async def aclose(self) -> None:
+        """Close the HTTP connection pool (a long-lived worker does this when it stops)."""
+        await self._client.close()
+
     async def send(self, request: LLMRequest) -> ProviderReply:
         try:
             message = await self._client.messages.create(

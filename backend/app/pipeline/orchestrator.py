@@ -16,7 +16,11 @@ Outcomes:
   the stages that finished stay committed;
 - `lost`: the job is no longer this worker's to write: another worker took it over
   (`LeaseLost`), it was cancelled or reaped (`JobAbandoned`), or its lease lapsed
-  (`LeaseExpired`; recovery resumes it). Nothing more is written to it.
+  (`LeaseExpired`; recovery resumes it). Nothing more is written to it;
+- `interrupted`: a stage hit a transient database error (`is_transient_database_error`).
+  The work is rolled back, the job is left running and still this worker's, and nothing is
+  recorded: the worker gives it back (`release(count_attempt=True)`) so it is retried from
+  its checkpoint, at most `WORKER_MAX_ATTEMPTS` times in all.
 
 `asyncio.CancelledError` is never swallowed: the session is rolled back and the
 cancellation re-raised with the job untouched. The worker (S5) knows why it was cancelled:
@@ -49,7 +53,12 @@ from uuid import UUID
 import structlog
 from sqlalchemy.orm import Session
 
-from app.pipeline.errors import Failure, PipelineErrorCode, classify
+from app.pipeline.errors import (
+    Failure,
+    PipelineErrorCode,
+    classify,
+    is_transient_database_error,
+)
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
 from app.pipeline.stages import (
     PipelineDeps,
@@ -90,6 +99,7 @@ class OutcomeKind(enum.StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     LOST = "lost"
+    INTERRUPTED = "interrupted"
 
 
 @dataclass(frozen=True)
@@ -118,7 +128,9 @@ class PipelineOrchestrator:
         `session` must be bound to the worker that holds the job (`bind_lease_owner`), so
         every job write is fenced on that worker; an unbound session is refused. Raises
         `asyncio.CancelledError` (re-raised untouched) and `LookupError` for a job that does
-        not exist; every other exception becomes an outcome.
+        not exist; every other exception raised by a stage becomes an outcome. An error while
+        recording the outcome itself (a database error in the failure or completion write)
+        still escapes: the worker's catch-all leaves that job to lease recovery.
         """
         if not isinstance(session.info.get(LEASE_OWNER_KEY), str):
             raise ValueError("bind the session to its worker (bind_lease_owner) first")
@@ -145,6 +157,15 @@ class PipelineOrchestrator:
             return self._lost(job_id, stage, exc)
         except Exception as exc:
             session.rollback()
+            if not self._already_complete(session, job_id) and is_transient_database_error(exc):
+                log.warning(
+                    "pipeline_interrupted",
+                    job_id=str(job_id),
+                    stage=_value(stage),
+                    error_type=type(exc).__name__,
+                    exc_info=exc,
+                )
+                return Outcome(OutcomeKind.INTERRUPTED, job_id, stage=stage)
             if self._already_complete(session, job_id):
                 # The map stage commits the landscape and the job's completion, then writes
                 # data/out/<slug>.json. An error after that commit (e.g. the file write)

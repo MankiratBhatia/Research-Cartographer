@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -53,7 +53,7 @@ from app.extraction.runner import ExtractionRunner, RunSummary
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy, RequestLedger
 from app.llm.prompts.registry import Prompt, extraction_prompt
-from app.llm.providers import make_provider
+from app.llm.providers import Provider, make_provider
 from app.ml.embedder import Embedder
 from app.pipeline.ingest import check_job_topic
 from app.pipeline.llm_ledger import DatabaseLedger
@@ -205,7 +205,32 @@ def _still_running(jobs: JobRepository, job_id: UUID) -> bool:
 
 def default_client_factory(settings: Settings) -> ClientFactory:
     """Build the provider now, so a missing key fails before any job exists."""
+    return client_factory(make_provider(settings), settings)
+
+
+@dataclass(frozen=True)
+class SharedClients:
+    """A client factory over ONE provider, for a long-lived process (the worker): every job
+    shares its HTTP connection pool, and `close()` releases it when the process stops."""
+
+    make_client: ClientFactory
+    close: Callable[[], Awaitable[None]]
+
+
+def shared_client_factory(settings: Settings) -> SharedClients:
+    """Build the provider once (a missing key fails here, before any job is claimed)."""
     provider = make_provider(settings)
+
+    async def close() -> None:
+        aclose = getattr(provider, "aclose", None)  # only providers with a pool have one
+        if aclose is not None:
+            await aclose()
+
+    return SharedClients(client_factory(provider, settings), close)
+
+
+def client_factory(provider: Provider, settings: Settings) -> ClientFactory:
+    """Clients over one shared `provider`."""
 
     def make(ledger: RequestLedger) -> LLMClient:
         return LLMClient(provider, ledger, concurrency=settings.llm_concurrency)
