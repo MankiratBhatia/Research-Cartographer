@@ -158,7 +158,11 @@ def coverage_object(
 ) -> dict[str, Any]:
     """`LandscapeDTO.coverage`, as plain JSON values (keys: the module docstring)."""
     coverage: dict[str, Any] = {
-        **build_coverage(facts),
+        **build_coverage(
+            facts,
+            label_sources=[theme.label_source for theme in labels.themes],
+            overview_source=overview.overview_source,
+        ),
         "clustering": clustering.to_dto().model_dump(mode="json"),
         "overview_source": overview.overview_source,
         "undated_papers": undated_papers,

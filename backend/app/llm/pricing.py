@@ -5,7 +5,8 @@ Prices are USD per million tokens, checked against Anthropic's pricing page on
 the model changes. Thinking tokens are billed as output and already sit inside
 `output_tokens`. An unknown model is an error: its cost is never recorded as 0.
 
-Fixture identities (`fixture/<model>`) cost a known 0: nothing was sent.
+Fixture identities (`fixture/<model>`) and offline ones (`offline/<model>`, the refusing
+provider of zero-spend builds) cost a known 0: nothing was sent.
 
 Dependency rule: may import only `app.llm.*` and `app.config`.
 """
@@ -17,6 +18,8 @@ from dataclasses import dataclass
 from app.llm.types import TokenUsage
 
 FIXTURE_PREFIX = "fixture/"
+OFFLINE_PREFIX = "offline/"
+_FREE_PREFIXES = (FIXTURE_PREFIX, OFFLINE_PREFIX)
 PRICES_CHECKED_ON = "2026-10-31"
 _PER_TOKEN = 1_000_000
 
@@ -73,7 +76,7 @@ def _price(model: str) -> ModelPrice:
 
 def cost_usd(model: str, usage: TokenUsage) -> float:
     """The cost of one answered request."""
-    if model.startswith(FIXTURE_PREFIX):
+    if model.startswith(_FREE_PREFIXES):
         return 0.0
     rates = _price(model).rates(usage.prompt_tokens)
     total = (
@@ -93,7 +96,7 @@ def worst_case_usd(model: str, input_bytes: int, max_tokens: int) -> float:
     chosen from that bound, and every input token is priced at the dearest input rate.
     Output, thinking included, cannot exceed `max_tokens`.
     """
-    if model.startswith(FIXTURE_PREFIX):
+    if model.startswith(_FREE_PREFIXES):
         return 0.0
     rates = _price(model).rates(input_bytes)
     return (input_bytes * rates.max_input + max_tokens * rates.output) / _PER_TOKEN

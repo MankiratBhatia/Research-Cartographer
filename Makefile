@@ -4,7 +4,7 @@
 PYTHON ?= python
 BACKEND := backend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape worker run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -15,6 +15,10 @@ help:
 	@echo "extract       Extract insights for a topic's top papers (LLM): make extract TOPIC=\"rag\""
 	@echo "graph         Build a topic's knowledge graph, no LLM; writes data/out/<slug>.graph.json: make graph TOPIC=\"rag\""
 	@echo "landscape     Build a topic's landscape (LLM: labels and overview); writes data/out/<slug>.json: make landscape TOPIC=\"rag\" [FORCE=1]"
+	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
+	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
+	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
+	@echo "seed-offline  Build a landscape for an extracted topic with NO model request (zero spend)"
 	@echo "worker        Run the pipeline worker until Ctrl-C (LLM: each job it runs spends money)"
 	@echo "run           Start the API with auto-reload on http://localhost:8000"
 	@echo "test          Run the test suite"
@@ -65,9 +69,30 @@ landscape: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make landscape TOPIC="rag" [FORCE=1]' >&2; exit 2)
 	$(PYTHON) -m scripts.landscape "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
 
+# No model request, no network: copies extracted topics from a recorded development run
+# (SOURCE=data/eval/runs/pilot-3); refuses held-out data. Then run seed-offline per topic.
+import-recorded: migrate
+	@test -n "$(SOURCE)" || (echo 'usage: make import-recorded SOURCE=data/eval/runs/pilot-3' >&2; exit 2)
+	$(PYTHON) -m scripts.import_recorded "$(SOURCE)"
+
+# Zero spend: builds a stored landscape for an already-extracted topic with a provider that
+# refuses every request (fallback labels, template overview). Never extracts anything new.
+seed-offline: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make seed-offline TOPIC="rag" [FORCE=1]' >&2; exit 2)
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.seed_offline "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
+
 # Runs queued jobs until Ctrl-C. Each job calls the Anthropic API unless USE_LLM_FIXTURES=true.
 worker: migrate
 	$(PYTHON) -m scripts.worker
+
+# Write the API contract to docs/api/openapi.json (commit it; a test fails when it is stale).
+openapi:
+	$(PYTHON) -m scripts.export_openapi
+
+# Zero spend, no network: a real server and worker build one topic from recorded arXiv
+# responses and recorded model replies in a scratch folder (data/e2e/); FIXTURE-ONLY report.
+e2e-fixtures:
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.e2e_fixture_check
 
 run:
 	cd $(BACKEND) && $(PYTHON) -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
