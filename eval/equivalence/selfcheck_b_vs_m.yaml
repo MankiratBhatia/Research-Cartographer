@@ -1,0 +1,19 @@
+# Self-check only (not the S3 gate): S2's B (04cdcad, schema 0004 snapshots) against M (current
+# tree with S1, schema 0005 copies). Written 2026-11-17 from the S2 verifier's v4 findings.
+note: Self-check of eval/run_equivalence.py against the S2 verifier's v4 result for this pair.
+expected:
+  - pattern: "result.json::.system.git.*"
+    reason: M ran with the uncommitted S1 changes, so tracked_changes differs (provenance, not an output).
+  - pattern: "result.json::.system.snapshots.*"
+    reason: >-
+      The keys are absolute snapshot paths: B read the 0004 snapshots through a scratchpad
+      worktree, M the 0005 copies under data/eval/phase7/s2-migrated. Values (prepared.db
+      sha256 of the 0004 sources) are listed in the report and equal.
+  - pattern: "*.db::alembic_version.version_num[0]"
+    reason: Migration 0005 (S1) moves the revision from 0004 to 0005.
+  - pattern: "*.db::sqlite_master:table:jobs"
+    reason: Migration 0005 rebuilds jobs with created_at, lease_owner, attempts and a CHECK.
+  - pattern: "*.db::sqlite_master:index:ix_jobs_status_created_at"
+    reason: Migration 0005 adds this index.
+  - pattern: "*.db::jobs#columns"
+    reason: Migration 0005 adds three jobs columns; the 13 shared columns are still compared cell by cell.

@@ -15,10 +15,22 @@ from app.landscape.coverage import (
     CLOSING,
     CoverageFacts,
     ExtractionCounts,
-    build_coverage,
     coverage_numbers,
-    coverage_statement,
 )
+from app.landscape.coverage import build_coverage as _build_coverage
+from app.landscape.coverage import coverage_statement as _coverage_statement
+
+# Both sections model-written, unless a test says otherwise (the sources are required).
+LLM: dict[str, Any] = {"label_sources": ("llm",), "overview_source": "llm"}
+
+
+def build_coverage(facts: CoverageFacts, **sources: Any) -> dict[str, Any]:
+    return _build_coverage(facts, **{**LLM, **sources})
+
+
+def coverage_statement(facts: CoverageFacts, **sources: Any) -> str:
+    return _coverage_statement(facts, **{**LLM, **sources})
+
 
 NUMBER_KEYS = {
     "queries",
@@ -221,3 +233,81 @@ def test_the_module_is_pure() -> None:
     modules = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
     modules |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     assert modules <= {"__future__", "dataclasses", "datetime", "typing"}
+
+
+# ------------------------------------------- who wrote the shown text (deviation 2026-11-23)
+HEAD = "Generated 2026-09-18 with claude-haiku-5-5 / extract_v3 / bge-small-en-v1.5; "
+WRITTEN = [
+    (
+        ("llm", "llm_retry"),
+        "llm",
+        "theme labels and overview by claude-haiku-5-5 / label_v1 / overview_v1",
+    ),
+    (
+        ("llm",),
+        "llm_retry",
+        "theme labels and overview by claude-haiku-5-5 / label_v1 / overview_v1",
+    ),
+    (
+        ("fallback", "fallback"),
+        "template",
+        "theme labels and overview are deterministic fallbacks; no model-written text is shown",
+    ),
+    (
+        ("llm", "fallback"),
+        "llm",
+        "theme labels by claude-haiku-5-5 / label_v1, some replaced by deterministic "
+        "fallbacks; overview by claude-haiku-5-5 / overview_v1",
+    ),
+    (
+        ("llm", "fallback"),
+        "template",
+        "theme labels by claude-haiku-5-5 / label_v1, some replaced by deterministic "
+        "fallbacks; the overview is the deterministic template",
+    ),
+    (
+        ("llm_retry",),
+        "template",
+        "theme labels by claude-haiku-5-5 / label_v1; the overview is the deterministic template",
+    ),
+    (
+        ("fallback",),
+        "llm",
+        "theme labels are deterministic fallbacks; overview by claude-haiku-5-5 / overview_v1",
+    ),
+]
+
+
+@pytest.mark.parametrize(("labels", "overview", "clause"), WRITTEN)
+def test_the_model_is_credited_only_with_text_it_wrote(
+    labels: tuple[str, ...], overview: str, clause: str
+) -> None:
+    coverage = build_coverage(facts(), label_sources=labels, overview_source=overview)
+    statement = coverage["statement"]
+    assert HEAD + clause + ". " + CLOSING in statement
+    assert statement.endswith(CLOSING)
+    # S10: the clause adds no number beyond the model names and prompt versions.
+    assert set(printed_numbers(statement, coverage["numbers"])) <= field_values(coverage["numbers"])
+    assert coverage["numbers"] == coverage_numbers(facts())
+
+
+def test_the_sources_are_required() -> None:
+    with pytest.raises(TypeError):
+        _coverage_statement(facts())  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        _build_coverage(facts())  # type: ignore[call-arg]
+
+
+def test_the_model_sources_are_the_dto_literals() -> None:
+    from typing import get_args
+
+    from app.landscape import coverage
+    from app.landscape.dto import LabelSource, OverviewSource
+
+    written = {*get_args(LabelSource), *get_args(OverviewSource)} - {"fallback", "template"}
+    assert written == coverage._MODEL_SOURCES
+
+
+def test_no_theme_is_refused() -> None:
+    with pytest.raises(ValueError, match="label_sources"):
+        coverage_statement(facts(), label_sources=[], overview_source="llm")

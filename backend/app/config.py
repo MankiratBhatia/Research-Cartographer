@@ -14,12 +14,16 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # /repo/backend/app/config.py -> parents[0]=app, [1]=backend, [2]=repo root
 BACKEND_DIR: Path = Path(__file__).resolve().parents[1]
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
+
+
+# Ledger identities priced at a known 0 (`app.llm.pricing._FREE_PREFIXES`; equal by a test).
+FREE_MODEL_PREFIXES = ("fixture/", "offline/")
 
 
 class Settings(BaseSettings):
@@ -56,7 +60,9 @@ class Settings(BaseSettings):
     # ---- LLM providers (Phase 4) ----
     # "gemini" is accepted here but deferred (decision D6): building a client for it fails.
     llm_provider: Literal["anthropic", "gemini"] = "anthropic"
-    anthropic_api_key: str = ""
+    # SecretStr: its repr, str() and JSON dump are masked, so a traceback, a log line or a
+    # settings dump cannot show the key. Read it with `.get_secret_value()`.
+    anthropic_api_key: SecretStr = SecretStr("")
     extraction_model: str = "claude-haiku-5-5"
     narrative_model: str = "claude-sonnet-5"
     extraction_effort: Literal["low", "medium", "high"] = "low"
@@ -99,6 +105,33 @@ class Settings(BaseSettings):
     # plan's value, never validated: frozen by the Phase 6 protocol, not to be tuned.
     open_problem_threshold: float = Field(default=0.82, gt=0.0, le=1.0)
 
+    # ---- API and worker (Phase 7) ----
+    # Run the pipeline worker inside the API process (its own thread and event loop). Off by
+    # default: every job the worker runs calls the LLM provider and spends money, so neither
+    # `make run` nor the tests start it unless asked. `make worker` runs it on its own.
+    api_run_worker: bool = False
+    # A running worker job whose lease expired is resumed from its checkpoint (plan 14.3);
+    # false fails it as abandoned instead. Jobs started by the CLI are never resumed.
+    resume_jobs: bool = True
+    # A job claimed this many times without finishing is failed, not resumed again.
+    worker_max_attempts: int = Field(default=3, ge=1)
+    # How often an idle worker looks for queued or abandoned jobs, and polls for cancellation.
+    worker_poll_seconds: float = Field(default=2.0, gt=0.0)
+    # New paid landscape jobs per client IP per hour (plan 14.2's cost circuit-breaker).
+    landscape_rate_limit_per_hour: int = Field(default=10, ge=1)
+    # New paid landscape jobs per hour from ALL clients together: the ceiling that many
+    # addresses cannot get around. 0 (the default) creates no new paid job at all (503
+    # NEW_JOBS_DISABLED); cached landscapes, joins and every read still work. A job's hard
+    # cap is TWO stage budgets (extraction and landscape each up to MAX_COST_INR_PER_JOB),
+    # so worst-case new spend per hour is this times 2 x MAX_COST_INR_PER_JOB. The window is
+    # in memory and per process: it is not a cumulative budget. Raise it only on purpose.
+    landscape_global_limit_per_hour: int = Field(default=0, ge=0)
+    # Kill-switch: false refuses every request that would start a new paid job (503);
+    # cached landscapes and jobs already in flight are still served.
+    api_accept_new_jobs: bool = True
+    # Longest accepted topic text; bounds the slug, which names data/out/<slug>.json.
+    topic_max_length: int = Field(default=200, ge=1, le=1000)
+
     # ---- External metadata (Phase 1) ----
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.
@@ -112,6 +145,16 @@ class Settings(BaseSettings):
     mmr_lambda: float = Field(default=0.7, ge=0.0, le=1.0)
     max_cost_inr_per_job: float = Field(default=25.0, ge=0.0)
     cache_ttl_days: int = Field(default=1, ge=0)
+
+    @field_validator("extraction_model", "landscape_model", "narrative_model")
+    @classmethod
+    def _no_free_model_prefix(cls, value: str) -> str:
+        """`fixture/` and `offline/` name the zero-cost ledger identities of the fixture and
+        offline providers (`app.llm.pricing`, pinned equal by a test). A configured model with
+        such a prefix would be priced at 0 when sent to a real provider, voiding the budget."""
+        if value.startswith(FREE_MODEL_PREFIXES):
+            raise ValueError(f"{value!r}: a model name may not start with {FREE_MODEL_PREFIXES}")
+        return value
 
     @field_validator("log_level", mode="before")
     @classmethod

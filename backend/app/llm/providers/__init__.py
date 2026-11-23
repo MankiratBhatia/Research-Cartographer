@@ -33,6 +33,6 @@ def make_provider(settings: Settings) -> Provider:
     if settings.llm_provider == "gemini":
         raise LLMConfigError("the Gemini provider is deferred (decision D6); use anthropic")
     return AnthropicProvider(
-        api_key=settings.anthropic_api_key,
+        api_key=settings.anthropic_api_key.get_secret_value(),
         timeout_seconds=settings.llm_request_timeout_seconds,
     )

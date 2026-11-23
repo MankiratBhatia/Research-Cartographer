@@ -1,0 +1,13 @@
+# Self-check only (not the S3 gate): Phase 6 dev-2 (commit 9ea16f4) against S2's B (04cdcad,
+# run from a detached worktree). Written 2026-11-17 from the S2 verifier's v4 findings.
+note: Self-check of eval/run_equivalence.py against the S2 verifier's v4 result for this pair.
+expected:
+  - pattern: "result.json::.system.git.commit"
+    reason: dev-2 ran at commit 9ea16f4 and B at 04cdcad (provenance of the code, not an output).
+  - pattern: "result.json::.system.snapshots.*"
+    reason: >-
+      The keys are absolute snapshot paths; B read the same snapshots through a scratchpad
+      worktree, so the keys differ. Values (prepared.db sha256) are listed in the report:
+      cdbaeea0...5 and 6ef57edc...f on both sides.
+  - pattern: "*.db::jobs-condition:missing-columns"
+    reason: B's databases are at schema 0004, before migration 0005 added the columns; the jobs condition is for S3's candidate.

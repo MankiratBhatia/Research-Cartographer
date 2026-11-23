@@ -17,7 +17,7 @@ import hashlib
 import re
 import unicodedata
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, TypeVar, cast
@@ -433,6 +433,35 @@ class LeaseExpired(JobAbandoned):
         self.job = job
 
 
+class LeaseLost(JobAbandoned):
+    """The job is still `running`, but another worker now holds its lease (it took the job
+    over after this worker's lease lapsed). This worker must stop and write nothing."""
+
+    def __init__(self, job: Job, owner: str) -> None:
+        Exception.__init__(
+            self, f"job {job.id} is now held by worker {job.lease_owner}, not {owner}"
+        )
+        self.job = job
+
+
+# The key under which a worker records its identity in `Session.info`. A session bound to an
+# owner makes every write of its `JobRepository` instances conditional on that owner still
+# holding the job (fencing), however deep in the pipeline the repository is created.
+LEASE_OWNER_KEY = "job_lease_owner"
+
+
+def bind_lease_owner(session: Session, owner: str) -> None:
+    """Make `session` act for worker `owner`: its job writes are fenced on that owner.
+
+    `owner` must be unique to one worker PROCESS (for example host, pid and a random uuid),
+    never a stable name such as "worker-1": fencing compares strings only, so a stalled old
+    process and its restarted successor sharing a name would both pass every fence.
+    """
+    if not owner:
+        raise ValueError("a lease owner must be a non-empty string")
+    session.info[LEASE_OWNER_KEY] = owner
+
+
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 
 # How long a job may go without renewing before it is presumed dead (plan section 14.3's
@@ -449,6 +478,17 @@ _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.CANCELLED: frozenset(),
 }
 _STAGE_ORDER = list(JobStage)  # search < rank < extract < graph < map < done
+_CLAIM_CANDIDATES = 8  # queue rows tried per claim; losing every race just returns None
+
+
+def _resumable(now: datetime, max_attempts: int) -> tuple[ColumnElement[bool], ...]:
+    """A running worker job whose lease expired and that may still be resumed."""
+    return (
+        Job.status == JobStatus.RUNNING,
+        Job.lease_expires_at < now,
+        Job.lease_owner.is_not(None),
+        Job.attempts < max_attempts,
+    )
 
 
 def _check_progress(value: float) -> None:
@@ -458,10 +498,21 @@ def _check_progress(value: float) -> None:
 
 class JobRepository:
     """Job lifecycle. Status moves queued -> running -> complete/failed/cancelled; the
-    terminal states have no exits, and stages only move forward."""
+    terminal states have no exits, and stages only move forward.
+
+    Fencing (Phase 7). A worker binds its session to its identity (`bind_lease_owner`) and
+    takes jobs with `claim_next` or `reclaim_expired`, which record it as `lease_owner`. From
+    then on every write this repository makes to a running job also requires the row's
+    `lease_owner` to be the session's owner, so a worker that stalled past its lease and lost
+    the job to another worker gets `LeaseLost` instead of overwriting the new owner's work.
+    A session with no owner (the CLI, the API) writes as before: the API can therefore
+    cancel any job, and the CLI never sets an owner. Queued jobs have no owner.
+    """
 
     def __init__(self, session: Session) -> None:
         self._s = session
+        owner = session.info.get(LEASE_OWNER_KEY)
+        self._owner: str | None = owner if isinstance(owner, str) else None
 
     def get(self, job_id: UUID) -> Job | None:
         return self._s.get(Job, job_id)
@@ -480,8 +531,21 @@ class JobRepository:
         )
         return self._s.scalar(stmt)
 
-    def fail_stale(self, *, topic_id: int | None = None, now: datetime | None = None) -> list[Job]:
+    def fail_stale(
+        self,
+        *,
+        topic_id: int | None = None,
+        now: datetime | None = None,
+        include_worker_jobs: bool = False,
+    ) -> list[Job]:
         """Fail running jobs whose lease has expired; return the jobs reaped.
+
+        By default only jobs started outside a worker (`lease_owner` NULL, the CLI's) are
+        reaped: an expired worker job belongs to worker recovery, which resumes it
+        (`reclaim_expired`) or fails it (`fail_unresumable`), and a job a worker released on
+        shutdown has an expired lease on purpose. A CLI stage for a topic whose worker job is
+        waiting to be resumed therefore gets `ActiveJobExists` instead of failing that job.
+        `include_worker_jobs=True` reaps both kinds: a worker run with `RESUME_JOBS=false`.
 
         A process that dies mid-run (kill -9, power loss) never records an outcome, and
         its `running` row would block the topic through the unique active-job index
@@ -493,7 +557,12 @@ class JobRepository:
         in one commit). `topic_id` limits the sweep to one topic.
         """
         now = now or utcnow()
-        expired_lease = (Job.status == JobStatus.RUNNING, Job.lease_expires_at < now)
+        expired_lease: tuple[ColumnElement[bool], ...] = (
+            Job.status == JobStatus.RUNNING,
+            Job.lease_expires_at < now,
+        )
+        if not include_worker_jobs:
+            expired_lease = (*expired_lease, Job.lease_owner.is_(None))
         stmt = select(Job).where(*expired_lease)
         if topic_id is not None:
             stmt = stmt.where(Job.topic_id == topic_id)
@@ -507,13 +576,132 @@ class JobRepository:
             expired = _utc(job.lease_expires_at)
             assert expired is not None  # the query only matches non-NULL leases
             minutes = (now - expired).total_seconds() / 60
-            self.fail(
+            # The claim above holds the row; the reaper is never the lease owner, so the
+            # failure is not fenced.
+            self._fail(
                 job,
                 ABANDONED,
                 f"lease expired {minutes:.1f} min ago without renewal; presumed dead "
                 "(the process was likely killed before recording an outcome)",
+                fenced=False,
             )
         return reaped
+
+    # ------------------------------------------------------------ worker queue (Phase 7)
+    def claim_next(self, owner: str, *, now: datetime | None = None) -> Job | None:
+        """Take the oldest queued job for `owner` and start it, or return None.
+
+        One conditional UPDATE per candidate (still `queued`), so of several workers racing
+        for the same job exactly one gets it. The job becomes `running` with a fresh lease,
+        `lease_owner = owner`, and one more attempt. Bind the session to `owner` first
+        (`bind_lease_owner`), so this worker's later writes are fenced. Does not commit.
+        """
+        self._require_owner(owner)
+        now = now or utcnow()
+        candidates = self._s.scalars(
+            select(Job.id)
+            .where(Job.status == JobStatus.QUEUED)
+            .order_by(Job.created_at, Job.id)
+            .limit(_CLAIM_CANDIDATES)
+        ).all()
+        for job_id in candidates:
+            claimed = self._take(
+                job_id,
+                owner,
+                now,
+                (Job.status == JobStatus.QUEUED,),
+                status=JobStatus.RUNNING,
+                started_at=now,
+            )
+            if claimed is not None:
+                return claimed
+        return None
+
+    def reclaim_expired(
+        self, owner: str, *, max_attempts: int, now: datetime | None = None
+    ) -> Job | None:
+        """Take over the oldest running worker job whose lease expired, or return None.
+
+        Only jobs a worker ran (`lease_owner` set) and that have had fewer than
+        `max_attempts` claims are resumable; `fail_unresumable` deals with the rest. The
+        takeover is one conditional UPDATE on the expired lease and the previous owner, so a
+        job whose worker renewed in the meantime is left alone, and of two workers reclaiming
+        the same job only one succeeds. Does not commit.
+        """
+        self._require_owner(owner)
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
+        now = now or utcnow()
+        candidates = self._s.execute(
+            select(Job.id, Job.lease_owner)
+            .where(*_resumable(now, max_attempts))
+            .order_by(Job.created_at, Job.id)
+            .limit(_CLAIM_CANDIDATES)
+        ).all()
+        for job_id, previous in candidates:
+            conditions = (*_resumable(now, max_attempts), Job.lease_owner == previous)
+            claimed = self._take(job_id, owner, now, conditions)
+            if claimed is not None:
+                return claimed
+        return None
+
+    def fail_unresumable(self, *, max_attempts: int, now: datetime | None = None) -> list[Job]:
+        """Fail running jobs with an expired lease that no worker may resume; return them.
+
+        Those are jobs run by the CLI (no `lease_owner`: a worker cannot continue them) and
+        worker jobs that already had `max_attempts` claims (a job that keeps killing its
+        worker must not loop forever). Each is reaped like `fail_stale` does it: re-checked
+        in the statement that takes the write lock, so a job renewed meanwhile is spared.
+        """
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
+        now = now or utcnow()
+        unresumable = (
+            Job.status == JobStatus.RUNNING,
+            Job.lease_expires_at < now,
+            (Job.lease_owner.is_(None)) | (Job.attempts >= max_attempts),
+        )
+        reaped: list[Job] = []
+        for job in self._s.scalars(select(Job).where(*unresumable)).all():
+            if not self._claim(job, *unresumable):
+                continue
+            reaped.append(job)
+            reason = (
+                "it was started outside the worker"
+                if job.lease_owner is None
+                else f"it was already claimed {job.attempts} times (limit {max_attempts})"
+            )
+            self._fail(
+                job,
+                ABANDONED,
+                f"lease expired without renewal and the job cannot be resumed: {reason}",
+                fenced=False,
+            )
+        return reaped
+
+    def release(self, job: Job, *, now: datetime | None = None, count_attempt: bool = False) -> Job:
+        """Give a running job back without an outcome (graceful worker shutdown).
+
+        The lease is ended now, so any worker may reclaim the job at once and resume it from
+        its checkpoint, and the claim this worker made is not counted against the job's
+        attempts. `count_attempt=True` keeps the claim counted: a worker giving a job back
+        after a transient error, so that retrying it stays bounded by `max_attempts`.
+        Fenced: only the current owner can release. Does not commit.
+
+        The releasing worker must stop writing to the job: its session still passes the
+        fence (it remains `lease_owner` until another worker reclaims), and a progress
+        update would renew the lease and quietly undo the release.
+        """
+        if job.status is not JobStatus.RUNNING:
+            raise InvalidJobTransition(f"cannot release a {job.status.value} job")
+        if job.lease_owner is None or job.lease_owner != self._owner:
+            raise InvalidJobTransition("only the worker holding the lease can release the job")
+        self._guard(job)
+        job.lease_expires_at = now or utcnow()
+        if not count_attempt:
+            job.attempts = max(0, job.attempts - 1)
+        self._s.flush()
+        return job
 
     def ensure_running(self, job_id: UUID) -> Job:
         """Reload the job from the database and return it, or raise `JobAbandoned`.
@@ -527,6 +715,8 @@ class JobRepository:
         self._s.refresh(job)
         if job.status is not JobStatus.RUNNING:
             raise JobAbandoned(job)
+        if self._owner is not None and job.lease_owner != self._owner:
+            raise LeaseLost(job, self._owner)
         return job
 
     def renew_lease(self, job: Job) -> Job:
@@ -548,8 +738,9 @@ class JobRepository:
         every other writer of this job, and a worker whose lease lapsed cannot start new
         work even before a sweep reaps it.
 
-        Raises `LeaseExpired` if the job is running with a lapsed lease, and `JobAbandoned`
-        if it is no longer running. Does not commit.
+        Raises `LeaseLost` if another worker now holds the job (fenced sessions only),
+        `LeaseExpired` if the job is running with a lapsed lease, and `JobAbandoned` if it is
+        no longer running. Does not commit.
         """
         now = now or utcnow()
         renewed = now + JOB_LEASE
@@ -559,6 +750,7 @@ class JobRepository:
                 Job.id == job.id,
                 Job.status == JobStatus.RUNNING,
                 Job.lease_expires_at > now,
+                *self._fence(),
             )
             .values(lease_expires_at=renewed)
             .execution_options(synchronize_session=False)
@@ -566,22 +758,25 @@ class JobRepository:
         result = cast(CursorResult[Any], self._s.execute(stmt))
         if result.rowcount != 1:
             self._s.refresh(job)
-            if job.status is JobStatus.RUNNING:
-                raise LeaseExpired(job)
-            raise JobAbandoned(job)
+            if job.status is not JobStatus.RUNNING:
+                raise JobAbandoned(job)
+            if self._owner is not None and job.lease_owner != self._owner:
+                raise LeaseLost(job, self._owner)
+            raise LeaseExpired(job)
         # The row already holds this value; record it as loaded, not as a pending change.
         set_committed_value(job, "lease_expires_at", renewed)
         return job
 
-    def create(self, topic_id: int) -> Job:
+    def create(self, topic_id: int, *, checkpoint: dict[str, Any] | None = None) -> Job:
         """Queue a job. Raises `ActiveJobExists` if the topic already has one in flight.
 
-        The check is a fast path; the partial unique index is the actual guarantee and
+        `checkpoint` is the job's initial checkpoint (the API stores the user's request in
+        it). The check is a fast path; the partial unique index is the actual guarantee and
         also catches the race where two callers pass the check at once.
         """
         if (active := self.find_active_for_topic(topic_id)) is not None:
             raise ActiveJobExists(active)
-        job = Job(topic_id=topic_id)
+        job = Job(topic_id=topic_id, checkpoint=dict(checkpoint or {}))
         try:
             with self._s.begin_nested():  # a failed insert must not poison the caller's work
                 self._s.add(job)
@@ -593,6 +788,13 @@ class JobRepository:
         return job
 
     def start(self, job: Job) -> Job:
+        """Start a queued job outside a worker (the CLI). A worker takes jobs with
+        `claim_next`, which records it as the lease owner: a job started here has none, so
+        a session bound to an owner could never write to it again, and is refused."""
+        if self._owner is not None:
+            raise InvalidJobTransition(
+                "a session bound to a lease owner takes jobs with claim_next, not start"
+            )
         self._transition(job, JobStatus.RUNNING)
         job.started_at = utcnow()
         job.lease_expires_at = job.started_at + JOB_LEASE
@@ -611,7 +813,8 @@ class JobRepository:
         """Move a running job to a strictly later stage (`done` is reached via `complete`).
 
         `detail` and `checkpoint` are merged into the stored JSON, so a stage can add its
-        outputs without clobbering earlier ones.
+        outputs without clobbering earlier ones. Progress is per stage: entering a new stage
+        sets it to `progress`, or to 0 when none is given; within a stage it never decreases.
         """
         if job.status is not JobStatus.RUNNING:
             raise InvalidJobTransition(f"cannot advance a {job.status.value} job")
@@ -620,6 +823,38 @@ class JobRepository:
         if _STAGE_ORDER.index(stage) <= _STAGE_ORDER.index(job.stage):
             raise InvalidJobTransition(f"stage cannot move from {job.stage.value} to {stage.value}")
         self._update(job, progress, detail, checkpoint, stage=stage)
+        return job
+
+    def enter_stage(
+        self,
+        job: Job,
+        stage: JobStage,
+        *,
+        progress: float | None = None,
+        detail: dict[str, Any] | None = None,
+        checkpoint: dict[str, Any] | None = None,
+    ) -> Job:
+        """Start `stage`, or continue it if the job is already there (a resumed job).
+
+        Like `advance_stage` when `stage` is later than the job's; when the job is already at
+        `stage`, the stage is re-entered without moving: `detail` and `checkpoint` are merged
+        and `progress` is kept from going backwards (a resumed stage that counts less done
+        than before keeps the higher figure). An earlier stage is refused.
+        """
+        if job.status is not JobStatus.RUNNING:
+            raise InvalidJobTransition(f"cannot enter a stage of a {job.status.value} job")
+        if stage is JobStage.DONE:
+            raise InvalidJobTransition("use complete() to finish a job")
+        if _STAGE_ORDER.index(stage) > _STAGE_ORDER.index(job.stage):
+            return self.advance_stage(
+                job, stage, progress=progress, detail=detail, checkpoint=checkpoint
+            )
+        if stage is not job.stage:
+            raise InvalidJobTransition(f"stage cannot move from {job.stage.value} to {stage.value}")
+        if progress is not None:
+            _check_progress(progress)
+            progress = max(progress, job.progress)
+        self._update(job, progress, detail, checkpoint)
         return job
 
     def update_progress(
@@ -645,8 +880,23 @@ class JobRepository:
         return job
 
     def fail(self, job: Job, error_type: str, error_message: str) -> Job:
-        self._transition(job, JobStatus.FAILED)
-        job.error_type, job.error_message, job.finished_at = error_type, error_message, utcnow()
+        return self._fail(job, error_type, error_message)
+
+    def record_imported_times(
+        self, job: Job, *, started_at: datetime | None, finished_at: datetime | None
+    ) -> Job:
+        """Give a just-completed job the times of the recorded run it was imported from
+        (`app.pipeline.import_recorded`): its `started_at` is the ranking clock a replay uses.
+        Only a complete job is accepted, through the usual guard; its lease is cleared, since a
+        finished job holds none. A missing time keeps the one `complete` wrote."""
+        if job.status is not JobStatus.COMPLETE:
+            raise InvalidJobTransition(f"job {job.id} is {job.status.value}, not complete")
+        self._guard(job)
+        if started_at is not None:
+            job.created_at = job.started_at = started_at
+        if finished_at is not None:
+            job.finished_at = finished_at
+        job.lease_expires_at = None
         self._s.flush()
         return job
 
@@ -657,6 +907,53 @@ class JobRepository:
         return job
 
     # ---------------------------------------------------------------- internals
+    def _fail(self, job: Job, error_type: str, error_message: str, *, fenced: bool = True) -> Job:
+        self._transition(job, JobStatus.FAILED, fenced=fenced)
+        job.error_type, job.error_message, job.finished_at = error_type, error_message, utcnow()
+        self._s.flush()
+        return job
+
+    def _fence(self) -> tuple[ColumnElement[bool], ...]:
+        """The extra condition a fenced write needs: the session's owner holds the job."""
+        return () if self._owner is None else (Job.lease_owner == self._owner,)
+
+    def _require_owner(self, owner: str) -> None:
+        if not owner:
+            raise ValueError("a lease owner must be a non-empty string")
+        if self._owner != owner:
+            raise ValueError(
+                f"bind the session to owner {owner!r} first (bind_lease_owner); "
+                f"it is bound to {self._owner!r}"
+            )
+
+    def _take(
+        self,
+        job_id: UUID,
+        owner: str,
+        now: datetime,
+        conditions: tuple[ColumnElement[bool], ...],
+        **values: Any,
+    ) -> Job | None:
+        """Give `owner` the job if the row still matches `conditions`; one statement."""
+        stmt = (
+            update(Job)
+            .where(Job.id == job_id, *conditions)
+            .values(
+                lease_owner=owner,
+                lease_expires_at=now + JOB_LEASE,
+                attempts=Job.attempts + 1,
+                **values,
+            )
+            .execution_options(synchronize_session=False)
+        )
+        result = cast(CursorResult[Any], self._s.execute(stmt))
+        if result.rowcount != 1:
+            return None
+        job = self._s.get(Job, job_id)
+        assert job is not None  # the UPDATE just matched it
+        self._s.refresh(job)
+        return job
+
     def _claim(self, job: Job, *conditions: ColumnElement[bool]) -> bool:
         """Whether the job's row still matches `conditions`, checked atomically.
 
@@ -677,21 +974,29 @@ class JobRepository:
         self._s.refresh(job)
         return False
 
-    def _guard(self, job: Job) -> None:
+    def _guard(self, job: Job, *, fenced: bool = True) -> None:
         """Raise `JobAbandoned` unless the row still has the status this copy believes.
 
         Every write to a job goes through here first, so a worker whose job was reaped (or
         finished) by another session can no longer overwrite that outcome: checking with
         `ensure_running` and writing later would leave a gap in which the reap commits.
+
+        In a session bound to an owner, a write to a running job also requires that owner
+        to hold the lease (`LeaseLost` otherwise). Queued jobs have no owner, and `fenced`
+        is False only for a reap, whose own conditional claim already holds the row.
         """
         expected = job.status
-        if not self._claim(job, Job.status == expected):
+        fence = self._fence() if fenced and expected is JobStatus.RUNNING else ()
+        if not self._claim(job, Job.status == expected, *fence):
+            if fence and job.status is expected:
+                assert self._owner is not None  # a fence exists only with an owner
+                raise LeaseLost(job, self._owner)
             raise JobAbandoned(job, expected)
 
-    def _transition(self, job: Job, new: JobStatus) -> None:
+    def _transition(self, job: Job, new: JobStatus, *, fenced: bool = True) -> None:
         if new not in _ALLOWED[job.status]:
             raise InvalidJobTransition(f"illegal job transition {job.status.value} -> {new.value}")
-        self._guard(job)
+        self._guard(job, fenced=fenced)
         job.status = new
 
     def _update(
@@ -705,11 +1010,14 @@ class JobRepository:
     ) -> None:
         if progress is not None:
             _check_progress(progress)
-            if progress < job.progress:
+            # Progress is per stage: it may fall only when a new stage begins.
+            if stage is None and progress < job.progress:
                 raise ValueError(f"progress cannot decrease ({job.progress} -> {progress})")
         self._guard(job)
         if stage is not None:
             job.stage = stage
+            if progress is None:
+                progress = 0.0
         if progress is not None:
             job.progress = progress
         # Reassign (never mutate in place) so SQLAlchemy sees the JSON change.
@@ -793,6 +1101,16 @@ class InsightRepository:
 
     def __init__(self, session: Session) -> None:
         self._s = session
+
+    def for_paper(self, paper_id: str) -> list[Insight]:
+        """Every insight stored for a paper (one per prompt version and model), newest
+        first."""
+        stmt = (
+            select(Insight)
+            .where(Insight.paper_id == paper_id)
+            .order_by(Insight.created_at.desc(), Insight.id.desc())
+        )
+        return list(self._s.scalars(stmt))
 
     def get_reusable(self, key: InsightKey, source_hash: str) -> Insight | None:
         """The cached insight for `key`, unless it is missing or stale (text changed)."""
@@ -1011,7 +1329,11 @@ class LLMCallRepository:
         self._s.flush()
         return call
 
-    def usage_for_job(self, job_id: UUID) -> JobRequestUsage:
+    def usage_for_job(
+        self, job_id: UUID, *, purposes: Collection[str] | None = None
+    ) -> JobRequestUsage:
+        """The job's requests, or only those whose `purpose` is in `purposes` (Phase 7: one
+        job runs both LLM stages, and each stage budgets and reports its own requests)."""
         stmt = select(
             func.count(),
             func.count().filter(LLMCall.status == LLMCallStatus.IN_FLIGHT),
@@ -1019,6 +1341,10 @@ class LLMCallRepository:
             func.sum(LLMCall.cost_usd),
             func.sum(LLMCall.cost_inr),
         ).where(LLMCall.job_id == job_id)
+        if purposes is not None:
+            if not purposes:
+                raise ValueError("purposes, when given, must name at least one purpose")
+            stmt = stmt.where(LLMCall.purpose.in_(sorted(purposes)))
         requests, unsettled, unknown, usd, inr = self._s.execute(stmt).one()
         # SUM over no priced rows is NULL: nothing known has been spent yet.
         return JobRequestUsage(
@@ -1399,6 +1725,32 @@ class LandscapeRepository:
             Landscape.topic_id == topic_id, Landscape.is_current.is_(True)
         )
         return self._s.scalar(stmt)
+
+    def by_version(self, topic_id: int, version: int) -> Landscape | None:
+        stmt = select(Landscape).where(Landscape.topic_id == topic_id, Landscape.version == version)
+        return self._s.scalar(stmt)
+
+    def recent_current(self, limit: int) -> list[tuple[Landscape, Topic, int]]:
+        """The current complete landscapes, newest first, each with its topic and the number
+        of papers it selected (for the API's topic list)."""
+        counts = (
+            select(LandscapePaper.landscape_id, func.count().label("n"))
+            .group_by(LandscapePaper.landscape_id)
+            .subquery()
+        )
+        stmt = (
+            select(Landscape, Topic, func.coalesce(counts.c.n, 0))
+            .join(Topic, Topic.id == Landscape.topic_id)
+            .outerjoin(counts, counts.c.landscape_id == Landscape.id)
+            .where(Landscape.is_current.is_(True), Landscape.status == LandscapeStatus.COMPLETE)
+            .order_by(Landscape.generated_at.desc(), Landscape.id.desc())
+            .limit(limit)
+        )
+        found: list[tuple[Landscape, Topic, int]] = []
+        for record in self._s.execute(stmt).all():
+            row, topic, n = cast(tuple[Landscape, Topic, int], tuple(record))
+            found.append((row, topic, int(n)))
+        return found
 
     def next_version(self, topic_id: int) -> int:
         stmt = select(func.max(Landscape.version)).where(Landscape.topic_id == topic_id)

@@ -20,6 +20,14 @@ model names and prompt versions. Shape (plan 12.6), clauses joined by "; ":
     bge-small-en-v1.5; theme labels and overview by claude-haiku-5-5 / label_v1 / overview_v1.
     This map reflects arXiv only and excludes work published elsewhere.
 
+The provenance clause names the landscape model and prompts only for text the model wrote
+(`label_sources` and `overview_source`, from the assembled themes and overview; a fallback
+or template is never credited to a model, deviation log 2026-11-23). With every label and
+the overview model-written it reads as above; otherwise, for example: "theme labels by M /
+label_v1, some replaced by deterministic fallbacks; overview by M / overview_v1", or
+"theme labels and overview are deterministic fallbacks; no model-written text is shown".
+The clause adds no number.
+
 Wording rules: "query"/"queries" and "paper"/"papers" by count; "ranked all N" only when
 N = papers found and N > 1, else "ranked N"; the parenthesis lists the non-zero counts of
 `unusable`, `failed` and `missing` ("not extracted") in that order, or reads "(no
@@ -40,6 +48,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
+
+# The `LabelSource` / `OverviewSource` values of `app.landscape.dto` (this module stays pure).
+_MODEL_SOURCES = frozenset({"llm", "llm_retry"})
 
 CLOSING = "This map reflects arXiv only and excludes work published elsewhere."
 
@@ -71,10 +82,20 @@ class CoverageFacts:
     overview_prompt_version: str
 
 
-def build_coverage(facts: CoverageFacts) -> dict[str, Any]:
-    """`{"statement": ..., "numbers": ...}` for `LandscapeDTO.coverage`."""
+def build_coverage(
+    facts: CoverageFacts,
+    *,
+    label_sources: tuple[str, ...] | list[str],
+    overview_source: str,
+) -> dict[str, Any]:
+    """`{"statement": ..., "numbers": ...}` for `LandscapeDTO.coverage`. `label_sources`
+    holds every theme's `label_source`. Both are required: a provenance rule has no default
+    that credits the model."""
     numbers = coverage_numbers(facts)
-    return {"statement": coverage_statement(facts), "numbers": numbers}
+    statement = coverage_statement(
+        facts, label_sources=label_sources, overview_source=overview_source
+    )
+    return {"statement": statement, "numbers": numbers}
 
 
 def coverage_numbers(facts: CoverageFacts) -> dict[str, Any]:
@@ -104,7 +125,12 @@ def coverage_numbers(facts: CoverageFacts) -> dict[str, Any]:
     }
 
 
-def coverage_statement(facts: CoverageFacts) -> str:
+def coverage_statement(
+    facts: CoverageFacts,
+    *,
+    label_sources: tuple[str, ...] | list[str],
+    overview_source: str,
+) -> str:
     _check(facts)
     e = facts.extraction
     found, ranked = facts.papers_found, facts.papers_ranked
@@ -119,11 +145,43 @@ def coverage_statement(facts: CoverageFacts) -> str:
     ]
     provenance = (
         f"Generated {generated_on(facts.generated_at)} with {facts.extraction_model} / "
-        f"{facts.extraction_prompt_version} / {facts.embedding_model}; theme labels and "
-        f"overview by {facts.landscape_model} / {facts.label_prompt_version} / "
-        f"{facts.overview_prompt_version}."
+        f"{facts.extraction_prompt_version} / {facts.embedding_model}; "
+        f"{_written_by(facts, label_sources, overview_source)}."
     )
     return "; ".join(clauses) + ". " + provenance + " " + CLOSING
+
+
+def _written_by(
+    facts: CoverageFacts, label_sources: tuple[str, ...] | list[str], overview_source: str
+) -> str:
+    """Which shown text the landscape model wrote; no number (S10)."""
+    if not label_sources:
+        raise ValueError("label_sources is empty (a landscape has at least one theme)")
+    model, labels_v, overview_v = (
+        facts.landscape_model,
+        facts.label_prompt_version,
+        facts.overview_prompt_version,
+    )
+    by_model = [source in _MODEL_SOURCES for source in label_sources]
+    overview_by_model = overview_source in _MODEL_SOURCES
+    if all(by_model) and overview_by_model:
+        return f"theme labels and overview by {model} / {labels_v} / {overview_v}"
+    if not any(by_model) and not overview_by_model:
+        return (
+            "theme labels and overview are deterministic fallbacks; no model-written text is shown"
+        )
+    if all(by_model):
+        labels = f"theme labels by {model} / {labels_v}"
+    elif any(by_model):
+        labels = f"theme labels by {model} / {labels_v}, some replaced by deterministic fallbacks"
+    else:
+        labels = "theme labels are deterministic fallbacks"
+    overview = (
+        f"overview by {model} / {overview_v}"
+        if overview_by_model
+        else "the overview is the deterministic template"
+    )
+    return f"{labels}; {overview}"
 
 
 def generated_on(generated_at: datetime) -> str:

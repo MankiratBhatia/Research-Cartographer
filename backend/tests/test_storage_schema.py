@@ -95,6 +95,9 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "finished_at",
         "cost_inr",
         "lease_expires_at",  # beyond the plan: heartbeat lease, migration 0002
+        "created_at",  # beyond the plan: queue order, migration 0005
+        "lease_owner",  # beyond the plan: worker fencing token, migration 0005
+        "attempts",  # beyond the plan: resume attempts, migration 0005
     },
     "insights": {
         "id",

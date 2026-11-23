@@ -1,0 +1,2455 @@
+{
+  "components": {
+    "schemas": {
+      "ClusteringDTO": {
+        "additionalProperties": false,
+        "description": "How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine\ndistance and are computed on the assignment after singleton clusters were merged.\n\nFor every k in [3, 8] (k <= papers - 1) the dendrogram is cut at k and singletons are\nmerged. The chosen k has the best silhouette among the candidates that leave at least\n3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k.\nA single remaining theme has silhouette 0.0 by convention.",
+        "properties": {
+          "candidate_silhouettes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Candidate Silhouettes",
+            "type": "object"
+          },
+          "candidate_themes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Candidate Themes",
+            "type": "object"
+          },
+          "k": {
+            "title": "K",
+            "type": "integer"
+          },
+          "k_before_merge": {
+            "title": "K Before Merge",
+            "type": "integer"
+          },
+          "silhouette": {
+            "title": "Silhouette",
+            "type": "number"
+          }
+        },
+        "required": [
+          "k",
+          "k_before_merge",
+          "silhouette",
+          "candidate_silhouettes",
+          "candidate_themes"
+        ],
+        "title": "ClusteringDTO",
+        "type": "object"
+      },
+      "ConceptRefDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ConceptRefDTO",
+        "type": "object"
+      },
+      "CreateLandscapeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "force_refresh": {
+            "default": false,
+            "description": "Build a new version even if a current landscape exists (a paid job).",
+            "title": "Force Refresh",
+            "type": "boolean"
+          },
+          "topic": {
+            "description": "The research topic, in plain words.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "CreateLandscapeRequest",
+        "type": "object"
+      },
+      "EvidenceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "char_end": {
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "field": {
+            "description": "The insight field the quote grounds, e.g. contributions[0].",
+            "title": "Field",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "match_score": {
+            "title": "Match Score",
+            "type": "number"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "source": {
+            "description": "Where the quote was found (title or abstract).",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "field",
+          "quote",
+          "source",
+          "char_start",
+          "char_end",
+          "match_score"
+        ],
+        "title": "EvidenceDTO",
+        "type": "object"
+      },
+      "GenerationInfo": {
+        "description": "Whether `POST /api/landscapes` would start a new build now (rate limits aside).",
+        "properties": {
+          "available": {
+            "description": "True when a request for a topic with no current landscape would be queued. Cached landscapes and running jobs are served either way.",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A fixed sentence for a person.",
+            "title": "Detail"
+          },
+          "llm_replies": {
+            "description": "`fixtures` when model replies are replayed from recorded files (`USE_LLM_FIXTURES`), so a build sends no request and its text is not live output; `live` otherwise.",
+            "enum": [
+              "live",
+              "fixtures"
+            ],
+            "title": "Llm Replies",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When unavailable, the error `code` a POST would return (`NEW_JOBS_DISABLED` or `WORKER_UNAVAILABLE`).",
+            "title": "Reason"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A fixed short summary of `reason`.",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "available",
+          "llm_replies"
+        ],
+        "title": "GenerationInfo",
+        "type": "object"
+      },
+      "GraphDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeDTO"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNodeDTO"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphDTO",
+        "type": "object"
+      },
+      "GraphEdgeDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "co_papers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Co Papers"
+          },
+          "derived": {
+            "default": false,
+            "title": "Derived",
+            "type": "boolean"
+          },
+          "evidence_insight_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Insight Id"
+          },
+          "n_papers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Papers"
+          },
+          "pmi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pmi"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "support": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SupportDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "weight"
+        ],
+        "title": "GraphEdgeDTO",
+        "type": "object"
+      },
+      "GraphNodeDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mention_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mention Count"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "size": {
+            "title": "Size",
+            "type": "number"
+          },
+          "theme_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme Id"
+          },
+          "type": {
+            "enum": [
+              "paper",
+              "concept"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label",
+          "size"
+        ],
+        "title": "GraphNodeDTO",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Response body for GET /api/health.",
+        "properties": {
+          "db": {
+            "description": "`ok` at the newest migration, `degraded` at another one, `unavailable` when the database cannot be read (or a SQLite file does not exist).",
+            "enum": [
+              "ok",
+              "degraded",
+              "unavailable",
+              "unchecked"
+            ],
+            "title": "Db",
+            "type": "string"
+          },
+          "embedder": {
+            "description": "`ok` when the embedding model's files are in the local cache, `unavailable` when a build would have to download them. Never loaded by this check.",
+            "enum": [
+              "ok",
+              "degraded",
+              "unavailable",
+              "unchecked"
+            ],
+            "title": "Embedder",
+            "type": "string"
+          },
+          "environment": {
+            "description": "Deployment environment name.",
+            "title": "Environment",
+            "type": "string"
+          },
+          "generation": {
+            "$ref": "#/components/schemas/GenerationInfo"
+          },
+          "index": {
+            "description": "Always `unchecked`: there is no separate vector index (similarity runs over stored embeddings).",
+            "enum": [
+              "ok",
+              "degraded",
+              "unavailable",
+              "unchecked"
+            ],
+            "title": "Index",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "description": "Overall liveness of the API process.",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "description": "Application version.",
+            "title": "Version",
+            "type": "string"
+          },
+          "worker": {
+            "description": "`running` or `stopped`: the worker inside this process (`API_RUN_WORKER`). `external`: this process runs none, and one started separately (`make worker`) cannot be seen from here.",
+            "enum": [
+              "external",
+              "running",
+              "stopped"
+            ],
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "environment",
+          "db",
+          "index",
+          "embedder",
+          "worker",
+          "generation"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "InsightDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "builds_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Builds On",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "contributions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "datasets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Datasets",
+            "type": "array"
+          },
+          "dropped_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped Fields",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "method_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Name"
+          },
+          "method_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Summary"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "novelty_claim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Novelty Claim"
+          },
+          "paper_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Type"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "stale": {
+            "description": "The paper's title or abstract changed since this insight was extracted: its evidence offsets no longer point into the current text, so none are returned.",
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "techniques": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Techniques",
+            "type": "array"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "model",
+          "prompt_version",
+          "created_at",
+          "stale",
+          "problem",
+          "method_name",
+          "method_summary",
+          "contributions",
+          "techniques",
+          "tasks",
+          "datasets",
+          "metrics",
+          "limitations",
+          "builds_on",
+          "paper_type",
+          "novelty_claim",
+          "confidence",
+          "verified",
+          "dropped_fields"
+        ],
+        "title": "InsightDTO",
+        "type": "object"
+      },
+      "InsightRefDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "stale": {
+            "description": "The paper's title or abstract changed since this insight was extracted: its evidence offsets no longer point into the current text, so none are returned.",
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "model",
+          "prompt_version",
+          "created_at",
+          "stale"
+        ],
+        "title": "InsightRefDTO",
+        "type": "object"
+      },
+      "JobAccepted": {
+        "additionalProperties": false,
+        "description": "202: a job builds the landscape; poll `status_url`.",
+        "properties": {
+          "cancel_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for the request that created the job: send it as `X-Cancel-Token` to `DELETE /api/jobs/{job_id}`. A request that joined a job gets none.",
+            "title": "Cancel Token"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "joined": {
+            "description": "True when the request joined a job already in flight.",
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status_url": {
+            "title": "Status Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "slug",
+          "joined",
+          "status_url"
+        ],
+        "title": "JobAccepted",
+        "type": "object"
+      },
+      "JobErrorDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "A pipeline failure code (see the error catalogue).",
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "description": "A fixed sentence for the code; never exception text.",
+            "title": "Detail",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "detail"
+        ],
+        "title": "JobErrorDTO",
+        "type": "object"
+      },
+      "JobStatusDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobErrorDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "landscape_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once the job is complete.",
+            "title": "Landscape Id"
+          },
+          "progress": {
+            "description": "Progress within the current stage.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "search",
+              "rank",
+              "extract",
+              "graph",
+              "map",
+              "done"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_detail": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "description": "Counts the current stage reports (papers found, papers done, ...).",
+            "title": "Stage Detail",
+            "type": "object"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "complete",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "slug",
+          "topic",
+          "status",
+          "stage",
+          "progress",
+          "stage_detail",
+          "error",
+          "landscape_id",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "JobStatusDTO",
+        "type": "object"
+      },
+      "LandscapeCached": {
+        "additionalProperties": false,
+        "description": "200: the topic already has a current landscape; no job was created.",
+        "properties": {
+          "cached": {
+            "const": true,
+            "default": true,
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "landscape_id": {
+            "title": "Landscape Id",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "landscape_id",
+          "version"
+        ],
+        "title": "LandscapeCached",
+        "type": "object"
+      },
+      "LandscapeDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "clustering": {
+            "$ref": "#/components/schemas/ClusteringDTO"
+          },
+          "coverage": {
+            "additionalProperties": true,
+            "title": "Coverage",
+            "type": "object"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/GraphDTO"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "landscape_id": {
+            "title": "Landscape Id",
+            "type": "integer"
+          },
+          "open_problems": {
+            "items": {
+              "$ref": "#/components/schemas/OpenProblemDTO"
+            },
+            "title": "Open Problems",
+            "type": "array"
+          },
+          "overview_md": {
+            "title": "Overview Md",
+            "type": "string"
+          },
+          "overview_source": {
+            "enum": [
+              "llm",
+              "llm_retry",
+              "template"
+            ],
+            "title": "Overview Source",
+            "type": "string"
+          },
+          "papers": {
+            "items": {
+              "$ref": "#/components/schemas/LandscapePaperDTO"
+            },
+            "title": "Papers",
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceDTO"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/ThemeDTO"
+            },
+            "title": "Themes",
+            "type": "array"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineBucketDTO"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "undated_papers": {
+            "title": "Undated Papers",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "slug",
+          "landscape_id",
+          "version",
+          "job_id",
+          "overview_md",
+          "overview_source",
+          "clustering",
+          "themes",
+          "papers",
+          "graph",
+          "timeline",
+          "undated_papers",
+          "open_problems",
+          "provenance"
+        ],
+        "title": "LandscapeDTO",
+        "type": "object"
+      },
+      "LandscapePaperDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "abs_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abs Url"
+          },
+          "breakdown": {
+            "additionalProperties": true,
+            "title": "Breakdown",
+            "type": "object"
+          },
+          "final_score": {
+            "title": "Final Score",
+            "type": "number"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "theme_id": {
+            "title": "Theme Id",
+            "type": "integer"
+          },
+          "theme_rank": {
+            "title": "Theme Rank",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "usable": {
+            "title": "Usable",
+            "type": "boolean"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "paper_id",
+          "title",
+          "abs_url",
+          "published_at",
+          "year",
+          "rank",
+          "final_score",
+          "breakdown",
+          "role",
+          "theme_id",
+          "theme_rank",
+          "usable"
+        ],
+        "title": "LandscapePaperDTO",
+        "type": "object"
+      },
+      "OpenProblemDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "title": "Frequency",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ProblemMemberDTO"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "representative": {
+            "$ref": "#/components/schemas/ProblemMemberDTO"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "text",
+          "representative",
+          "frequency",
+          "members"
+        ],
+        "title": "OpenProblemDTO",
+        "type": "object"
+      },
+      "PaperDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "abs_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abs Url"
+          },
+          "abstract": {
+            "title": "Abstract",
+            "type": "string"
+          },
+          "authors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Authors",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Url"
+          },
+          "primary_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Category"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "abstract",
+          "authors",
+          "published_at",
+          "year",
+          "primary_category",
+          "categories",
+          "abs_url",
+          "pdf_url",
+          "doi"
+        ],
+        "title": "PaperDTO",
+        "type": "object"
+      },
+      "PaperDetailDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "description": "The spans grounding `insight`, offsets into the current text; empty for a stale insight.",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceDTO"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "insight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InsightDTO"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The requested insight, else the newest current `ok` one, else the newest current one; None when every stored insight is stale."
+          },
+          "insights": {
+            "description": "Every insight stored for the paper.",
+            "items": {
+              "$ref": "#/components/schemas/InsightRefDTO"
+            },
+            "title": "Insights",
+            "type": "array"
+          },
+          "paper": {
+            "$ref": "#/components/schemas/PaperDTO"
+          }
+        },
+        "required": [
+          "paper",
+          "insight",
+          "evidence",
+          "insights"
+        ],
+        "title": "PaperDetailDTO",
+        "type": "object"
+      },
+      "PapersPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LandscapePaperDTO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Papers matching the filters, before paging.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "PapersPage",
+        "type": "object"
+      },
+      "ProblemDetail": {
+        "description": "An RFC 7807 problem, plus the machine-readable `code`.",
+        "properties": {
+          "code": {
+            "description": "The stable error code a client branches on.",
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "description": "A sentence for a person; never exception text.",
+            "title": "Detail",
+            "type": "string"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The request path.",
+            "title": "Instance"
+          },
+          "status": {
+            "description": "The HTTP status code.",
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "description": "A short, fixed summary of the problem type.",
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "description": "A URI naming the problem type (derived from `code`).",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "title": "ProblemDetail",
+        "type": "object"
+      },
+      "ProblemMemberDTO": {
+        "additionalProperties": false,
+        "description": "One extracted limitation, with the quote that grounds it. Never generated.",
+        "properties": {
+          "evidence_span_id": {
+            "title": "Evidence Span Id",
+            "type": "integer"
+          },
+          "insight_id": {
+            "title": "Insight Id",
+            "type": "integer"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paper_id",
+          "insight_id",
+          "text",
+          "quote",
+          "evidence_span_id"
+        ],
+        "title": "ProblemMemberDTO",
+        "type": "object"
+      },
+      "ProvenanceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "embedding_model": {
+            "title": "Embedding Model",
+            "type": "string"
+          },
+          "extraction_model": {
+            "title": "Extraction Model",
+            "type": "string"
+          },
+          "extraction_prompt_version": {
+            "title": "Extraction Prompt Version",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "label_prompt_version": {
+            "title": "Label Prompt Version",
+            "type": "string"
+          },
+          "landscape_model": {
+            "title": "Landscape Model",
+            "type": "string"
+          },
+          "overview_prompt_version": {
+            "title": "Overview Prompt Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extraction_model",
+          "extraction_prompt_version",
+          "landscape_model",
+          "label_prompt_version",
+          "overview_prompt_version",
+          "embedding_model",
+          "generated_at"
+        ],
+        "title": "ProvenanceDTO",
+        "type": "object"
+      },
+      "SupportDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "source_insight_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Source Insight Ids",
+            "type": "array"
+          },
+          "target_insight_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Target Insight Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "paper_id",
+          "source_insight_ids",
+          "target_insight_ids"
+        ],
+        "title": "SupportDTO",
+        "type": "object"
+      },
+      "ThemeDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "coherence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coherence"
+          },
+          "concept_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Concept Ids",
+            "type": "array"
+          },
+          "concept_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concept Labels",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "distinguishes_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distinguishes From"
+          },
+          "fallback_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "concepts",
+                  "top_paper_title",
+                  "theme_number"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Basis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label_source": {
+            "enum": [
+              "llm",
+              "llm_retry",
+              "fallback"
+            ],
+            "title": "Label Source",
+            "type": "string"
+          },
+          "paper_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Paper Ids",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "title",
+          "description",
+          "paper_ids",
+          "concept_ids",
+          "concept_labels",
+          "coherence",
+          "label_source"
+        ],
+        "title": "ThemeDTO",
+        "type": "object"
+      },
+      "TimelineBucketDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "new_concepts": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptRefDTO"
+            },
+            "title": "New Concepts",
+            "type": "array"
+          },
+          "top_paper_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Paper Ids",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "count",
+          "top_paper_ids",
+          "new_concepts"
+        ],
+        "title": "TimelineBucketDTO",
+        "type": "object"
+      },
+      "TopicSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "landscape_id": {
+            "title": "Landscape Id",
+            "type": "integer"
+          },
+          "paper_count": {
+            "title": "Paper Count",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "topic",
+          "landscape_id",
+          "version",
+          "generated_at",
+          "paper_count"
+        ],
+        "title": "TopicSummary",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Turn an ML topic into a cited research landscape: themes, key papers, and how they connect.",
+    "title": "research-cartographer",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "description": "Return process liveness, subsystem readiness and the generation switch's state.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness, readiness and whether new landscapes can be built",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "delete": {
+        "description": "Cancelling twice is fine (204); a finished job cannot be cancelled (409). A running\njob's worker notices within one poll and stops; it writes nothing more.",
+        "operationId": "cancel_job_api_jobs__job_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The `cancel_token` the job's creating request was given.",
+            "in": "header",
+            "name": "X-Cancel-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The `cancel_token` the job's creating request was given.",
+              "title": "X-Cancel-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Cancel a queued or running job (needs its cancel token)",
+        "tags": [
+          "jobs"
+        ]
+      },
+      "get": {
+        "operationId": "get_job_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Poll a job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/landscapes": {
+      "post": {
+        "operationId": "create_landscape_api_landscapes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLandscapeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandscapeCached",
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LandscapeCached"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JobAccepted"
+                    }
+                  ],
+                  "title": "Response Create Landscape Api Landscapes Post"
+                }
+              }
+            },
+            "description": "A current landscape exists."
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "A job builds it; poll the job."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create (or fetch) the landscape of a topic",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}": {
+      "get": {
+        "operationId": "get_landscape_api_landscapes__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandscapeDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The full landscape document",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/graph": {
+      "get": {
+        "operationId": "get_graph_api_landscapes__slug__graph_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          },
+          {
+            "description": "Concept nodes kept (papers always are).",
+            "in": "query",
+            "name": "max_nodes",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Concept nodes kept (papers always are).",
+              "title": "Max Nodes"
+            }
+          },
+          {
+            "description": "Comma-separated concept kinds.",
+            "in": "query",
+            "name": "kinds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated concept kinds.",
+              "title": "Kinds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The landscape's graph only (lazy load)",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/papers": {
+      "get": {
+        "operationId": "get_papers_api_landscapes__slug__papers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A past version; default: current.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A past version; default: current.",
+              "title": "Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "theme_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Theme Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PapersPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "The landscape's ranked papers",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/papers/{arxiv_id}": {
+      "get": {
+        "operationId": "get_paper_api_papers__arxiv_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "arxiv_id",
+            "required": true,
+            "schema": {
+              "title": "Arxiv Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "insight_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Insight Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperDetailDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "A paper with its insight and evidence spans",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/api/topics": {
+      "get": {
+        "operationId": "list_topics_api_topics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TopicSummary"
+                  },
+                  "title": "Response List Topics Api Topics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Recently built landscapes, newest first",
+        "tags": [
+          "topics"
+        ]
+      }
+    }
+  }
+}

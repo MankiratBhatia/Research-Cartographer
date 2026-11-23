@@ -18,9 +18,16 @@ that was sent is a fact worth recording even if the job was reaped meanwhile.
 
 Every write is committed at once, so the session never carries a pending write across an
 await; this shares the pipeline's session safely (D-7).
+
+Scope (Phase 7). One worker job runs both LLM stages, and each keeps its own budget: given
+`purposes`, the ledger counts and admits only the job's requests with those purposes, so the
+extraction stage cannot use up the landscape stage's requests (and vice versa). A CLI job
+holds one stage's requests only, so its scoped count equals the job's count.
 """
 
 from __future__ import annotations
+
+from collections.abc import Collection
 
 from sqlalchemy.orm import Session
 
@@ -31,8 +38,18 @@ from app.storage.repositories import JobRepository, LLMCallRepository, ReportedU
 
 
 class DatabaseLedger:
-    def __init__(self, session: Session, job: Job, policy: BudgetPolicy) -> None:
+    def __init__(
+        self,
+        session: Session,
+        job: Job,
+        policy: BudgetPolicy,
+        *,
+        purposes: Collection[str] | None = None,
+    ) -> None:
         self._s = session
+        self._purposes = frozenset(purposes) if purposes is not None else None
+        if self._purposes is not None and not self._purposes:
+            raise ValueError("purposes, when given, must name at least one purpose")
         self._job = job
         self._job_id = job.id
         self._policy = policy
@@ -43,9 +60,14 @@ class DatabaseLedger:
         self._unknown: dict[int, float] = {}
 
     def reserve(self, info: AttemptInfo, worst_case_usd: float) -> Reservation:
+        if self._purposes is not None and info.purpose not in self._purposes:
+            # It would be sent but never counted against this (or any) stage's budget.
+            raise ValueError(
+                f"purpose {info.purpose!r} is outside this ledger's scope {sorted(self._purposes)}"
+            )
         try:
             self._jobs.hold(self._job)
-            usage = self._calls.usage_for_job(self._job_id)
+            usage = self._calls.usage_for_job(self._job_id, purposes=self._purposes)
             foreign_unknown = max(0, usage.unknown_cost - len(self._unknown))
             committed = (
                 usage.cost_usd + sum(self._unknown.values()) + foreign_unknown * worst_case_usd

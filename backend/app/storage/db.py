@@ -50,6 +50,10 @@ def make_engine(url: str | None = None) -> Engine:
         Path(database).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(resolved)
     if engine.dialect.name == "sqlite":
+        # The journal stays SQLite's default (rollback, not WAL): the evaluation harness copies
+        # database files byte for byte, and under WAL recent commits live in a side file that
+        # such a copy misses. The API and the worker share the file through the driver's busy
+        # timeout (5 s by default), which suits their short write transactions.
         event.listen(engine, "connect", _enable_sqlite_foreign_keys)
     return engine
 

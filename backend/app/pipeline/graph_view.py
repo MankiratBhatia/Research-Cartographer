@@ -46,7 +46,16 @@ def _paper_ids(session: Session, checkpoint: dict[str, Any]) -> list[str]:
 
 
 def _as_of(job: Job) -> datetime | None:
-    """The graph job's finish time (UTC): the same database always gives the same JSON."""
+    """When the graph was built (UTC): the same database always gives the same JSON.
+
+    A worker job (Phase 7) builds the graph and then the landscape, so its finish time is
+    the landscape's; its `graph` checkpoint records `built_at`, which is also the time the
+    landscape's own graph shows. A CLI graph job has no `built_at`: its finish time is when
+    the graph was built.
+    """
+    built_at = job.checkpoint.get("graph", {}).get("built_at")
+    if built_at:
+        return as_utc(datetime.fromisoformat(str(built_at)))
     return as_utc(job.finished_at) if job.finished_at is not None else None
 
 

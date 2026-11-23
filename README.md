@@ -12,14 +12,19 @@ language model is used only for the two things that genuinely require one (struc
 extraction from paper text, and natural-language synthesis of clusters). Everything else is
 ordinary code and standard ML models.
 
-> **Status: Phase 1 (arXiv ingestion) complete.**
-> Phase 0 provides the skeleton, configuration, logging, health endpoint, tests, container and
-> CI. Phase 1 adds topic normalisation and alias expansion, a rate-limited arXiv client with an
-> on-disk response cache, abstract cleaning and deduplication. Storage begins in Phase 2. See
-> `docs/IMPLEMENTATION_PLAN.md` for the full roadmap.
+> **Status: Phases 0–7 built; running in Development Mode.**
+> The pipeline (search → rank → extract → graph → map) runs as one checkpointed, resumable job
+> behind an HTTP API (`/api/landscapes`, `/api/jobs`, `/api/papers`, `/api/topics`,
+> `/api/health`) with an in-process or stand-alone worker. Phase 8 (the frontend) is next; see
+> `docs/IMPLEMENTATION_PLAN.md` for the roadmap and `docs/PHASE_7_CLOSEOUT.md` for where
+> Phase 7 stands.
 >
-> Try ingestion (hits arXiv; cached afterwards):
-> `cd backend && python -m scripts.search_demo "retrieval augmented generation"`
+> **Development Mode (the default) spends nothing:** the API serves the stored landscapes and
+> refuses new builds with a typed `503 NEW_JOBS_DISABLED`, which `GET /api/health` also reports.
+> The four demo landscapes in the local database were built at zero spend, so their theme
+> labels and overviews are deterministic fallbacks, and each one's coverage statement says so.
+> Generation Mode is the same build with two settings changed; see
+> [docs/DEVELOPMENT_MODE.md](docs/DEVELOPMENT_MODE.md).
 
 ---
 
@@ -54,8 +59,19 @@ make run                         # or: cd backend && uvicorn app.main:app --relo
 
 Then open:
 
-- <http://localhost:8000/api/health> — health check
+- <http://localhost:8000/api/health> — liveness, readiness and whether new builds are accepted
 - <http://localhost:8000/docs> — interactive API documentation
+- <http://localhost:8000/api/topics> — the topics that have a landscape
+
+To build a demo landscape with no model request, for a topic that is already extracted:
+
+```bash
+make seed-offline TOPIC="rag"            # zero spend: fallback labels, template overview
+make e2e-fixtures                        # server + worker end to end on recorded data
+```
+
+Commands that call the model (`make extract`, `make landscape`, `make worker`, and the API in
+Generation Mode) spend money unless `USE_LLM_FIXTURES=true`.
 
 ## Quick start (Docker)
 
@@ -79,6 +95,13 @@ The API is published on <http://localhost:8000> with the same endpoints.
 | `make check` | Everything CI runs: lint + typecheck + test |
 | `make docker-up` | Build and start the stack in Docker |
 | `make docker-down` | Stop the Docker stack |
+| `make migrate` | Apply database migrations |
+| `make ingest` / `rank` / `extract` / `graph` / `landscape` `TOPIC=...` | Run one pipeline stage from the CLI (`extract` and `landscape` call the model) |
+| `make worker` | Run queued jobs until Ctrl-C (each job calls the model) |
+| `make seed-offline TOPIC=...` | Build a stored landscape for an extracted topic with no model request |
+| `make import-recorded SOURCE=...` | Copy extracted topics from a recorded development run |
+| `make e2e-fixtures` | Zero-spend end-to-end check on recorded data (FIXTURE-ONLY report) |
+| `make openapi` | Write `docs/api/openapi.json`, the API contract |
 
 ## Project layout
 
@@ -87,14 +110,22 @@ research-cartographer/
 ├── backend/
 │   ├── app/
 │   │   ├── config.py          Settings, loaded from environment / .env
-│   │   ├── logging_conf.py    Structured JSON logging
 │   │   ├── main.py            FastAPI app assembly (entry point)
-│   │   └── api/routers/       One router per resource group
+│   │   ├── api/               Routers, typed errors, readiness, request/response models
+│   │   ├── pipeline/          Stages, orchestrator, seeding and import tools
+│   │   ├── worker/            The job worker (in the API process or `make worker`)
+│   │   ├── ingestion/         arXiv client, response cache, topic expansion
+│   │   ├── ml/ ranking/       Embeddings and ranking
+│   │   ├── llm/ extraction/   Model client, providers, prompts, grounded extraction
+│   │   ├── graph/ landscape/  Knowledge graph and landscape assembly (pure)
+│   │   └── storage/           Models, repositories, Alembic migrations
 │   ├── tests/
-│   ├── Dockerfile
 │   └── pyproject.toml         Dependencies + ruff/mypy/pytest config
-├── config/ranking.yaml        Ranking weights (Phase 3)
-├── data/                      Local database, caches, indexes (gitignored)
+├── config/ranking.yaml        Ranking weights
+├── data/                      Local database, caches, outputs (gitignored)
+├── docs/                      Plan, protocols, phase closeouts, API contract (docs/api/)
+├── eval/                      Offline evaluation harnesses
+├── scripts/                   CLI entry points
 ├── docker-compose.yml
 ├── Makefile
 └── .github/workflows/ci.yml
@@ -104,7 +135,9 @@ research-cartographer/
 
 All configuration is read through a single validated `Settings` object in
 `backend/app/config.py`. Copy `.env.example` to `.env` and edit it; never commit `.env`.
-Variables belonging to later phases are declared already and are unused until then.
+Whether the API accepts new (paid) builds is decided by `LANDSCAPE_GLOBAL_LIMIT_PER_HOUR`
+(default `0`: none), `API_RUN_WORKER` (default `false`) and the kill-switch
+`API_ACCEPT_NEW_JOBS`; see [docs/DEVELOPMENT_MODE.md](docs/DEVELOPMENT_MODE.md).
 
 ## Architecture rules
 
@@ -115,7 +148,8 @@ api → pipeline → {ingestion, ml, ranking, extraction, graph, landscape} → 
 ```
 
 `config.py` and `logging_conf.py` sit beneath all of it and import nothing from the
-application. `main.py` is the single assembly point permitted to wire layers together.
+application. `main.py` is the single assembly point permitted to wire layers together; the
+worker's own entry point (`app.worker.runner.run_worker`) wires the worker when it runs alone.
 
 ## License
 

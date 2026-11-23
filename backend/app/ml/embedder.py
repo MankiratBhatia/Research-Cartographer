@@ -74,7 +74,9 @@ class SentenceTransformerBackend:
 
     @property
     def dim(self) -> int:
-        dim = self._model.get_sentence_embedding_dimension()
+        # Renamed in newer sentence-transformers; the old name still works but warns.
+        getter = getattr(self._model, "get_embedding_dimension", None)
+        dim = getter() if getter is not None else self._model.get_sentence_embedding_dimension()
         if dim is None:
             raise RuntimeError("embedding model did not report its dimension")
         return int(dim)
