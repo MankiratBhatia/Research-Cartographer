@@ -767,15 +767,16 @@ class JobRepository:
         set_committed_value(job, "lease_expires_at", renewed)
         return job
 
-    def create(self, topic_id: int) -> Job:
+    def create(self, topic_id: int, *, checkpoint: dict[str, Any] | None = None) -> Job:
         """Queue a job. Raises `ActiveJobExists` if the topic already has one in flight.
 
-        The check is a fast path; the partial unique index is the actual guarantee and
+        `checkpoint` is the job's initial checkpoint (the API stores the user's request in
+        it). The check is a fast path; the partial unique index is the actual guarantee and
         also catches the race where two callers pass the check at once.
         """
         if (active := self.find_active_for_topic(topic_id)) is not None:
             raise ActiveJobExists(active)
-        job = Job(topic_id=topic_id)
+        job = Job(topic_id=topic_id, checkpoint=dict(checkpoint or {}))
         try:
             with self._s.begin_nested():  # a failed insert must not poison the caller's work
                 self._s.add(job)
@@ -880,6 +881,24 @@ class JobRepository:
 
     def fail(self, job: Job, error_type: str, error_message: str) -> Job:
         return self._fail(job, error_type, error_message)
+
+    def record_imported_times(
+        self, job: Job, *, started_at: datetime | None, finished_at: datetime | None
+    ) -> Job:
+        """Give a just-completed job the times of the recorded run it was imported from
+        (`app.pipeline.import_recorded`): its `started_at` is the ranking clock a replay uses.
+        Only a complete job is accepted, through the usual guard; its lease is cleared, since a
+        finished job holds none. A missing time keeps the one `complete` wrote."""
+        if job.status is not JobStatus.COMPLETE:
+            raise InvalidJobTransition(f"job {job.id} is {job.status.value}, not complete")
+        self._guard(job)
+        if started_at is not None:
+            job.created_at = job.started_at = started_at
+        if finished_at is not None:
+            job.finished_at = finished_at
+        job.lease_expires_at = None
+        self._s.flush()
+        return job
 
     def cancel(self, job: Job) -> Job:
         self._transition(job, JobStatus.CANCELLED)
@@ -1082,6 +1101,16 @@ class InsightRepository:
 
     def __init__(self, session: Session) -> None:
         self._s = session
+
+    def for_paper(self, paper_id: str) -> list[Insight]:
+        """Every insight stored for a paper (one per prompt version and model), newest
+        first."""
+        stmt = (
+            select(Insight)
+            .where(Insight.paper_id == paper_id)
+            .order_by(Insight.created_at.desc(), Insight.id.desc())
+        )
+        return list(self._s.scalars(stmt))
 
     def get_reusable(self, key: InsightKey, source_hash: str) -> Insight | None:
         """The cached insight for `key`, unless it is missing or stale (text changed)."""
@@ -1696,6 +1725,32 @@ class LandscapeRepository:
             Landscape.topic_id == topic_id, Landscape.is_current.is_(True)
         )
         return self._s.scalar(stmt)
+
+    def by_version(self, topic_id: int, version: int) -> Landscape | None:
+        stmt = select(Landscape).where(Landscape.topic_id == topic_id, Landscape.version == version)
+        return self._s.scalar(stmt)
+
+    def recent_current(self, limit: int) -> list[tuple[Landscape, Topic, int]]:
+        """The current complete landscapes, newest first, each with its topic and the number
+        of papers it selected (for the API's topic list)."""
+        counts = (
+            select(LandscapePaper.landscape_id, func.count().label("n"))
+            .group_by(LandscapePaper.landscape_id)
+            .subquery()
+        )
+        stmt = (
+            select(Landscape, Topic, func.coalesce(counts.c.n, 0))
+            .join(Topic, Topic.id == Landscape.topic_id)
+            .outerjoin(counts, counts.c.landscape_id == Landscape.id)
+            .where(Landscape.is_current.is_(True), Landscape.status == LandscapeStatus.COMPLETE)
+            .order_by(Landscape.generated_at.desc(), Landscape.id.desc())
+            .limit(limit)
+        )
+        found: list[tuple[Landscape, Topic, int]] = []
+        for record in self._s.execute(stmt).all():
+            row, topic, n = cast(tuple[Landscape, Topic, int], tuple(record))
+            found.append((row, topic, int(n)))
+        return found
 
     def next_version(self, topic_id: int) -> int:
         stmt = select(func.max(Landscape.version)).where(Landscape.topic_id == topic_id)

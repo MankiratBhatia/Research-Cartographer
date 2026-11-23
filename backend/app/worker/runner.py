@@ -62,6 +62,7 @@ import contextlib
 import enum
 import os
 import socket
+import threading
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -406,3 +407,53 @@ async def run_worker(settings: Settings, stop: asyncio.Event) -> None:
             engine.dispose()
     finally:
         await clients.close()
+
+
+class BackgroundWorker:
+    """`run_worker` on its own thread and event loop, for running inside the API process.
+
+    Its own loop keeps the API responsive: the rank and graph stages are synchronous and
+    block whatever loop runs them, so they must not run on the server's. The worker's
+    sessions, LLM client and embedder live on that thread only. `stop()` asks it to finish
+    (the running job is released) and waits up to `timeout` seconds; the thread is a daemon,
+    so a stage that is still blocking cannot hold the process open.
+    """
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._stop: asyncio.Event | None = None
+        self._ready = threading.Event()
+        self._thread = threading.Thread(target=self._main, name="pipeline-worker", daemon=True)
+        self.error: BaseException | None = None
+
+    def start(self) -> None:
+        self._thread.start()
+        self._ready.wait(timeout=5)
+
+    def is_alive(self) -> bool:
+        return self._thread.is_alive()
+
+    def stop(self, timeout: float = 30.0) -> None:
+        loop, stop = self._loop, self._stop
+        if loop is not None and stop is not None and not loop.is_closed():
+            with contextlib.suppress(RuntimeError):  # the loop closed meanwhile
+                loop.call_soon_threadsafe(stop.set)
+        self._thread.join(timeout)
+        if self._thread.is_alive():
+            log.warning("worker_thread_still_running", timeout=timeout)
+
+    def _main(self) -> None:
+        try:
+            asyncio.run(self._run())
+        except BaseException as exc:  # recorded and logged; the API keeps serving
+            self.error = exc
+            log.error("worker_thread_stopped", error_type=type(exc).__name__, exc_info=exc)
+        finally:
+            self._ready.set()
+
+    async def _run(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        self._stop = asyncio.Event()
+        self._ready.set()
+        await run_worker(self._settings, self._stop)
