@@ -2,7 +2,14 @@
 import { ESLint } from "eslint";
 import { beforeAll, describe, expect, it } from "vitest";
 
-const eslint = new ESLint({ cwd: new URL("..", import.meta.url).pathname });
+// With CI=true, typescript-eslint infers a "single run" and type-checks the files on disk once,
+// ignoring the snippet passed to lintText, so type-aware rules would see the wrong code in CI.
+const eslint = new ESLint({
+  cwd: new URL("..", import.meta.url).pathname,
+  overrideConfig: {
+    languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } },
+  },
+});
 
 /** Lints `code` as if it were src/main.tsx and returns the rules it broke. */
 async function brokenRules(code: string, filePath = "src/main.tsx"): Promise<string[]> {
