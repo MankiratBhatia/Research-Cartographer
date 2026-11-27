@@ -1,0 +1,19 @@
+{
+  "name": "invalid-version",
+  "recorded_at": "2026-11-27T16:47:26.646Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag?version=0"
+  },
+  "status": 422,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:invalid-request",
+    "title": "Invalid request",
+    "status": 422,
+    "detail": "query.version: Input should be greater than or equal to 1",
+    "instance": "/api/landscapes/rag",
+    "code": "INVALID_REQUEST"
+  }
+}

@@ -1,0 +1,146 @@
+/*
+ * NOVARA design tokens (approved C1 prototype). Components use the Tailwind names mapped in
+ * index.css (bg-surface, text-muted, border-line…), never raw colours, so light and dark come
+ * for free. Dark follows the OS unless the root carries data-theme="light" or "dark".
+ */
+:root {
+  --bg: #f1f4f5;
+  --surface: #ffffff;
+  --surface-2: #e7edf0;
+  --sunk: #f7f9fa;
+  --ink: #11202a;
+  --muted: #506371;
+  --faint: #8494a0;
+  --line: #d2dbe0;
+  --line-2: #e3e9ec;
+  --accent: #125a72;
+  --accent-ink: #ffffff;
+  --accent-soft: #d3e8ef;
+  --nova: #c9862b;
+  --ok: #2a774a;
+  --ok-soft: #dbeee2;
+  --warn: #875b00;
+  --warn-soft: #f9efd5;
+  --bad: #ae342c;
+  --bad-soft: #f7dfdc;
+  --info-soft: #e2ecf5;
+  --ev-problem: #f7d7dd;
+  --ev-problem-l: #bc3a56;
+  --ev-method: #d5e4f7;
+  --ev-method-l: #2e68ae;
+  --ev-contrib: #d5eedd;
+  --ev-contrib-l: #2b8352;
+  --ev-entity: #f6e5c2;
+  --ev-entity-l: #a6710d;
+  --concept: #5c6d79;
+  --edge: #b5c3cb;
+  --canvas: #f7f9fa;
+  --dot: #dae2e6;
+  --t1: #2e68ae;
+  --t2: #c0531a;
+  --t3: #2b8352;
+  --t4: #8843a6;
+  --t5: #a57905;
+  --t6: #bc3a68;
+  --t7: #11807e;
+  --t8: #65742a;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 10px;
+  --r-sm: 6px;
+  --shadow: 0 1px 2px rgb(17 32 42 / 0.06), 0 8px 28px rgb(17 32 42 / 0.1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1419;
+    --surface: #131e25;
+    --surface-2: #1a2730;
+    --sunk: #10191f;
+    --ink: #e1eaee;
+    --muted: #97a9b4;
+    --faint: #6a7c87;
+    --line: #263641;
+    --line-2: #1f2e37;
+    --accent: #60b4d0;
+    --accent-ink: #05212b;
+    --accent-soft: #15333e;
+    --nova: #e3a955;
+    --ok: #60bf88;
+    --ok-soft: #13301f;
+    --warn: #e2b44d;
+    --warn-soft: #32270e;
+    --bad: #ed7e73;
+    --bad-soft: #391a17;
+    --info-soft: #17293a;
+    --ev-problem: #4a2029;
+    --ev-problem-l: #ee7f98;
+    --ev-method: #1c3150;
+    --ev-method-l: #7fb0ec;
+    --ev-contrib: #183a27;
+    --ev-contrib-l: #6ccb92;
+    --ev-entity: #3d3014;
+    --ev-entity-l: #e3b54e;
+    --concept: #99aab5;
+    --edge: #33454e;
+    --canvas: #10191f;
+    --dot: #1d2a32;
+    --t1: #6da1e2;
+    --t2: #ef8951;
+    --t3: #5cbf89;
+    --t4: #bb85d7;
+    --t5: #dfb549;
+    --t6: #eb7da3;
+    --t7: #4bc3c1;
+    --t8: #a8b859;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1419;
+  --surface: #131e25;
+  --surface-2: #1a2730;
+  --sunk: #10191f;
+  --ink: #e1eaee;
+  --muted: #97a9b4;
+  --faint: #6a7c87;
+  --line: #263641;
+  --line-2: #1f2e37;
+  --accent: #60b4d0;
+  --accent-ink: #05212b;
+  --accent-soft: #15333e;
+  --nova: #e3a955;
+  --ok: #60bf88;
+  --ok-soft: #13301f;
+  --warn: #e2b44d;
+  --warn-soft: #32270e;
+  --bad: #ed7e73;
+  --bad-soft: #391a17;
+  --info-soft: #17293a;
+  --ev-problem: #4a2029;
+  --ev-problem-l: #ee7f98;
+  --ev-method: #1c3150;
+  --ev-method-l: #7fb0ec;
+  --ev-contrib: #183a27;
+  --ev-contrib-l: #6ccb92;
+  --ev-entity: #3d3014;
+  --ev-entity-l: #e3b54e;
+  --concept: #99aab5;
+  --edge: #33454e;
+  --canvas: #10191f;
+  --dot: #1d2a32;
+  --t1: #6da1e2;
+  --t2: #ef8951;
+  --t3: #5cbf89;
+  --t4: #bb85d7;
+  --t5: #dfb549;
+  --t6: #eb7da3;
+  --t7: #4bc3c1;
+  --t8: #a8b859;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}

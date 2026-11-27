@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <style>
+    .ring { stroke: #125a72 }
+    .star { fill: #c9862b }
+    @media (prefers-color-scheme: dark) { .ring { stroke: #60b4d0 } .star { fill: #e3a955 } }
+  </style>
+  <circle class="ring" cx="14" cy="14" r="11.2" fill="none" stroke-width="1.5" />
+  <circle class="ring" cx="14" cy="14" r="6.6" fill="none" stroke-width="1" opacity=".55" />
+  <path class="star" d="M14 2.5L15.6 12.4 25.5 14 15.6 15.6 14 25.5 12.4 15.6 2.5 14 12.4 12.4z" />
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "landscape-not-found",
+  "recorded_at": "2026-11-27T16:47:26.642Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/no-such-topic-recorded"
+  },
+  "status": 404,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:landscape-not-found",
+    "title": "Landscape not found",
+    "status": 404,
+    "detail": "No landscape has been built for this topic (or this version).",
+    "instance": "/api/landscapes/no-such-topic-recorded",
+    "code": "LANDSCAPE_NOT_FOUND"
+  }
+}
