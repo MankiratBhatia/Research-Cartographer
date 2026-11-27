@@ -1,0 +1,1269 @@
+/**
+ * GENERATED from docs/api/openapi.json by `npm run gen:api`. Do not edit by hand.
+ * `npm run check:api` fails when this file and the contract disagree.
+ */
+
+export interface paths {
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness, readiness and whether new landscapes can be built
+         * @description Return process liveness, subsystem readiness and the generation switch's state.
+         */
+        get: operations["health_api_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Poll a job */
+        get: operations["get_job_api_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Cancel a queued or running job (needs its cancel token)
+         * @description Cancelling twice is fine (204); a finished job cannot be cancelled (409). A running
+         *     job's worker notices within one poll and stops; it writes nothing more.
+         */
+        delete: operations["cancel_job_api_jobs__job_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landscapes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create (or fetch) the landscape of a topic */
+        post: operations["create_landscape_api_landscapes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landscapes/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The full landscape document */
+        get: operations["get_landscape_api_landscapes__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landscapes/{slug}/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The landscape's graph only (lazy load) */
+        get: operations["get_graph_api_landscapes__slug__graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landscapes/{slug}/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The landscape's ranked papers */
+        get: operations["get_papers_api_landscapes__slug__papers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/papers/{arxiv_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A paper with its insight and evidence spans */
+        get: operations["get_paper_api_papers__arxiv_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recently built landscapes, newest first */
+        get: operations["list_topics_api_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /**
+         * ClusteringDTO
+         * @description How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine
+         *     distance and are computed on the assignment after singleton clusters were merged.
+         *
+         *     For every k in [3, 8] (k <= papers - 1) the dendrogram is cut at k and singletons are
+         *     merged. The chosen k has the best silhouette among the candidates that leave at least
+         *     3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k.
+         *     A single remaining theme has silhouette 0.0 by convention.
+         */
+        ClusteringDTO: {
+            /** Candidate Silhouettes */
+            candidate_silhouettes: {
+                [key: string]: number;
+            };
+            /** Candidate Themes */
+            candidate_themes: {
+                [key: string]: number;
+            };
+            /** K */
+            k: number;
+            /** K Before Merge */
+            k_before_merge: number;
+            /** Silhouette */
+            silhouette: number;
+        };
+        /** ConceptRefDTO */
+        ConceptRefDTO: {
+            /** Id */
+            id: number;
+            /** Label */
+            label: string;
+        };
+        /** CreateLandscapeRequest */
+        CreateLandscapeRequest: {
+            /**
+             * Force Refresh
+             * @description Build a new version even if a current landscape exists (a paid job).
+             * @default false
+             */
+            force_refresh: boolean;
+            /**
+             * Topic
+             * @description The research topic, in plain words.
+             */
+            topic: string;
+        };
+        /** EvidenceDTO */
+        EvidenceDTO: {
+            /** Char End */
+            char_end: number;
+            /** Char Start */
+            char_start: number;
+            /**
+             * Field
+             * @description The insight field the quote grounds, e.g. contributions[0].
+             */
+            field: string;
+            /** Id */
+            id: number;
+            /** Match Score */
+            match_score: number;
+            /** Quote */
+            quote: string;
+            /**
+             * Source
+             * @description Where the quote was found (title or abstract).
+             */
+            source: string;
+        };
+        /**
+         * GenerationInfo
+         * @description Whether `POST /api/landscapes` would start a new build now (rate limits aside).
+         */
+        GenerationInfo: {
+            /**
+             * Available
+             * @description True when a request for a topic with no current landscape would be queued. Cached landscapes and running jobs are served either way.
+             */
+            available: boolean;
+            /**
+             * Detail
+             * @description A fixed sentence for a person.
+             */
+            detail?: string | null;
+            /**
+             * Llm Replies
+             * @description `fixtures` when model replies are replayed from recorded files (`USE_LLM_FIXTURES`), so a build sends no request and its text is not live output; `live` otherwise.
+             * @enum {string}
+             */
+            llm_replies: "live" | "fixtures";
+            /**
+             * Reason
+             * @description When unavailable, the error `code` a POST would return (`NEW_JOBS_DISABLED` or `WORKER_UNAVAILABLE`).
+             */
+            reason?: string | null;
+            /**
+             * Title
+             * @description A fixed short summary of `reason`.
+             */
+            title?: string | null;
+        };
+        /** GraphDTO */
+        GraphDTO: {
+            /** Edges */
+            edges: components["schemas"]["GraphEdgeDTO"][];
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+            /** Nodes */
+            nodes: components["schemas"]["GraphNodeDTO"][];
+        };
+        /** GraphEdgeDTO */
+        GraphEdgeDTO: {
+            /** Co Papers */
+            co_papers?: number | null;
+            /**
+             * Derived
+             * @default false
+             */
+            derived: boolean;
+            /** Evidence Insight Id */
+            evidence_insight_id?: number | null;
+            /** N Papers */
+            n_papers?: number | null;
+            /** Pmi */
+            pmi?: number | null;
+            /** Relation */
+            relation: string;
+            /** Rule */
+            rule?: string | null;
+            /** Source */
+            source: string;
+            /** Support */
+            support?: components["schemas"]["SupportDTO"][] | null;
+            /** Target */
+            target: string;
+            /** Weight */
+            weight: number;
+        };
+        /** GraphNodeDTO */
+        GraphNodeDTO: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind?: string | null;
+            /** Label */
+            label: string;
+            /** Mention Count */
+            mention_count?: number | null;
+            /** Meta */
+            meta?: {
+                [key: string]: unknown;
+            };
+            /** Role */
+            role?: string | null;
+            /** Size */
+            size: number;
+            /** Theme Id */
+            theme_id?: number | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "paper" | "concept";
+            /** Year */
+            year?: number | null;
+        };
+        /**
+         * HealthResponse
+         * @description Response body for GET /api/health.
+         */
+        HealthResponse: {
+            /**
+             * Db
+             * @description `ok` at the newest migration, `degraded` at another one, `unavailable` when the database cannot be read (or a SQLite file does not exist).
+             * @enum {string}
+             */
+            db: "ok" | "degraded" | "unavailable" | "unchecked";
+            /**
+             * Embedder
+             * @description `ok` when the embedding model's files are in the local cache, `unavailable` when a build would have to download them. Never loaded by this check.
+             * @enum {string}
+             */
+            embedder: "ok" | "degraded" | "unavailable" | "unchecked";
+            /**
+             * Environment
+             * @description Deployment environment name.
+             */
+            environment: string;
+            generation: components["schemas"]["GenerationInfo"];
+            /**
+             * Index
+             * @description Always `unchecked`: there is no separate vector index (similarity runs over stored embeddings).
+             * @enum {string}
+             */
+            index: "ok" | "degraded" | "unavailable" | "unchecked";
+            /**
+             * Status
+             * @description Overall liveness of the API process.
+             * @constant
+             */
+            status: "ok";
+            /**
+             * Version
+             * @description Application version.
+             */
+            version: string;
+            /**
+             * Worker
+             * @description `running` or `stopped`: the worker inside this process (`API_RUN_WORKER`). `external`: this process runs none, and one started separately (`make worker`) cannot be seen from here.
+             * @enum {string}
+             */
+            worker: "external" | "running" | "stopped";
+        };
+        /** InsightDTO */
+        InsightDTO: {
+            /** Builds On */
+            builds_on: string[];
+            /** Confidence */
+            confidence: number;
+            /** Contributions */
+            contributions: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Datasets */
+            datasets: string[];
+            /** Dropped Fields */
+            dropped_fields: string[];
+            /** Id */
+            id: number;
+            /** Limitations */
+            limitations: string[];
+            /** Method Name */
+            method_name: string | null;
+            /** Method Summary */
+            method_summary: string | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Model */
+            model: string;
+            /** Novelty Claim */
+            novelty_claim: string | null;
+            /** Paper Type */
+            paper_type: string | null;
+            /** Problem */
+            problem: string | null;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Stale
+             * @description The paper's title or abstract changed since this insight was extracted: its evidence offsets no longer point into the current text, so none are returned.
+             */
+            stale: boolean;
+            /** Status */
+            status: string;
+            /** Tasks */
+            tasks: string[];
+            /** Techniques */
+            techniques: string[];
+            /** Verified */
+            verified: boolean;
+        };
+        /** InsightRefDTO */
+        InsightRefDTO: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Model */
+            model: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Stale
+             * @description The paper's title or abstract changed since this insight was extracted: its evidence offsets no longer point into the current text, so none are returned.
+             */
+            stale: boolean;
+            /** Status */
+            status: string;
+        };
+        /**
+         * JobAccepted
+         * @description 202: a job builds the landscape; poll `status_url`.
+         */
+        JobAccepted: {
+            /**
+             * Cancel Token
+             * @description Only for the request that created the job: send it as `X-Cancel-Token` to `DELETE /api/jobs/{job_id}`. A request that joined a job gets none.
+             */
+            cancel_token?: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Joined
+             * @description True when the request joined a job already in flight.
+             */
+            joined: boolean;
+            /** Slug */
+            slug: string;
+            /** Status Url */
+            status_url: string;
+        };
+        /** JobErrorDTO */
+        JobErrorDTO: {
+            /**
+             * Code
+             * @description A pipeline failure code (see the error catalogue).
+             */
+            code: string;
+            /**
+             * Detail
+             * @description A fixed sentence for the code; never exception text.
+             */
+            detail: string;
+            /** Title */
+            title: string;
+        };
+        /** JobStatusDTO */
+        JobStatusDTO: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            error: components["schemas"]["JobErrorDTO"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Landscape Id
+             * @description Set once the job is complete.
+             */
+            landscape_id: number | null;
+            /**
+             * Progress
+             * @description Progress within the current stage.
+             */
+            progress: number;
+            /** Slug */
+            slug: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "search" | "rank" | "extract" | "graph" | "map" | "done";
+            /**
+             * Stage Detail
+             * @description Counts the current stage reports (papers found, papers done, ...).
+             */
+            stage_detail: {
+                [key: string]: number | boolean;
+            };
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "complete" | "failed" | "cancelled";
+            /** Topic */
+            topic: string;
+        };
+        /**
+         * LandscapeCached
+         * @description 200: the topic already has a current landscape; no job was created.
+         */
+        LandscapeCached: {
+            /**
+             * Cached
+             * @default true
+             * @constant
+             */
+            cached: true;
+            /** Landscape Id */
+            landscape_id: number;
+            /** Slug */
+            slug: string;
+            /** Version */
+            version: number;
+        };
+        /** LandscapeDTO */
+        LandscapeDTO: {
+            clustering: components["schemas"]["ClusteringDTO"];
+            /** Coverage */
+            coverage?: {
+                [key: string]: unknown;
+            };
+            graph: components["schemas"]["GraphDTO"];
+            /** Job Id */
+            job_id: string | null;
+            /** Landscape Id */
+            landscape_id: number;
+            /** Open Problems */
+            open_problems: components["schemas"]["OpenProblemDTO"][];
+            /** Overview Md */
+            overview_md: string;
+            /**
+             * Overview Source
+             * @enum {string}
+             */
+            overview_source: "llm" | "llm_retry" | "template";
+            /** Papers */
+            papers: components["schemas"]["LandscapePaperDTO"][];
+            provenance: components["schemas"]["ProvenanceDTO"];
+            /** Slug */
+            slug: string;
+            /** Themes */
+            themes: components["schemas"]["ThemeDTO"][];
+            /** Timeline */
+            timeline: components["schemas"]["TimelineBucketDTO"][];
+            /** Topic */
+            topic: string;
+            /** Undated Papers */
+            undated_papers: number;
+            /** Version */
+            version: number;
+        };
+        /** LandscapePaperDTO */
+        LandscapePaperDTO: {
+            /** Abs Url */
+            abs_url: string | null;
+            /** Breakdown */
+            breakdown: {
+                [key: string]: unknown;
+            };
+            /** Final Score */
+            final_score: number;
+            /** Paper Id */
+            paper_id: string;
+            /** Published At */
+            published_at: string | null;
+            /** Rank */
+            rank: number;
+            /** Role */
+            role: string;
+            /** Theme Id */
+            theme_id: number;
+            /** Theme Rank */
+            theme_rank: number;
+            /** Title */
+            title: string;
+            /** Usable */
+            usable: boolean;
+            /** Year */
+            year: number | null;
+        };
+        /** OpenProblemDTO */
+        OpenProblemDTO: {
+            /** Frequency */
+            frequency: number;
+            /** Members */
+            members: components["schemas"]["ProblemMemberDTO"][];
+            /** Rank */
+            rank: number;
+            representative: components["schemas"]["ProblemMemberDTO"];
+            /** Text */
+            text: string;
+        };
+        /** PaperDTO */
+        PaperDTO: {
+            /** Abs Url */
+            abs_url: string | null;
+            /** Abstract */
+            abstract: string;
+            /** Authors */
+            authors: string[];
+            /** Categories */
+            categories: string[];
+            /** Doi */
+            doi: string | null;
+            /** Id */
+            id: string;
+            /** Pdf Url */
+            pdf_url: string | null;
+            /** Primary Category */
+            primary_category: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
+        /** PaperDetailDTO */
+        PaperDetailDTO: {
+            /**
+             * Evidence
+             * @description The spans grounding `insight`, offsets into the current text; empty for a stale insight.
+             */
+            evidence: components["schemas"]["EvidenceDTO"][];
+            /** @description The requested insight, else the newest current `ok` one, else the newest current one; None when every stored insight is stale. */
+            insight: components["schemas"]["InsightDTO"] | null;
+            /**
+             * Insights
+             * @description Every insight stored for the paper.
+             */
+            insights: components["schemas"]["InsightRefDTO"][];
+            paper: components["schemas"]["PaperDTO"];
+        };
+        /** PapersPage */
+        PapersPage: {
+            /** Items */
+            items: components["schemas"]["LandscapePaperDTO"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /**
+             * Total
+             * @description Papers matching the filters, before paging.
+             */
+            total: number;
+        };
+        /**
+         * ProblemDetail
+         * @description An RFC 7807 problem, plus the machine-readable `code`.
+         */
+        ProblemDetail: {
+            /**
+             * Code
+             * @description The stable error code a client branches on.
+             */
+            code: string;
+            /**
+             * Detail
+             * @description A sentence for a person; never exception text.
+             */
+            detail: string;
+            /**
+             * Instance
+             * @description The request path.
+             */
+            instance?: string | null;
+            /**
+             * Status
+             * @description The HTTP status code.
+             */
+            status: number;
+            /**
+             * Title
+             * @description A short, fixed summary of the problem type.
+             */
+            title: string;
+            /**
+             * Type
+             * @description A URI naming the problem type (derived from `code`).
+             */
+            type: string;
+        };
+        /**
+         * ProblemMemberDTO
+         * @description One extracted limitation, with the quote that grounds it. Never generated.
+         */
+        ProblemMemberDTO: {
+            /** Evidence Span Id */
+            evidence_span_id: number;
+            /** Insight Id */
+            insight_id: number;
+            /** Paper Id */
+            paper_id: string;
+            /** Quote */
+            quote: string;
+            /** Text */
+            text: string;
+        };
+        /** ProvenanceDTO */
+        ProvenanceDTO: {
+            /** Embedding Model */
+            embedding_model: string;
+            /** Extraction Model */
+            extraction_model: string;
+            /** Extraction Prompt Version */
+            extraction_prompt_version: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Label Prompt Version */
+            label_prompt_version: string;
+            /** Landscape Model */
+            landscape_model: string;
+            /** Overview Prompt Version */
+            overview_prompt_version: string;
+        };
+        /** SupportDTO */
+        SupportDTO: {
+            /** Paper Id */
+            paper_id: string;
+            /** Source Insight Ids */
+            source_insight_ids: number[];
+            /** Target Insight Ids */
+            target_insight_ids: number[];
+        };
+        /** ThemeDTO */
+        ThemeDTO: {
+            /** Coherence */
+            coherence: number | null;
+            /** Concept Ids */
+            concept_ids: number[];
+            /** Concept Labels */
+            concept_labels: string[];
+            /** Description */
+            description: string;
+            /** Distinguishes From */
+            distinguishes_from?: string | null;
+            /** Fallback Basis */
+            fallback_basis?: ("concepts" | "top_paper_title" | "theme_number") | null;
+            /** Id */
+            id: number;
+            /**
+             * Label Source
+             * @enum {string}
+             */
+            label_source: "llm" | "llm_retry" | "fallback";
+            /** Paper Ids */
+            paper_ids: string[];
+            /** Rank */
+            rank: number;
+            /** Title */
+            title: string;
+        };
+        /** TimelineBucketDTO */
+        TimelineBucketDTO: {
+            /** Count */
+            count: number;
+            /** New Concepts */
+            new_concepts: components["schemas"]["ConceptRefDTO"][];
+            /** Top Paper Ids */
+            top_paper_ids: string[];
+            /** Year */
+            year: number;
+        };
+        /** TopicSummary */
+        TopicSummary: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Landscape Id */
+            landscape_id: number;
+            /** Paper Count */
+            paper_count: number;
+            /** Slug */
+            slug: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    health_api_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_job_api_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatusDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    cancel_job_api_jobs__job_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The `cancel_token` the job's creating request was given. */
+                "X-Cancel-Token"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    create_landscape_api_landscapes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLandscapeRequest"];
+            };
+        };
+        responses: {
+            /** @description A current landscape exists. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandscapeCached"];
+                };
+            };
+            /** @description A job builds it; poll the job. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_landscape_api_landscapes__slug__get: {
+        parameters: {
+            query?: {
+                /** @description A past version; default: current. */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandscapeDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_graph_api_landscapes__slug__graph_get: {
+        parameters: {
+            query?: {
+                /** @description A past version; default: current. */
+                version?: number | null;
+                /** @description Concept nodes kept (papers always are). */
+                max_nodes?: number | null;
+                /** @description Comma-separated concept kinds. */
+                kinds?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_papers_api_landscapes__slug__papers_get: {
+        parameters: {
+            query?: {
+                /** @description A past version; default: current. */
+                version?: number | null;
+                theme_id?: number | null;
+                role?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PapersPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_paper_api_papers__arxiv_id__get: {
+        parameters: {
+            query?: {
+                insight_id?: number | null;
+            };
+            header?: never;
+            path: {
+                arxiv_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperDetailDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    list_topics_api_topics_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicSummary"][];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+}

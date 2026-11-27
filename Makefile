@@ -3,8 +3,9 @@
 
 PYTHON ?= python
 BACKEND := backend
+FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -26,7 +27,13 @@ help:
 	@echo "fmt           Auto-fix formatting and fixable lint errors"
 	@echo "typecheck     Run static type checking"
 	@echo "eval          Run the evaluation suite (placeholder until Phase 9)"
-	@echo "check         Run lint + typecheck + test (what CI runs)"
+	@echo "check         Run backend lint + typecheck + test (CI's backend job)"
+	@echo "check-all     Run the backend and frontend checks (CI without the browser tests)"
+	@echo "frontend-setup  Install the frontend's locked dependencies (npm ci; needs Node 24)"
+	@echo "frontend-types  Regenerate frontend API types from docs/api/openapi.json (after make openapi)"
+	@echo "frontend-dev  Start the frontend on http://localhost:5173 (proxies /api to make run)"
+	@echo "frontend-check  Frontend types, lint, format, unit tests and the bundle secret/CSP check"
+	@echo "frontend-e2e  Build, then browser tests against recorded API responses (Playwright)"
 	@echo "docker-build  Build the backend container image"
 	@echo "docker-up     Start the stack in Docker"
 	@echo "docker-down   Stop the Docker stack"
@@ -117,6 +124,26 @@ eval:
 
 check: lint typecheck test
 
+check-all: check frontend-check
+
+# ---- Frontend (NOVARA web client; Node version in frontend/.nvmrc) ----
+# None of these calls the API's build endpoints or any model: tests replay recorded responses.
+
+frontend-setup:
+	cd $(FRONTEND) && npm ci
+
+frontend-types:
+	cd $(FRONTEND) && npm run gen:api
+
+frontend-dev:
+	cd $(FRONTEND) && npm run dev
+
+frontend-check:
+	cd $(FRONTEND) && npm run check
+
+frontend-e2e:
+	cd $(FRONTEND) && npm run e2e
+
 docker-build:
 	docker compose build
 
@@ -129,4 +156,5 @@ docker-down:
 clean:
 	rm -rf $(BACKEND)/.pytest_cache $(BACKEND)/.mypy_cache $(BACKEND)/.ruff_cache
 	rm -rf $(BACKEND)/*.egg-info $(BACKEND)/build $(BACKEND)/dist
+	rm -rf $(FRONTEND)/dist $(FRONTEND)/coverage $(FRONTEND)/playwright-report $(FRONTEND)/test-results
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

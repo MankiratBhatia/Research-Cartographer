@@ -46,5 +46,5 @@ data/cache/*
 *.sqlite
 *.sqlite3
 
-# ---- Node (frontend, later phases) ----
+# ---- Node (frontend/; its own .gitignore covers build output) ----
 node_modules/

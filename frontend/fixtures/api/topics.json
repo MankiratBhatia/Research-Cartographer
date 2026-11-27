@@ -1,0 +1,45 @@
+{
+  "name": "topics",
+  "recorded_at": "2026-11-27T16:47:26.635Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/topics"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": [
+    {
+      "slug": "rag",
+      "topic": "rag",
+      "landscape_id": 5,
+      "version": 2,
+      "generated_at": "2026-11-23T06:31:56.896829Z",
+      "paper_count": 40
+    },
+    {
+      "slug": "transformers",
+      "topic": "transformers",
+      "landscape_id": 4,
+      "version": 1,
+      "generated_at": "2026-11-23T06:31:47.489123Z",
+      "paper_count": 40
+    },
+    {
+      "slug": "text-to-motion-diffusion-model",
+      "topic": "text-to-motion diffusion model",
+      "landscape_id": 3,
+      "version": 1,
+      "generated_at": "2026-11-23T06:31:37.871675Z",
+      "paper_count": 6
+    },
+    {
+      "slug": "hyperspectral-image-fusion",
+      "topic": "hyperspectral image fusion",
+      "landscape_id": 2,
+      "version": 1,
+      "generated_at": "2026-11-23T06:31:28.953098Z",
+      "paper_count": 40
+    }
+  ]
+}

@@ -15,9 +15,10 @@ ordinary code and standard ML models.
 > **Status: Phases 0–7 built; running in Development Mode.**
 > The pipeline (search → rank → extract → graph → map) runs as one checkpointed, resumable job
 > behind an HTTP API (`/api/landscapes`, `/api/jobs`, `/api/papers`, `/api/topics`,
-> `/api/health`) with an in-process or stand-alone worker. Phase 8 (the frontend) is next; see
-> `docs/IMPLEMENTATION_PLAN.md` for the roadmap and `docs/PHASE_7_CLOSEOUT.md` for where
-> Phase 7 stands.
+> `/api/health`) with an in-process or stand-alone worker. Phase 8, the **NOVARA** web client
+> under `frontend/`, is in progress: its foundation is built (see
+> `docs/PHASE_8_C2_FOUNDATION.md`). `docs/IMPLEMENTATION_PLAN.md` holds the roadmap and
+> `docs/PHASE_7_CLOSEOUT.md` says where Phase 7 stands.
 >
 > **Development Mode (the default) spends nothing:** the API serves the stored landscapes and
 > refuses new builds with a typed `503 NEW_JOBS_DISABLED`, which `GET /api/health` also reports.
@@ -31,6 +32,7 @@ ordinary code and standard ML models.
 ## Requirements
 
 - Python 3.11 or newer
+- Node.js 24 (LTS; the exact version is in `frontend/.nvmrc`) and npm 11, for the frontend only
 - Docker and Docker Compose (optional, for the container workflow)
 - `make` (optional; every target has a raw-command equivalent below)
 
@@ -102,6 +104,12 @@ The API is published on <http://localhost:8000> with the same endpoints.
 | `make import-recorded SOURCE=...` | Copy extracted topics from a recorded development run |
 | `make e2e-fixtures` | Zero-spend end-to-end check on recorded data (FIXTURE-ONLY report) |
 | `make openapi` | Write `docs/api/openapi.json`, the API contract |
+| `make frontend-setup` | Install the frontend's locked dependencies (`npm ci`) |
+| `make frontend-dev` | Start the NOVARA web client on http://localhost:5173 (proxies `/api` to `make run`) |
+| `make frontend-check` | Frontend API-type freshness, typecheck, lint, format, unit tests, bundle secret/CSP scan |
+| `make frontend-e2e` | Build, then Playwright browser tests against recorded API responses |
+| `make frontend-types` | Regenerate the frontend's API types after `make openapi` |
+| `make check-all` | Backend and frontend checks together |
 
 ## Project layout
 
@@ -125,6 +133,7 @@ research-cartographer/
 ├── data/                      Local database, caches, outputs (gitignored)
 ├── docs/                      Plan, protocols, phase closeouts, API contract (docs/api/)
 ├── eval/                      Offline evaluation harnesses
+├── frontend/                  NOVARA web client (React, Vite, TypeScript; Phase 8)
 ├── scripts/                   CLI entry points
 ├── docker-compose.yml
 ├── Makefile

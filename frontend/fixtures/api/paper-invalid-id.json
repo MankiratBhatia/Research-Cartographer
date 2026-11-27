@@ -1,0 +1,19 @@
+{
+  "name": "paper-invalid-id",
+  "recorded_at": "2026-11-27T16:47:26.650Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/not-an-arxiv-id"
+  },
+  "status": 404,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:paper-not-found",
+    "title": "Paper not found",
+    "status": 404,
+    "detail": "There is no stored paper with this id.",
+    "instance": "/api/papers/not-an-arxiv-id",
+    "code": "PAPER_NOT_FOUND"
+  }
+}

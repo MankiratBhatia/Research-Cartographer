@@ -1,0 +1,27 @@
+{
+  "name": "health",
+  "recorded_at": "2026-11-27T16:47:26.582Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/health"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "status": "ok",
+    "version": "0.1.0",
+    "environment": "local",
+    "db": "ok",
+    "index": "unchecked",
+    "embedder": "ok",
+    "worker": "external",
+    "generation": {
+      "available": false,
+      "reason": "NEW_JOBS_DISABLED",
+      "title": "New landscapes paused",
+      "detail": "New landscapes are not being built right now; existing ones can still be read.",
+      "llm_replies": "live"
+    }
+  }
+}
