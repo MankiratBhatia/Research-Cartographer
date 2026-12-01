@@ -3,6 +3,32 @@ import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { server, unhandled } from "./server";
 
+// jsdom lacks three browser features the shell uses. These stand-ins are for tests only; the
+// browser tests (e2e/) run the real ones.
+if (typeof window !== "undefined") {
+  if (typeof HTMLDialogElement !== "undefined") {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+      // Browsers move focus into the dialog (its first focusable control).
+      this.querySelector<HTMLElement>("input, button, [href]")?.focus();
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      if (!this.hasAttribute("open")) return;
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  }
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Object.defineProperty(Element.prototype, "scrollIntoView", {
+    value: () => undefined,
+    configurable: true,
+  });
+}
+
 // A request without a handler is rejected (never sent to a real network), recorded, and fails
 // the test in afterEach.
 beforeAll(() =>

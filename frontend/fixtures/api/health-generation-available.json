@@ -1,0 +1,27 @@
+{
+  "name": "health-generation-available",
+  "recorded_at": "2026-12-01T18:32:54.232844Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/health"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "status": "ok",
+    "version": "0.1.0",
+    "environment": "local",
+    "db": "ok",
+    "index": "unchecked",
+    "embedder": "ok",
+    "worker": "external",
+    "generation": {
+      "available": true,
+      "reason": null,
+      "title": null,
+      "detail": null,
+      "llm_replies": "live"
+    }
+  }
+}

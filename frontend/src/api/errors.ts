@@ -176,6 +176,12 @@ export function userMessage(error: unknown): string {
     case "malformed":
       return "The API sent a response NOVARA could not read.";
     case "http":
+      // A gateway status without a problem body comes from a proxy or host in front of the API
+      // (the dev proxy answers 502 when the backend is down), not from the API itself. A 503
+      // that carries a problem body is the API speaking and keeps its own `detail` above.
+      if (error.status === 502 || error.status === 503 || error.status === 504) {
+        return `Could not reach the API (HTTP ${String(error.status)}).`;
+      }
       return `The API answered with an unexpected error (HTTP ${String(error.status)}).`;
   }
 }

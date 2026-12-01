@@ -62,7 +62,25 @@ describe("ApiError.fromResponse", () => {
     const error = ApiError.fromResponse(response(502), page);
     expect(error.kind).toBe("http");
     expect(error.detail).toBeNull();
-    expect(userMessage(error)).toBe("The API answered with an unexpected error (HTTP 502).");
+    expect(userMessage(error)).toBe("Could not reach the API (HTTP 502).");
+  });
+
+  it.each([502, 503, 504])("says the API could not be reached for a bare %i", (status) => {
+    const error = ApiError.fromResponse(response(status), "<html>upstream</html>");
+    expect(error.kind).toBe("http");
+    expect(userMessage(error)).toBe(`Could not reach the API (HTTP ${String(status)}).`);
+  });
+
+  it("keeps the API's own detail for a 503 that carries a problem body", () => {
+    const body = { ...recorded.paperInvalidId.body, status: 503, code: "NEW_JOBS_DISABLED" };
+    const error = ApiError.fromResponse(response(503), body);
+    expect(error.kind).toBe("problem");
+    expect(userMessage(error)).toBe(body.detail);
+  });
+
+  it("keeps the generic sentence for other statuses without a problem body", () => {
+    const error = ApiError.fromResponse(response(500), "<html>oops</html>");
+    expect(userMessage(error)).toBe("The API answered with an unexpected error (HTTP 500).");
   });
 
   it("treats a JSON body without the problem fields as plain HTTP", () => {
