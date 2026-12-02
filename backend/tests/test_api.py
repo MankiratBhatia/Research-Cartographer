@@ -25,7 +25,8 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.api.deps import OVERALL, Limits, RateLimiter
+from app.api.deps import OVERALL, Limits, LimitScope, RateLimiter
+from app.api.errors import RATE_LIMITED_OVERALL_DETAIL, ApiErrorCode, api_message
 from app.config import Settings
 from app.main import create_app
 from app.pipeline.errors import MESSAGES, PipelineErrorCode
@@ -177,6 +178,9 @@ def test_only_new_paid_jobs_count_against_the_rate_limit(db_engine: Engine, tmp_
 
     problem = assert_problem(limited, 429, "RATE_LIMITED")
     assert int(limited.headers["Retry-After"]) > 0 and problem["instance"] == "/api/landscapes"
+    # The per-address limit refused: its fixed sentence names the caller's address.
+    assert problem["detail"] == api_message(ApiErrorCode.RATE_LIMITED)[1]
+    assert "this address" in problem["detail"] and "gamma" not in problem["detail"]
     assert jobs_count(db_engine) == 2
 
 
@@ -621,10 +625,16 @@ def test_a_topic_row_created_by_the_api_is_the_one_the_search_uses(
 def test_a_global_limit_caps_new_jobs_from_all_addresses(db_engine: Engine, tmp_path: Path) -> None:
     settings = app_settings(db_engine, tmp_path, landscape_global_limit_per_hour=2)
     with TestClient(create_app(settings)) as api:
-        statuses = [
-            api.post("/api/landscapes", json={"topic": t}).status_code for t in ("a1", "b2", "c3")
-        ]
-    assert statuses == [202, 202, 429]
+        responses = [api.post("/api/landscapes", json={"topic": t}) for t in ("a1", "b2", "c3")]
+    assert [r.status_code for r in responses] == [202, 202, 429]
+    # The overall limit refused while the address had room: the sentence must not blame the
+    # caller's address, and keeps the code, the status and Retry-After.
+    limited = responses[-1]
+    problem = assert_problem(limited, 429, "RATE_LIMITED")
+    assert problem["detail"] == RATE_LIMITED_OVERALL_DETAIL
+    assert "address" not in problem["detail"] and "c3" not in problem["detail"]
+    assert int(limited.headers["Retry-After"]) > 0
+    assert jobs_count(db_engine) == 2
 
 
 def test_the_limits_count_each_address_and_all_addresses() -> None:
@@ -633,11 +643,17 @@ def test_the_limits_count_each_address_and_all_addresses() -> None:
         per_address=RateLimiter(2, clock=lambda: now[0]),
         overall=RateLimiter(3, clock=lambda: now[0]),
     )
-    assert [limits.try_acquire("x") for _ in range(3)][:2] == [None, None]
+    first, second, third = (limits.try_acquire("x") for _ in range(3))
+    assert first is None and second is None
+    assert third is not None and third.scope is LimitScope.PER_ADDRESS  # x's own limit (2)
+    assert 0 < third.wait <= 3600
     assert limits.try_acquire("y") is None
-    wait = limits.try_acquire("z")  # the overall limit (3) is reached
-    assert wait is not None and 0 < wait <= 3600
+    refusal = limits.try_acquire("z")  # the overall limit (3) is reached
+    assert refusal is not None and refusal.scope is LimitScope.OVERALL
+    assert 0 < refusal.wait <= 3600
     assert "z" not in limits.per_address._hits  # refunded: z was never counted
+    refusal = limits.try_acquire("x")  # both are full: the address's own limit is named
+    assert refusal is not None and refusal.scope is LimitScope.PER_ADDRESS
     limits.refund("y")
     assert limits.try_acquire("z") is None
     now[0] = 3600.0  # the window slides

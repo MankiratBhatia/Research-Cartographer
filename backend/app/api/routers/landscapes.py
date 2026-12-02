@@ -29,13 +29,14 @@ from sqlalchemy.orm import Session
 from app.api.deps import (
     CANCEL_KEY,
     Limits,
+    LimitScope,
     cancel_token_hash,
     client_address,
     get_limits,
     get_session,
     get_settings_dep,
 )
-from app.api.errors import ApiError, ApiErrorCode, problems
+from app.api.errors import RATE_LIMITED_OVERALL_DETAIL, ApiError, ApiErrorCode, problems
 from app.api.readiness import generation_status
 from app.api.schemas import CreateLandscapeRequest, JobAccepted, LandscapeCached, PapersPage
 from app.config import Settings
@@ -147,11 +148,17 @@ def create_landscape(
     if generation.reason is not None:
         session.rollback()
         raise ApiError(generation.reason, 503)
-    wait = limits.try_acquire(address)
-    if wait is not None:
+    refusal = limits.try_acquire(address)
+    if refusal is not None:
         session.rollback()
+        # The fixed sentence names the limit that refused: the per-address one blames the
+        # caller's address, the overall one the whole service (never the caller).
+        overall = refusal.scope is LimitScope.OVERALL
         raise ApiError(
-            ApiErrorCode.RATE_LIMITED, 429, headers={"Retry-After": str(int(wait + 0.999))}
+            ApiErrorCode.RATE_LIMITED,
+            429,
+            detail=RATE_LIMITED_OVERALL_DETAIL if overall else None,
+            headers={"Retry-After": str(int(refusal.wait + 0.999))},
         )
     token = secrets.token_urlsafe(24)
     checkpoint = {
