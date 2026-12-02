@@ -9,7 +9,7 @@ describe("foundation start page", () => {
   it("shows the recorded Development Mode health and stored landscapes", async () => {
     renderRoute("/");
     const api = await screen.findByRole("region", { name: "API" });
-    expect(await within(api).findByText(recorded.health.body.generation.title)).toBeVisible();
+    expect(await within(api).findByText("Builds paused")).toBeVisible();
     expect(within(api).getByText(recorded.health.body.generation.detail)).toBeVisible();
     // Builds are paused, so the live provider is shown as unused, never as plain "Live".
     expect(within(api).getByText("Live provider (unused while paused)")).toBeVisible();

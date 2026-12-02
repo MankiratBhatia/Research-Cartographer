@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { checkIndexHtml, parseDotEnv, scanText, secretValues } from "./check-bundle.ts";
+import {
+  checkIndexHtml,
+  checkThemeBootstrap,
+  parseDotEnv,
+  scanText,
+  secretValues,
+} from "./check-bundle.ts";
 
 describe("bundle secret scan", () => {
   it("finds well-known key formats and backend setting names", () => {
@@ -56,5 +62,24 @@ describe("index.html check", () => {
   it("flags inline scripts and inline event handlers", () => {
     expect(checkIndexHtml(`${meta(policy)}<script>alert(1)</script>`, policy)).toHaveLength(1);
     expect(checkIndexHtml(`${meta(policy)}<body onload="x()">`, policy)).toHaveLength(1);
+  });
+});
+
+describe("theme bootstrap check", () => {
+  const ok = '<script src="/theme-init.js"></script><script type="module" src="/a.js"></script>';
+
+  it("passes a blocking first script that shipped", () => {
+    expect(checkThemeBootstrap(ok, true)).toEqual([]);
+  });
+
+  it("flags a missing file, a late script and a deferred one", () => {
+    expect(checkThemeBootstrap(ok, false)).toEqual(["theme-init.js: not in the build output"]);
+    expect(checkThemeBootstrap('<script type="module" src="/a.js"></script>', true)).toEqual([
+      "index.html: theme-init.js is not the first script",
+    ]);
+    expect(checkThemeBootstrap('<script defer src="/theme-init.js"></script>', true)).toEqual([
+      "index.html: theme-init.js must be a blocking script",
+    ]);
+    expect(checkThemeBootstrap("<p>no scripts</p>", true)).toHaveLength(1);
   });
 });

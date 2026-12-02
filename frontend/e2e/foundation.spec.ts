@@ -14,7 +14,7 @@ test.describe("foundation build", () => {
 
     await page.goto("/");
     const api = page.getByRole("region", { name: "API" });
-    await expect(api.getByText(health.generation.title ?? "")).toBeVisible();
+    await expect(api.getByText("Builds paused")).toBeVisible();
     await expect(api.getByText(health.generation.detail ?? "")).toBeVisible();
     const stored = page.getByRole("region", { name: "Stored landscapes" });
     for (const t of topics) await expect(stored.getByText(t.topic)).toBeVisible();

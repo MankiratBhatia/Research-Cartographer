@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page } from "@playwright/test";
 
 interface Recorded {
+  name: string;
   request: { method: string; path: string };
   status: number;
   content_type: string;
@@ -12,13 +13,35 @@ interface Recorded {
 
 const DIR = new URL("../fixtures/api/", import.meta.url);
 
-/** Recorded responses keyed by "GET /api/path?query" (see scripts/record-fixtures.ts). */
+const all = readdirSync(DIR)
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Recorded);
+
+/**
+ * Recorded responses keyed by "GET /api/path?query" (see scripts/record-fixtures.ts). The
+ * health-* variants share the health path, so they are served only when a test asks for them
+ * by name (`useRecording`), never by default.
+ */
 export const recorded = new Map<string, Recorded>(
-  readdirSync(DIR)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Recorded)
+  all
+    .filter((r) => !/^health-/.test(r.name))
     .map((r) => [`${r.request.method} ${r.request.path}`, r]),
 );
+
+/** Serves a named recording (e.g. "health-worker-stopped") for its path, for this page only. */
+export async function useRecording(page: Page, name: string): Promise<void> {
+  const r = all.find((x) => x.name === name);
+  if (r === undefined) throw new Error(`no recording named ${name}`);
+  await page.route(
+    (url) => url.pathname === r.request.path,
+    (route) =>
+      route.fulfill({
+        status: r.status,
+        headers: { "Content-Type": r.content_type, ...r.headers },
+        body: JSON.stringify(r.body),
+      }),
+  );
+}
 
 export function recordedBody<T>(key: string): T {
   const r = recorded.get(key);

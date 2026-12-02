@@ -12,6 +12,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { GlobalErrorBoundary } from "./app/GlobalErrorBoundary";
 import { Providers } from "./app/Providers";
 import { makeQueryClient } from "./app/queryClient";
 import { routes } from "./app/routes";
@@ -24,8 +25,10 @@ const queryClient = makeQueryClient();
 
 createRoot(container).render(
   <StrictMode>
-    <Providers client={queryClient}>
-      <RouterProvider router={router} />
-    </Providers>
+    <GlobalErrorBoundary>
+      <Providers client={queryClient}>
+        <RouterProvider router={router} />
+      </Providers>
+    </GlobalErrorBoundary>
   </StrictMode>,
 );

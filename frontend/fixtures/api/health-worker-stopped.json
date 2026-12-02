@@ -1,0 +1,27 @@
+{
+  "name": "health-worker-stopped",
+  "recorded_at": "2026-12-01T18:32:54.253447Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/health"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "status": "ok",
+    "version": "0.1.0",
+    "environment": "local",
+    "db": "ok",
+    "index": "unchecked",
+    "embedder": "ok",
+    "worker": "stopped",
+    "generation": {
+      "available": false,
+      "reason": "WORKER_UNAVAILABLE",
+      "title": "Builder unavailable",
+      "detail": "The service cannot build landscapes right now; the operator needs to fix it.",
+      "llm_replies": "live"
+    }
+  }
+}

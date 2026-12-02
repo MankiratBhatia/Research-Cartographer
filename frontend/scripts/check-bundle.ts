@@ -88,6 +88,23 @@ export function checkIndexHtml(html: string, expectedCsp: string): string[] {
   return problems;
 }
 
+/**
+ * The no-flash theme bootstrap (public/theme-init.js) must ship, and be the first script of the
+ * page and blocking (no `defer`, `async` or `type="module"`), or the first paint comes before
+ * `data-theme` is set. It is external, so the CSP stays free of inline script.
+ */
+export function checkThemeBootstrap(html: string, shipped: boolean): string[] {
+  const problems: string[] = [];
+  if (!shipped) problems.push("theme-init.js: not in the build output");
+  const first = (html.match(/<script\b[^>]*>/g) ?? [])[0];
+  if (first === undefined || !/\bsrc="\/theme-init\.js"/.test(first)) {
+    problems.push("index.html: theme-init.js is not the first script");
+  } else if (/\b(defer|async)\b|type="module"/.test(first)) {
+    problems.push("index.html: theme-init.js must be a blocking script");
+  }
+  return problems;
+}
+
 async function files(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
   return entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
@@ -132,7 +149,15 @@ async function main(): Promise<void> {
     if (!TEXT.test(file)) continue;
     const text = await readFile(path, "utf8");
     problems.push(...scanText(file, text, new Map([...canaries, ...values])));
-    if (file === "index.html") problems.push(...checkIndexHtml(text, expectedCsp));
+    if (file === "index.html") {
+      problems.push(...checkIndexHtml(text, expectedCsp));
+      problems.push(
+        ...checkThemeBootstrap(
+          text,
+          all.some((f) => relative(DIST, f) === "theme-init.js"),
+        ),
+      );
+    }
   }
 
   if (problems.length > 0) {
