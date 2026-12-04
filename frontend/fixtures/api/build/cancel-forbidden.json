@@ -1,0 +1,20 @@
+{
+  "name": "cancel-forbidden",
+  "recorded_at": "2026-12-02T16:54:37.618186Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/jobs/2b3e4912-3195-44fe-afd9-64f3cc2199f4"
+  },
+  "status": 403,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:cancel-forbidden",
+    "title": "Cancel not allowed",
+    "status": 403,
+    "detail": "Only the request that started this job can cancel it (send its cancel token).",
+    "instance": "/api/jobs/2b3e4912-3195-44fe-afd9-64f3cc2199f4",
+    "code": "CANCEL_FORBIDDEN"
+  }
+}

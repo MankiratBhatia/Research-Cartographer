@@ -86,7 +86,8 @@ function isProblemBody(body: unknown): body is ProblemDetail {
   );
 }
 
-function parseRetryAfter(value: string | null): number | null {
+/** `Retry-After` as whole seconds; an HTTP date or anything else is ignored (null). */
+export function parseRetryAfter(value: string | null): number | null {
   if (value === null || !/^\d{1,6}$/.test(value.trim())) return null;
   return Number(value.trim());
 }

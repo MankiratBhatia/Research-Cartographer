@@ -1,0 +1,20 @@
+{
+  "name": "cancel-finished",
+  "recorded_at": "2026-12-02T16:54:51.681834Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/jobs/dbfd2278-d408-480d-a3ee-ad57591e4ecf"
+  },
+  "status": 409,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:job-not-active",
+    "title": "Job not active",
+    "status": 409,
+    "detail": "The job has already finished, so it cannot be cancelled.",
+    "instance": "/api/jobs/dbfd2278-d408-480d-a3ee-ad57591e4ecf",
+    "code": "JOB_NOT_ACTIVE"
+  }
+}

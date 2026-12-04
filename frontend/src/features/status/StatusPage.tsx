@@ -68,7 +68,12 @@ function Generation({ health }: { health: HealthResponse }) {
           )}
         </>
       )}
-      {g.available && <p className="mt-1">A request for a new topic would be queued as a build.</p>}
+      {g.available && (
+        <p className="mt-1">
+          A request for a topic with no stored landscape starts a build, which you can follow on its
+          own page. A topic that already has one opens it instead.
+        </p>
+      )}
     </>
   );
 }
@@ -134,9 +139,10 @@ export function StatusPage() {
             <p className="text-muted">
               Building a landscape searches arXiv and asks a language model to extract and write
               text, which costs money. While that is switched off, as in Development Mode, NOVARA
-              shows only the landscapes already stored and refuses new topics. Nothing you do on
-              this site starts a build. Reading and exploring stored landscapes works the same
-              either way.
+              shows only the landscapes already stored and refuses new topics, though a topic the
+              server already holds a landscape for (the same name, or a name it knows as an alias of
+              that topic) still opens. Nothing you do on this site starts a build. Reading and
+              exploring stored landscapes works the same either way.
             </p>
             <p className="text-muted">
               Each landscape&apos;s coverage statement says which of its text a model wrote and

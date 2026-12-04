@@ -1,0 +1,25 @@
+{
+  "name": "post-rate-limited",
+  "recorded_at": "2026-12-02T16:55:50.785755Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "POST",
+    "path": "/api/landscapes",
+    "body": {
+      "topic": "graph neural networks"
+    }
+  },
+  "status": 429,
+  "content_type": "application/problem+json",
+  "headers": {
+    "retry-after": "3527"
+  },
+  "body": {
+    "type": "urn:research-cartographer:problem:rate-limited",
+    "title": "Too many landscape requests",
+    "status": 429,
+    "detail": "Too many new landscapes were requested from this address; try again later.",
+    "instance": "/api/landscapes",
+    "code": "RATE_LIMITED"
+  }
+}
