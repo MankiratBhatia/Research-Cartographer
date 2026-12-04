@@ -84,6 +84,12 @@ Backups taken before the database was changed (gitignored, this machine only):
 |---|---|
 | `data/app.db.backup-2026-11-20-pre-0005` (before migration 0005 and the first seed) | `f8e295cb42ee9f5df04fa30929cb709317a2845c08ec8a721df184d7b2946f4e` |
 | `data/app.db.backup-2026-11-23-pre-cp3` (before the import and the reseed) | `323e3c7bc39f010fada37b8c904a46e482c612374b03af990158fe720e8b5f20` |
+| `data/app.db.backup-2026-12-04-pre-0006` (before migration 0006 and the first `make course` for the four topics) | `33984d8881aac53164b1d8a446723599438342d780997a80c4d03f3e0ef531b2` |
+
+Courses (2026-12-04, migration `0006`, zero spend): `make course` built version 1 for `rag`
+(with `dense-retrieval`), `transformers`, `hyperspectral-image-fusion` and
+`text-to-motion-diffusion-model`, from primers drafted with an AI assistant and not yet
+reviewed; the course notice says so. `GET /api/landscapes/{slug}/course` serves them.
 
 ## Things a client must know about seeded landscapes
 
