@@ -1,0 +1,413 @@
+# Curated primer for the rag course (R3.2 step B0). Drafted with an AI assistant (Claude) from
+# the R3.2 demonstration (design/r3-preview/learn-demo-rag.json, itself AI-drafted): only its
+# background, examples and check questions. Research claims are never written here; evidence
+# comes only from the course's selection of stored abstracts. `reviewed: false` until the owner
+# has read and approved it.
+slug: rag
+title: Retrieval-augmented generation, from the ground up
+version: 1
+reviewed: false
+ai_drafted: true
+related_topics:
+- dense-retrieval
+lessons:
+- id: before
+  title: 'Before you start: three ideas you need'
+  short: Language models, prompts, vectors
+  needs: []
+  background:
+    beginner:
+    - kind: general
+      text: A large language model (LLM) is a program trained on a huge amount of text. Given some
+        text, it writes a continuation one small piece (a token) at a time, choosing each piece that
+        fits best with everything before it. Everything it "knows" was absorbed during training and
+        is stored inside its parameters.
+    - kind: general
+      text: 'The prompt is the text you give the model: your question, any instructions, and any extra
+        material you paste in. The model can only read a limited amount of text at once. That limit
+        is called the context window.'
+    - kind: general
+      text: 'A vector is just a list of numbers, such as [0.2, -1.3, 0.7]. Two lists can be compared:
+        if their numbers point the same way, they count as similar. Computers can compare millions
+        of vectors very quickly.'
+    - kind: example
+      text: 'Ask a model trained last year about a rule your company changed last week. It has never
+        seen the new rule, so it can only guess. Now paste the new rule into the prompt and ask again:
+        the model can read it and answer correctly. RAG is a way of doing that pasting automatically.'
+  check:
+    question: Where does a language model's knowledge come from if you give it no extra material?
+    options:
+    - From what it absorbed during training
+    - From a live web search on every question
+    - From the context window of earlier users
+    answer: 0
+    why: 'General background: without retrieval, the model only has what it learned during training.'
+- id: what
+  title: What retrieval-augmented generation is
+  short: The idea in one picture
+  needs:
+  - before
+  stages:
+  - index
+  - embed
+  - search
+  - rerank
+  - generate
+  terms:
+  - retrieval-augmented generation
+  - retrieval augmented generation
+  background:
+    beginner:
+    - kind: general
+      text: 'Retrieval-augmented generation (RAG) means: before the model answers, look up relevant
+        text in a collection of documents, and give that text to the model together with the question.'
+    - kind: example
+      text: Think of an open-book exam. The student (the model) is the same, but before each answer
+        they may look things up in the book (the document collection). The skill RAG adds is finding
+        the right page quickly.
+    intermediate:
+    - kind: general
+      text: The pipeline has an offline half and an online half. Offline, documents are split into
+        pieces, each piece is turned into a vector, and the vectors are stored in an index. Online,
+        the question is turned into a vector the same way, the closest pieces are fetched, optionally
+        re-ordered, and placed into the prompt.
+    technical:
+    - kind: general
+      text: 'Formally, with an encoder E, a query q and passages p, retrieval returns the top-k passages
+        by s(q, p) = E(q) · E(p), and the generator conditions on the concatenation of q and those
+        passages. Many variants change one stage: how passages are split, how they are scored, how
+        many are kept, or how the generator uses them.'
+  check:
+    question: What are the two parts of a RAG system?
+    options:
+    - A training part and a testing part
+    - A database and a web browser
+    - A retrieval part and a generation part
+    answer: 2
+    why: A RAG system pairs a retrieval part, which finds text in a collection, with a generation
+      part, the language model, which writes the answer.
+- id: why
+  title: Why RAG was developed
+  short: Hallucination, stale knowledge, cost
+  needs:
+  - what
+  terms:
+  - hallucination
+  - outdated
+  - up-to-date
+  - parametric knowledge
+  - knowledge cutoff
+  - factual errors
+  - source attribution
+  roles:
+    beginner:
+    - motivation
+    - limitation
+    - definition
+    intermediate:
+    - mechanism
+    technical:
+    - result
+  background: {}
+  gap_note: The history of RAG, who introduced it and when, is not covered in this course.
+  check:
+    question: Which problem is RAG NOT mainly meant to solve?
+    options:
+    - Hallucinated facts
+    - Making the model run faster on a phone
+    - Outdated knowledge
+    answer: 1
+    why: RAG gives the model current sources so that it makes fewer factual mistakes and is not stuck
+      with outdated knowledge. Speed is not its point.
+- id: embeddings
+  title: 'Embeddings: turning meaning into numbers'
+  short: How text becomes a vector
+  needs:
+  - before
+  stages:
+  - index
+  - embed
+  terms:
+  - embedding
+  - dense vector
+  - dense representation
+  - dual encoder
+  - dual-encoder
+  - bi-encoder
+  background:
+    beginner:
+    - kind: general
+      text: An embedding is a vector that represents a piece of text. A trained model reads the text
+        and outputs a list of a few hundred numbers. Texts with similar meaning get similar lists,
+        even when they use different words.
+    - kind: example
+      text: 'Picture each text as a point on a map. "How do I reset my password?" and "I forgot my
+        login details" land close together. "Best pizza in Rome" lands far away. Searching becomes:
+        find the points nearest to the question''s point.'
+    - kind: app
+      text: 'NOVARA does this too: it turns every stored abstract into an embedding with a small model
+        called bge-small-en-v1.5, and uses those embeddings to rank papers for a topic.'
+    intermediate:
+    - kind: general
+      text: A common design, the dual encoder, encodes questions and documents separately, so every
+        document can be encoded once, in advance, and only the question needs encoding at search time.
+    technical:
+    - kind: general
+      text: 'Encoders are usually trained contrastively: a question and a passage that answers it
+        are pulled together, while other passages in the batch are pushed apart. Single-vector models
+        are cheap to store and search; multi-vector models match more finely but store one vector
+        per token.'
+  check:
+    question: Two sentences use completely different words but mean the same thing. What should happen
+      to their embeddings?
+    options:
+    - They should be close together
+    - They should be far apart
+    - They should be identical lists
+    answer: 0
+    why: 'General background: embeddings place texts with similar meaning near each other. Identical
+      lists would only happen for identical inputs.'
+- id: vectorsearch
+  title: Vector search and vector databases
+  short: Finding the nearest vectors fast
+  needs:
+  - embeddings
+  stages:
+  - search
+  terms:
+  - vector database
+  - vector store
+  - vector search
+  - vector index
+  - nearest neighbor
+  - nearest neighbour
+  - inner product
+  - cosine similarity
+  - hnsw
+  background:
+    beginner:
+    - kind: general
+      text: 'Once every document piece has an embedding, retrieval is a search problem: which stored
+        vectors are closest to the question''s vector? A vector database is a store built to answer
+        that question quickly, even with millions of vectors.'
+    - kind: general
+      text: Closeness is measured with a simple score, such as cosine similarity (do the two vectors
+        point the same way?) or the inner product (multiply the numbers pairwise and add them up).
+    intermediate:
+    - kind: general
+      text: Comparing the question with every stored vector is exact but slow for large collections.
+        Approximate nearest neighbour (ANN) indexes trade a little accuracy for a large gain in speed
+        by only visiting promising regions.
+  check:
+    question: Why do vector databases often use approximate search?
+    options:
+    - Approximate search is always more accurate
+    - Embeddings cannot be compared exactly
+    - Exact comparison against millions of vectors is too slow
+    answer: 2
+    why: Comparing a question with millions of stored vectors one by one is slow, so approximate indexes
+      visit only promising regions and accept a small loss of accuracy.
+- id: chunking
+  title: 'Chunking: cutting documents into pieces'
+  short: What gets stored
+  needs:
+  - embeddings
+  stages:
+  - index
+  terms:
+  - chunk
+  - chunking
+  background:
+    beginner:
+    - kind: general
+      text: Whole documents are too long to retrieve and paste into a prompt, and one vector cannot
+        capture everything in them. So documents are cut into pieces called chunks, usually a paragraph
+        or a few hundred words each, and every chunk gets its own embedding.
+    - kind: example
+      text: A 40-page employee handbook might become 200 chunks. A question about parental leave should
+        retrieve the two or three chunks about leave, not the whole handbook.
+  check:
+    question: What problem do contextual chunks address?
+    options:
+    - Vector databases cannot store short text
+    - A chunk loses track of its document and section
+    - Chunks are too expensive to embed
+    answer: 1
+    why: 'General background: a chunk cut out of a long document no longer carries its title or
+      section; contextual chunks add that information back.'
+- id: retrieval
+  title: 'Retrieval: keyword, meaning, or both'
+  short: Sparse, dense and hybrid
+  needs:
+  - vectorsearch
+  - chunking
+  stages:
+  - search
+  terms:
+  - bm25
+  - sparse retrieval
+  - lexical
+  - keyword
+  - dense retrieval
+  - hybrid retrieval
+  - reciprocal rank fusion
+  background:
+    beginner:
+    - kind: example
+      text: 'Question: "Can I return a laptop I bought online?" A keyword search may miss a page titled
+        "Refund policy for internet orders" because few words match. A dense search finds it because
+        the meanings match. But for an exact product code like "XPS-9320", keyword search is often
+        better, because the code has no "meaning" to embed.'
+    intermediate:
+    - kind: general
+      text: BM25 is the classic keyword scoring formula. It rewards words that appear often in a document
+        but rarely in the collection, so rare, specific words count most.
+    technical:
+    - kind: general
+      text: Reciprocal Rank Fusion gives each document the sum of 1 / (k + rank) over the lists it
+        appears in, with k often set to 60. It needs only ranks, not scores, so it can merge retrievers
+        whose scores are not comparable.
+  check:
+    question: A user searches for an exact error code. Which retriever is most likely to find the
+      right page?
+    options:
+    - Keyword retrieval such as BM25
+    - Dense retrieval alone
+    - No retrieval
+    answer: 0
+    why: An exact string such as an error code has no wider meaning to embed, so keyword matching
+      is usually the safer way to find it.
+- id: reranking
+  title: 'Reranking: a second, more careful look'
+  short: Fast first pass, precise second pass
+  needs:
+  - retrieval
+  stages:
+  - rerank
+  terms:
+  - reranking
+  - re-ranking
+  - reranker
+  - re-ranker
+  - cross-encoder
+  background:
+    beginner:
+    - kind: general
+      text: The first search must be fast, so it is a little rough. Reranking takes its top results,
+        say the best 50, and re-scores each one more carefully against the question, keeping only
+        the best few.
+    - kind: example
+      text: 'Like a hiring process: a quick CV screen picks 50 candidates (retrieval), then interviews
+        pick the best 5 (reranking). Interviewing all 10,000 applicants would be too slow.'
+    technical:
+    - kind: general
+      text: A cross-encoder reads the question and one passage together and outputs one relevance
+        score. It sees both texts at once, so it judges better than comparing two separate vectors,
+        but it cannot pre-compute anything, so it runs only on a short list.
+  gap_note: How a cross-encoder works inside, as described above, is general background.
+  check:
+    question: Why not use the careful reranker on the whole collection?
+    options:
+    - It is less accurate than the first search
+    - It only works on keywords
+    - It is too slow to run on every document
+    answer: 2
+    why: 'General background: a cross-encoder must read each question-passage pair, so it is only
+      practical on a short list.'
+- id: generation
+  title: 'Generation: writing the answer from the evidence'
+  short: What the model does with the chunks
+  needs:
+  - reranking
+  stages:
+  - generate
+  terms:
+  - generator
+  - prompt
+  - retrieved passage
+  - retrieved document
+  - citation
+  background:
+    beginner:
+    - kind: general
+      text: 'The prompt typically says something like: "Answer the question using only the sources
+        below. If they do not contain the answer, say so." Then come the chunks, then the question.
+        The model writes its answer by reading all of it.'
+  gap_note: How the language model itself turns a prompt into an answer is general background.
+  check:
+    question: Why does the prompt tell the model to answer only from the sources it is given?
+    options:
+    - To make the model run faster
+    - To keep the answer tied to the retrieved text
+    - Because the model cannot read a question
+    answer: 1
+    why: 'General background: the instruction asks the model to rely on the retrieved chunks rather
+      than on what it absorbed during training.'
+- id: walkthrough
+  title: 'Putting it together: one question, start to finish'
+  short: A worked example
+  needs:
+  - generation
+  stages:
+  - index
+  - embed
+  - search
+  - rerank
+  - generate
+  background:
+    beginner:
+    - kind: example
+      text: Setup, done once. A company has 300 support articles. Each is cut into chunks of about
+        200 words, about 1,500 chunks in all. Each chunk is turned into an embedding and stored in
+        a vector database, and also in a keyword index.
+    - kind: example
+      text: '1. Question. A customer asks: "My order arrived damaged, can I get a refund?"'
+    - kind: example
+      text: 2. Embed. The question is turned into a vector by the same model that embedded the chunks.
+    - kind: example
+      text: 3. Retrieve. The vector database returns the 30 nearest chunks; the keyword index returns
+        its own 30 for "damaged" and "refund". The two lists are merged.
+    - kind: example
+      text: '4. Rerank. A reranker reads the question with each candidate and keeps the best 4: the
+        damaged-goods policy, the refund timeline, the return-label instructions and a note about
+        photos as proof.'
+    - kind: example
+      text: '5. Generate. The 4 chunks and the question go into the prompt. The model answers: "Yes.
+        Send a photo of the damage within 14 days; the refund arrives within 5 working days [Refund
+        policy, section 2]."'
+    - kind: example
+      text: 6. What could go wrong. If the damaged-goods page was never retrieved, the model might
+        still answer confidently from general knowledge. The next lesson, on limitations, is about
+        failures like this.
+- id: limits
+  title: Limitations and open problems
+  short: Where RAG still fails
+  needs:
+  - walkthrough
+  terms:
+  - noisy
+  - irrelevant
+  - multi-hop
+  - poisoning
+  - membership inference
+  - privacy
+  - negative rejection
+  roles:
+    beginner:
+    - limitation
+    intermediate:
+    - limitation
+    - motivation
+    technical:
+    - result
+    - limitation
+  background: {}
+  check:
+    question: Which of these is a known weakness of RAG systems?
+    options:
+    - They can only answer questions about images
+    - They never need a document collection
+    - Irrelevant retrieved text can mislead the answer
+    answer: 2
+    why: 'General background: retrieval can bring back noisy or irrelevant text, and the model may
+      use it.'

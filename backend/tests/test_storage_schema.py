@@ -49,6 +49,30 @@ ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 # Section 6.2 of the plan, column names only. Deviations are called out inline.
 PLAN_COLUMNS: dict[str, set[str]] = {
+    # Beyond plan 6.2: the learning layer's two tables (R3.2 step B0, migration 0006).
+    "evidence_sentences": {
+        "id",
+        "paper_id",
+        "idx",
+        "text",
+        "char_start",
+        "char_end",
+        "role",
+        "source_hash",
+        "index_version",
+    },
+    "courses": {
+        "id",
+        "topic_id",
+        "landscape_id",
+        "version",
+        "is_current",
+        "primer_sha256",
+        "primer_reviewed",
+        "inputs",
+        "document",
+        "built_at",
+    },
     "papers": {
         "id",
         "latest_version",
@@ -283,7 +307,7 @@ def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") ->
 def test_migration_creates_exactly_the_plan_tables(engine: Engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert tables == set(PLAN_COLUMNS)
-    assert len(tables) == 15
+    assert len(tables) == 17  # the plan's 15, plus the learning layer's 2 (migration 0006)
 
 
 @pytest.mark.parametrize("table", sorted(PLAN_COLUMNS))
@@ -305,7 +329,7 @@ def test_migration_has_no_drift_from_models(engine: Engine):
 def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
     cfg = _upgrade(db_url)
     engine = make_engine(db_url)
-    assert len(inspect(engine).get_table_names()) == 16  # 15 + alembic_version
+    assert len(inspect(engine).get_table_names()) == 18  # 15 + 2 learning (0006) + alembic_version
 
     command.downgrade(cfg, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
@@ -319,7 +343,7 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
         assert leftovers == []
 
     command.upgrade(cfg, "head")
-    assert len(inspect(engine).get_table_names()) == 16
+    assert len(inspect(engine).get_table_names()) == 18
     engine.dispose()
 
 

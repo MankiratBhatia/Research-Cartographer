@@ -84,6 +84,11 @@ class Settings(BaseSettings):
 
     # ---- Knowledge graph (Phase 5) ----
     concept_aliases_path: Path = REPO_ROOT / "data" / "concept_aliases.yaml"
+
+    # ---- Learning layer (R3.2, step B0) ----
+    # Curated primers, one `<slug>.yaml` per topic: the course outline, prerequisites and the
+    # background text no stored paper states. Hand-written and reviewed by the owner.
+    primers_dir: Path = REPO_ROOT / "data" / "primers"
     # Embedding-merge cosine threshold (plan section 11.2 step 3). 0.98 is the value chosen
     # on development data by the pre-registered rule of docs/EVALUATION_PROTOCOL_PHASE_5.md
     # (section 4.7); the plan's starting value of 0.86 gave merge precision 0.49 there.

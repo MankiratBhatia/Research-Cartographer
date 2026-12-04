@@ -5,7 +5,7 @@ PYTHON ?= python
 BACKEND := backend
 FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape course worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -16,6 +16,7 @@ help:
 	@echo "extract       Extract insights for a topic's top papers (LLM): make extract TOPIC=\"rag\""
 	@echo "graph         Build a topic's knowledge graph, no LLM; writes data/out/<slug>.graph.json: make graph TOPIC=\"rag\""
 	@echo "landscape     Build a topic's landscape (LLM: labels and overview); writes data/out/<slug>.json: make landscape TOPIC=\"rag\" [FORCE=1]"
+	@echo "course        Build a topic's concept course from its primer and abstracts, no LLM; writes data/out/<slug>.course.json: make course TOPIC=\"rag\" [FORCE=1]"
 	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
 	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
 	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
@@ -75,6 +76,13 @@ graph: migrate
 landscape: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make landscape TOPIC="rag" [FORCE=1]' >&2; exit 2)
 	$(PYTHON) -m scripts.landscape "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
+
+# No model request, no network: builds the topic's concept course from data/primers/<slug>.yaml
+# and its stored abstracts (needs a current landscape). An unchanged re-run stores nothing;
+# FORCE=1 (exactly 1) stores a new version anyway.
+course: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make course TOPIC="rag" [FORCE=1]' >&2; exit 2)
+	$(PYTHON) -m scripts.course "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
 
 # No model request, no network: copies extracted topics from a recorded development run
 # (SOURCE=data/eval/runs/pilot-3); refuses held-out data. Then run seed-offline per topic.

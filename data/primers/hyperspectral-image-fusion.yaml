@@ -1,0 +1,131 @@
+# Curated starter primer for the hyperspectral-image-fusion course (R3.2 step B0). Drafted with an AI
+# assistant (Claude): four short lessons of general background. Research claims are never
+# written here; evidence comes only from the course's selection of stored abstracts.
+# `reviewed: false` until the owner has read and approved it.
+slug: hyperspectral-image-fusion
+title: Hyperspectral image fusion, the basic ideas
+version: 1
+reviewed: false
+ai_drafted: true
+related_topics: []
+lessons:
+- id: spectra
+  title: 'Before you start: what a hyperspectral image is'
+  short: Many colours per pixel
+  needs: []
+  terms:
+  - hyperspectral image
+  - hsi
+  - spectral bands
+  background:
+    beginner:
+    - kind: general
+      text: An ordinary photo records three colours per pixel, red, green and blue. A hyperspectral
+        image records light in many narrow bands, often a hundred or more, so each pixel carries a
+        detailed spectrum that can reveal what a material is made of.
+    - kind: example
+      text: Two leaves can look the same green to the eye, yet their spectra differ if one plant is
+        stressed. Satellites and drones use this to monitor crops, minerals and water.
+  check:
+    question: What does each pixel of a hyperspectral image hold?
+    options:
+    - A single brightness value
+    - Light measured in many narrow bands
+    - Exactly three colours
+    answer: 1
+    why: 'General background: a hyperspectral pixel holds a spectrum of many narrow bands.'
+- id: tradeoff
+  title: Why fuse images at all
+  short: Sharp images or detailed spectra, rarely both
+  needs:
+  - spectra
+  terms:
+  - multispectral
+  - panchromatic
+  - spatial resolution
+  - spectral resolution
+  background:
+    beginner:
+    - kind: general
+      text: A sensor collects a limited amount of light. Splitting it into many bands leaves less
+        light per band, so hyperspectral images are usually blurry. Cameras with few bands, such
+        as multispectral or panchromatic ones, give sharp images with little colour detail.
+    intermediate:
+    - kind: general
+      text: Fusion combines a low-resolution hyperspectral image with a high-resolution
+        multispectral or panchromatic image of the same scene, aiming for one image that is both
+        sharp and spectrally detailed. When the sharp image is panchromatic, this is often called
+        pansharpening.
+  check:
+    question: What does hyperspectral image fusion try to produce?
+    options:
+    - An image with fewer bands than either input
+    - A black and white image
+    - An image that is both sharp and spectrally detailed
+    answer: 2
+    why: 'General background: fusion combines the sharpness of one image with the spectral detail
+      of the other.'
+- id: methods
+  title: How fusion is done
+  short: From models of the sensor to deep networks
+  needs:
+  - tradeoff
+  terms:
+  - matrix factorization
+  - tensor
+  - unmixing
+  - deep learning
+  - convolutional
+  - unsupervised
+  background:
+    intermediate:
+    - kind: general
+      text: Classic methods describe how each sensor degrades the true scene, by blurring,
+        downsampling or merging bands, and solve for the scene that best explains both inputs,
+        often assuming each pixel is a mix of a few pure materials. Deep learning methods instead
+        learn the mapping from examples.
+    technical:
+    - kind: general
+      text: Model-based approaches write the observations as degraded versions of the unknown
+        image, with a spatial blur and downsampling for one input and a spectral response for the
+        other, and add priors such as low rank or sparsity. Unsupervised networks avoid the need
+        for ground-truth high-resolution images, which are rarely available.
+  check:
+    question: Why are unsupervised fusion methods attractive?
+    options:
+    - Ground-truth sharp hyperspectral images are rarely available
+    - They need no input images
+    - They always run faster than any other method
+    answer: 0
+    why: 'General background: true high-resolution hyperspectral images are hard to obtain, so
+      methods that do not need them are useful.'
+- id: limits
+  title: Open difficulties
+  short: What the stored papers say is hard
+  needs:
+  - methods
+  roles:
+    beginner:
+    - limitation
+    - motivation
+    intermediate:
+    - limitation
+    - mechanism
+    technical:
+    - result
+    - limitation
+  terms:
+  - registration
+  - misalignment
+  - noise
+  - spectral distortion
+  - generalization
+  check:
+    question: Which of these is a practical difficulty in fusing two images?
+    options:
+    - The images may not line up exactly
+    - Hyperspectral images have no bands
+    - Fusion needs no input images
+    answer: 0
+    why: 'General background: images from two sensors are often slightly misaligned, and errors
+      in alignment show up in the fused result.'
