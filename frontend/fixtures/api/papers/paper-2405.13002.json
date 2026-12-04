@@ -1,0 +1,70 @@
+{
+  "name": "paper-2405.13002",
+  "recorded_at": "2026-12-04T13:28:24.271Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2405.13002"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2405.13002",
+      "title": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+      "abstract": "Retrieval-Augmented Generation (RAG) methods augment the input of Large Language Models (LLMs) with relevant retrieved passages, reducing factual errors in knowledge-intensive tasks. However, contemporary RAG approaches suffer from irrelevant knowledge retrieval issues in complex domain questions (e.g., HotPot QA) due to the lack of corresponding domain knowledge, leading to low-quality generations. To address this issue, we propose a novel Collaborative Retrieval-Augmented Generation framework, DuetRAG. Our bootstrapping philosophy is to simultaneously integrate the domain fintuning and RAG models to improve the knowledge retrieval quality, thereby enhancing generation quality. Finally, we demonstrate DuetRAG' s matches with expert human researchers on HotPot QA.",
+      "authors": [
+        "Dian Jiao",
+        "Li Cai",
+        "Jingsheng Huang",
+        "Wenqiao Zhang",
+        "Siliang Tang",
+        "Yueting Zhuang"
+      ],
+      "published_at": "2024-05-12T09:48:28Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2405.13002v1",
+      "pdf_url": "https://arxiv.org/pdf/2405.13002v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 15,
+      "status": "failed",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:09.307697Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [],
+      "techniques": [],
+      "tasks": [],
+      "datasets": [],
+      "metrics": null,
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": null,
+      "novelty_claim": null,
+      "confidence": 0,
+      "verified": false,
+      "dropped_fields": []
+    },
+    "evidence": [],
+    "insights": [
+      {
+        "id": 15,
+        "status": "failed",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:09.307697Z",
+        "stale": false
+      }
+    ]
+  }
+}

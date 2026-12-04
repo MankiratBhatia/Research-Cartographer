@@ -1,0 +1,152 @@
+{
+  "name": "paper-0908.2901",
+  "recorded_at": "2026-12-04T13:28:23.998Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/0908.2901"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "0908.2901",
+      "title": "Prediction of remaining life of power transformers based on left truncated and right censored lifetime data",
+      "abstract": "Prediction of the remaining life of high-voltage power transformers is an important issue for energy companies because of the need for planning maintenance and capital expenditures. Lifetime data for such transformers are complicated because transformer lifetimes can extend over many decades and transformer designs and manufacturing practices have evolved. We were asked to develop statistically-based predictions for the lifetimes of an energy company's fleet of high-voltage transmission and distribution transformers. The company's data records begin in 1980, providing information on installation and failure dates of transformers. Although the dataset contains many units that were installed before 1980, there is no information about units that were installed and failed before 1980. Thus, the data are left truncated and right censored. We use a parametric lifetime model to describe the lifetime distribution of individual transformers. We develop a statistical procedure, based on age-adjusted life distributions, for computing a prediction interval for remaining life for individual transformers now in service. We then extend these ideas to provide predictions and prediction intervals for the cumulative number of failures, over a range of time, for the overall fleet of transformers.",
+      "authors": [
+        "Yili Hong",
+        "William Q. Meeker",
+        "James D. McCalley"
+      ],
+      "published_at": "2009-08-20T10:57:25Z",
+      "year": 2009,
+      "primary_category": "stat.AP",
+      "categories": [
+        "stat.AP"
+      ],
+      "abs_url": "https://arxiv.org/abs/0908.2901v1",
+      "pdf_url": "https://arxiv.org/pdf/0908.2901v1",
+      "doi": "10.1214/00-AOAS231"
+    },
+    "insight": {
+      "id": 123,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:52.701330Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": "Parametric lifetime model with age-adjusted life distributions for prediction intervals of remaining life",
+      "contributions": [
+        "Statistical procedure for prediction intervals of remaining life for individual transformers"
+      ],
+      "techniques": [
+        "parametric lifetime model",
+        "age-adjusted life distributions"
+      ],
+      "tasks": [],
+      "datasets": [
+        "energy company's fleet of high-voltage transmission and distribution transformers"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Data are left truncated and right censored because records begin in 1980"
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "problem",
+        "contributions[1]",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1143,
+        "field": "contributions[0]",
+        "quote": "We develop a statistical procedure, based on age-adjusted life distributions, for computing a prediction interval for remaining life for individual transformers now in service",
+        "source": "abstract",
+        "char_start": 947,
+        "char_end": 1122,
+        "match_score": 1
+      },
+      {
+        "id": 1146,
+        "field": "datasets[0]",
+        "quote": "We were asked to develop statistically-based predictions for the lifetimes of an energy company's fleet of high-voltage transmission and distribution transformers",
+        "source": "abstract",
+        "char_start": 359,
+        "char_end": 521,
+        "match_score": 1
+      },
+      {
+        "id": 1147,
+        "field": "limitations[0]",
+        "quote": "Although the dataset contains many units that were installed before 1980, there is no information about units that were installed and failed before 1980",
+        "source": "abstract",
+        "char_start": 638,
+        "char_end": 790,
+        "match_score": 1
+      },
+      {
+        "id": 1148,
+        "field": "limitations[0]",
+        "quote": "Thus, the data are left truncated and right censored",
+        "source": "abstract",
+        "char_start": 792,
+        "char_end": 844,
+        "match_score": 1
+      },
+      {
+        "id": 1141,
+        "field": "method_summary",
+        "quote": "We use a parametric lifetime model to describe the lifetime distribution of individual transformers",
+        "source": "abstract",
+        "char_start": 846,
+        "char_end": 945,
+        "match_score": 1
+      },
+      {
+        "id": 1142,
+        "field": "method_summary",
+        "quote": "We develop a statistical procedure, based on age-adjusted life distributions, for computing a prediction interval for remaining life for individual transformers now in service",
+        "source": "abstract",
+        "char_start": 947,
+        "char_end": 1122,
+        "match_score": 1
+      },
+      {
+        "id": 1144,
+        "field": "techniques[0]",
+        "quote": "We use a parametric lifetime model to describe the lifetime distribution of individual transformers",
+        "source": "abstract",
+        "char_start": 846,
+        "char_end": 945,
+        "match_score": 1
+      },
+      {
+        "id": 1145,
+        "field": "techniques[1]",
+        "quote": "We develop a statistical procedure, based on age-adjusted life distributions, for computing a prediction interval for remaining life for individual transformers now in service",
+        "source": "abstract",
+        "char_start": 947,
+        "char_end": 1122,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 123,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:52.701330Z",
+        "stale": false
+      }
+    ]
+  }
+}

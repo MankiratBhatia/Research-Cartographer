@@ -20,6 +20,22 @@ if (typeof window !== "undefined") {
       this.dispatchEvent(new Event("close"));
     };
   }
+  // Width queries are answered against window.innerWidth (jsdom: 1024 px, a tablet-sized
+  // window), so a test can set innerWidth to try the phone or the wide layout.
+  window.matchMedia = (query: string): MediaQueryList => {
+    const min = /\(min-width:\s*(\d+)px\)/.exec(query);
+    const matches = min?.[1] !== undefined && window.innerWidth >= Number(min[1]);
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    };
+  };
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}

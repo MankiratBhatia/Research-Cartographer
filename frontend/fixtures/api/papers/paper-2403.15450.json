@@ -1,0 +1,170 @@
+{
+  "name": "paper-2403.15450",
+  "recorded_at": "2026-12-04T13:28:24.247Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2403.15450"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2403.15450",
+      "title": "Loops On Retrieval Augmented Generation (LoRAG)",
+      "abstract": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism. The architecture integrates a generative model, a retrieval mechanism, and a dynamic loop module, allowing for iterative refinement of the generated text through interactions with relevant information retrieved from the input context. Experimental evaluations on benchmark datasets demonstrate that LoRAG surpasses existing state-of-the-art models in terms of BLEU score, ROUGE score, and perplexity, showcasing its effectiveness in achieving both coherence and relevance in generated text. The qualitative assessment further illustrates LoRAG's capability to produce contextually rich and coherent outputs. This research contributes valuable insights into the potential of iterative loops in mitigating challenges in text generation, positioning LoRAG as a promising advancement in the field.",
+      "authors": [
+        "Ayush Thakur",
+        "Rashmi Vashisth"
+      ],
+      "published_at": "2024-03-18T15:19:17Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2403.15450v1",
+      "pdf_url": "https://arxiv.org/pdf/2403.15450v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 9,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:05.096186Z",
+      "stale": false,
+      "problem": "Enhancing quality of retrieval-augmented text generation",
+      "method_name": "Loops On Retrieval Augmented Generation (LoRAG)",
+      "method_summary": "Retrieval-augmented generation framework with an iterative loop module refining generated text",
+      "contributions": [
+        "Proposes LoRAG, a framework adding an iterative loop mechanism to retrieval-augmented generation"
+      ],
+      "techniques": [
+        "iterative loop mechanism",
+        "retrieval mechanism"
+      ],
+      "tasks": [
+        "text generation"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "BLEU score",
+          "value": "surpasses existing state-of-the-art models",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "A new framework adding iterative loops to retrieval-augmented text generation",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 92,
+        "field": "contributions[0]",
+        "quote": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 116,
+        "match_score": 1
+      },
+      {
+        "id": 89,
+        "field": "method_name",
+        "quote": "Loops On Retrieval Augmented Generation (LoRAG",
+        "source": "abstract",
+        "char_start": 20,
+        "char_end": 66,
+        "match_score": 1
+      },
+      {
+        "id": 90,
+        "field": "method_summary",
+        "quote": "The architecture integrates a generative model, a retrieval mechanism, and a dynamic loop module",
+        "source": "abstract",
+        "char_start": 214,
+        "char_end": 310,
+        "match_score": 1
+      },
+      {
+        "id": 91,
+        "field": "method_summary",
+        "quote": "allowing for iterative refinement of the generated text through interactions with relevant information retrieved from the input context",
+        "source": "abstract",
+        "char_start": 312,
+        "char_end": 447,
+        "match_score": 1
+      },
+      {
+        "id": 96,
+        "field": "metrics[0]",
+        "quote": "LoRAG surpasses existing state-of-the-art models in terms of BLEU score, ROUGE score, and perplexity",
+        "source": "abstract",
+        "char_start": 513,
+        "char_end": 613,
+        "match_score": 1
+      },
+      {
+        "id": 97,
+        "field": "novelty_claim",
+        "quote": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 84,
+        "match_score": 1
+      },
+      {
+        "id": 88,
+        "field": "problem",
+        "quote": "enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism",
+        "source": "abstract",
+        "char_start": 97,
+        "char_end": 212,
+        "match_score": 1
+      },
+      {
+        "id": 95,
+        "field": "tasks[0]",
+        "quote": "mitigating challenges in text generation",
+        "source": "abstract",
+        "char_start": 907,
+        "char_end": 947,
+        "match_score": 1
+      },
+      {
+        "id": 93,
+        "field": "techniques[0]",
+        "quote": "through the incorporation of an iterative loop mechanism",
+        "source": "abstract",
+        "char_start": 156,
+        "char_end": 212,
+        "match_score": 1
+      },
+      {
+        "id": 94,
+        "field": "techniques[1]",
+        "quote": "The architecture integrates a generative model, a retrieval mechanism, and a dynamic loop module",
+        "source": "abstract",
+        "char_start": 214,
+        "char_end": 310,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 9,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:05.096186Z",
+        "stale": false
+      }
+    ]
+  }
+}

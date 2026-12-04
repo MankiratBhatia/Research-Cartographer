@@ -1,0 +1,151 @@
+{
+  "name": "paper-2604.16135",
+  "recorded_at": "2026-12-04T13:28:24.559Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.16135"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.16135",
+      "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+      "abstract": "Recent advances in generative motion synthesis have enabled the production of realistic human motions from diverse input modalities. However, synthesizing compound actions from texts, which integrate multiple concurrent actions into coherent full-body sequences, remains a major challenge. We identify two key limitations in current text-to-motion diffusion models: (i) catastrophic neglect, where earlier actions are overwritten by later ones due to improper handling of temporal information, and (ii) attention collapse, which arises from excessive feature fusion in cross-attention mechanisms. As a result, existing approaches often depend on overly detailed textual descriptions (e.g., raising right hand), explicit body-part specifications (e.g., editing the upper body), or the use of large language models (LLMs) for body-part interpretation. These strategies lead to deficient semantic representations of physical structures and kinematic mechanisms, limiting the ability to incorporate natural behaviors such as greeting while walking. To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models in generating compound actions by computing decoupled cross-attention maps, which serve as structural masks during the denoising process. Extensive experiments demonstrate that our method consistently produces more faithful and coherent compound motions across diverse textual prompts, surpassing state-of-the-art approaches.",
+      "authors": [
+        "Yue Jiang",
+        "Mingyu Yang",
+        "Liuyuxin Yang",
+        "Yang Xu",
+        "Bingxin Yun",
+        "Yuhe Zhang"
+      ],
+      "published_at": "2026-04-17T15:08:17Z",
+      "year": 2026,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.16135v2",
+      "pdf_url": "https://arxiv.org/pdf/2604.16135v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 81,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:01.160833Z",
+      "stale": false,
+      "problem": "Text-to-motion diffusion models overwrite earlier actions and collapse attention when generating compound actions.",
+      "method_name": "Motion-Adapter",
+      "method_summary": null,
+      "contributions": [
+        "Proposes Motion-Adapter, a plug-and-play module for compound action generation."
+      ],
+      "techniques": [
+        "diffusion model",
+        "decoupled cross-attention maps"
+      ],
+      "tasks": [
+        "text-to-motion generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Decoupled cross-attention masks address compound action generation without detailed body-part specifications or LLMs.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 817,
+        "field": "contributions[0]",
+        "quote": "we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models",
+        "source": "abstract",
+        "char_start": 1070,
+        "char_end": 1167,
+        "match_score": 1
+      },
+      {
+        "id": 816,
+        "field": "method_name",
+        "quote": "Motion-Adapter",
+        "source": "abstract",
+        "char_start": 1085,
+        "char_end": 1099,
+        "match_score": 1
+      },
+      {
+        "id": 821,
+        "field": "novelty_claim",
+        "quote": "existing approaches often depend on overly detailed textual descriptions (e.g., raising right hand), explicit body-part specifications (e.g., editing the upper body",
+        "source": "abstract",
+        "char_start": 610,
+        "char_end": 774,
+        "match_score": 1
+      },
+      {
+        "id": 814,
+        "field": "problem",
+        "quote": "catastrophic neglect, where earlier actions are overwritten by later ones due to improper handling of temporal information",
+        "source": "abstract",
+        "char_start": 370,
+        "char_end": 492,
+        "match_score": 1
+      },
+      {
+        "id": 815,
+        "field": "problem",
+        "quote": "attention collapse, which arises from excessive feature fusion in cross-attention mechanisms",
+        "source": "abstract",
+        "char_start": 503,
+        "char_end": 595,
+        "match_score": 1
+      },
+      {
+        "id": 820,
+        "field": "tasks[0]",
+        "quote": "To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models",
+        "source": "abstract",
+        "char_start": 1045,
+        "char_end": 1167,
+        "match_score": 1
+      },
+      {
+        "id": 818,
+        "field": "techniques[0]",
+        "quote": "guides text-to-motion diffusion models in generating compound actions",
+        "source": "abstract",
+        "char_start": 1129,
+        "char_end": 1198,
+        "match_score": 1
+      },
+      {
+        "id": 819,
+        "field": "techniques[1]",
+        "quote": "by computing decoupled cross-attention maps, which serve as structural masks during the denoising process",
+        "source": "abstract",
+        "char_start": 1199,
+        "char_end": 1304,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 81,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:01.160833Z",
+        "stale": false
+      }
+    ]
+  }
+}

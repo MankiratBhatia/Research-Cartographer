@@ -1,0 +1,3555 @@
+{
+  "name": "landscape-transformers",
+  "recorded_at": "2026-12-04T13:28:23.898Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/transformers"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "topic": "transformers",
+    "slug": "transformers",
+    "landscape_id": 4,
+    "version": 1,
+    "job_id": "431bdf97-4605-4097-9461-42efa0727191",
+    "overview_md": "This landscape of transformers covers 40 selected papers published from 2009 to 2026 [arXiv:2610.36795].\n\nTheme 1, natural language processing & transformer, groups 8 papers such as [arXiv:2603.22801]. Theme 2, self-attention & object detection, groups 7 papers such as [arXiv:2207.03041]. Theme 3, attention sinks & Deeply Normalized Transformer, groups 7 papers such as [arXiv:2506.12220]. Theme 4, content-based addressing & context-free recognition, groups 6 papers such as [arXiv:2506.22084]. Theme 5, Amurth2 & average hard attention, groups 4 papers such as [arXiv:2610.36795]. Theme 6, clinical diagnosis & clinical report generation, groups 3 papers such as [arXiv:2601.03117]. Theme 7, C-RASP & causal interventions, groups 3 papers such as [arXiv:2506.16055]. Theme 8, age-adjusted life distributions & anomaly detection, groups 2 papers such as [arXiv:2202.07125].",
+    "overview_source": "template",
+    "clustering": {
+      "k": 8,
+      "k_before_merge": 8,
+      "silhouette": 0.1026868620671402,
+      "candidate_silhouettes": {
+        "3": 0.09568073108461168,
+        "4": 0.09880207239518726,
+        "5": 0.08325862087933168,
+        "6": 0.08827201905273926,
+        "7": 0.09416023885197906,
+        "8": 0.1026868620671402
+      },
+      "candidate_themes": {
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 8
+      }
+    },
+    "themes": [
+      {
+        "id": 16,
+        "rank": 1,
+        "title": "natural language processing & transformer",
+        "description": "natural language processing, transformer, adversarial robustness, combinatorial optimization, generalization from in-context information",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2603.22801",
+          "2307.05979",
+          "2311.17633",
+          "1910.03771",
+          "2403.06925",
+          "2111.05464",
+          "2209.07474",
+          "2210.05675"
+        ],
+        "concept_ids": [
+          341,
+          330,
+          376,
+          336,
+          396,
+          322,
+          370,
+          44,
+          388,
+          321
+        ],
+        "concept_labels": [
+          "natural language processing",
+          "transformer",
+          "adversarial robustness",
+          "combinatorial optimization",
+          "generalization from in-context information",
+          "gradient descent",
+          "grokking",
+          "in-context learning",
+          "Kinetics-400",
+          "position-only attention"
+        ],
+        "coherence": 0.07737328674169526,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 17,
+        "rank": 2,
+        "title": "self-attention & object detection",
+        "description": "self-attention, object detection, 3D point cloud analysis, 3D reconstruction, bidirectional encoding",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2207.03041",
+          "2312.04231",
+          "2311.07184",
+          "2101.01169",
+          "2205.07417",
+          "2110.08037",
+          "2105.14424"
+        ],
+        "concept_ids": [
+          283,
+          84,
+          379,
+          327,
+          364,
+          356,
+          344,
+          392,
+          391,
+          365
+        ],
+        "concept_labels": [
+          "self-attention",
+          "object detection",
+          "3D point cloud analysis",
+          "3D reconstruction",
+          "bidirectional encoding",
+          "classification",
+          "Cross-Axis Transformer",
+          "gaze estimation",
+          "hybrid transformer",
+          "image classification"
+        ],
+        "coherence": 0.16523494316951823,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 18,
+        "rank": 3,
+        "title": "attention sinks & Deeply Normalized Transformer",
+        "description": "attention sinks, Deeply Normalized Transformer, Efficient Transformers, initialization-expansion-merging pipeline, language modeling",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2506.12220",
+          "2211.13184",
+          "2411.03855",
+          "2404.00672",
+          "2011.04006",
+          "2507.17501",
+          "2505.15270"
+        ],
+        "concept_ids": [
+          329,
+          371,
+          353,
+          349,
+          338,
+          352,
+          342,
+          377,
+          373,
+          339
+        ],
+        "concept_labels": [
+          "attention sinks",
+          "Deeply Normalized Transformer",
+          "Efficient Transformers",
+          "initialization-expansion-merging pipeline",
+          "language modeling",
+          "LRA",
+          "MambaPEFT",
+          "Maximal Update Parametrization",
+          "momentum SGDW",
+          "neural machine translation"
+        ],
+        "coherence": 0.09885906596210485,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 19,
+        "rank": 4,
+        "title": "content-based addressing & context-free recognition",
+        "description": "content-based addressing, context-free recognition, cross-attention, looped transformers, multi-head self-attention",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2506.22084",
+          "2402.15478",
+          "2305.18699",
+          "2603.19272",
+          "2502.11467",
+          "2601.01754"
+        ],
+        "concept_ids": [
+          362,
+          401,
+          284,
+          399,
+          361,
+          400,
+          340,
+          283,
+          360
+        ],
+        "concept_labels": [
+          "content-based addressing",
+          "context-free recognition",
+          "cross-attention",
+          "looped transformers",
+          "multi-head self-attention",
+          "padding symbols",
+          "positional encoding",
+          "self-attention",
+          "stateless Differentiable Neural Computer"
+        ],
+        "coherence": 0.05973402264226968,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 20,
+        "rank": 5,
+        "title": "Amurth2 & average hard attention",
+        "description": "Amurth2, average hard attention, JavaScript program analysis, looping, parallel composition",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2610.36795",
+          "2509.24024",
+          "2408.04040",
+          "2605.30523"
+        ],
+        "concept_ids": [
+          357,
+          397,
+          359,
+          398,
+          316,
+          358,
+          317,
+          315,
+          318
+        ],
+        "concept_labels": [
+          "Amurth2",
+          "average hard attention",
+          "JavaScript program analysis",
+          "looping",
+          "parallel composition",
+          "program synthesis",
+          "recursion for feedback",
+          "sequential composition",
+          "verify the correctness of transformer based appl"
+        ],
+        "coherence": 0.020850525121342795,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 21,
+        "rank": 6,
+        "title": "clinical diagnosis & clinical report generation",
+        "description": "clinical diagnosis, clinical report generation, data reconstruction, drug/protein synthesis, medical image segmentation",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2601.03117",
+          "2307.00067",
+          "2201.09873"
+        ],
+        "concept_ids": [
+          331,
+          351,
+          333,
+          334,
+          350,
+          332,
+          319,
+          320,
+          330
+        ],
+        "concept_labels": [
+          "clinical diagnosis",
+          "clinical report generation",
+          "data reconstruction",
+          "drug/protein synthesis",
+          "medical image segmentation",
+          "report generation",
+          "self-supervised temporal learning",
+          "simulated prenatal visual input",
+          "transformer"
+        ],
+        "coherence": -0.03544118593205111,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 22,
+        "rank": 7,
+        "title": "C-RASP & causal interventions",
+        "description": "C-RASP, causal interventions, decoder-only models, formal language tasks, temporal logic with counting operators",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2506.16055",
+          "2603.19954",
+          "2602.08857"
+        ],
+        "concept_ids": [
+          346,
+          380,
+          384,
+          381,
+          385,
+          347
+        ],
+        "concept_labels": [
+          "C-RASP",
+          "C*-RASP",
+          "causal interventions",
+          "decoder-only models",
+          "formal language tasks",
+          "temporal logic with counting operators"
+        ],
+        "coherence": 0.33351565795108207,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 23,
+        "rank": 8,
+        "title": "age-adjusted life distributions & anomaly detection",
+        "description": "age-adjusted life distributions, anomaly detection, classification, energy company's fleet of high-voltage transmiss, forecasting",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2202.07125",
+          "0908.2901"
+        ],
+        "concept_ids": [
+          394,
+          355,
+          356,
+          395,
+          354,
+          393
+        ],
+        "concept_labels": [
+          "age-adjusted life distributions",
+          "anomaly detection",
+          "classification",
+          "energy company's fleet of high-voltage transmiss",
+          "forecasting",
+          "parametric lifetime model"
+        ],
+        "coherence": 0.15190023621730095,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      }
+    ],
+    "papers": [
+      {
+        "paper_id": "2610.36795",
+        "title": "An Algebra of Transformers",
+        "abs_url": "https://arxiv.org/abs/2610.36795v1",
+        "published_at": "2026-10-27T07:59:05Z",
+        "year": 2026,
+        "rank": 1,
+        "final_score": 0.9836504934952331,
+        "breakdown": {
+          "semantic": 0.9741073587729879,
+          "lexical": 1,
+          "recency": 0.9904805556556132,
+          "influence": null,
+          "mmr_penalty": 0,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 20,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.03117",
+        "title": "Transformers self-organize like newborn visual systems when trained in prenatal worlds",
+        "abs_url": "https://arxiv.org/abs/2601.03117v1",
+        "published_at": "2026-01-06T15:47:32Z",
+        "year": 2026,
+        "rank": 2,
+        "final_score": 0.9354771825173802,
+        "breakdown": {
+          "semantic": 0.9569281090429209,
+          "lexical": 0.9719025180866985,
+          "recency": 0.8225572888483343,
+          "influence": null,
+          "mmr_penalty": 0.21022854338300023,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 21,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2509.24024",
+        "title": "The Role of Logic and Automata in Understanding Transformers",
+        "abs_url": "https://arxiv.org/abs/2509.24024v1",
+        "published_at": "2025-09-28T18:34:30Z",
+        "year": 2025,
+        "rank": 3,
+        "final_score": 0.940577623310052,
+        "breakdown": {
+          "semantic": 0.983373679568814,
+          "lexical": 0.970575441879786,
+          "recency": 0.7721923631074539,
+          "influence": null,
+          "mmr_penalty": 0.25049335474721546,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 20,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2603.22801",
+        "title": "Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models",
+        "abs_url": "https://arxiv.org/abs/2603.22801v1",
+        "published_at": "2026-03-24T04:55:13Z",
+        "year": 2026,
+        "rank": 4,
+        "final_score": 0.8701939112909358,
+        "breakdown": {
+          "semantic": 0.8524432051605988,
+          "lexical": 0.9152530481207594,
+          "recency": 0.8633671805755161,
+          "influence": null,
+          "mmr_penalty": 0.23196529660382087,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2207.03041",
+        "title": "Vision Transformers: State of the Art and Research Challenges",
+        "abs_url": "https://arxiv.org/abs/2207.03041v1",
+        "published_at": "2022-07-07T02:01:56Z",
+        "year": 2022,
+        "rank": 5,
+        "final_score": 0.869308420699029,
+        "breakdown": {
+          "semantic": 0.9995554096525049,
+          "lexical": 0.9536365327881935,
+          "recency": 0.36612997105304856,
+          "influence": null,
+          "mmr_penalty": 0.24261471349601385,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2506.12220",
+        "title": "Two Heads Are Better than One: Simulating Large Transformers with Small Ones",
+        "abs_url": "https://arxiv.org/abs/2506.12220v2",
+        "published_at": "2025-06-13T20:47:12Z",
+        "year": 2025,
+        "rank": 6,
+        "final_score": 0.8651446937125566,
+        "breakdown": {
+          "semantic": 0.8547739811448277,
+          "lexical": 0.9960641480611415,
+          "recency": 0.7216975589509637,
+          "influence": null,
+          "mmr_penalty": 0.2504801566588237,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2307.00067",
+        "title": "Transformers in Healthcare: A Survey",
+        "abs_url": "https://arxiv.org/abs/2307.00067v1",
+        "published_at": "2023-06-30T18:14:20Z",
+        "year": 2023,
+        "rank": 7,
+        "final_score": 0.8437142049780616,
+        "breakdown": {
+          "semantic": 1,
+          "lexical": 0.7803215908654443,
+          "recency": 0.4593803053957361,
+          "influence": null,
+          "mmr_penalty": 0.23579165884294645,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 21,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2307.05979",
+        "title": "Transformers in Reinforcement Learning: A Survey",
+        "abs_url": "https://arxiv.org/abs/2307.05979v1",
+        "published_at": "2023-07-12T07:51:12Z",
+        "year": 2023,
+        "rank": 8,
+        "final_score": 0.8571462744140845,
+        "breakdown": {
+          "semantic": 0.9566092452837577,
+          "lexical": 0.9291487882943305,
+          "recency": 0.46275400996473753,
+          "influence": null,
+          "mmr_penalty": 0.25480803009236574,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2211.13184",
+        "title": "TorchScale: Transformers at Scale",
+        "abs_url": "https://arxiv.org/abs/2211.13184v1",
+        "published_at": "2022-11-23T17:58:51Z",
+        "year": 2022,
+        "rank": 9,
+        "final_score": 0.8370280889477951,
+        "breakdown": {
+          "semantic": 0.9375689684254721,
+          "lexical": 0.9386204181435162,
+          "recency": 0.3999490115871361,
+          "influence": null,
+          "mmr_penalty": 0.2430323066361215,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2312.04231",
+        "title": "Adventures of Trustworthy Vision-Language Models: A Survey",
+        "abs_url": "https://arxiv.org/abs/2312.04231v1",
+        "published_at": "2023-12-07T11:31:20Z",
+        "year": 2023,
+        "rank": 10,
+        "final_score": 0.8567199924877031,
+        "breakdown": {
+          "semantic": 0.9469654134546215,
+          "lexical": 0.9150430120372863,
+          "recency": 0.5082197035208369,
+          "influence": null,
+          "mmr_penalty": 0.262860932185163,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": false
+      },
+      {
+        "paper_id": "2506.22084",
+        "title": "Transformers are Graph Neural Networks",
+        "abs_url": "https://arxiv.org/abs/2506.22084v1",
+        "published_at": "2025-06-27T10:15:33Z",
+        "year": 2025,
+        "rank": 11,
+        "final_score": 0.8418995734906745,
+        "breakdown": {
+          "semantic": 0.8456763558397312,
+          "lexical": 0.9188899775319689,
+          "recency": 0.727915354388445,
+          "influence": null,
+          "mmr_penalty": 0.2547118204041384,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2402.15478",
+        "title": "Transformers are Expressive, But Are They Expressive Enough for Regression?",
+        "abs_url": "https://arxiv.org/abs/2402.15478v3",
+        "published_at": "2024-02-23T18:12:53Z",
+        "year": 2024,
+        "rank": 12,
+        "final_score": 0.82900445879228,
+        "breakdown": {
+          "semantic": 0.8773182270438112,
+          "lexical": 0.9415376176370257,
+          "recency": 0.5340189422446919,
+          "influence": null,
+          "mmr_penalty": 0.24970152758869532,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2311.17633",
+        "title": "Introduction to Transformers: an NLP Perspective",
+        "abs_url": "https://arxiv.org/abs/2311.17633v2",
+        "published_at": "2023-11-29T13:51:04Z",
+        "year": 2023,
+        "rank": 13,
+        "final_score": 0.8376501523153714,
+        "breakdown": {
+          "semantic": 0.902831404412675,
+          "lexical": 0.9399659504572021,
+          "recency": 0.505685331834353,
+          "influence": null,
+          "mmr_penalty": 0.26088152170634255,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2411.03855",
+        "title": "MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba",
+        "abs_url": "https://arxiv.org/abs/2411.03855v3",
+        "published_at": "2024-11-06T11:57:55Z",
+        "year": 2024,
+        "rank": 14,
+        "final_score": 0.8151817090677475,
+        "breakdown": {
+          "semantic": 0.9023763883420175,
+          "lexical": 0.7592391440861086,
+          "recency": 0.6281877578871229,
+          "influence": null,
+          "mmr_penalty": 0.2458516763581968,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2311.07184",
+        "title": "Cross-Axis Transformer with 3D Rotary Positional Embeddings",
+        "abs_url": "https://arxiv.org/abs/2311.07184v3",
+        "published_at": "2023-11-13T09:19:14Z",
+        "year": 2023,
+        "rank": 15,
+        "final_score": 0.8046333542048886,
+        "breakdown": {
+          "semantic": 0.8632943308976175,
+          "lexical": 0.9007212676285385,
+          "recency": 0.500533206228502,
+          "influence": null,
+          "mmr_penalty": 0.24510101098049542,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2506.16055",
+        "title": "Knee-Deep in C-RASP: A Transformer Depth Hierarchy",
+        "abs_url": "https://arxiv.org/abs/2506.16055v3",
+        "published_at": "2025-06-19T06:27:54Z",
+        "year": 2025,
+        "rank": 16,
+        "final_score": 0.7934294679853982,
+        "breakdown": {
+          "semantic": 0.7459155612311681,
+          "lexical": 0.9522814610018128,
+          "recency": 0.7241685308928685,
+          "influence": null,
+          "mmr_penalty": 0.24817927812364007,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 22,
+        "theme_rank": 7,
+        "usable": true
+      },
+      {
+        "paper_id": "2404.00672",
+        "title": "A General and Efficient Training for Transformer via Token Expansion",
+        "abs_url": "https://arxiv.org/abs/2404.00672v1",
+        "published_at": "2024-03-31T12:44:24Z",
+        "year": 2024,
+        "rank": 17,
+        "final_score": 0.7962479366239323,
+        "breakdown": {
+          "semantic": 0.8765368759815724,
+          "lexical": 0.8028439757031187,
+          "recency": 0.5465863997787636,
+          "influence": null,
+          "mmr_penalty": 0.25044138055052645,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2201.09873",
+        "title": "Transformers in Medical Imaging: A Survey",
+        "abs_url": "https://arxiv.org/abs/2201.09873v1",
+        "published_at": "2022-01-24T18:50:18Z",
+        "year": 2022,
+        "rank": 18,
+        "final_score": 0.8071213535558414,
+        "breakdown": {
+          "semantic": 0.937878415798622,
+          "lexical": 0.8706114430291534,
+          "recency": 0.33019671419641666,
+          "influence": null,
+          "mmr_penalty": 0.25917175781489976,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 21,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2011.04006",
+        "title": "Long Range Arena: A Benchmark for Efficient Transformers",
+        "abs_url": "https://arxiv.org/abs/2011.04006v1",
+        "published_at": "2020-11-08T15:53:56Z",
+        "year": 2020,
+        "rank": 19,
+        "final_score": 0.810163971922149,
+        "breakdown": {
+          "semantic": 0.9692822727005397,
+          "lexical": 0.8725423067702451,
+          "recency": 0.24963795645618242,
+          "influence": null,
+          "mmr_penalty": 0.2630928259246636,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2202.07125",
+        "title": "Transformers in Time Series: A Survey",
+        "abs_url": "https://arxiv.org/abs/2202.07125v5",
+        "published_at": "2022-02-15T01:43:27Z",
+        "year": 2022,
+        "rank": 20,
+        "final_score": 0.7838567850934788,
+        "breakdown": {
+          "semantic": 0.8552791845939258,
+          "lexical": 0.9600441566657844,
+          "recency": 0.3346730911623972,
+          "influence": null,
+          "mmr_penalty": 0.24521698736056302,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 23,
+        "theme_rank": 8,
+        "usable": true
+      },
+      {
+        "paper_id": "2305.18699",
+        "title": "Approximation and Estimation Ability of Transformers for Sequence-to-Sequence Functions with Infinite Dimensional Input",
+        "abs_url": "https://arxiv.org/abs/2305.18699v1",
+        "published_at": "2023-05-30T02:44:49Z",
+        "year": 2023,
+        "rank": 21,
+        "final_score": 0.8015314515831263,
+        "breakdown": {
+          "semantic": 0.8564328890458133,
+          "lexical": 0.9414449917025012,
+          "recency": 0.45027575236923256,
+          "influence": null,
+          "mmr_penalty": 0.2600330616971115,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2408.04040",
+        "title": "Synthesizing Abstract Transformers for Reduced-Product Domains",
+        "abs_url": "https://arxiv.org/abs/2408.04040v1",
+        "published_at": "2024-08-07T18:47:35Z",
+        "year": 2024,
+        "rank": 22,
+        "final_score": 0.7547363430306975,
+        "breakdown": {
+          "semantic": 0.72948824385024,
+          "lexical": 0.9327311385545568,
+          "recency": 0.5931542465402575,
+          "influence": null,
+          "mmr_penalty": 0.23239761405236214,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 20,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2603.19272",
+        "title": "Transformers are Stateless Differentiable Neural Computers",
+        "abs_url": "https://arxiv.org/abs/2603.19272v1",
+        "published_at": "2026-02-27T21:23:32Z",
+        "year": 2026,
+        "rank": 23,
+        "final_score": 0.7620172044593323,
+        "breakdown": {
+          "semantic": 0.6961055129977602,
+          "lexical": 0.8441889594017766,
+          "recency": 0.8501899389207895,
+          "influence": null,
+          "mmr_penalty": 0.24490405556830577,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "1910.03771",
+        "title": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+        "abs_url": "https://arxiv.org/abs/1910.03771v5",
+        "published_at": "2019-10-09T03:23:22Z",
+        "year": 2019,
+        "rank": 24,
+        "final_score": 0.7900806507329071,
+        "breakdown": {
+          "semantic": 0.9495668660255011,
+          "lexical": 0.8781045320361966,
+          "recency": 0.1942568297840722,
+          "influence": null,
+          "mmr_penalty": 0.2690223932636667,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2101.01169",
+        "title": "Transformers in Vision: A Survey",
+        "abs_url": "https://arxiv.org/abs/2101.01169v5",
+        "published_at": "2021-01-04T18:57:24Z",
+        "year": 2021,
+        "rank": 25,
+        "final_score": 0.7980772898677277,
+        "breakdown": {
+          "semantic": 0.962382539237872,
+          "lexical": 0.8328302651381637,
+          "recency": 0.2588242413967136,
+          "influence": null,
+          "mmr_penalty": 0.27708616820174453,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2403.06925",
+        "title": "Transformers Learn Low Sensitivity Functions: Investigations and Implications",
+        "abs_url": "https://arxiv.org/abs/2403.06925v2",
+        "published_at": "2024-03-11T17:12:09Z",
+        "year": 2024,
+        "rank": 26,
+        "final_score": 0.771087703175685,
+        "breakdown": {
+          "semantic": 0.7808175713109782,
+          "lexical": 0.922677570505731,
+          "recency": 0.5397782756630778,
+          "influence": null,
+          "mmr_penalty": 0.26034613171470766,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2507.17501",
+        "title": "DNT: a Deeply Normalized Transformer that can be trained by Momentum SGD",
+        "abs_url": "https://arxiv.org/abs/2507.17501v1",
+        "published_at": "2025-07-23T13:37:23Z",
+        "year": 2025,
+        "rank": 27,
+        "final_score": 0.7598039715361669,
+        "breakdown": {
+          "semantic": 0.7565797836010357,
+          "lexical": 0.7818723710849791,
+          "recency": 0.74005200260981,
+          "influence": null,
+          "mmr_penalty": 0.255193239521828,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2111.05464",
+        "title": "Are Transformers More Robust Than CNNs?",
+        "abs_url": "https://arxiv.org/abs/2111.05464v1",
+        "published_at": "2021-11-10T00:18:59Z",
+        "year": 2021,
+        "rank": 28,
+        "final_score": 0.7750000657896637,
+        "breakdown": {
+          "semantic": 0.8485929527257728,
+          "lexical": 0.9546087235613183,
+          "recency": 0.3147431946191306,
+          "influence": null,
+          "mmr_penalty": 0.26894925775927486,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2502.11467",
+        "title": "Approximation of Permutation Invariant Polynomials by Transformers: Efficient Construction in Column-Size",
+        "abs_url": "https://arxiv.org/abs/2502.11467v1",
+        "published_at": "2025-02-17T05:56:11Z",
+        "year": 2025,
+        "rank": 29,
+        "final_score": 0.7530834775668241,
+        "breakdown": {
+          "semantic": 0.6892903776954408,
+          "lexical": 0.9586500873535231,
+          "recency": 0.6703739641320429,
+          "influence": null,
+          "mmr_penalty": 0.25455171526370013,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2505.15270",
+        "title": "Scaling Diffusion Transformers Efficiently via $μ$P",
+        "abs_url": "https://arxiv.org/abs/2505.15270v3",
+        "published_at": "2025-05-21T08:49:03Z",
+        "year": 2025,
+        "rank": 30,
+        "final_score": 0.7569232736850822,
+        "breakdown": {
+          "semantic": 0.7053352507714978,
+          "lexical": 0.9074020057347763,
+          "recency": 0.7110490330262436,
+          "influence": null,
+          "mmr_penalty": 0.2572644079988562,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 18,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2205.07417",
+        "title": "Transformers in 3D Point Clouds: A Survey",
+        "abs_url": "https://arxiv.org/abs/2205.07417v2",
+        "published_at": "2022-05-16T01:32:18Z",
+        "year": 2022,
+        "rank": 31,
+        "final_score": 0.7674764823755846,
+        "breakdown": {
+          "semantic": 0.8175311032864108,
+          "lexical": 0.9647526062784225,
+          "recency": 0.35427778777265595,
+          "influence": null,
+          "mmr_penalty": 0.2657985107751388,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2603.19954",
+        "title": "On the Ability of Transformers to Verify Plans",
+        "abs_url": "https://arxiv.org/abs/2603.19954v2",
+        "published_at": "2026-03-20T13:55:29Z",
+        "year": 2026,
+        "rank": 32,
+        "final_score": 0.751628401852775,
+        "breakdown": {
+          "semantic": 0.6607797702636051,
+          "lexical": 0.8737167991074459,
+          "recency": 0.8613897669473904,
+          "influence": null,
+          "mmr_penalty": 0.25574131815569107,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 22,
+        "theme_rank": 7,
+        "usable": true
+      },
+      {
+        "paper_id": "2110.08037",
+        "title": "Tensor-to-Image: Image-to-Image Translation with Vision Transformers",
+        "abs_url": "https://arxiv.org/abs/2110.08037v1",
+        "published_at": "2021-10-06T17:57:45Z",
+        "year": 2021,
+        "rank": 33,
+        "final_score": 0.7564611775504506,
+        "breakdown": {
+          "semantic": 0.8319740401598289,
+          "lexical": 0.9229072433466977,
+          "recency": 0.30799450199398604,
+          "influence": null,
+          "mmr_penalty": 0.25921715388096034,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2602.08857",
+        "title": "Discovering Interpretable Algorithms by Decompiling Transformers to RASP",
+        "abs_url": "https://arxiv.org/abs/2602.08857v2",
+        "published_at": "2026-02-09T16:22:29Z",
+        "year": 2026,
+        "rank": 34,
+        "final_score": 0.7607227003773462,
+        "breakdown": {
+          "semantic": 0.638975954566113,
+          "lexical": 0.9748550905405727,
+          "recency": 0.8404530842600777,
+          "influence": null,
+          "mmr_penalty": 0.26256402031969694,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 22,
+        "theme_rank": 7,
+        "usable": true
+      },
+      {
+        "paper_id": "2209.07474",
+        "title": "On the Surprising Effectiveness of Transformers in Low-Labeled Video Recognition",
+        "abs_url": "https://arxiv.org/abs/2209.07474v3",
+        "published_at": "2022-09-15T17:12:30Z",
+        "year": 2022,
+        "rank": 35,
+        "final_score": 0.7640479825565665,
+        "breakdown": {
+          "semantic": 0.8064170511857852,
+          "lexical": 0.9546087235613183,
+          "recency": 0.38285978866257436,
+          "influence": null,
+          "mmr_penalty": 0.27049522319075925,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2105.14424",
+        "title": "Gaze Estimation using Transformer",
+        "abs_url": "https://arxiv.org/abs/2105.14424v1",
+        "published_at": "2021-05-30T04:06:29Z",
+        "year": 2021,
+        "rank": 36,
+        "final_score": 0.7474118913585621,
+        "breakdown": {
+          "semantic": 0.8117870378088072,
+          "lexical": 0.9503098350485899,
+          "recency": 0.283755860421123,
+          "influence": null,
+          "mmr_penalty": 0.259026090444,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 17,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "0908.2901",
+        "title": "Prediction of remaining life of power transformers based on left truncated and right censored lifetime data",
+        "abs_url": "https://arxiv.org/abs/0908.2901v1",
+        "published_at": "2009-08-20T10:57:25Z",
+        "year": 2009,
+        "rank": 37,
+        "final_score": 0.7135819482582532,
+        "breakdown": {
+          "semantic": 0.8385452924859127,
+          "lexical": 0.9535891480152828,
+          "recency": 0.018682315899234875,
+          "influence": null,
+          "mmr_penalty": 0.23667150271558024,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 23,
+        "theme_rank": 8,
+        "usable": true
+      },
+      {
+        "paper_id": "2210.05675",
+        "title": "Transformers generalize differently from information stored in context vs in weights",
+        "abs_url": "https://arxiv.org/abs/2210.05675v2",
+        "published_at": "2022-10-11T09:29:19Z",
+        "year": 2022,
+        "rank": 38,
+        "final_score": 0.7360832931751323,
+        "breakdown": {
+          "semantic": 0.7962269079578186,
+          "lexical": 0.8609754481024556,
+          "recency": 0.38912957559064254,
+          "influence": null,
+          "mmr_penalty": 0.2526848351572705,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 16,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2605.30523",
+        "title": "Revisiting Padded Transformer Expressivity: Which Architectural Choices Matter and Which Don't",
+        "abs_url": "https://arxiv.org/abs/2605.30523v1",
+        "published_at": "2026-05-28T19:58:43Z",
+        "year": 2026,
+        "rank": 39,
+        "final_score": 0.7325064185999832,
+        "breakdown": {
+          "semantic": 0.6140186123099443,
+          "lexical": 0.8735109539445514,
+          "recency": 0.8999637903440095,
+          "influence": null,
+          "mmr_penalty": 0.25488773098745066,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 20,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.01754",
+        "title": "Context-Free Recognition with Transformers",
+        "abs_url": "https://arxiv.org/abs/2601.01754v3",
+        "published_at": "2026-01-05T03:14:23Z",
+        "year": 2026,
+        "rank": 40,
+        "final_score": 0.7248315281477762,
+        "breakdown": {
+          "semantic": 0.5866033678408182,
+          "lexical": 0.9631446389061532,
+          "recency": 0.821765194724147,
+          "influence": null,
+          "mmr_penalty": 0.25010336400742733,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 19,
+        "theme_rank": 4,
+        "usable": true
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "paper:2610.36795",
+          "type": "paper",
+          "label": "An Algebra of Transformers",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 20,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.03117",
+          "type": "paper",
+          "label": "Transformers self-organize like newborn visual systems when trained in prenatal worlds",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 21,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2509.24024",
+          "type": "paper",
+          "label": "The Role of Logic and Automata in Understanding Transformers",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 20,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2603.22801",
+          "type": "paper",
+          "label": "Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2207.03041",
+          "type": "paper",
+          "label": "Vision Transformers: State of the Art and Research Challenges",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "core",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2506.12220",
+          "type": "paper",
+          "label": "Two Heads Are Better than One: Simulating Large Transformers with Small Ones",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2307.00067",
+          "type": "paper",
+          "label": "Transformers in Healthcare: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "survey",
+          "theme_id": 21,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2307.05979",
+          "type": "paper",
+          "label": "Transformers in Reinforcement Learning: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "survey",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2211.13184",
+          "type": "paper",
+          "label": "TorchScale: Transformers at Scale",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "core",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2312.04231",
+          "type": "paper",
+          "label": "Adventures of Trustworthy Vision-Language Models: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "survey",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2506.22084",
+          "type": "paper",
+          "label": "Transformers are Graph Neural Networks",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2402.15478",
+          "type": "paper",
+          "label": "Transformers are Expressive, But Are They Expressive Enough for Regression?",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2311.17633",
+          "type": "paper",
+          "label": "Introduction to Transformers: an NLP Perspective",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "core",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2411.03855",
+          "type": "paper",
+          "label": "MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2311.07184",
+          "type": "paper",
+          "label": "Cross-Axis Transformer with 3D Rotary Positional Embeddings",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "core",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2506.16055",
+          "type": "paper",
+          "label": "Knee-Deep in C-RASP: A Transformer Depth Hierarchy",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 22,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2404.00672",
+          "type": "paper",
+          "label": "A General and Efficient Training for Transformer via Token Expansion",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2201.09873",
+          "type": "paper",
+          "label": "Transformers in Medical Imaging: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "survey",
+          "theme_id": 21,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2011.04006",
+          "type": "paper",
+          "label": "Long Range Arena: A Benchmark for Efficient Transformers",
+          "kind": null,
+          "size": 1,
+          "year": 2020,
+          "role": "core",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2202.07125",
+          "type": "paper",
+          "label": "Transformers in Time Series: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "survey",
+          "theme_id": 23,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2305.18699",
+          "type": "paper",
+          "label": "Approximation and Estimation Ability of Transformers for Sequence-to-Sequence Functions with Infinite Dimensional Input",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "peripheral",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2408.04040",
+          "type": "paper",
+          "label": "Synthesizing Abstract Transformers for Reduced-Product Domains",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "peripheral",
+          "theme_id": 20,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2603.19272",
+          "type": "paper",
+          "label": "Transformers are Stateless Differentiable Neural Computers",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:1910.03771",
+          "type": "paper",
+          "label": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+          "kind": null,
+          "size": 1,
+          "year": 2019,
+          "role": "peripheral",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2101.01169",
+          "type": "paper",
+          "label": "Transformers in Vision: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2021,
+          "role": "survey",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2403.06925",
+          "type": "paper",
+          "label": "Transformers Learn Low Sensitivity Functions: Investigations and Implications",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "peripheral",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2507.17501",
+          "type": "paper",
+          "label": "DNT: a Deeply Normalized Transformer that can be trained by Momentum SGD",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2111.05464",
+          "type": "paper",
+          "label": "Are Transformers More Robust Than CNNs?",
+          "kind": null,
+          "size": 1,
+          "year": 2021,
+          "role": "peripheral",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2502.11467",
+          "type": "paper",
+          "label": "Approximation of Permutation Invariant Polynomials by Transformers: Efficient Construction in Column-Size",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2505.15270",
+          "type": "paper",
+          "label": "Scaling Diffusion Transformers Efficiently via $μ$P",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 18,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2205.07417",
+          "type": "paper",
+          "label": "Transformers in 3D Point Clouds: A Survey",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "survey",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2603.19954",
+          "type": "paper",
+          "label": "On the Ability of Transformers to Verify Plans",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 22,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2110.08037",
+          "type": "paper",
+          "label": "Tensor-to-Image: Image-to-Image Translation with Vision Transformers",
+          "kind": null,
+          "size": 1,
+          "year": 2021,
+          "role": "peripheral",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2602.08857",
+          "type": "paper",
+          "label": "Discovering Interpretable Algorithms by Decompiling Transformers to RASP",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 22,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2209.07474",
+          "type": "paper",
+          "label": "On the Surprising Effectiveness of Transformers in Low-Labeled Video Recognition",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "peripheral",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2105.14424",
+          "type": "paper",
+          "label": "Gaze Estimation using Transformer",
+          "kind": null,
+          "size": 1,
+          "year": 2021,
+          "role": "peripheral",
+          "theme_id": 17,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:0908.2901",
+          "type": "paper",
+          "label": "Prediction of remaining life of power transformers based on left truncated and right censored lifetime data",
+          "kind": null,
+          "size": 1,
+          "year": 2009,
+          "role": "peripheral",
+          "theme_id": 23,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2210.05675",
+          "type": "paper",
+          "label": "Transformers generalize differently from information stored in context vs in weights",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "peripheral",
+          "theme_id": 16,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2605.30523",
+          "type": "paper",
+          "label": "Revisiting Padded Transformer Expressivity: Which Architectural Choices Matter and Which Don't",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 20,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.01754",
+          "type": "paper",
+          "label": "Context-Free Recognition with Transformers",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 19,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "concept:84",
+          "type": "concept",
+          "label": "object detection",
+          "kind": "task",
+          "size": 1.386294,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 3,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 3
+            },
+            "global_mention_count": 4,
+            "label_norm": "object detection"
+          }
+        },
+        {
+          "id": "concept:283",
+          "type": "concept",
+          "label": "self-attention",
+          "kind": "technique",
+          "size": 1.94591,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 6,
+          "meta": {
+            "roles": {
+              "SURVEYS": 3,
+              "USES": 3
+            },
+            "global_mention_count": 7,
+            "label_norm": "self attention"
+          }
+        },
+        {
+          "id": "concept:330",
+          "type": "concept",
+          "label": "transformer",
+          "kind": "technique",
+          "size": 1.609438,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 4,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1,
+              "SURVEYS": 3,
+              "USES": 1
+            },
+            "global_mention_count": 4,
+            "label_norm": "transformer"
+          }
+        },
+        {
+          "id": "concept:337",
+          "type": "concept",
+          "label": "TorchScale",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "torchscale"
+          }
+        },
+        {
+          "id": "concept:341",
+          "type": "concept",
+          "label": "natural language processing",
+          "kind": "task",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "natural language processing"
+          }
+        },
+        {
+          "id": "concept:342",
+          "type": "concept",
+          "label": "MambaPEFT",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "mambapeft"
+          }
+        },
+        {
+          "id": "concept:344",
+          "type": "concept",
+          "label": "Cross-Axis Transformer",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "cross axis transformer"
+          }
+        },
+        {
+          "id": "concept:348",
+          "type": "concept",
+          "label": "Token Expansion",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "token expansion"
+          }
+        },
+        {
+          "id": "concept:352",
+          "type": "concept",
+          "label": "LRA",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "lra"
+          }
+        },
+        {
+          "id": "concept:356",
+          "type": "concept",
+          "label": "classification",
+          "kind": "task",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "classification"
+          }
+        },
+        {
+          "id": "concept:357",
+          "type": "concept",
+          "label": "Amurth2",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "amurth2"
+          }
+        },
+        {
+          "id": "concept:360",
+          "type": "concept",
+          "label": "stateless Differentiable Neural Computer",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "stateless differentiable neural computer"
+          }
+        },
+        {
+          "id": "concept:371",
+          "type": "concept",
+          "label": "Deeply Normalized Transformer",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "deeply normalized transformer"
+          }
+        },
+        {
+          "id": "concept:380",
+          "type": "concept",
+          "label": "C*-RASP",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "c* rasp"
+          }
+        },
+        {
+          "id": "concept:382",
+          "type": "concept",
+          "label": "tensor-to-image",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "tensor to image"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "concept:84",
+          "target": "concept:283",
+          "relation": "RELATED_TO",
+          "weight": 0.717858,
+          "evidence_insight_id": null,
+          "derived": true,
+          "rule": "cooccurrence_v1",
+          "co_papers": 3,
+          "n_papers": 35,
+          "pmi": 1.763589,
+          "support": [
+            {
+              "paper_id": "2101.01169",
+              "source_insight_ids": [
+                111
+              ],
+              "target_insight_ids": [
+                111
+              ]
+            },
+            {
+              "paper_id": "2205.07417",
+              "source_insight_ids": [
+                118
+              ],
+              "target_insight_ids": [
+                118
+              ]
+            },
+            {
+              "paper_id": "2207.03041",
+              "source_insight_ids": [
+                89
+              ],
+              "target_insight_ids": [
+                89
+              ]
+            }
+          ]
+        },
+        {
+          "source": "paper:1910.03771",
+          "target": "concept:330",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 108,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:1910.03771",
+          "target": "concept:330",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 108,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:1910.03771",
+          "target": "concept:341",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 108,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2011.04006",
+          "target": "concept:352",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 105,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2101.01169",
+          "target": "concept:283",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 111,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2101.01169",
+          "target": "concept:84",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 111,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2105.14424",
+          "target": "concept:283",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 121,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2110.08037",
+          "target": "concept:283",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 116,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2110.08037",
+          "target": "concept:382",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 116,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2202.07125",
+          "target": "concept:356",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 106,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2205.07417",
+          "target": "concept:283",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 118,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2205.07417",
+          "target": "concept:330",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 118,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2205.07417",
+          "target": "concept:356",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 118,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2205.07417",
+          "target": "concept:84",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 118,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2207.03041",
+          "target": "concept:283",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 89,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2207.03041",
+          "target": "concept:84",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 89,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2211.13184",
+          "target": "concept:337",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 92,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2307.00067",
+          "target": "concept:330",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 93,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2311.07184",
+          "target": "concept:344",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 102,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2311.17633",
+          "target": "concept:330",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 96,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2311.17633",
+          "target": "concept:341",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 96,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2404.00672",
+          "target": "concept:348",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 103,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2408.04040",
+          "target": "concept:357",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 107,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2411.03855",
+          "target": "concept:342",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 99,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2506.22084",
+          "target": "concept:283",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 100,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.17501",
+          "target": "concept:371",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 113,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2603.19272",
+          "target": "concept:360",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 110,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2603.19954",
+          "target": "concept:380",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 117,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        }
+      ],
+      "meta": {
+        "papers": 40,
+        "concepts_reached": 92,
+        "concepts_after_pruning": 15,
+        "concepts_shown": 15,
+        "concepts_pruned": 77,
+        "concepts_capped": 0,
+        "max_concept_nodes": 120,
+        "edges_by_relation": {
+          "ADDRESSES": 7,
+          "INTRODUCES": 11,
+          "RELATED_TO": 1,
+          "SURVEYS": 6,
+          "USES": 4
+        },
+        "dropped_null_provenance_edges": 0,
+        "dropped_paper_edges_outside_topic": 0,
+        "dropped_dangling_concept_edges": 0,
+        "related_edges_before_cap": 1,
+        "related_edges": 1,
+        "max_related_edges": 200,
+        "related_rule": "cooccurrence_v1",
+        "paper_size_basis": {
+          "default": 40
+        },
+        "as_of": "2026-11-23T06:31:46.955349+00:00",
+        "topic": "transformers",
+        "graph_job_id": "1d20afb4-d64d-4856-b146-c66851109f35",
+        "threshold": 0.98,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9"
+      }
+    },
+    "timeline": [
+      {
+        "year": 2009,
+        "count": 1,
+        "top_paper_ids": [
+          "0908.2901"
+        ],
+        "new_concepts": []
+      },
+      {
+        "year": 2010,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2011,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2012,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2013,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2014,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2015,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2016,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2017,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2018,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2019,
+        "count": 1,
+        "top_paper_ids": [
+          "1910.03771"
+        ],
+        "new_concepts": [
+          {
+            "id": 330,
+            "label": "transformer"
+          },
+          {
+            "id": 341,
+            "label": "natural language processing"
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "count": 1,
+        "top_paper_ids": [
+          "2011.04006"
+        ],
+        "new_concepts": [
+          {
+            "id": 352,
+            "label": "LRA"
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "count": 4,
+        "top_paper_ids": [
+          "2101.01169",
+          "2111.05464",
+          "2110.08037"
+        ],
+        "new_concepts": [
+          {
+            "id": 283,
+            "label": "self-attention"
+          },
+          {
+            "id": 84,
+            "label": "object detection"
+          },
+          {
+            "id": 382,
+            "label": "tensor-to-image"
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "count": 7,
+        "top_paper_ids": [
+          "2207.03041",
+          "2211.13184",
+          "2201.09873"
+        ],
+        "new_concepts": [
+          {
+            "id": 356,
+            "label": "classification"
+          },
+          {
+            "id": 337,
+            "label": "TorchScale"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "count": 6,
+        "top_paper_ids": [
+          "2307.00067",
+          "2307.05979",
+          "2312.04231"
+        ],
+        "new_concepts": [
+          {
+            "id": 344,
+            "label": "Cross-Axis Transformer"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "count": 5,
+        "top_paper_ids": [
+          "2402.15478",
+          "2411.03855",
+          "2404.00672"
+        ],
+        "new_concepts": [
+          {
+            "id": 342,
+            "label": "MambaPEFT"
+          },
+          {
+            "id": 348,
+            "label": "Token Expansion"
+          },
+          {
+            "id": 357,
+            "label": "Amurth2"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "count": 7,
+        "top_paper_ids": [
+          "2509.24024",
+          "2506.12220",
+          "2506.22084"
+        ],
+        "new_concepts": [
+          {
+            "id": 371,
+            "label": "Deeply Normalized Transformer"
+          }
+        ]
+      },
+      {
+        "year": 2026,
+        "count": 8,
+        "top_paper_ids": [
+          "2610.36795",
+          "2601.03117",
+          "2603.22801"
+        ],
+        "new_concepts": [
+          {
+            "id": 360,
+            "label": "stateless Differentiable Neural Computer"
+          },
+          {
+            "id": 380,
+            "label": "C*-RASP"
+          }
+        ]
+      }
+    ],
+    "undated_papers": 0,
+    "open_problems": [
+      {
+        "rank": 1,
+        "text": "The O((N/M)^2) simulation bound cannot be improved in the worst case.",
+        "representative": {
+          "paper_id": "2506.12220",
+          "insight_id": 91,
+          "text": "The O((N/M)^2) simulation bound cannot be improved in the worst case.",
+          "quote": "and that this cannot be improved in the worst case",
+          "evidence_span_id": 911
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2506.12220",
+            "insight_id": 91,
+            "text": "The O((N/M)^2) simulation bound cannot be improved in the worst case.",
+            "quote": "and that this cannot be improved in the worst case",
+            "evidence_span_id": 911
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "text": "Examines computational cost, interpretability, fairness, and environmental impact of transformers.",
+        "representative": {
+          "paper_id": "2307.00067",
+          "insight_id": 93,
+          "text": "Examines computational cost, interpretability, fairness, and environmental impact of transformers.",
+          "quote": "examine issues such as computational cost, model interpretability, fairness, alignment with human values, ethical implications, and environmental impact",
+          "evidence_span_id": 927
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2307.00067",
+            "insight_id": 93,
+            "text": "Examines computational cost, interpretability, fairness, and environmental impact of transformers.",
+            "quote": "examine issues such as computational cost, model interpretability, fairness, alignment with human values, ethical implications, and environmental impact",
+            "evidence_span_id": 927
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "text": "Discusses the limitations of using transformers in RL.",
+        "representative": {
+          "paper_id": "2307.05979",
+          "insight_id": 98,
+          "text": "Discusses the limitations of using transformers in RL.",
+          "quote": "We conclude by discussing the limitations of using transformers in RL and assess their potential for catalyzing future breakthroughs in this field",
+          "evidence_span_id": 953
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2307.05979",
+            "insight_id": 98,
+            "text": "Discusses the limitations of using transformers in RL.",
+            "quote": "We conclude by discussing the limitations of using transformers in RL and assess their potential for catalyzing future breakthroughs in this field",
+            "evidence_span_id": 953
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "text": "Transformers rely on piecewise constant approximations with sizable intervals.",
+        "representative": {
+          "paper_id": "2402.15478",
+          "insight_id": 97,
+          "text": "Transformers rely on piecewise constant approximations with sizable intervals.",
+          "quote": "relying on piecewise constant approximations with sizable intervals",
+          "evidence_span_id": 947
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2402.15478",
+            "insight_id": 97,
+            "text": "Transformers rely on piecewise constant approximations with sizable intervals.",
+            "quote": "relying on piecewise constant approximations with sizable intervals",
+            "evidence_span_id": 947
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "text": "Does not cover all model details or technical areas",
+        "representative": {
+          "paper_id": "2311.17633",
+          "insight_id": 96,
+          "text": "Does not cover all model details or technical areas",
+          "quote": "we cannot dive into all the model details or cover all the technical areas",
+          "evidence_span_id": 941
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2311.17633",
+            "insight_id": 96,
+            "text": "Does not cover all model details or technical areas",
+            "quote": "we cannot dive into all the model details or cover all the technical areas",
+            "evidence_span_id": 941
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "statement": "Searched arXiv with 3 queries; found 150 unique papers; ranked all 150; selected the top 40 papers and extracted usable insights from 39 (1 unusable); publication years span 2009–2026. Generated 2026-11-23 with claude-haiku-5-5 / extract_v3 / BAAI/bge-small-en-v1.5; theme labels and overview are deterministic fallbacks; no model-written text is shown. This map reflects arXiv only and excludes work published elsewhere.",
+      "numbers": {
+        "queries": 3,
+        "papers_found": 150,
+        "papers_ranked": 150,
+        "papers_selected": 40,
+        "papers_usable": 39,
+        "extraction": {
+          "ok": 39,
+          "unusable": 1,
+          "failed": 0,
+          "missing": 0
+        },
+        "year_min": 2009,
+        "year_max": 2026,
+        "generated_on": "2026-11-23",
+        "extraction_model": "claude-haiku-5-5",
+        "extraction_prompt_version": "extract_v3",
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "landscape_model": "claude-haiku-5-5",
+        "label_prompt_version": "label_v1",
+        "overview_prompt_version": "overview_v1"
+      },
+      "clustering": {
+        "k": 8,
+        "k_before_merge": 8,
+        "silhouette": 0.1026868620671402,
+        "candidate_silhouettes": {
+          "3": 0.09568073108461168,
+          "4": 0.09880207239518726,
+          "5": 0.08325862087933168,
+          "6": 0.08827201905273926,
+          "7": 0.09416023885197906,
+          "8": 0.1026868620671402
+        },
+        "candidate_themes": {
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 8
+        }
+      },
+      "overview_source": "template",
+      "undated_papers": 0,
+      "labels": {
+        "stoplist": [
+          "a",
+          "an",
+          "the",
+          "and",
+          "or",
+          "of",
+          "for",
+          "in",
+          "on",
+          "to",
+          "with",
+          "via",
+          "by",
+          "from",
+          "as",
+          "at",
+          "into",
+          "over",
+          "under",
+          "between",
+          "across",
+          "through",
+          "without",
+          "vs",
+          "versus"
+        ],
+        "retried": true,
+        "themes": [
+          {
+            "rank": 1,
+            "vocabulary": {
+              "concepts": [
+                "natural language processing",
+                "transformer",
+                "adversarial robustness",
+                "combinatorial optimization",
+                "generalization from in-context information",
+                "gradient descent",
+                "grokking",
+                "in-context learning",
+                "Kinetics-400",
+                "position-only attention"
+              ],
+              "titles": [
+                "Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models",
+                "Transformers in Reinforcement Learning: A Survey",
+                "Introduction to Transformers: an NLP Perspective",
+                "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+                "Transformers Learn Low Sensitivity Functions: Investigations and Implications",
+                "Are Transformers More Robust Than CNNs?",
+                "On the Surprising Effectiveness of Transformers in Low-Labeled Video Recognition",
+                "Transformers generalize differently from information stored in context vs in weights"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 2,
+            "vocabulary": {
+              "concepts": [
+                "self-attention",
+                "object detection",
+                "3D point cloud analysis",
+                "3D reconstruction",
+                "bidirectional encoding",
+                "classification",
+                "Cross-Axis Transformer",
+                "gaze estimation",
+                "hybrid transformer",
+                "image classification"
+              ],
+              "titles": [
+                "Vision Transformers: State of the Art and Research Challenges",
+                "Adventures of Trustworthy Vision-Language Models: A Survey",
+                "Cross-Axis Transformer with 3D Rotary Positional Embeddings",
+                "Transformers in Vision: A Survey",
+                "Transformers in 3D Point Clouds: A Survey",
+                "Tensor-to-Image: Image-to-Image Translation with Vision Transformers",
+                "Gaze Estimation using Transformer"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 3,
+            "vocabulary": {
+              "concepts": [
+                "attention sinks",
+                "Deeply Normalized Transformer",
+                "Efficient Transformers",
+                "initialization-expansion-merging pipeline",
+                "language modeling",
+                "LRA",
+                "MambaPEFT",
+                "Maximal Update Parametrization",
+                "momentum SGDW",
+                "neural machine translation"
+              ],
+              "titles": [
+                "Two Heads Are Better than One: Simulating Large Transformers with Small Ones",
+                "TorchScale: Transformers at Scale",
+                "MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba",
+                "A General and Efficient Training for Transformer via Token Expansion",
+                "Long Range Arena: A Benchmark for Efficient Transformers",
+                "DNT: a Deeply Normalized Transformer that can be trained by Momentum SGD",
+                "Scaling Diffusion Transformers Efficiently via $μ$P"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 4,
+            "vocabulary": {
+              "concepts": [
+                "content-based addressing",
+                "context-free recognition",
+                "cross-attention",
+                "looped transformers",
+                "multi-head self-attention",
+                "padding symbols",
+                "positional encoding",
+                "self-attention",
+                "stateless Differentiable Neural Computer"
+              ],
+              "titles": [
+                "Transformers are Graph Neural Networks",
+                "Transformers are Expressive, But Are They Expressive Enough for Regression?",
+                "Approximation and Estimation Ability of Transformers for Sequence-to-Sequence Functions with Infinite Dimensional Input",
+                "Transformers are Stateless Differentiable Neural Computers",
+                "Approximation of Permutation Invariant Polynomials by Transformers: Efficient Construction in Column-Size",
+                "Context-Free Recognition with Transformers"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 5,
+            "vocabulary": {
+              "concepts": [
+                "Amurth2",
+                "average hard attention",
+                "JavaScript program analysis",
+                "looping",
+                "parallel composition",
+                "program synthesis",
+                "recursion for feedback",
+                "sequential composition",
+                "verify the correctness of transformer based appl"
+              ],
+              "titles": [
+                "An Algebra of Transformers",
+                "The Role of Logic and Automata in Understanding Transformers",
+                "Synthesizing Abstract Transformers for Reduced-Product Domains",
+                "Revisiting Padded Transformer Expressivity: Which Architectural Choices Matter and Which Don't"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 6,
+            "vocabulary": {
+              "concepts": [
+                "clinical diagnosis",
+                "clinical report generation",
+                "data reconstruction",
+                "drug/protein synthesis",
+                "medical image segmentation",
+                "report generation",
+                "self-supervised temporal learning",
+                "simulated prenatal visual input",
+                "transformer"
+              ],
+              "titles": [
+                "Transformers self-organize like newborn visual systems when trained in prenatal worlds",
+                "Transformers in Healthcare: A Survey",
+                "Transformers in Medical Imaging: A Survey"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 7,
+            "vocabulary": {
+              "concepts": [
+                "C-RASP",
+                "C*-RASP",
+                "causal interventions",
+                "decoder-only models",
+                "formal language tasks",
+                "temporal logic with counting operators"
+              ],
+              "titles": [
+                "Knee-Deep in C-RASP: A Transformer Depth Hierarchy",
+                "On the Ability of Transformers to Verify Plans",
+                "Discovering Interpretable Algorithms by Decompiling Transformers to RASP"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 8,
+            "vocabulary": {
+              "concepts": [
+                "age-adjusted life distributions",
+                "anomaly detection",
+                "classification",
+                "energy company's fleet of high-voltage transmiss",
+                "forecasting",
+                "parametric lifetime model"
+              ],
+              "titles": [
+                "Transformers in Time Series: A Survey",
+                "Prediction of remaining life of power transformers based on left truncated and right censored lifetime data"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          }
+        ]
+      },
+      "overview": {
+        "allowed_ids": [
+          "2610.36795",
+          "2601.03117",
+          "2509.24024",
+          "2603.22801",
+          "2207.03041",
+          "2506.12220",
+          "2307.00067",
+          "2307.05979",
+          "2311.17633",
+          "2312.04231",
+          "2311.07184",
+          "2211.13184",
+          "2411.03855",
+          "2506.22084",
+          "2402.15478",
+          "2305.18699",
+          "2408.04040",
+          "2201.09873",
+          "2506.16055",
+          "2603.19954",
+          "2602.08857",
+          "2202.07125",
+          "0908.2901"
+        ],
+        "sheet": "<<<BEGIN FACT SHEET>>>\nTOPIC: transformers\nTHEMES:\n  1. natural language processing & transformer: natural language processing, transformer, adversarial robustness, combinatorial optimization, generalization from in-context information\n  2. self-attention & object detection: self-attention, object detection, 3D point cloud analysis, 3D reconstruction, bidirectional encoding\n  3. attention sinks & Deeply Normalized Transformer: attention sinks, Deeply Normalized Transformer, Efficient Transformers, initialization-expansion-merging pipeline, language modeling\n  4. content-based addressing & context-free recognition: content-based addressing, context-free recognition, cross-attention, looped transformers, multi-head self-attention\n  5. Amurth2 & average hard attention: Amurth2, average hard attention, JavaScript program analysis, looping, parallel composition\n  6. clinical diagnosis & clinical report generation: clinical diagnosis, clinical report generation, data reconstruction, drug/protein synthesis, medical image segmentation\n  7. C-RASP & causal interventions: C-RASP, causal interventions, decoder-only models, formal language tasks, temporal logic with counting operators\n  8. age-adjusted life distributions & anomaly detection: age-adjusted life distributions, anomaly detection, classification, energy company's fleet of high-voltage transmiss, forecasting\nKEY PAPERS:\n  - [arXiv:2610.36795] \"An Algebra of Transformers\" (2026) theme 5\n      summary: An algebra for transformers built on functional decompositions as atomic actions.\n  - [arXiv:2601.03117] \"Transformers self-organize like newborn visual systems when trained in prenatal worlds\" (2026) theme 6\n      summary: Transformers trained with self-supervised temporal learning on simulated retinal waves from a generator.\n  - [arXiv:2509.24024] \"The Role of Logic and Automata in Understanding Transformers\" (2025) theme 5\n  - [arXiv:2603.22801] \"Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models\" (2026) theme 1\n      summary: One-layer transformers with position-only attention learn teacher models via gradient descent.\n  - [arXiv:2207.03041] \"Vision Transformers: State of the Art and Research Challenges\" (2022) theme 2\n  - [arXiv:2506.12220] \"Two Heads Are Better than One: Simulating Large Transformers with Small Ones\" (2025) theme 3\n      summary: Simulates large transformers with long inputs using multiple small transformers with short inputs.\n  - [arXiv:2307.00067] \"Transformers in Healthcare: A Survey\" (2023) theme 6\n      summary: Survey of Transformer adoption across healthcare data types, identified via PRISMA guidelines.\n  - [arXiv:2307.05979] \"Transformers in Reinforcement Learning: A Survey\" (2023) theme 1\nTHEME REPRESENTATIVE PAPERS:\n  - [arXiv:2311.17633] \"Introduction to Transformers: an NLP Perspective\" (2023) theme 1\n  - [arXiv:2312.04231] \"Adventures of Trustworthy Vision-Language Models: A Survey\" (2023) theme 2\n  - [arXiv:2311.07184] \"Cross-Axis Transformer with 3D Rotary Positional Embeddings\" (2023) theme 2\n  - [arXiv:2211.13184] \"TorchScale: Transformers at Scale\" (2022) theme 3\n  - [arXiv:2411.03855] \"MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba\" (2024) theme 3\n  - [arXiv:2506.22084] \"Transformers are Graph Neural Networks\" (2025) theme 4\n  - [arXiv:2402.15478] \"Transformers are Expressive, But Are They Expressive Enough for Regression?\" (2024) theme 4\n  - [arXiv:2305.18699] \"Approximation and Estimation Ability of Transformers for Sequence-to-Sequence Functions with Infinite Dimensional Input\" (2023) theme 4\n  - [arXiv:2408.04040] \"Synthesizing Abstract Transformers for Reduced-Product Domains\" (2024) theme 5\n  - [arXiv:2201.09873] \"Transformers in Medical Imaging: A Survey\" (2022) theme 6\n  - [arXiv:2506.16055] \"Knee-Deep in C-RASP: A Transformer Depth Hierarchy\" (2025) theme 7\n  - [arXiv:2603.19954] \"On the Ability of Transformers to Verify Plans\" (2026) theme 7\n  - [arXiv:2602.08857] \"Discovering Interpretable Algorithms by Decompiling Transformers to RASP\" (2026) theme 7\n  - [arXiv:2202.07125] \"Transformers in Time Series: A Survey\" (2022) theme 8\n  - [arXiv:0908.2901] \"Prediction of remaining life of power transformers based on left truncated and right censored lifetime data\" (2009) theme 8\nPAPERS PER YEAR: 2009: 1, 2010: 0, 2011: 0, 2012: 0, 2013: 0, 2014: 0, 2015: 0, 2016: 0, 2017: 0, 2018: 0, 2019: 1, 2020: 1, 2021: 4, 2022: 7, 2023: 6, 2024: 5, 2025: 7, 2026: 8\nCROSS-THEME CONCEPTS: self-attention(6), transformer(4), classification(2)\n<<<END FACT SHEET>>>\n",
+        "replies": [],
+        "template": true
+      },
+      "llm": {
+        "requests": 4,
+        "cost_inr": 0,
+        "unknown_cost_requests": 0,
+        "unknown_cost_worst_inr": 0,
+        "events": [
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          }
+        ]
+      }
+    },
+    "provenance": {
+      "extraction_model": "claude-haiku-5-5",
+      "extraction_prompt_version": "extract_v3",
+      "landscape_model": "claude-haiku-5-5",
+      "label_prompt_version": "label_v1",
+      "overview_prompt_version": "overview_v1",
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "generated_at": "2026-11-23T06:31:47.489123Z"
+    }
+  }
+}

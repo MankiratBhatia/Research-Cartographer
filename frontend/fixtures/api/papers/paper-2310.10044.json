@@ -1,0 +1,164 @@
+{
+  "name": "paper-2310.10044",
+  "recorded_at": "2026-12-04T13:28:24.205Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2310.10044"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2310.10044",
+      "title": "Hyperspectral Image Fusion via Logarithmic Low-rank Tensor Ring Decomposition",
+      "abstract": "Integrating a low-spatial-resolution hyperspectral image (LR-HSI) with a high-spatial-resolution multispectral image (HR-MSI) is recognized as a valid method for acquiring HR-HSI. Among the current fusion approaches, the tensor ring (TR) decomposition-based method has received growing attention owing to its superior performance on preserving the spatial-spectral correlation. Furthermore, the low-rank property in some TR factors has been exploited via the matrix nuclear norm regularization along mode-2. On the other hand, the tensor nuclear norm (TNN)-based approaches have recently demonstrated to be more efficient on keeping high-dimensional low-rank structures in tensor recovery. Here, we study the low-rankness of TR factors from the TNN perspective and consider the mode-2 logarithmic TNN (LTNN) on each TR factor. A novel fusion model is proposed by incorporating this LTNN regularization and the weighted total variation which is to promote the continuity of HR-HSI in the spatial-spectral domain. Meanwhile, we have devised a highly efficient proximal alternating minimization algorithm to solve the proposed model. The experimental results indicate that our method improves the visual quality and exceeds the existing state-of-the-art fusion approaches with respect to various quantitative metrics.",
+      "authors": [
+        "Jun Zhang",
+        "Lipeng Zhu",
+        "Chao Wang",
+        "Shutao Li"
+      ],
+      "published_at": "2023-10-16T04:02:34Z",
+      "year": 2023,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2310.10044v1",
+      "pdf_url": "https://arxiv.org/pdf/2310.10044v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 78,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:43.057666Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": "Fusion model with mode-2 logarithmic TNN on TR factors and weighted total variation, solved by PAM",
+      "contributions": [
+        "Studies low-rankness of TR factors from the TNN perspective using mode-2 LTNN",
+        "Devises a proximal alternating minimization algorithm to solve the model"
+      ],
+      "techniques": [
+        "tensor ring decomposition",
+        "logarithmic TNN",
+        "weighted total variation",
+        "proximal alternating minimization"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "matrix nuclear norm regularization along mode-2"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Applies mode-2 logarithmic TNN to each TR factor for hyperspectral fusion",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "problem",
+        "contributions[1]",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 788,
+        "field": "builds_on[0]",
+        "quote": "the low-rank property in some TR factors has been exploited via the matrix nuclear norm regularization along mode-2",
+        "source": "abstract",
+        "char_start": 391,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 782,
+        "field": "contributions[0]",
+        "quote": "Here, we study the low-rankness of TR factors from the TNN perspective and consider the mode-2 logarithmic TNN (LTNN) on each TR factor",
+        "source": "abstract",
+        "char_start": 690,
+        "char_end": 825,
+        "match_score": 1
+      },
+      {
+        "id": 783,
+        "field": "contributions[1]",
+        "quote": "we have devised a highly efficient proximal alternating minimization algorithm to solve the proposed model",
+        "source": "abstract",
+        "char_start": 1023,
+        "char_end": 1129,
+        "match_score": 1
+      },
+      {
+        "id": 781,
+        "field": "method_summary",
+        "quote": "we have devised a highly efficient proximal alternating minimization algorithm to solve the proposed model",
+        "source": "abstract",
+        "char_start": 1023,
+        "char_end": 1129,
+        "match_score": 1
+      },
+      {
+        "id": 789,
+        "field": "novelty_claim",
+        "quote": "Here, we study the low-rankness of TR factors from the TNN perspective and consider the mode-2 logarithmic TNN (LTNN) on each TR factor",
+        "source": "abstract",
+        "char_start": 690,
+        "char_end": 825,
+        "match_score": 1
+      },
+      {
+        "id": 784,
+        "field": "techniques[0]",
+        "quote": "the tensor ring (TR) decomposition-based method has received growing attention owing to its superior performance on preserving the spatial-spectral correlation",
+        "source": "abstract",
+        "char_start": 217,
+        "char_end": 376,
+        "match_score": 1
+      },
+      {
+        "id": 785,
+        "field": "techniques[1]",
+        "quote": "consider the mode-2 logarithmic TNN (LTNN) on each TR factor",
+        "source": "abstract",
+        "char_start": 765,
+        "char_end": 825,
+        "match_score": 1
+      },
+      {
+        "id": 786,
+        "field": "techniques[2]",
+        "quote": "the weighted total variation which is to promote the continuity of HR-HSI in the spatial-spectral domain",
+        "source": "abstract",
+        "char_start": 906,
+        "char_end": 1010,
+        "match_score": 1
+      },
+      {
+        "id": 787,
+        "field": "techniques[3]",
+        "quote": "we have devised a highly efficient proximal alternating minimization algorithm to solve the proposed model",
+        "source": "abstract",
+        "char_start": 1023,
+        "char_end": 1129,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 78,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:43.057666Z",
+        "stale": false
+      }
+    ]
+  }
+}

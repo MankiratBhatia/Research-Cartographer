@@ -1,0 +1,151 @@
+{
+  "name": "paper-2601.16503",
+  "recorded_at": "2026-12-04T13:28:24.502Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.16503"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.16503",
+      "title": "MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine",
+      "abstract": "While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems, a comprehensive evaluation benchmark in the medical domain is lacking. To address this gap, we introduce the Medical Retrieval-Augmented Generation (MRAG) benchmark, covering various tasks in English and Chinese languages, and building a corpus with Wikipedia and Pubmed. Additionally, we develop the MRAG-Toolkit, facilitating systematic exploration of different RAG components. Our experiments reveal that: (a) RAG enhances LLM reliability across MRAG tasks. (b) the performance of RAG systems is influenced by retrieval approaches, model sizes, and prompting strategies. (c) While RAG improves usefulness and reasoning quality, LLM responses may become slightly less readable for long-form questions. We will release the MRAG-Bench's dataset and toolkit with CCBY-4.0 license upon acceptance, to facilitate applications from both academia and industry.",
+      "authors": [
+        "Liz Li",
+        "Wei Zhu"
+      ],
+      "published_at": "2026-01-23T07:07:13Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.16503v2",
+      "pdf_url": "https://arxiv.org/pdf/2601.16503v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 36,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:29.475086Z",
+      "stale": false,
+      "problem": "Lack of a comprehensive evaluation benchmark for RAG in the medical domain",
+      "method_name": null,
+      "method_summary": "Benchmark for evaluating RAG across English and Chinese medical tasks",
+      "contributions": [
+        "Medical RAG benchmark covering English and Chinese tasks",
+        "Corpus built from Wikipedia and Pubmed",
+        "MRAG-Toolkit for exploring different RAG components"
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation"
+      ],
+      "tasks": [
+        "QA"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "LLM responses may become less readable for long-form questions"
+      ],
+      "builds_on": [],
+      "paper_type": "benchmark",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "datasets[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 345,
+        "field": "contributions[0]",
+        "quote": "covering various tasks in English and Chinese languages",
+        "source": "abstract",
+        "char_start": 273,
+        "char_end": 328,
+        "match_score": 1
+      },
+      {
+        "id": 346,
+        "field": "contributions[1]",
+        "quote": "building a corpus with Wikipedia and Pubmed",
+        "source": "abstract",
+        "char_start": 334,
+        "char_end": 377,
+        "match_score": 1
+      },
+      {
+        "id": 347,
+        "field": "contributions[2]",
+        "quote": "develop the MRAG-Toolkit, facilitating systematic exploration of different RAG components",
+        "source": "abstract",
+        "char_start": 396,
+        "char_end": 485,
+        "match_score": 1
+      },
+      {
+        "id": 350,
+        "field": "limitations[0]",
+        "quote": "LLM responses may become slightly less readable for long-form questions",
+        "source": "abstract",
+        "char_start": 738,
+        "char_end": 809,
+        "match_score": 1
+      },
+      {
+        "id": 344,
+        "field": "method_summary",
+        "quote": "we introduce the Medical Retrieval-Augmented Generation (MRAG) benchmark, covering various tasks in English and Chinese languages",
+        "source": "abstract",
+        "char_start": 199,
+        "char_end": 328,
+        "match_score": 1
+      },
+      {
+        "id": 343,
+        "field": "problem",
+        "quote": "a comprehensive evaluation benchmark in the medical domain is lacking",
+        "source": "abstract",
+        "char_start": 107,
+        "char_end": 176,
+        "match_score": 1
+      },
+      {
+        "id": 349,
+        "field": "tasks[0]",
+        "quote": "adopted in scientific and clinical QA systems",
+        "source": "abstract",
+        "char_start": 60,
+        "char_end": 105,
+        "match_score": 1
+      },
+      {
+        "id": 348,
+        "field": "techniques[0]",
+        "quote": "While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 105,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 36,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:29.475086Z",
+        "stale": false
+      }
+    ]
+  }
+}

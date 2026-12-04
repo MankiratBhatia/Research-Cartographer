@@ -1,0 +1,182 @@
+{
+  "name": "paper-2505.15270",
+  "recorded_at": "2026-12-04T13:28:24.401Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.15270"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.15270",
+      "title": "Scaling Diffusion Transformers Efficiently via $μ$P",
+      "abstract": "Diffusion Transformers have emerged as the foundation for vision generative models, but their scalability is limited by the high cost of hyperparameter (HP) tuning at large scales. Recently, Maximal Update Parametrization ($μ$P) was proposed for vanilla Transformers, which enables stable HP transfer from small to large language models, and dramatically reduces tuning costs. However, it remains unclear whether $μ$P of vanilla Transformers extends to diffusion Transformers, which differ architecturally and objectively. In this work, we generalize standard $μ$P to diffusion Transformers and validate its effectiveness through large-scale experiments. First, we rigorously prove that $μ$P of mainstream diffusion Transformers, including U-ViT, DiT, PixArt-$α$, and MMDiT, aligns with that of the vanilla Transformer, enabling the direct application of existing $μ$P methodologies. Leveraging this result, we systematically demonstrate that DiT-$μ$P enjoys robust HP transferability. Notably, DiT-XL-2-$μ$P with transferred learning rate achieves 2.9 times faster convergence than the original DiT-XL-2. Finally, we validate the effectiveness of $μ$P on text-to-image generation by scaling PixArt-$α$ from 0.04B to 0.61B and MMDiT from 0.18B to 18B. In both cases, models under $μ$P outperform their respective baselines while requiring small tuning cost, only 5.5% of one training run for PixArt-$α$ and 3% of consumption by human experts for MMDiT-18B. These results establish $μ$P as a principled and efficient framework for scaling diffusion Transformers.",
+      "authors": [
+        "Chenyu Zheng",
+        "Xinyu Zhang",
+        "Rongzhen Wang",
+        "Wei Huang",
+        "Zhi Tian",
+        "Weilin Huang",
+        "Jun Zhu",
+        "Chongxuan Li"
+      ],
+      "published_at": "2025-05-21T08:49:03Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.15270v3",
+      "pdf_url": "https://arxiv.org/pdf/2505.15270v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 115,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:48.511522Z",
+      "stale": false,
+      "problem": "Diffusion Transformers' scalability is limited by the high cost of hyperparameter tuning at large scales.",
+      "method_name": null,
+      "method_summary": "Generalizes standard μP to diffusion Transformers and validates it through large-scale experiments.",
+      "contributions": [
+        "Proves μP of mainstream diffusion Transformers aligns with that of the vanilla Transformer.",
+        "DiT-μP with transferred learning rate converges 2.9 times faster than original DiT-XL-2."
+      ],
+      "techniques": [
+        "Maximal Update Parametrization"
+      ],
+      "tasks": [
+        "text-to-image generation"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "convergence speedup",
+          "value": "2.9 times faster",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [
+        "Maximal Update Parametrization"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Generalizes μP to diffusion Transformers, proving alignment with vanilla Transformer μP.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[2]",
+        "techniques[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1080,
+        "field": "builds_on[0]",
+        "quote": "Maximal Update Parametrization ($μ$P) was proposed for vanilla Transformers, which enables stable HP transfer from small to large language models",
+        "source": "abstract",
+        "char_start": 191,
+        "char_end": 336,
+        "match_score": 1
+      },
+      {
+        "id": 1075,
+        "field": "contributions[0]",
+        "quote": "we rigorously prove that $μ$P of mainstream diffusion Transformers, including U-ViT, DiT, PixArt-$α$, and MMDiT, aligns with that of the vanilla Transformer",
+        "source": "abstract",
+        "char_start": 662,
+        "char_end": 818,
+        "match_score": 1
+      },
+      {
+        "id": 1076,
+        "field": "contributions[1]",
+        "quote": "DiT-XL-2-$μ$P with transferred learning rate achieves 2.9 times faster convergence than the original DiT-XL-2",
+        "source": "abstract",
+        "char_start": 995,
+        "char_end": 1104,
+        "match_score": 1
+      },
+      {
+        "id": 1074,
+        "field": "method_summary",
+        "quote": "we generalize standard $μ$P to diffusion Transformers and validate its effectiveness through large-scale experiments",
+        "source": "abstract",
+        "char_start": 537,
+        "char_end": 653,
+        "match_score": 1
+      },
+      {
+        "id": 1079,
+        "field": "metrics[0]",
+        "quote": "DiT-XL-2-$μ$P with transferred learning rate achieves 2.9 times faster convergence than the original DiT-XL-2",
+        "source": "abstract",
+        "char_start": 995,
+        "char_end": 1104,
+        "match_score": 1
+      },
+      {
+        "id": 1081,
+        "field": "novelty_claim",
+        "quote": "we generalize standard $μ$P to diffusion Transformers",
+        "source": "abstract",
+        "char_start": 537,
+        "char_end": 590,
+        "match_score": 1
+      },
+      {
+        "id": 1082,
+        "field": "novelty_claim",
+        "quote": "we rigorously prove that $μ$P of mainstream diffusion Transformers",
+        "source": "abstract",
+        "char_start": 662,
+        "char_end": 728,
+        "match_score": 1
+      },
+      {
+        "id": 1073,
+        "field": "problem",
+        "quote": "their scalability is limited by the high cost of hyperparameter (HP) tuning at large scales",
+        "source": "abstract",
+        "char_start": 88,
+        "char_end": 179,
+        "match_score": 1
+      },
+      {
+        "id": 1078,
+        "field": "tasks[0]",
+        "quote": "validate the effectiveness of $μ$P on text-to-image generation",
+        "source": "abstract",
+        "char_start": 1118,
+        "char_end": 1180,
+        "match_score": 1
+      },
+      {
+        "id": 1077,
+        "field": "techniques[0]",
+        "quote": "Maximal Update Parametrization ($μ$P) was proposed for vanilla Transformers, which enables stable HP transfer from small to large language models",
+        "source": "abstract",
+        "char_start": 191,
+        "char_end": 336,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 115,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:48.511522Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "name": "paper-2304.09373",
+  "recorded_at": "2026-12-04T13:28:24.170Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2304.09373"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2304.09373",
+      "title": "Multi-scale Adaptive Fusion Network for Hyperspectral Image Denoising",
+      "abstract": "Removing the noise and improving the visual quality of hyperspectral images (HSIs) is challenging in academia and industry. Great efforts have been made to leverage local, global or spectral context information for HSI denoising. However, existing methods still have limitations in feature interaction exploitation among multiple scales and rich spectral structure preservation. In view of this, we propose a novel solution to investigate the HSI denoising using a Multi-scale Adaptive Fusion Network (MAFNet), which can learn the complex nonlinear mapping between clean and noisy HSI. Two key components contribute to improving the hyperspectral image denoising: A progressively multiscale information aggregation network and a co-attention fusion module. Specifically, we first generate a set of multiscale images and feed them into a coarse-fusion network to exploit the contextual texture correlation. Thereafter, a fine fusion network is followed to exchange the information across the parallel multiscale subnetworks. Furthermore, we design a co-attention fusion module to adaptively emphasize informative features from different scales, and thereby enhance the discriminative learning capability for denoising. Extensive experiments on synthetic and real HSI datasets demonstrate that the proposed MAFNet has achieved better denoising performance than other state-of-the-art techniques. Our codes are available at \\verb'https://github.com/summitgao/MAFNet'.",
+      "authors": [
+        "Haodong Pan",
+        "Feng Gao",
+        "Junyu Dong",
+        "Qian Du"
+      ],
+      "published_at": "2023-04-19T02:00:21Z",
+      "year": 2023,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2304.09373v1",
+      "pdf_url": "https://arxiv.org/pdf/2304.09373v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 73,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:38.623216Z",
+      "stale": false,
+      "problem": "Existing HSI denoising methods have limitations in multi-scale feature interaction and spectral structure preservation.",
+      "method_name": "MAFNet",
+      "method_summary": "Multiscale network with coarse and fine fusion plus a co-attention fusion module for HSI denoising.",
+      "contributions": [
+        "Progressively multiscale information aggregation network for HSI denoising.",
+        "Co-attention fusion module adaptively emphasizes informative features from different scales."
+      ],
+      "techniques": [
+        "co-attention fusion module",
+        "coarse-fusion network",
+        "fine fusion network"
+      ],
+      "tasks": [
+        "hyperspectral image denoising"
+      ],
+      "datasets": [
+        "synthetic and real HSI datasets"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes MAFNet with co-attention fusion for multi-scale HSI denoising.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 718,
+        "field": "contributions[0]",
+        "quote": "A progressively multiscale information aggregation network and a co-attention fusion module",
+        "source": "abstract",
+        "char_start": 664,
+        "char_end": 755,
+        "match_score": 1
+      },
+      {
+        "id": 719,
+        "field": "contributions[1]",
+        "quote": "we design a co-attention fusion module to adaptively emphasize informative features from different scales",
+        "source": "abstract",
+        "char_start": 1037,
+        "char_end": 1142,
+        "match_score": 1
+      },
+      {
+        "id": 724,
+        "field": "datasets[0]",
+        "quote": "Extensive experiments on synthetic and real HSI datasets demonstrate that the proposed MAFNet",
+        "source": "abstract",
+        "char_start": 1218,
+        "char_end": 1311,
+        "match_score": 1
+      },
+      {
+        "id": 715,
+        "field": "method_name",
+        "quote": "MAFNet",
+        "source": "abstract",
+        "char_start": 502,
+        "char_end": 508,
+        "match_score": 1
+      },
+      {
+        "id": 716,
+        "field": "method_summary",
+        "quote": "we first generate a set of multiscale images and feed them into a coarse-fusion network to exploit the contextual texture correlation",
+        "source": "abstract",
+        "char_start": 771,
+        "char_end": 904,
+        "match_score": 1
+      },
+      {
+        "id": 717,
+        "field": "method_summary",
+        "quote": "we design a co-attention fusion module to adaptively emphasize informative features from different scales",
+        "source": "abstract",
+        "char_start": 1037,
+        "char_end": 1142,
+        "match_score": 1
+      },
+      {
+        "id": 725,
+        "field": "novelty_claim",
+        "quote": "we propose a novel solution to investigate the HSI denoising using a Multi-scale Adaptive Fusion Network (MAFNet",
+        "source": "abstract",
+        "char_start": 396,
+        "char_end": 508,
+        "match_score": 1
+      },
+      {
+        "id": 714,
+        "field": "problem",
+        "quote": "However, existing methods still have limitations in feature interaction exploitation among multiple scales and rich spectral structure preservation",
+        "source": "abstract",
+        "char_start": 230,
+        "char_end": 377,
+        "match_score": 1
+      },
+      {
+        "id": 723,
+        "field": "tasks[0]",
+        "quote": "Removing the noise and improving the visual quality of hyperspectral images (HSIs) is challenging in academia and industry",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 122,
+        "match_score": 1
+      },
+      {
+        "id": 720,
+        "field": "techniques[0]",
+        "quote": "we design a co-attention fusion module to adaptively emphasize informative features from different scales",
+        "source": "abstract",
+        "char_start": 1037,
+        "char_end": 1142,
+        "match_score": 1
+      },
+      {
+        "id": 721,
+        "field": "techniques[1]",
+        "quote": "feed them into a coarse-fusion network to exploit the contextual texture correlation",
+        "source": "abstract",
+        "char_start": 820,
+        "char_end": 904,
+        "match_score": 1
+      },
+      {
+        "id": 722,
+        "field": "techniques[2]",
+        "quote": "a fine fusion network is followed to exchange the information across the parallel multiscale subnetworks",
+        "source": "abstract",
+        "char_start": 918,
+        "char_end": 1022,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 73,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:38.623216Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,11 +1,16 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
- * `v`, `paper`, `concept`, `theme` and `year`. Everything here is pure. A parameter that does
- * not validate is dropped (never echoed anywhere), so a hostile or stale link degrades to the
- * default view instead of reaching the page.
+ * `v`, `paper`, `concept`, `theme`, `year`, `lesson`, `level` and `step`. Everything here is
+ * pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
+ * stale link degrades to the default view instead of reaching the page.
+ *
+ * Lenses follow the learning order of R3.2 (R4): Learn (the course) first, then the Tour, then
+ * the eight analysis lenses.
  */
 
 export const LENSES = [
+  "learn",
+  "tour",
   "overview",
   "map",
   "themes",
@@ -17,7 +22,7 @@ export const LENSES = [
 ] as const;
 
 export type Lens = (typeof LENSES)[number];
-export const DEFAULT_LENS: Lens = "overview";
+export const DEFAULT_LENS: Lens = "learn";
 
 /**
  * Lens segment of the path. An unknown segment is `null`: the workspace shows its not-found
@@ -46,6 +51,13 @@ export function isArxivId(value: string): boolean {
 
 const POSITIVE_INT = /^[1-9]\d{0,8}$/;
 const YEAR = /^[12]\d{3}$/;
+/** Primer lesson ids (`data/primers/*.yaml`): lowercase letters, digits and hyphens. */
+const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+export const LEVEL_VALUES = ["beginner", "intermediate", "technical"] as const;
+export type LevelParam = (typeof LEVEL_VALUES)[number];
+/** A tour has well under a hundred steps; anything larger is not a step. */
+const STEP = /^[1-9]\d?$/;
 
 /** What the URL holds besides the lens. `null` means the parameter is absent. */
 export interface WorkspaceParams {
@@ -59,6 +71,12 @@ export interface WorkspaceParams {
   theme: number | null;
   /** A four-digit publication year filter. */
   year: number | null;
+  /** Learn: the open lesson's id. Unknown ids are the lens's to ignore (it knows the course). */
+  lesson: string | null;
+  /** Learn: the reading level; absent means beginner. */
+  level: LevelParam | null;
+  /** Tour: the step, from 1. */
+  step: number | null;
 }
 
 export const EMPTY_PARAMS: WorkspaceParams = {
@@ -67,6 +85,9 @@ export const EMPTY_PARAMS: WorkspaceParams = {
   concept: null,
   theme: null,
   year: null,
+  lesson: null,
+  level: null,
+  step: null,
 };
 
 function positive(value: string | null): number | null {
@@ -77,6 +98,9 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
   const q = typeof search === "string" ? new URLSearchParams(search) : search;
   const paper = q.get("paper");
   const year = q.get("year");
+  const lesson = q.get("lesson");
+  const level = q.get("level");
+  const step = q.get("step");
   // One selection only (paper, then concept, then theme), so two URLs never show the same view.
   const selection = withSelection(
     EMPTY_PARAMS,
@@ -91,6 +115,11 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
     ...selection,
     version: positive(q.get("v")),
     year: year !== null && YEAR.test(year) ? Number(year) : null,
+    lesson: lesson !== null && LESSON_ID.test(lesson) ? lesson : null,
+    level: (LEVEL_VALUES as readonly (string | null)[]).includes(level)
+      ? (level as LevelParam)
+      : null,
+    step: step !== null && STEP.test(step) ? Number(step) : null,
   };
 }
 
@@ -102,6 +131,9 @@ export function buildSearch(params: WorkspaceParams): string {
   if (params.concept !== null) q.set("concept", String(params.concept));
   if (params.theme !== null) q.set("theme", String(params.theme));
   if (params.year !== null) q.set("year", String(params.year));
+  if (params.lesson !== null) q.set("lesson", params.lesson);
+  if (params.level !== null) q.set("level", params.level);
+  if (params.step !== null) q.set("step", String(params.step));
   const text = q.toString();
   return text === "" ? "" : `?${text}`;
 }

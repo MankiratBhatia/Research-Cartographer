@@ -1,0 +1,166 @@
+{
+  "name": "paper-2411.03855",
+  "recorded_at": "2026-12-04T13:28:24.313Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2411.03855"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2411.03855",
+      "title": "MambaPEFT: Exploring Parameter-Efficient Fine-Tuning for Mamba",
+      "abstract": "An ecosystem of Transformer-based models has been established by building large models with extensive data. Parameter-efficient fine-tuning (PEFT) is a crucial technology for deploying these models to downstream tasks with minimal cost while achieving effective performance. Recently, Mamba, a State Space Model (SSM)-based model, has attracted attention as a potential alternative to Transformers. While many large-scale Mamba-based models have been proposed, efficiently adapting pre-trained Mamba-based models to downstream tasks remains unexplored. In this paper, we conduct an exploratory analysis of PEFT methods for Mamba. We investigate the effectiveness of existing PEFT methods for Transformers when applied to Mamba. We also modify these methods to better align with the Mamba architecture. Additionally, we propose new Mamba-specific PEFT methods that leverage the distinctive structure of Mamba. Our experiments indicate that PEFT performs more effectively for Mamba than Transformers. Lastly, we demonstrate how to effectively combine multiple PEFT methods and provide a framework that outperforms previous works. To ensure reproducibility, we will release the code after publication.",
+      "authors": [
+        "Masakazu Yoshimura",
+        "Teruaki Hayashi",
+        "Yota Maeda"
+      ],
+      "published_at": "2024-11-06T11:57:55Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2411.03855v3",
+      "pdf_url": "https://arxiv.org/pdf/2411.03855v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 99,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:38.634908Z",
+      "stale": false,
+      "problem": "Efficiently adapting pre-trained Mamba-based models to downstream tasks remains unexplored.",
+      "method_name": "MambaPEFT",
+      "method_summary": "Exploratory analysis of PEFT methods adapted and newly proposed for Mamba architecture.",
+      "contributions": [
+        "Investigates existing Transformer PEFT methods applied to Mamba and modifies them.",
+        "Proposes new Mamba-specific PEFT methods.",
+        "Shows how to combine multiple PEFT methods into a framework outperforming previous works."
+      ],
+      "techniques": [
+        "PEFT"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": "Proposes new Mamba-specific PEFT methods leveraging Mamba's distinctive structure.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 958,
+        "field": "contributions[0]",
+        "quote": "We investigate the effectiveness of existing PEFT methods for Transformers when applied to Mamba",
+        "source": "abstract",
+        "char_start": 630,
+        "char_end": 726,
+        "match_score": 1
+      },
+      {
+        "id": 959,
+        "field": "contributions[0]",
+        "quote": "We also modify these methods to better align with the Mamba architecture",
+        "source": "abstract",
+        "char_start": 728,
+        "char_end": 800,
+        "match_score": 1
+      },
+      {
+        "id": 960,
+        "field": "contributions[1]",
+        "quote": "we propose new Mamba-specific PEFT methods that leverage the distinctive structure of Mamba",
+        "source": "abstract",
+        "char_start": 816,
+        "char_end": 907,
+        "match_score": 1
+      },
+      {
+        "id": 961,
+        "field": "contributions[2]",
+        "quote": "we demonstrate how to effectively combine multiple PEFT methods and provide a framework that outperforms previous works",
+        "source": "abstract",
+        "char_start": 1007,
+        "char_end": 1126,
+        "match_score": 1
+      },
+      {
+        "id": 955,
+        "field": "method_name",
+        "quote": "MambaPEFT",
+        "source": "title",
+        "char_start": 0,
+        "char_end": 9,
+        "match_score": 1
+      },
+      {
+        "id": 956,
+        "field": "method_summary",
+        "quote": "we conduct an exploratory analysis of PEFT methods for Mamba",
+        "source": "abstract",
+        "char_start": 568,
+        "char_end": 628,
+        "match_score": 1
+      },
+      {
+        "id": 957,
+        "field": "method_summary",
+        "quote": "we propose new Mamba-specific PEFT methods that leverage the distinctive structure of Mamba",
+        "source": "abstract",
+        "char_start": 816,
+        "char_end": 907,
+        "match_score": 1
+      },
+      {
+        "id": 963,
+        "field": "novelty_claim",
+        "quote": "we propose new Mamba-specific PEFT methods that leverage the distinctive structure of Mamba",
+        "source": "abstract",
+        "char_start": 816,
+        "char_end": 907,
+        "match_score": 1
+      },
+      {
+        "id": 954,
+        "field": "problem",
+        "quote": "efficiently adapting pre-trained Mamba-based models to downstream tasks remains unexplored",
+        "source": "abstract",
+        "char_start": 461,
+        "char_end": 551,
+        "match_score": 1
+      },
+      {
+        "id": 962,
+        "field": "techniques[0]",
+        "quote": "Parameter-efficient fine-tuning (PEFT) is a crucial technology for deploying these models to downstream tasks",
+        "source": "abstract",
+        "char_start": 108,
+        "char_end": 217,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 99,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:38.634908Z",
+        "stale": false
+      }
+    ]
+  }
+}

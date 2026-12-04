@@ -1,0 +1,114 @@
+{
+  "name": "paper-2201.09873",
+  "recorded_at": "2026-12-04T13:28:24.118Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2201.09873"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2201.09873",
+      "title": "Transformers in Medical Imaging: A Survey",
+      "abstract": "Following unprecedented success on the natural language tasks, Transformers have been successfully applied to several computer vision problems, achieving state-of-the-art results and prompting researchers to reconsider the supremacy of convolutional neural networks (CNNs) as {de facto} operators. Capitalizing on these advances in computer vision, the medical imaging field has also witnessed growing interest for Transformers that can capture global context compared to CNNs with local receptive fields. Inspired from this transition, in this survey, we attempt to provide a comprehensive review of the applications of Transformers in medical imaging covering various aspects, ranging from recently proposed architectural designs to unsolved issues. Specifically, we survey the use of Transformers in medical image segmentation, detection, classification, reconstruction, synthesis, registration, clinical report generation, and other tasks. In particular, for each of these applications, we develop taxonomy, identify application-specific challenges as well as provide insights to solve them, and highlight recent trends. Further, we provide a critical discussion of the field's current state as a whole, including the identification of key challenges, open problems, and outlining promising future directions. We hope this survey will ignite further interest in the community and provide researchers with an up-to-date reference regarding applications of Transformer models in medical imaging. Finally, to cope with the rapid development in this field, we intend to regularly update the relevant latest papers and their open-source implementations at \\url{https://github.com/fahadshamshad/awesome-transformers-in-medical-imaging}.",
+      "authors": [
+        "Fahad Shamshad",
+        "Salman Khan",
+        "Syed Waqas Zamir",
+        "Muhammad Haris Khan",
+        "Munawar Hayat",
+        "Fahad Shahbaz khan",
+        "Huazhu Fu"
+      ],
+      "published_at": "2022-01-24T18:50:18Z",
+      "year": 2022,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2201.09873v1",
+      "pdf_url": "https://arxiv.org/pdf/2201.09873v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 104,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:41.234429Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Comprehensive review of Transformer applications in medical imaging across many tasks",
+        "Develops taxonomy and identifies application-specific challenges for each application"
+      ],
+      "techniques": [],
+      "tasks": [
+        "medical image segmentation",
+        "clinical report generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 991,
+        "field": "contributions[0]",
+        "quote": "we attempt to provide a comprehensive review of the applications of Transformers in medical imaging",
+        "source": "abstract",
+        "char_start": 553,
+        "char_end": 652,
+        "match_score": 1
+      },
+      {
+        "id": 992,
+        "field": "contributions[1]",
+        "quote": "for each of these applications, we develop taxonomy, identify application-specific challenges as well as provide insights to solve them",
+        "source": "abstract",
+        "char_start": 959,
+        "char_end": 1094,
+        "match_score": 1
+      },
+      {
+        "id": 993,
+        "field": "tasks[0]",
+        "quote": "we survey the use of Transformers in medical image segmentation, detection, classification, reconstruction, synthesis, registration",
+        "source": "abstract",
+        "char_start": 766,
+        "char_end": 897,
+        "match_score": 1
+      },
+      {
+        "id": 994,
+        "field": "tasks[1]",
+        "quote": "clinical report generation, and other tasks",
+        "source": "abstract",
+        "char_start": 899,
+        "char_end": 942,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 104,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:41.234429Z",
+        "stale": false
+      }
+    ]
+  }
+}

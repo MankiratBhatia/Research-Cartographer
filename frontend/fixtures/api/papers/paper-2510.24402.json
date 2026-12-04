@@ -1,0 +1,190 @@
+{
+  "name": "paper-2510.24402",
+  "recorded_at": "2026-12-04T13:28:24.475Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2510.24402"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2510.24402",
+      "title": "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+      "abstract": "Retrieval-Augmented Generation (RAG) struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced. This paper presents a systematic investigation of advanced metadata-driven Retrieval-Augmented Generation (RAG) techniques, proposing and evaluating a novel, multi-stage RAG architecture that leverages LLM-generated metadata. We introduce a sophisticated indexing pipeline to create contextually rich document chunks and benchmark a spectrum of enhancements, including pre-retrieval filtering, post-retrieval reranking, and enriched embeddings, benchmarked on the FinanceBench dataset. Our results reveal that while a powerful reranker is essential for precision, the most significant performance gains come from embedding chunk metadata directly with text (\"contextual chunks\"). Our proposed optimal architecture combines LLM-driven pre-retrieval optimizations with these contextual embeddings to achieve superior performance. Additionally, we present a custom metadata reranker that offers a compelling, cost-effective alternative to commercial solutions, highlighting a practical trade-off between peak performance and operational efficiency. This study provides a blueprint for building robust, metadata-aware RAG systems for financial document analysis.",
+      "authors": [
+        "Michail Dadopoulos",
+        "Anestis Ladas",
+        "Stratos Moschidis",
+        "Ioannis Negkakis"
+      ],
+      "published_at": "2025-10-28T13:16:36Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CE"
+      ],
+      "abs_url": "https://arxiv.org/abs/2510.24402v1",
+      "pdf_url": "https://arxiv.org/pdf/2510.24402v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 19,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:12.492917Z",
+      "stale": false,
+      "problem": "RAG struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced.",
+      "method_name": null,
+      "method_summary": "Multi-stage RAG architecture using LLM-generated metadata, with contextual chunks and pre-retrieval optimizations.",
+      "contributions": [
+        "Systematic investigation of metadata-driven RAG techniques on financial filings.",
+        "Custom metadata reranker as a cost-effective alternative to commercial solutions."
+      ],
+      "techniques": [
+        "pre-retrieval filtering",
+        "post-retrieval reranking",
+        "enriched embeddings",
+        "contextual chunks"
+      ],
+      "tasks": [
+        "financial question answering"
+      ],
+      "datasets": [
+        "FinanceBench"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": "Novel multi-stage RAG architecture leveraging LLM-generated metadata for financial documents.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 174,
+        "field": "contributions[0]",
+        "quote": "This paper presents a systematic investigation of advanced metadata-driven Retrieval-Augmented Generation (RAG) techniques",
+        "source": "abstract",
+        "char_start": 141,
+        "char_end": 263,
+        "match_score": 1
+      },
+      {
+        "id": 175,
+        "field": "contributions[1]",
+        "quote": "we present a custom metadata reranker that offers a compelling, cost-effective alternative to commercial solutions",
+        "source": "abstract",
+        "char_start": 983,
+        "char_end": 1097,
+        "match_score": 1
+      },
+      {
+        "id": 181,
+        "field": "datasets[0]",
+        "quote": "benchmarked on the FinanceBench dataset",
+        "source": "abstract",
+        "char_start": 586,
+        "char_end": 625,
+        "match_score": 1
+      },
+      {
+        "id": 172,
+        "field": "method_summary",
+        "quote": "proposing and evaluating a novel, multi-stage RAG architecture that leverages LLM-generated metadata",
+        "source": "abstract",
+        "char_start": 265,
+        "char_end": 365,
+        "match_score": 1
+      },
+      {
+        "id": 173,
+        "field": "method_summary",
+        "quote": "Our proposed optimal architecture combines LLM-driven pre-retrieval optimizations with these contextual embeddings to achieve superior performance",
+        "source": "abstract",
+        "char_start": 821,
+        "char_end": 967,
+        "match_score": 1
+      },
+      {
+        "id": 182,
+        "field": "novelty_claim",
+        "quote": "proposing and evaluating a novel, multi-stage RAG architecture that leverages LLM-generated metadata",
+        "source": "abstract",
+        "char_start": 265,
+        "char_end": 365,
+        "match_score": 1
+      },
+      {
+        "id": 171,
+        "field": "problem",
+        "quote": "Retrieval-Augmented Generation (RAG) struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 139,
+        "match_score": 1
+      },
+      {
+        "id": 180,
+        "field": "tasks[0]",
+        "quote": "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+        "source": "title",
+        "char_start": 0,
+        "char_end": 79,
+        "match_score": 1
+      },
+      {
+        "id": 176,
+        "field": "techniques[0]",
+        "quote": "including pre-retrieval filtering, post-retrieval reranking, and enriched embeddings",
+        "source": "abstract",
+        "char_start": 500,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 177,
+        "field": "techniques[1]",
+        "quote": "including pre-retrieval filtering, post-retrieval reranking, and enriched embeddings",
+        "source": "abstract",
+        "char_start": 500,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 178,
+        "field": "techniques[2]",
+        "quote": "including pre-retrieval filtering, post-retrieval reranking, and enriched embeddings",
+        "source": "abstract",
+        "char_start": 500,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 179,
+        "field": "techniques[3]",
+        "quote": "the most significant performance gains come from embedding chunk metadata directly with text (\"contextual chunks",
+        "source": "abstract",
+        "char_start": 705,
+        "char_end": 817,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 19,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:12.492917Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "name": "paper-2003.06944",
+  "recorded_at": "2026-12-04T13:28:24.057Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2003.06944"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2003.06944",
+      "title": "Hyperspectral-Multispectral Image Fusion with Weighted LASSO",
+      "abstract": "Spectral imaging enables spatially-resolved identification of materials in remote sensing, biomedicine, and astronomy. However, acquisition times require balancing spectral and spatial resolution with signal-to-noise. Hyperspectral imaging provides superior material specificity, while multispectral images are faster to collect at greater fidelity. We propose an approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output. The proposed optimization leverages the least absolute shrinkage and selection operator (LASSO) to perform variable selection and regularization. Computational time is reduced by applying the alternating direction method of multipliers (ADMM), as well as initializing the fusion image by estimating it using maximum a posteriori (MAP) based on Hardie's method. We demonstrate that the proposed sparse fusion and reconstruction provides quantitatively superior results when compared to existing methods on publicly available images. Finally, we show how the proposed method can be practically applied in biomedical infrared spectroscopic microscopy.",
+      "authors": [
+        "Nguyen Tran",
+        "Rupali Mankar",
+        "David Mayerich",
+        "Zhu Han"
+      ],
+      "published_at": "2020-03-15T23:07:56Z",
+      "year": 2020,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2003.06944v1",
+      "pdf_url": "https://arxiv.org/pdf/2003.06944v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 62,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:28.522756Z",
+      "stale": false,
+      "problem": "Acquisition times force a tradeoff between spectral and spatial resolution and signal-to-noise.",
+      "method_name": null,
+      "method_summary": "Fuses hyperspectral and multispectral images using weighted LASSO optimized with ADMM.",
+      "contributions": [
+        "Approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output.",
+        "Application demonstrated in biomedical infrared spectroscopic microscopy."
+      ],
+      "techniques": [
+        "LASSO",
+        "alternating direction method of multipliers (ADMM)",
+        "maximum a posteriori (MAP)"
+      ],
+      "tasks": [
+        "Hyperspectral-multispectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "Hardie's method"
+      ],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 609,
+        "field": "builds_on[0]",
+        "quote": "initializing the fusion image by estimating it using maximum a posteriori (MAP) based on Hardie's method",
+        "source": "abstract",
+        "char_start": 724,
+        "char_end": 828,
+        "match_score": 1
+      },
+      {
+        "id": 603,
+        "field": "contributions[0]",
+        "quote": "We propose an approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output",
+        "source": "abstract",
+        "char_start": 350,
+        "char_end": 467,
+        "match_score": 1
+      },
+      {
+        "id": 604,
+        "field": "contributions[1]",
+        "quote": "we show how the proposed method can be practically applied in biomedical infrared spectroscopic microscopy",
+        "source": "abstract",
+        "char_start": 1010,
+        "char_end": 1116,
+        "match_score": 1
+      },
+      {
+        "id": 601,
+        "field": "method_summary",
+        "quote": "The proposed optimization leverages the least absolute shrinkage and selection operator (LASSO) to perform variable selection and regularization",
+        "source": "abstract",
+        "char_start": 469,
+        "char_end": 613,
+        "match_score": 1
+      },
+      {
+        "id": 602,
+        "field": "method_summary",
+        "quote": "Computational time is reduced by applying the alternating direction method of multipliers (ADMM",
+        "source": "abstract",
+        "char_start": 615,
+        "char_end": 710,
+        "match_score": 1
+      },
+      {
+        "id": 600,
+        "field": "problem",
+        "quote": "However, acquisition times require balancing spectral and spatial resolution with signal-to-noise",
+        "source": "abstract",
+        "char_start": 119,
+        "char_end": 216,
+        "match_score": 1
+      },
+      {
+        "id": 608,
+        "field": "tasks[0]",
+        "quote": "We propose an approach for fusing hyperspectral and multispectral images to provide high-quality hyperspectral output",
+        "source": "abstract",
+        "char_start": 350,
+        "char_end": 467,
+        "match_score": 1
+      },
+      {
+        "id": 605,
+        "field": "techniques[0]",
+        "quote": "The proposed optimization leverages the least absolute shrinkage and selection operator (LASSO) to perform variable selection and regularization",
+        "source": "abstract",
+        "char_start": 469,
+        "char_end": 613,
+        "match_score": 1
+      },
+      {
+        "id": 606,
+        "field": "techniques[1]",
+        "quote": "Computational time is reduced by applying the alternating direction method of multipliers (ADMM",
+        "source": "abstract",
+        "char_start": 615,
+        "char_end": 710,
+        "match_score": 1
+      },
+      {
+        "id": 607,
+        "field": "techniques[2]",
+        "quote": "initializing the fusion image by estimating it using maximum a posteriori (MAP) based on Hardie's method",
+        "source": "abstract",
+        "char_start": 724,
+        "char_end": 828,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 62,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:28.522756Z",
+        "stale": false
+      }
+    ]
+  }
+}

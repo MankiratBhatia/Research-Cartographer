@@ -1,0 +1,133 @@
+{
+  "name": "paper-2210.05675",
+  "recorded_at": "2026-12-04T13:28:24.155Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2210.05675"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2210.05675",
+      "title": "Transformers generalize differently from information stored in context vs in weights",
+      "abstract": "Transformer models can use two fundamentally different kinds of information: information stored in weights during training, and information provided ``in-context'' at inference time. In this work, we show that transformers exhibit different inductive biases in how they represent and generalize from the information in these two sources. In particular, we characterize whether they generalize via parsimonious rules (rule-based generalization) or via direct comparison with observed examples (exemplar-based generalization). This is of important practical consequence, as it informs whether to encode information in weights or in context, depending on how we want models to use that information. In transformers trained on controlled stimuli, we find that generalization from weights is more rule-based whereas generalization from context is largely exemplar-based. In contrast, we find that in transformers pre-trained on natural language, in-context learning is significantly rule-based, with larger models showing more rule-basedness. We hypothesise that rule-based generalization from in-context information might be an emergent consequence of large-scale training on language, which has sparse rule-like structure. Using controlled stimuli, we verify that transformers pretrained on data containing sparse rule-like structure exhibit more rule-based generalization.",
+      "authors": [
+        "Stephanie C. Y. Chan",
+        "Ishita Dasgupta",
+        "Junkyung Kim",
+        "Dharshan Kumaran",
+        "Andrew K. Lampinen",
+        "Felix Hill"
+      ],
+      "published_at": "2022-10-11T09:29:19Z",
+      "year": 2022,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2210.05675v2",
+      "pdf_url": "https://arxiv.org/pdf/2210.05675v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 124,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:55.565962Z",
+      "stale": false,
+      "problem": "Whether transformers generalize from in-context versus weight-stored information in different ways.",
+      "method_name": null,
+      "method_summary": "Characterizes rule-based versus exemplar-based generalization in transformers on controlled and natural language.",
+      "contributions": [
+        "Generalization from weights is more rule-based while generalization from context is largely exemplar-based.",
+        "In-context learning in natural-language-pretrained transformers is significantly rule-based, more so in larger models."
+      ],
+      "techniques": [
+        "in-context learning"
+      ],
+      "tasks": [
+        "generalization from in-context information"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1151,
+        "field": "contributions[0]",
+        "quote": "we find that generalization from weights is more rule-based whereas generalization from context is largely exemplar-based",
+        "source": "abstract",
+        "char_start": 743,
+        "char_end": 864,
+        "match_score": 1
+      },
+      {
+        "id": 1152,
+        "field": "contributions[1]",
+        "quote": "in transformers pre-trained on natural language, in-context learning is significantly rule-based, with larger models showing more rule-basedness",
+        "source": "abstract",
+        "char_start": 892,
+        "char_end": 1036,
+        "match_score": 1
+      },
+      {
+        "id": 1150,
+        "field": "method_summary",
+        "quote": "In particular, we characterize whether they generalize via parsimonious rules (rule-based generalization) or via direct comparison with observed examples (exemplar-based generalization",
+        "source": "abstract",
+        "char_start": 338,
+        "char_end": 522,
+        "match_score": 1
+      },
+      {
+        "id": 1149,
+        "field": "problem",
+        "quote": "we show that transformers exhibit different inductive biases in how they represent and generalize from the information in these two sources",
+        "source": "abstract",
+        "char_start": 197,
+        "char_end": 336,
+        "match_score": 1
+      },
+      {
+        "id": 1154,
+        "field": "tasks[0]",
+        "quote": "Using controlled stimuli, we verify that transformers pretrained on data containing sparse rule-like structure exhibit more rule-based generalization",
+        "source": "abstract",
+        "char_start": 1220,
+        "char_end": 1369,
+        "match_score": 1
+      },
+      {
+        "id": 1153,
+        "field": "techniques[0]",
+        "quote": "in transformers pre-trained on natural language, in-context learning is significantly rule-based, with larger models showing more rule-basedness",
+        "source": "abstract",
+        "char_start": 892,
+        "char_end": 1036,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 124,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:55.565962Z",
+        "stale": false
+      }
+    ]
+  }
+}

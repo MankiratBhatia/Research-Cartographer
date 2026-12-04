@@ -1,0 +1,193 @@
+{
+  "name": "paper-2604.10584",
+  "recorded_at": "2026-12-04T13:28:24.552Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.10584"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.10584",
+      "title": "CoFusion: Multispectral and Hyperspectral Image Fusion via Spectral Coordinate Attention",
+      "abstract": "Multispectral and Hyperspectral Image Fusion (MHIF) aims to reconstruct high-resolution images by integrating low-resolution hyperspectral images (LRHSI) and high-resolution multispectral images (HRMSI). However, existing methods face limitations in modeling cross-scale interactions and spatial-spectral collaboration, making it difficult to achieve an optimal trade-off between spatial detail enhancement and spectral fidelity. To address this challenge, we propose CoFusion: a unified spatial-spectral collaborative fusion framework that explicitly models cross-scale and cross-modal dependencies. Specifically, a Multi-Scale Generator (MSG) is designed to construct a three-level pyramidal architecture, enabling the effective integration of global semantics and local details. Within each scale, a dual-branch strategy is employed: the Spatial Coordinate-Aware Mixing module (SpaCAM) is utilized to capture multi-scale spatial contexts, while the Spectral Coordinate-Aware Mixing module (SpeCAM) enhances spectral representations through frequency decomposition and coordinate mixing. Furthermore, we introduce the Spatial-Spectral Cross-Fusion Module (SSCFM) to perform dynamic cross-modal alignment and complementary feature fusion. Extensive experiments on multiple benchmark datasets demonstrate that CoFusion consistently outperforms state-of-the-art methods, achieving superior performance in both spatial reconstruction and spectral consistency.",
+      "authors": [
+        "Baisong Li"
+      ],
+      "published_at": "2026-04-12T11:07:24Z",
+      "year": 2026,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.10584v2",
+      "pdf_url": "https://arxiv.org/pdf/2604.10584v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 47,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:17.076601Z",
+      "stale": false,
+      "problem": "Existing MHIF methods struggle with cross-scale interactions and spatial-spectral collaboration.",
+      "method_name": "CoFusion",
+      "method_summary": "Multi-scale pyramid fusion with dual-branch spatial and spectral coordinate-aware mixing modules.",
+      "contributions": [
+        "Three-level pyramidal Multi-Scale Generator integrating global semantics and local details.",
+        "Spectral Coordinate-Aware Mixing module using frequency decomposition and coordinate mixing.",
+        "Spatial-Spectral Cross-Fusion Module for dynamic cross-modal alignment and feature fusion."
+      ],
+      "techniques": [
+        "Multi-Scale Generator",
+        "Spatial Coordinate-Aware Mixing",
+        "Spectral Coordinate-Aware Mixing",
+        "Spatial-Spectral Cross-Fusion Module"
+      ],
+      "tasks": [
+        "Multispectral and Hyperspectral Image Fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Unified spatial-spectral collaborative fusion framework explicitly modeling cross-scale and cross-modal dependencies.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 458,
+        "field": "contributions[0]",
+        "quote": "a Multi-Scale Generator (MSG) is designed to construct a three-level pyramidal architecture",
+        "source": "abstract",
+        "char_start": 615,
+        "char_end": 706,
+        "match_score": 1
+      },
+      {
+        "id": 459,
+        "field": "contributions[1]",
+        "quote": "the Spectral Coordinate-Aware Mixing module (SpeCAM) enhances spectral representations through frequency decomposition and coordinate mixing",
+        "source": "abstract",
+        "char_start": 948,
+        "char_end": 1088,
+        "match_score": 1
+      },
+      {
+        "id": 460,
+        "field": "contributions[2]",
+        "quote": "we introduce the Spatial-Spectral Cross-Fusion Module (SSCFM) to perform dynamic cross-modal alignment and complementary feature fusion",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1238,
+        "match_score": 1
+      },
+      {
+        "id": 455,
+        "field": "method_name",
+        "quote": "CoFusion",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 476,
+        "match_score": 1
+      },
+      {
+        "id": 456,
+        "field": "method_summary",
+        "quote": "we propose CoFusion: a unified spatial-spectral collaborative fusion framework that explicitly models cross-scale and cross-modal dependencies",
+        "source": "abstract",
+        "char_start": 457,
+        "char_end": 599,
+        "match_score": 1
+      },
+      {
+        "id": 457,
+        "field": "method_summary",
+        "quote": "Within each scale, a dual-branch strategy is employed",
+        "source": "abstract",
+        "char_start": 782,
+        "char_end": 835,
+        "match_score": 1
+      },
+      {
+        "id": 466,
+        "field": "novelty_claim",
+        "quote": "we propose CoFusion: a unified spatial-spectral collaborative fusion framework that explicitly models cross-scale and cross-modal dependencies",
+        "source": "abstract",
+        "char_start": 457,
+        "char_end": 599,
+        "match_score": 1
+      },
+      {
+        "id": 454,
+        "field": "problem",
+        "quote": "However, existing methods face limitations in modeling cross-scale interactions and spatial-spectral collaboration",
+        "source": "abstract",
+        "char_start": 204,
+        "char_end": 318,
+        "match_score": 1
+      },
+      {
+        "id": 465,
+        "field": "tasks[0]",
+        "quote": "Multispectral and Hyperspectral Image Fusion (MHIF) aims to reconstruct high-resolution images by integrating low-resolution hyperspectral images",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 145,
+        "match_score": 1
+      },
+      {
+        "id": 461,
+        "field": "techniques[0]",
+        "quote": "a Multi-Scale Generator (MSG) is designed to construct a three-level pyramidal architecture",
+        "source": "abstract",
+        "char_start": 615,
+        "char_end": 706,
+        "match_score": 1
+      },
+      {
+        "id": 462,
+        "field": "techniques[1]",
+        "quote": "the Spatial Coordinate-Aware Mixing module (SpaCAM) is utilized to capture multi-scale spatial contexts",
+        "source": "abstract",
+        "char_start": 837,
+        "char_end": 940,
+        "match_score": 1
+      },
+      {
+        "id": 463,
+        "field": "techniques[2]",
+        "quote": "the Spectral Coordinate-Aware Mixing module (SpeCAM) enhances spectral representations through frequency decomposition and coordinate mixing",
+        "source": "abstract",
+        "char_start": 948,
+        "char_end": 1088,
+        "match_score": 1
+      },
+      {
+        "id": 464,
+        "field": "techniques[3]",
+        "quote": "we introduce the Spatial-Spectral Cross-Fusion Module (SSCFM) to perform dynamic cross-modal alignment and complementary feature fusion",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1238,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 47,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:17.076601Z",
+        "stale": false
+      }
+    ]
+  }
+}

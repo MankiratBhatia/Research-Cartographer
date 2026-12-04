@@ -1,0 +1,161 @@
+{
+  "name": "paper-2207.03030",
+  "recorded_at": "2026-12-04T13:28:24.136Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2207.03030"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2207.03030",
+      "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+      "abstract": "This paper studies multi-task training of retrieval-augmented generation models for knowledge-intensive tasks. We propose to clean the training set by utilizing a distinct property of knowledge-intensive generation: The connection of query-answer pairs to items in the knowledge base. We filter training examples via a threshold of confidence on the relevance labels, whether a pair is answerable by the knowledge base or not. We train a single Fusion-in-Decoder (FiD) generator on seven combined tasks of the KILT benchmark. The experimental results suggest that our simple yet effective approach substantially improves competitive baselines on two strongly imbalanced tasks; and shows either smaller improvements or no significant regression on the remaining tasks. Furthermore, we demonstrate our multi-task training with relevance label sampling scales well with increased model capacity and achieves state-of-the-art results in five out of seven KILT tasks.",
+      "authors": [
+        "Sebastian Hofstätter",
+        "Jiecao Chen",
+        "Karthik Raman",
+        "Hamed Zamani"
+      ],
+      "published_at": "2022-07-07T00:57:02Z",
+      "year": 2022,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2207.03030v1",
+      "pdf_url": "https://arxiv.org/pdf/2207.03030v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 26,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:18.230895Z",
+      "stale": false,
+      "problem": "Multi-task training of retrieval-augmented generation models for knowledge-intensive tasks is studied.",
+      "method_name": null,
+      "method_summary": "Filters training examples via a confidence threshold on relevance labels, then trains a single FiD generator.",
+      "contributions": [
+        "Achieves state-of-the-art results in five out of seven KILT tasks."
+      ],
+      "techniques": [
+        "Fusion-in-Decoder",
+        "relevance label sampling"
+      ],
+      "tasks": [
+        "knowledge-intensive tasks"
+      ],
+      "datasets": [
+        "KILT benchmark"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Simple yet effective approach using knowledge base connection to clean multi-task training sets.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 251,
+        "field": "contributions[0]",
+        "quote": "achieves state-of-the-art results in five out of seven KILT tasks",
+        "source": "abstract",
+        "char_start": 896,
+        "char_end": 961,
+        "match_score": 1
+      },
+      {
+        "id": 255,
+        "field": "datasets[0]",
+        "quote": "We train a single Fusion-in-Decoder (FiD) generator on seven combined tasks of the KILT benchmark",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 524,
+        "match_score": 1
+      },
+      {
+        "id": 249,
+        "field": "method_summary",
+        "quote": "We filter training examples via a threshold of confidence on the relevance labels, whether a pair is answerable by the knowledge base or not",
+        "source": "abstract",
+        "char_start": 285,
+        "char_end": 425,
+        "match_score": 1
+      },
+      {
+        "id": 250,
+        "field": "method_summary",
+        "quote": "We train a single Fusion-in-Decoder (FiD) generator on seven combined tasks of the KILT benchmark",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 524,
+        "match_score": 1
+      },
+      {
+        "id": 256,
+        "field": "novelty_claim",
+        "quote": "We propose to clean the training set by utilizing a distinct property of knowledge-intensive generation",
+        "source": "abstract",
+        "char_start": 111,
+        "char_end": 214,
+        "match_score": 1
+      },
+      {
+        "id": 248,
+        "field": "problem",
+        "quote": "This paper studies multi-task training of retrieval-augmented generation models for knowledge-intensive tasks",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 109,
+        "match_score": 1
+      },
+      {
+        "id": 254,
+        "field": "tasks[0]",
+        "quote": "multi-task training of retrieval-augmented generation models for knowledge-intensive tasks",
+        "source": "abstract",
+        "char_start": 19,
+        "char_end": 109,
+        "match_score": 1
+      },
+      {
+        "id": 252,
+        "field": "techniques[0]",
+        "quote": "We train a single Fusion-in-Decoder (FiD) generator on seven combined tasks of the KILT benchmark",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 524,
+        "match_score": 1
+      },
+      {
+        "id": 253,
+        "field": "techniques[1]",
+        "quote": "our multi-task training with relevance label sampling scales well with increased model capacity",
+        "source": "abstract",
+        "char_start": 796,
+        "char_end": 891,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 26,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:18.230895Z",
+        "stale": false
+      }
+    ]
+  }
+}

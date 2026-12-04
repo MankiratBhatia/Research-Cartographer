@@ -1,0 +1,157 @@
+{
+  "name": "paper-2407.02387",
+  "recorded_at": "2026-12-04T13:28:24.293Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2407.02387"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2407.02387",
+      "title": "Real HSI-MSI-PAN image dataset for the hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+      "abstract": "Nowadays, most of the hyperspectral image (HSI) fusion experiments are based on simulated datasets to compare different fusion methods. However, most of the spectral response functions and spatial downsampling functions used to create the simulated datasets are not entirely accurate, resulting in deviations in spatial and spectral features between the generated images for fusion and the real images for fusion. This reduces the credibility of the fusion algorithm, causing unfairness in the comparison between different algorithms and hindering the development of the field of hyperspectral image fusion. Therefore, we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion. These three images are spatially registered, meaning fusion can be performed between HSI and MSI, HSI and PAN image, MSI and PAN image, as well as among HSI, MSI, and PAN image. This real dataset could be available at https://aistudio.baidu.com/datasetdetail/281612. The related code to process the data could be available at https://github.com/rs-lsl/CSSNet.",
+      "authors": [
+        "Shuangliang Li"
+      ],
+      "published_at": "2024-07-02T16:01:16Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2407.02387v2",
+      "pdf_url": "https://arxiv.org/pdf/2407.02387v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 52,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:22.632564Z",
+      "stale": false,
+      "problem": "Simulated HSI fusion datasets use inaccurate spectral response and downsampling functions.",
+      "method_name": null,
+      "method_summary": "Release of a real spatially registered HSI/MSI/PAN image dataset for fusion research.",
+      "contributions": [
+        "Releases a real HSI/MSI/PAN image dataset for fusion research.",
+        "Three images are spatially registered, enabling multiple fusion combinations."
+      ],
+      "techniques": [],
+      "tasks": [
+        "hyperspectral image fusion",
+        "super-resolution"
+      ],
+      "datasets": [
+        "real HSI/MSI/PAN image dataset"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Simulated datasets use spectral and downsampling functions that are not entirely accurate."
+      ],
+      "builds_on": [],
+      "paper_type": "benchmark",
+      "novelty_claim": "Provides a real registered HSI/MSI/PAN dataset instead of simulated data.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 510,
+        "field": "contributions[0]",
+        "quote": "we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion",
+        "source": "abstract",
+        "char_start": 619,
+        "char_end": 732,
+        "match_score": 1
+      },
+      {
+        "id": 511,
+        "field": "contributions[1]",
+        "quote": "These three images are spatially registered, meaning fusion can be performed between HSI and MSI, HSI and PAN image, MSI and PAN image",
+        "source": "abstract",
+        "char_start": 734,
+        "char_end": 868,
+        "match_score": 1
+      },
+      {
+        "id": 514,
+        "field": "datasets[0]",
+        "quote": "we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion",
+        "source": "abstract",
+        "char_start": 619,
+        "char_end": 732,
+        "match_score": 1
+      },
+      {
+        "id": 515,
+        "field": "limitations[0]",
+        "quote": "most of the spectral response functions and spatial downsampling functions used to create the simulated datasets are not entirely accurate",
+        "source": "abstract",
+        "char_start": 145,
+        "char_end": 283,
+        "match_score": 1
+      },
+      {
+        "id": 509,
+        "field": "method_summary",
+        "quote": "we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion",
+        "source": "abstract",
+        "char_start": 619,
+        "char_end": 732,
+        "match_score": 1
+      },
+      {
+        "id": 516,
+        "field": "novelty_claim",
+        "quote": "most of the hyperspectral image (HSI) fusion experiments are based on simulated datasets to compare different fusion methods",
+        "source": "abstract",
+        "char_start": 10,
+        "char_end": 134,
+        "match_score": 1
+      },
+      {
+        "id": 508,
+        "field": "problem",
+        "quote": "most of the spectral response functions and spatial downsampling functions used to create the simulated datasets are not entirely accurate",
+        "source": "abstract",
+        "char_start": 145,
+        "char_end": 283,
+        "match_score": 1
+      },
+      {
+        "id": 512,
+        "field": "tasks[0]",
+        "quote": "to promote the development of the field of hyperspectral image fusion",
+        "source": "abstract",
+        "char_start": 663,
+        "char_end": 732,
+        "match_score": 1
+      },
+      {
+        "id": 513,
+        "field": "tasks[1]",
+        "quote": "hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+        "source": "title",
+        "char_start": 39,
+        "char_end": 121,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 52,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:22.632564Z",
+        "stale": false
+      }
+    ]
+  }
+}

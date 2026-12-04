@@ -1,0 +1,367 @@
+{
+  "name": "graph-text-to-motion-diffusion-model",
+  "recorded_at": "2026-12-04T13:28:23.940Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/text-to-motion-diffusion-model/graph"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "nodes": [
+      {
+        "id": "paper:2509.25304",
+        "type": "paper",
+        "label": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 15,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2605.13333",
+        "type": "paper",
+        "label": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 15,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.16135",
+        "type": "paper",
+        "label": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 14,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2404.10685",
+        "type": "paper",
+        "label": "Generating Human Interaction Motions in Scenes with Text Control",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 14,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2312.07133",
+        "type": "paper",
+        "label": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "core",
+        "theme_id": 14,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2312.11538",
+        "type": "paper",
+        "label": "Iterative Motion Editing with Natural Language",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "core",
+        "theme_id": 14,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "concept:290",
+        "type": "concept",
+        "label": "LUMA",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "luma"
+        }
+      },
+      {
+        "id": "concept:294",
+        "type": "concept",
+        "label": "text-to-motion generation",
+        "kind": "task",
+        "size": 1.386294,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 3,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 3
+          },
+          "global_mention_count": 3,
+          "label_norm": "text to motion generation"
+        }
+      },
+      {
+        "id": "concept:295",
+        "type": "concept",
+        "label": "HumanML3D",
+        "kind": "dataset",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "EVALUATES_ON": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "humanml3d"
+        }
+      },
+      {
+        "id": "concept:301",
+        "type": "concept",
+        "label": "Motion-Adapter",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "motion adapter"
+        }
+      },
+      {
+        "id": "concept:303",
+        "type": "concept",
+        "label": "TeSMo",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "tesmo"
+        }
+      },
+      {
+        "id": "concept:307",
+        "type": "concept",
+        "label": "LatentMan",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "latentman"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "paper:2312.07133",
+        "target": "concept:307",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 84,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2404.10685",
+        "target": "concept:303",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 85,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:290",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 83,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 83,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.25304",
+        "target": "concept:295",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 83,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.16135",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 81,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.16135",
+        "target": "concept:301",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 81,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2605.13333",
+        "target": "concept:294",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 82,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2605.13333",
+        "target": "concept:295",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 82,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      }
+    ],
+    "meta": {
+      "papers": 6,
+      "concepts_reached": 27,
+      "concepts_after_pruning": 6,
+      "concepts_shown": 6,
+      "concepts_pruned": 21,
+      "concepts_capped": 0,
+      "max_concept_nodes": 120,
+      "edges_by_relation": {
+        "ADDRESSES": 3,
+        "EVALUATES_ON": 2,
+        "INTRODUCES": 4
+      },
+      "dropped_null_provenance_edges": 0,
+      "dropped_paper_edges_outside_topic": 0,
+      "dropped_dangling_concept_edges": 0,
+      "related_edges_before_cap": 0,
+      "related_edges": 0,
+      "max_related_edges": 200,
+      "related_rule": "cooccurrence_v1",
+      "paper_size_basis": {
+        "default": 6
+      },
+      "as_of": "2026-11-23T06:31:37.530921+00:00",
+      "topic": "text-to-motion-diffusion-model",
+      "graph_job_id": "4e05fea5-2cc2-442d-a68d-fe3d2831afee",
+      "threshold": 0.98,
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9",
+      "filter": {
+        "max_nodes": 120,
+        "kinds": null,
+        "concepts_dropped": 0
+      }
+    }
+  }
+}

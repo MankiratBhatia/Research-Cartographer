@@ -1,0 +1,186 @@
+{
+  "name": "paper-2603.19272",
+  "recorded_at": "2026-12-04T13:28:24.534Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2603.19272"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2603.19272",
+      "title": "Transformers are Stateless Differentiable Neural Computers",
+      "abstract": "Differentiable Neural Computers (DNCs) were introduced as recurrent architectures equipped with an addressable external memory supporting differentiable read and write operations. Transformers, in contrast, are nominally feedforward architectures based on multi-head self-attention. In this work we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC) where (1) the controller has no recurrent internal state, (2) the external memory is a write-once matrix of value vectors, (3) content-based addressing via keys implements attention, and (4) multi-head attention corresponds to multiple parallel read heads. We further extend this equivalence to cross-attention, showing that encoder-decoder Transformers are precisely sDNCs with distinct read-from and write-to memories. Our results provide a unified memory-centric interpretation of Transformers and contribute to the ongoing effort to place modern large language models in a principled computational framework.",
+      "authors": [
+        "Bo Tang",
+        "Weiwei Xie"
+      ],
+      "published_at": "2026-02-27T21:23:32Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2603.19272v1",
+      "pdf_url": "https://arxiv.org/pdf/2603.19272v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 110,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:44.766217Z",
+      "stale": false,
+      "problem": "Transformers are nominally feedforward, while DNCs are recurrent memory architectures; their relationship is unclear.",
+      "method_name": "stateless Differentiable Neural Computer (sDNC)",
+      "method_summary": "Formally shows a causal Transformer layer is exactly a stateless DNC with memory and read heads.",
+      "contributions": [
+        "Formal equivalence between a causal Transformer layer and a stateless DNC.",
+        "Extends the equivalence to cross-attention and encoder-decoder Transformers."
+      ],
+      "techniques": [
+        "multi-head self-attention",
+        "content-based addressing",
+        "cross-attention"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "Differentiable Neural Computers"
+      ],
+      "paper_type": "analysis",
+      "novelty_claim": "Provides a unified memory-centric interpretation of Transformers as stateless DNCs.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1039,
+        "field": "builds_on[0]",
+        "quote": "Differentiable Neural Computers (DNCs) were introduced as recurrent architectures equipped with an addressable external memory",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 126,
+        "match_score": 1
+      },
+      {
+        "id": 1034,
+        "field": "contributions[0]",
+        "quote": "we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC",
+        "source": "abstract",
+        "char_start": 296,
+        "char_end": 423,
+        "match_score": 1
+      },
+      {
+        "id": 1035,
+        "field": "contributions[1]",
+        "quote": "We further extend this equivalence to cross-attention, showing that encoder-decoder Transformers are precisely sDNCs with distinct read-from and write-to memories",
+        "source": "abstract",
+        "char_start": 682,
+        "char_end": 844,
+        "match_score": 1
+      },
+      {
+        "id": 1031,
+        "field": "method_name",
+        "quote": "stateless Differentiable Neural Computer (sDNC",
+        "source": "abstract",
+        "char_start": 377,
+        "char_end": 423,
+        "match_score": 1
+      },
+      {
+        "id": 1032,
+        "field": "method_summary",
+        "quote": "we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC",
+        "source": "abstract",
+        "char_start": 296,
+        "char_end": 423,
+        "match_score": 1
+      },
+      {
+        "id": 1033,
+        "field": "method_summary",
+        "quote": "multi-head attention corresponds to multiple parallel read heads",
+        "source": "abstract",
+        "char_start": 616,
+        "char_end": 680,
+        "match_score": 1
+      },
+      {
+        "id": 1040,
+        "field": "novelty_claim",
+        "quote": "Our results provide a unified memory-centric interpretation of Transformers",
+        "source": "abstract",
+        "char_start": 846,
+        "char_end": 921,
+        "match_score": 1
+      },
+      {
+        "id": 1030,
+        "field": "problem",
+        "quote": "Differentiable Neural Computers (DNCs) were introduced as recurrent architectures equipped with an addressable external memory",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 126,
+        "match_score": 1
+      },
+      {
+        "id": 1029,
+        "field": "problem",
+        "quote": "Transformers, in contrast, are nominally feedforward architectures based on multi-head self-attention",
+        "source": "abstract",
+        "char_start": 180,
+        "char_end": 281,
+        "match_score": 1
+      },
+      {
+        "id": 1036,
+        "field": "techniques[0]",
+        "quote": "based on multi-head self-attention",
+        "source": "abstract",
+        "char_start": 247,
+        "char_end": 281,
+        "match_score": 1
+      },
+      {
+        "id": 1037,
+        "field": "techniques[1]",
+        "quote": "3) content-based addressing via keys implements attention",
+        "source": "abstract",
+        "char_start": 549,
+        "char_end": 606,
+        "match_score": 1
+      },
+      {
+        "id": 1038,
+        "field": "techniques[2]",
+        "quote": "We further extend this equivalence to cross-attention",
+        "source": "abstract",
+        "char_start": 682,
+        "char_end": 735,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 110,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:44.766217Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,4301 @@
+{
+  "name": "landscape-rag",
+  "recorded_at": "2026-12-04T13:28:23.847Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "topic": "rag",
+    "slug": "rag",
+    "landscape_id": 5,
+    "version": 2,
+    "job_id": "e947d8af-b770-49c7-9f22-15edd3889658",
+    "overview_md": "This landscape of rag covers 40 selected papers published from 2022 to 2026 [arXiv:2602.18734].\n\nTheme 1, retrieval-augmented generation & GraphRAG, groups 12 papers such as [arXiv:2509.21336]. Theme 2, retrieval-augmented generation & in-context learning, groups 11 papers such as [arXiv:2602.18734]. Theme 3, retrieval-augmented generation & BM25, groups 5 papers such as [arXiv:2607.01852]. Theme 4, retrieval-augmented generation & abstract-first retrieval, groups 4 papers such as [arXiv:2412.15404]. Theme 5, retrieval-augmented generation & question answering, groups 3 papers such as [arXiv:2410.11321]. Theme 6, retrieval-augmented generation & domain-specific QA, groups 3 papers such as [arXiv:2508.14066]. Theme 7, retrieval-augmented generation & activation patching, groups 2 papers such as [arXiv:2412.14457].",
+    "overview_source": "template",
+    "clustering": {
+      "k": 7,
+      "k_before_merge": 8,
+      "silhouette": 0.10379530863969202,
+      "candidate_silhouettes": {
+        "3": 0.060256533155224404,
+        "4": 0.06159827722465065,
+        "5": 0.07601675261814841,
+        "6": 0.08874276437504884,
+        "7": 0.10106966344290289,
+        "8": 0.10379530863969202
+      },
+      "candidate_themes": {
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 7
+      }
+    },
+    "themes": [
+      {
+        "id": 24,
+        "rank": 1,
+        "title": "retrieval-augmented generation & GraphRAG",
+        "description": "retrieval-augmented generation, GraphRAG, question answering, bidirectional diffusion algorithm, Chain of Thought Tracking",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2509.21336",
+          "2603.05698",
+          "2601.17212",
+          "2604.12138",
+          "2601.13744",
+          "2605.24366",
+          "2502.11371",
+          "2604.18509",
+          "2601.11722",
+          "2602.07525",
+          "2609.00513",
+          "2502.13847"
+        ],
+        "concept_ids": [
+          2,
+          37,
+          54,
+          115,
+          124,
+          107,
+          96,
+          108,
+          57,
+          39
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "GraphRAG",
+          "question answering",
+          "bidirectional diffusion algorithm",
+          "Chain of Thought Tracking",
+          "contrastive preference optimization",
+          "conversational agents",
+          "conversational search",
+          "cosine similarity",
+          "counterfactual robustness"
+        ],
+        "coherence": 0.033017378279459095,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 25,
+        "rank": 2,
+        "title": "retrieval-augmented generation & in-context learning",
+        "description": "retrieval-augmented generation, in-context learning, knowledge-intensive tasks, PopQA, Automatic question generation",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2602.18734",
+          "2604.19899",
+          "2405.13002",
+          "2605.18769",
+          "2507.05714",
+          "2510.01600",
+          "2508.15253",
+          "2501.17397",
+          "2207.03030",
+          "2406.13249",
+          "2411.08891"
+        ],
+        "concept_ids": [
+          2,
+          44,
+          4,
+          5,
+          90,
+          104,
+          62,
+          43,
+          34,
+          32
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "in-context learning",
+          "knowledge-intensive tasks",
+          "PopQA",
+          "Automatic question generation",
+          "Calibrated Retrieval-Augmented Generation",
+          "CARE",
+          "chain-of-thought prompting",
+          "cluster-level similarity",
+          "ClusterRAG"
+        ],
+        "coherence": 0.03955797145436656,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 26,
+        "rank": 3,
+        "title": "retrieval-augmented generation & BM25",
+        "description": "retrieval-augmented generation, BM25, cluster-based semantic chunking, clustered bootstrap confidence intervals, contextual chunks",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2607.01852",
+          "2601.11863",
+          "2504.19754",
+          "2510.24402",
+          "2609.31660"
+        ],
+        "concept_ids": [
+          2,
+          78,
+          6,
+          111,
+          69,
+          60,
+          19,
+          18,
+          68,
+          71
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "BM25",
+          "cluster-based semantic chunking",
+          "clustered bootstrap confidence intervals",
+          "contextual chunks",
+          "contextual retrieval",
+          "dual-encoder late-fusion retrieval",
+          "dual-encoder unified embedding",
+          "enriched embeddings",
+          "FinanceBench"
+        ],
+        "coherence": 0.21690939665647052,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 27,
+        "rank": 4,
+        "title": "retrieval-augmented generation & abstract-first retrieval",
+        "description": "retrieval-augmented generation, abstract-first retrieval, academic literature navigation, BM25, document layout analysis",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2412.15404",
+          "2403.15450",
+          "2505.13129",
+          "2505.14381"
+        ],
+        "concept_ids": [
+          2,
+          15,
+          16,
+          78,
+          86,
+          87,
+          13,
+          85,
+          12,
+          49
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "abstract-first retrieval",
+          "academic literature navigation",
+          "BM25",
+          "document layout analysis",
+          "English and Japanese datasets",
+          "fine-tuned embedding models",
+          "fine-tuning",
+          "GROBID",
+          "iterative loop mechanism"
+        ],
+        "coherence": -0.07376479735894836,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 28,
+        "rank": 5,
+        "title": "retrieval-augmented generation & question answering",
+        "description": "retrieval-augmented generation, question answering, Image captions, multimodal RAG task, SAM-RAG",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2410.11321",
+          "2504.08748",
+          "2601.16503"
+        ],
+        "concept_ids": [
+          2,
+          54,
+          10,
+          11,
+          9
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "question answering",
+          "Image captions",
+          "multimodal RAG task",
+          "SAM-RAG"
+        ],
+        "coherence": 0.1861939861086694,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 29,
+        "rank": 6,
+        "title": "retrieval-augmented generation & domain-specific QA",
+        "description": "retrieval-augmented generation, domain-specific QA, hybrid queries, semantic search",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2508.14066",
+          "2406.04369",
+          "2601.05264"
+        ],
+        "concept_ids": [
+          2,
+          61,
+          103,
+          102
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "domain-specific QA",
+          "hybrid queries",
+          "semantic search"
+        ],
+        "coherence": 0.5797216931687913,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 30,
+        "rank": 7,
+        "title": "retrieval-augmented generation & activation patching",
+        "description": "retrieval-augmented generation, activation patching, HotpotQA, large vision-language models, Paper-VISA",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2412.14457",
+          "2606.28358"
+        ],
+        "concept_ids": [
+          2,
+          126,
+          46,
+          29,
+          31,
+          5,
+          27,
+          28,
+          30
+        ],
+        "concept_labels": [
+          "retrieval-augmented generation",
+          "activation patching",
+          "HotpotQA",
+          "large vision-language models",
+          "Paper-VISA",
+          "PopQA",
+          "VISA",
+          "visual source attribution",
+          "Wiki-VISA"
+        ],
+        "coherence": 0.11661564427859894,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      }
+    ],
+    "papers": [
+      {
+        "paper_id": "2602.18734",
+        "title": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+        "abs_url": "https://arxiv.org/abs/2602.18734v2",
+        "published_at": "2026-02-21T06:32:36Z",
+        "year": 2026,
+        "rank": 1,
+        "final_score": 0.8913666182952131,
+        "breakdown": {
+          "semantic": 0.8964940388723452,
+          "lexical": 0.914528042147049,
+          "recency": 0.845102458094702,
+          "influence": null,
+          "mmr_penalty": 0,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2607.01852",
+        "title": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+        "abs_url": "https://arxiv.org/abs/2607.01852v1",
+        "published_at": "2026-07-02T08:12:35Z",
+        "year": 2026,
+        "rank": 2,
+        "final_score": 0.8567186367014679,
+        "breakdown": {
+          "semantic": 0.8331727248862063,
+          "lexical": 0.8636174135357824,
+          "recency": 0.9181580030348327,
+          "influence": null,
+          "mmr_penalty": 0.2652077937665433,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 26,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2410.11321",
+        "title": "Self-adaptive Multimodal Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2410.11321v1",
+        "published_at": "2024-10-15T06:39:35Z",
+        "year": 2024,
+        "rank": 3,
+        "final_score": 0.8161269563336044,
+        "breakdown": {
+          "semantic": 0.8304843490885823,
+          "lexical": 0.932195959120455,
+          "recency": 0.6182961076862036,
+          "influence": null,
+          "mmr_penalty": 0.2580864040311285,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 28,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2412.15404",
+        "title": "A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science",
+        "abs_url": "https://arxiv.org/abs/2412.15404v1",
+        "published_at": "2024-12-19T21:14:54Z",
+        "year": 2024,
+        "rank": 4,
+        "final_score": 0.8110132976847366,
+        "breakdown": {
+          "semantic": 0.8338061392124114,
+          "lexical": 0.8846169213500361,
+          "recency": 0.6444966082146466,
+          "influence": null,
+          "mmr_penalty": 0.25889392628504077,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 27,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.11863",
+        "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2601.11863v1",
+        "published_at": "2026-01-17T01:11:03Z",
+        "year": 2026,
+        "rank": 5,
+        "final_score": 0.8168093180372299,
+        "breakdown": {
+          "semantic": 0.9118340254406649,
+          "lexical": 0.5957502964413077,
+          "recency": 0.8264805579548211,
+          "influence": null,
+          "mmr_penalty": 0.264329042976863,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 26,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2509.21336",
+        "title": "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+        "abs_url": "https://arxiv.org/abs/2509.21336v1",
+        "published_at": "2025-09-12T06:12:59Z",
+        "year": 2025,
+        "rank": 6,
+        "final_score": 0.8205779890414957,
+        "breakdown": {
+          "semantic": 0.8326763444055119,
+          "lexical": 0.8367040435581712,
+          "recency": 0.762781516927214,
+          "influence": null,
+          "mmr_penalty": 0.267914885679703,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2604.19899",
+        "title": "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2604.19899v1",
+        "published_at": "2026-04-21T18:22:15Z",
+        "year": 2026,
+        "rank": 7,
+        "final_score": 0.8265447464139052,
+        "breakdown": {
+          "semantic": 0.8552810194667946,
+          "lexical": 0.7236619828942211,
+          "recency": 0.8775129452814829,
+          "influence": null,
+          "mmr_penalty": 0.27321109115255243,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2412.14457",
+        "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+        "abs_url": "https://arxiv.org/abs/2412.14457v1",
+        "published_at": "2024-12-19T02:17:35Z",
+        "year": 2024,
+        "rank": 8,
+        "final_score": 0.7967845776790379,
+        "breakdown": {
+          "semantic": 0.8343884963197564,
+          "lexical": 0.8266331762153729,
+          "recency": 0.6441746903751022,
+          "influence": null,
+          "mmr_penalty": 0.2535387533359939,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 30,
+        "theme_rank": 7,
+        "usable": true
+      },
+      {
+        "paper_id": "2405.13002",
+        "title": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2405.13002v1",
+        "published_at": "2024-05-12T09:48:28Z",
+        "year": 2024,
+        "rank": 9,
+        "final_score": 0.8142920861919678,
+        "breakdown": {
+          "semantic": 0.8342484216450957,
+          "lexical": 0.9599281154394621,
+          "recency": 0.5602417075025918,
+          "influence": null,
+          "mmr_penalty": 0.27189215869653466,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": false
+      },
+      {
+        "paper_id": "2605.18769",
+        "title": "ClusterRAG: Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2605.18769v1",
+        "published_at": "2026-04-14T01:52:09Z",
+        "year": 2026,
+        "rank": 10,
+        "final_score": 0.7955223592821566,
+        "breakdown": {
+          "semantic": 0.7271591448294069,
+          "lexical": 0.8910393828887115,
+          "recency": 0.8732559711649996,
+          "influence": null,
+          "mmr_penalty": 0.2589741189031834,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2603.05698",
+        "title": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+        "abs_url": "https://arxiv.org/abs/2603.05698v2",
+        "published_at": "2026-03-05T21:43:53Z",
+        "year": 2026,
+        "rank": 11,
+        "final_score": 0.8030011591684523,
+        "breakdown": {
+          "semantic": 0.7290745600451115,
+          "lexical": 0.9326746708080021,
+          "recency": 0.8518829410190747,
+          "influence": null,
+          "mmr_penalty": 0.2670495066763209,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2507.05714",
+        "title": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2507.05714v3",
+        "published_at": "2025-07-08T06:53:28Z",
+        "year": 2025,
+        "rank": 12,
+        "final_score": 0.8099464968719471,
+        "breakdown": {
+          "semantic": 0.8134639010906879,
+          "lexical": 0.8607892623552366,
+          "recency": 0.7316039302380055,
+          "influence": null,
+          "mmr_penalty": 0.27308937027125213,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2403.15450",
+        "title": "Loops On Retrieval Augmented Generation (LoRAG)",
+        "abs_url": "https://arxiv.org/abs/2403.15450v1",
+        "published_at": "2024-03-18T15:19:17Z",
+        "year": 2024,
+        "rank": 13,
+        "final_score": 0.7889180708764932,
+        "breakdown": {
+          "semantic": 0.9463330287895112,
+          "lexical": 0.6205501803513463,
+          "recency": 0.541163717837635,
+          "influence": null,
+          "mmr_penalty": 0.26099065568343616,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 27,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2510.01600",
+        "title": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2510.01600v2",
+        "published_at": "2025-10-02T02:30:28Z",
+        "year": 2025,
+        "rank": 14,
+        "final_score": 0.792109425298619,
+        "breakdown": {
+          "semantic": 0.7936258115010852,
+          "lexical": 0.8034663592201357,
+          "recency": 0.7724176881291985,
+          "influence": null,
+          "mmr_penalty": 0.2667423187266126,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.17212",
+        "title": "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2601.17212v1",
+        "published_at": "2026-01-23T22:47:16Z",
+        "year": 2026,
+        "rank": 15,
+        "final_score": 0.7980752731102838,
+        "breakdown": {
+          "semantic": 0.7468162341830741,
+          "lexical": 0.8893926158084988,
+          "recency": 0.8300959329609594,
+          "influence": null,
+          "mmr_penalty": 0.2743029220674001,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2504.19754",
+        "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2504.19754v1",
+        "published_at": "2025-04-28T12:52:05Z",
+        "year": 2025,
+        "rank": 16,
+        "final_score": 0.7976422740997439,
+        "breakdown": {
+          "semantic": 0.83203403950609,
+          "lexical": 0.7938055960898264,
+          "recency": 0.6995825485605958,
+          "influence": null,
+          "mmr_penalty": 0.2784193173309494,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 26,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2508.14066",
+        "title": "Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation",
+        "abs_url": "https://arxiv.org/abs/2508.14066v1",
+        "published_at": "2025-08-11T09:40:54Z",
+        "year": 2025,
+        "rank": 17,
+        "final_score": 0.7797647662972537,
+        "breakdown": {
+          "semantic": 0.7885341390386157,
+          "lexical": 0.7841839344229993,
+          "recency": 0.7475644239055067,
+          "influence": null,
+          "mmr_penalty": 0.2662291931083416,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 29,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2508.15253",
+        "title": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2508.15253v2",
+        "published_at": "2025-08-21T05:36:29Z",
+        "year": 2025,
+        "rank": 18,
+        "final_score": 0.7769882163100008,
+        "breakdown": {
+          "semantic": 0.739352521755279,
+          "lexical": 0.8802390148060998,
+          "recency": 0.752227568646034,
+          "influence": null,
+          "mmr_penalty": 0.26506269529462684,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2510.24402",
+        "title": "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+        "abs_url": "https://arxiv.org/abs/2510.24402v1",
+        "published_at": "2025-10-28T13:16:36Z",
+        "year": 2025,
+        "rank": 19,
+        "final_score": 0.7822509910097171,
+        "breakdown": {
+          "semantic": 0.7398620752398946,
+          "lexical": 0.875227081797372,
+          "recency": 0.7854496172689788,
+          "influence": null,
+          "mmr_penalty": 0.2696760825011455,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 26,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2504.08748",
+        "title": "A Survey of Multimodal Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2504.08748v1",
+        "published_at": "2025-03-26T02:43:09Z",
+        "year": 2025,
+        "rank": 20,
+        "final_score": 0.7815840843721137,
+        "breakdown": {
+          "semantic": 0.7501847479483935,
+          "lexical": 0.9247105240821496,
+          "recency": 0.6849468406965594,
+          "influence": null,
+          "mmr_penalty": 0.2695037475237032,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 28,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2604.12138",
+        "title": "Retrieval-Augmented Generation Must Move Beyond Factual Grounding to Represent Diverse Opinions",
+        "abs_url": "https://arxiv.org/abs/2604.12138v5",
+        "published_at": "2026-04-13T23:39:39Z",
+        "year": 2026,
+        "rank": 21,
+        "final_score": 0.768941147701278,
+        "breakdown": {
+          "semantic": 0.7165149694430847,
+          "lexical": 0.8087020515938103,
+          "recency": 0.8732051439524814,
+          "influence": null,
+          "mmr_penalty": 0.2629660640686963,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2505.13129",
+        "title": "Optimizing Retrieval Augmented Generation for Object Constraint Language",
+        "abs_url": "https://arxiv.org/abs/2505.13129v1",
+        "published_at": "2025-05-19T14:00:10Z",
+        "year": 2025,
+        "rank": 22,
+        "final_score": 0.761637134616139,
+        "breakdown": {
+          "semantic": 0.7823272639638122,
+          "lexical": 0.7545928678536326,
+          "recency": 0.7089591022564613,
+          "influence": null,
+          "mmr_penalty": 0.2613011124487518,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 27,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.13744",
+        "title": "A Note on k-NN Gating in RAG",
+        "abs_url": "https://arxiv.org/abs/2601.13744v2",
+        "published_at": "2026-01-20T09:01:04Z",
+        "year": 2026,
+        "rank": 23,
+        "final_score": 0.7667640202791914,
+        "breakdown": {
+          "semantic": 0.7384270861331841,
+          "lexical": 0.7844290308225155,
+          "recency": 0.8282214753261151,
+          "influence": null,
+          "mmr_penalty": 0.26557369350414084,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2505.14381",
+        "title": "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2505.14381v3",
+        "published_at": "2025-05-20T14:03:24Z",
+        "year": 2025,
+        "rank": 24,
+        "final_score": 0.7573677263473167,
+        "breakdown": {
+          "semantic": 0.7203873359075051,
+          "lexical": 0.8765428569109748,
+          "recency": 0.7094087235818741,
+          "influence": null,
+          "mmr_penalty": 0.26016875421615454,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 27,
+        "theme_rank": 4,
+        "usable": true
+      },
+      {
+        "paper_id": "2501.17397",
+        "title": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+        "abs_url": "https://arxiv.org/abs/2501.17397v1",
+        "published_at": "2025-01-29T03:25:19Z",
+        "year": 2025,
+        "rank": 25,
+        "final_score": 0.7556488299130956,
+        "breakdown": {
+          "semantic": 0.7442911122445128,
+          "lexical": 0.8521003033839631,
+          "recency": 0.6611200182910205,
+          "influence": null,
+          "mmr_penalty": 0.2610574210102717,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2207.03030",
+        "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+        "abs_url": "https://arxiv.org/abs/2207.03030v1",
+        "published_at": "2022-07-07T00:57:02Z",
+        "year": 2022,
+        "rank": 26,
+        "final_score": 0.7632298323045509,
+        "breakdown": {
+          "semantic": 0.932361619937594,
+          "lexical": 0.6810139806042398,
+          "recency": 0.36545560500583646,
+          "influence": null,
+          "mmr_penalty": 0.2678567794883972,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2605.24366",
+        "title": "Structure-Aware RAG: Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+        "abs_url": "https://arxiv.org/abs/2605.24366v1",
+        "published_at": "2026-05-23T03:07:33Z",
+        "year": 2026,
+        "rank": 27,
+        "final_score": 0.7654616525139386,
+        "breakdown": {
+          "semantic": 0.7401234419379907,
+          "lexical": 0.7252459224098802,
+          "recency": 0.8950972577138601,
+          "influence": null,
+          "mmr_penalty": 0.2697272905538905,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2502.11371",
+        "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+        "abs_url": "https://arxiv.org/abs/2502.11371v3",
+        "published_at": "2025-02-17T02:36:30Z",
+        "year": 2025,
+        "rank": 28,
+        "final_score": 0.7638043319942376,
+        "breakdown": {
+          "semantic": 0.7524295244476055,
+          "lexical": 0.8604261976286199,
+          "recency": 0.6690996004549571,
+          "influence": null,
+          "mmr_penalty": 0.27082504735949575,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2406.13249",
+        "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2406.13249v2",
+        "published_at": "2024-06-19T06:19:48Z",
+        "year": 2024,
+        "rank": 29,
+        "final_score": 0.7709181446914837,
+        "breakdown": {
+          "semantic": 1,
+          "lexical": 0.4033080754107426,
+          "recency": 0.5738193378069228,
+          "influence": null,
+          "mmr_penalty": 0.2758286407754651,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2604.18509",
+        "title": "MASS-RAG: Multi-Agent Synthesis Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2604.18509v2",
+        "published_at": "2026-04-20T17:00:38Z",
+        "year": 2026,
+        "rank": 30,
+        "final_score": 0.7543240507490069,
+        "breakdown": {
+          "semantic": 0.6299581501132482,
+          "lexical": 0.9421954270923202,
+          "recency": 0.8769265841985319,
+          "influence": null,
+          "mmr_penalty": 0.2665105311501188,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2406.04369",
+        "title": "RAG Does Not Work for Enterprises",
+        "abs_url": "https://arxiv.org/abs/2406.04369v1",
+        "published_at": "2024-05-31T23:30:52Z",
+        "year": 2024,
+        "rank": 31,
+        "final_score": 0.7748099169273348,
+        "breakdown": {
+          "semantic": 0.812818188308392,
+          "lexical": 0.8449831794743958,
+          "recency": 0.5672207527214147,
+          "influence": null,
+          "mmr_penalty": 0.2840618091417948,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 29,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2411.08891",
+        "title": "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2411.08891v4",
+        "published_at": "2024-10-28T06:41:05Z",
+        "year": 2024,
+        "rank": 32,
+        "final_score": 0.7500641923919016,
+        "breakdown": {
+          "semantic": 0.801159862125033,
+          "lexical": 0.7300955438693221,
+          "recency": 0.6234020478892802,
+          "influence": null,
+          "mmr_penalty": 0.2708877407181662,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 25,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.11722",
+        "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+        "abs_url": "https://arxiv.org/abs/2601.11722v1",
+        "published_at": "2026-01-16T19:16:38Z",
+        "year": 2026,
+        "rank": 33,
+        "final_score": 0.7268246121986409,
+        "breakdown": {
+          "semantic": 0.7356820089439738,
+          "lexical": 0.6322500098513142,
+          "recency": 0.8263518917590774,
+          "influence": null,
+          "mmr_penalty": 0.25894091936112135,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2609.31660",
+        "title": "Parser, Chunking, and Embedding Interactions in Retrieval-Augmented Generation over Indian Government Regulatory Documents",
+        "abs_url": "https://arxiv.org/abs/2609.31660v1",
+        "published_at": "2026-09-15T07:32:06Z",
+        "year": 2026,
+        "rank": 34,
+        "final_score": 0.744571599694153,
+        "breakdown": {
+          "semantic": 0.7223756907954132,
+          "lexical": 0.6308776741255654,
+          "recency": 0.9627512271484895,
+          "influence": null,
+          "mmr_penalty": 0.273598791478256,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 26,
+        "theme_rank": 3,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.16503",
+        "title": "MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine",
+        "abs_url": "https://arxiv.org/abs/2601.16503v2",
+        "published_at": "2026-01-23T07:07:13Z",
+        "year": 2026,
+        "rank": 35,
+        "final_score": 0.7370563291911978,
+        "breakdown": {
+          "semantic": 0.6187858748820301,
+          "lexical": 0.9336421895132127,
+          "recency": 0.8297532116893478,
+          "influence": null,
+          "mmr_penalty": 0.26844457739260036,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 28,
+        "theme_rank": 5,
+        "usable": true
+      },
+      {
+        "paper_id": "2601.05264",
+        "title": "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems",
+        "abs_url": "https://arxiv.org/abs/2601.05264v1",
+        "published_at": "2025-11-07T16:26:29Z",
+        "year": 2025,
+        "rank": 36,
+        "final_score": 0.7535845288591664,
+        "breakdown": {
+          "semantic": 0.7012793554186655,
+          "lexical": 0.8435846544293875,
+          "recency": 0.7904998817537076,
+          "influence": null,
+          "mmr_penalty": 0.28026894802496705,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "survey",
+        "theme_id": 29,
+        "theme_rank": 6,
+        "usable": true
+      },
+      {
+        "paper_id": "2602.07525",
+        "title": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+        "abs_url": "https://arxiv.org/abs/2602.07525v1",
+        "published_at": "2026-02-07T12:42:31Z",
+        "year": 2026,
+        "rank": 37,
+        "final_score": 0.7342805926804907,
+        "breakdown": {
+          "semantic": 0.6998466813932387,
+          "lexical": 0.7341268416133293,
+          "recency": 0.8377873279651291,
+          "influence": null,
+          "mmr_penalty": 0.2668526393888208,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2609.00513",
+        "title": "ISO-RAG: Isoperimetric Noise Control for Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2609.00513v1",
+        "published_at": "2026-09-01T00:27:33Z",
+        "year": 2026,
+        "rank": 38,
+        "final_score": 0.7414188214008752,
+        "breakdown": {
+          "semantic": 0.6102154288532533,
+          "lexical": 0.8771270419723828,
+          "recency": 0.9540847049483978,
+          "influence": null,
+          "mmr_penalty": 0.2721582858125491,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2502.13847",
+        "title": "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+        "abs_url": "https://arxiv.org/abs/2502.13847v1",
+        "published_at": "2025-02-19T16:10:43Z",
+        "year": 2025,
+        "rank": 39,
+        "final_score": 0.7274026771229791,
+        "breakdown": {
+          "semantic": 0.6829335073139808,
+          "lexical": 0.8703705778109061,
+          "recency": 0.6701863189660712,
+          "influence": null,
+          "mmr_penalty": 0.2644582138350064,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "peripheral",
+        "theme_id": 24,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2606.28358",
+        "title": "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation",
+        "abs_url": "https://arxiv.org/abs/2606.28358v2",
+        "published_at": "2026-06-09T07:06:13Z",
+        "year": 2026,
+        "rank": 40,
+        "final_score": 0.7217716982482809,
+        "breakdown": {
+          "semantic": 0.6758958888835507,
+          "lexical": 0.68766870545524,
+          "recency": 0.9048697833998597,
+          "influence": null,
+          "mmr_penalty": 0.2611652543796699,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 30,
+        "theme_rank": 7,
+        "usable": true
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "paper:2602.18734",
+          "type": "paper",
+          "label": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2607.01852",
+          "type": "paper",
+          "label": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 26,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2410.11321",
+          "type": "paper",
+          "label": "Self-adaptive Multimodal Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 28,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2412.15404",
+          "type": "paper",
+          "label": "A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 27,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.11863",
+          "type": "paper",
+          "label": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 26,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2509.21336",
+          "type": "paper",
+          "label": "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2604.19899",
+          "type": "paper",
+          "label": "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2412.14457",
+          "type": "paper",
+          "label": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 30,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2405.13002",
+          "type": "paper",
+          "label": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2605.18769",
+          "type": "paper",
+          "label": "ClusterRAG: Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2603.05698",
+          "type": "paper",
+          "label": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2507.05714",
+          "type": "paper",
+          "label": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2403.15450",
+          "type": "paper",
+          "label": "Loops On Retrieval Augmented Generation (LoRAG)",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 27,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2510.01600",
+          "type": "paper",
+          "label": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.17212",
+          "type": "paper",
+          "label": "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2504.19754",
+          "type": "paper",
+          "label": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 26,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2508.14066",
+          "type": "paper",
+          "label": "Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 29,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2508.15253",
+          "type": "paper",
+          "label": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2510.24402",
+          "type": "paper",
+          "label": "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 26,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2504.08748",
+          "type": "paper",
+          "label": "A Survey of Multimodal Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "survey",
+          "theme_id": 28,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2604.12138",
+          "type": "paper",
+          "label": "Retrieval-Augmented Generation Must Move Beyond Factual Grounding to Represent Diverse Opinions",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2505.13129",
+          "type": "paper",
+          "label": "Optimizing Retrieval Augmented Generation for Object Constraint Language",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 27,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.13744",
+          "type": "paper",
+          "label": "A Note on k-NN Gating in RAG",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2505.14381",
+          "type": "paper",
+          "label": "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 27,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2501.17397",
+          "type": "paper",
+          "label": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2207.03030",
+          "type": "paper",
+          "label": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+          "kind": null,
+          "size": 1,
+          "year": 2022,
+          "role": "peripheral",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2605.24366",
+          "type": "paper",
+          "label": "Structure-Aware RAG: Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2502.11371",
+          "type": "paper",
+          "label": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "survey",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2406.13249",
+          "type": "paper",
+          "label": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "peripheral",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2604.18509",
+          "type": "paper",
+          "label": "MASS-RAG: Multi-Agent Synthesis Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2406.04369",
+          "type": "paper",
+          "label": "RAG Does Not Work for Enterprises",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "peripheral",
+          "theme_id": 29,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2411.08891",
+          "type": "paper",
+          "label": "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "peripheral",
+          "theme_id": 25,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.11722",
+          "type": "paper",
+          "label": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2609.31660",
+          "type": "paper",
+          "label": "Parser, Chunking, and Embedding Interactions in Retrieval-Augmented Generation over Indian Government Regulatory Documents",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 26,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.16503",
+          "type": "paper",
+          "label": "MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 28,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2601.05264",
+          "type": "paper",
+          "label": "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "survey",
+          "theme_id": 29,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2602.07525",
+          "type": "paper",
+          "label": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2609.00513",
+          "type": "paper",
+          "label": "ISO-RAG: Isoperimetric Noise Control for Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2502.13847",
+          "type": "paper",
+          "label": "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "peripheral",
+          "theme_id": 24,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2606.28358",
+          "type": "paper",
+          "label": "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 30,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "concept:1",
+          "type": "concept",
+          "label": "Cooperative Retrieval-Augmented Generation",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "cooperative retrieval augmented generation"
+          }
+        },
+        {
+          "id": "concept:2",
+          "type": "concept",
+          "label": "retrieval-augmented generation",
+          "kind": "technique",
+          "size": 3.332205,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 27,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 12,
+              "SURVEYS": 2,
+              "USES": 14
+            },
+            "global_mention_count": 27,
+            "label_norm": "retrieval augmented generation"
+          }
+        },
+        {
+          "id": "concept:4",
+          "type": "concept",
+          "label": "knowledge-intensive tasks",
+          "kind": "task",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "knowledge intensive task"
+          }
+        },
+        {
+          "id": "concept:5",
+          "type": "concept",
+          "label": "PopQA",
+          "kind": "dataset",
+          "size": 1.386294,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 3,
+          "meta": {
+            "roles": {
+              "EVALUATES_ON": 3
+            },
+            "global_mention_count": 3,
+            "label_norm": "popqa"
+          }
+        },
+        {
+          "id": "concept:9",
+          "type": "concept",
+          "label": "SAM-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "sam rag"
+          }
+        },
+        {
+          "id": "concept:22",
+          "type": "concept",
+          "label": "HetaRAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "hetarag"
+          }
+        },
+        {
+          "id": "concept:23",
+          "type": "concept",
+          "label": "MetaRAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "metarag"
+          }
+        },
+        {
+          "id": "concept:26",
+          "type": "concept",
+          "label": "multi-hop question answering",
+          "kind": "task",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "multi hop question answering"
+          }
+        },
+        {
+          "id": "concept:27",
+          "type": "concept",
+          "label": "VISA",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "visa"
+          }
+        },
+        {
+          "id": "concept:32",
+          "type": "concept",
+          "label": "ClusterRAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "clusterrag"
+          }
+        },
+        {
+          "id": "concept:37",
+          "type": "concept",
+          "label": "GraphRAG",
+          "kind": "technique",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "USES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "graphrag"
+          }
+        },
+        {
+          "id": "concept:40",
+          "type": "concept",
+          "label": "RGB",
+          "kind": "dataset",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "EVALUATES_ON": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "rgb"
+          }
+        },
+        {
+          "id": "concept:41",
+          "type": "concept",
+          "label": "HIRAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "hirag"
+          }
+        },
+        {
+          "id": "concept:44",
+          "type": "concept",
+          "label": "in-context learning",
+          "kind": "technique",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "USES": 2
+            },
+            "global_mention_count": 3,
+            "label_norm": "in context learning"
+          }
+        },
+        {
+          "id": "concept:46",
+          "type": "concept",
+          "label": "HotpotQA",
+          "kind": "dataset",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "EVALUATES_ON": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "hotpotqa"
+          }
+        },
+        {
+          "id": "concept:48",
+          "type": "concept",
+          "label": "Loops On Retrieval Augmented Generation",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "loops on retrieval augmented generation"
+          }
+        },
+        {
+          "id": "concept:54",
+          "type": "concept",
+          "label": "question answering",
+          "kind": "task",
+          "size": 1.791759,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 5,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 5
+            },
+            "global_mention_count": 5,
+            "label_norm": "question answering"
+          }
+        },
+        {
+          "id": "concept:55",
+          "type": "concept",
+          "label": "DF-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "df rag"
+          }
+        },
+        {
+          "id": "concept:62",
+          "type": "concept",
+          "label": "CARE",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "care"
+          }
+        },
+        {
+          "id": "concept:72",
+          "type": "concept",
+          "label": "Opinion-Aware RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "opinion aware rag"
+          }
+        },
+        {
+          "id": "concept:78",
+          "type": "concept",
+          "label": "BM25",
+          "kind": "technique",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "USES": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "bm25"
+          }
+        },
+        {
+          "id": "concept:83",
+          "type": "concept",
+          "label": "SCAN",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "scan"
+          }
+        },
+        {
+          "id": "concept:88",
+          "type": "concept",
+          "label": "Hybrid Model",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "hybrid model"
+          }
+        },
+        {
+          "id": "concept:94",
+          "type": "concept",
+          "label": "SA-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "sa rag"
+          }
+        },
+        {
+          "id": "concept:98",
+          "type": "concept",
+          "label": "R^2AG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "r 2ag"
+          }
+        },
+        {
+          "id": "concept:100",
+          "type": "concept",
+          "label": "MASS-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "mass rag"
+          }
+        },
+        {
+          "id": "concept:104",
+          "type": "concept",
+          "label": "Calibrated Retrieval-Augmented Generation",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "calibrated retrieval augmented generation"
+          }
+        },
+        {
+          "id": "concept:106",
+          "type": "concept",
+          "label": "RAC",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "rac"
+          }
+        },
+        {
+          "id": "concept:113",
+          "type": "concept",
+          "label": "IGMiRAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "igmirag"
+          }
+        },
+        {
+          "id": "concept:118",
+          "type": "concept",
+          "label": "ISO-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "iso rag"
+          }
+        },
+        {
+          "id": "concept:121",
+          "type": "concept",
+          "label": "DH-RAG",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "dh rag"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "concept:2",
+          "target": "concept:5",
+          "relation": "RELATED_TO",
+          "weight": 0.143365,
+          "evidence_insight_id": null,
+          "derived": true,
+          "rule": "cooccurrence_v1",
+          "co_papers": 3,
+          "n_papers": 39,
+          "pmi": 0.367725,
+          "support": [
+            {
+              "paper_id": "2507.05714",
+              "source_insight_ids": [
+                11
+              ],
+              "target_insight_ids": [
+                11
+              ]
+            },
+            {
+              "paper_id": "2602.18734",
+              "source_insight_ids": [
+                2
+              ],
+              "target_insight_ids": [
+                2
+              ]
+            },
+            {
+              "paper_id": "2606.28358",
+              "source_insight_ids": [
+                39
+              ],
+              "target_insight_ids": [
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "source": "paper:2207.03030",
+          "target": "concept:4",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 26,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2403.15450",
+          "target": "concept:48",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 9,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2406.04369",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 31,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2406.13249",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 30,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2406.13249",
+          "target": "concept:98",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 30,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2410.11321",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 5,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2410.11321",
+          "target": "concept:9",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 5,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2411.08891",
+          "target": "concept:104",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 32,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2411.08891",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 32,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2412.14457",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 8,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2412.14457",
+          "target": "concept:27",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 8,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2501.17397",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 27,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2501.17397",
+          "target": "concept:44",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 27,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2501.17397",
+          "target": "concept:88",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 27,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2502.11371",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 28,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2502.11371",
+          "target": "concept:37",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 28,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2502.11371",
+          "target": "concept:54",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 28,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2502.13847",
+          "target": "concept:121",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 38,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2502.13847",
+          "target": "concept:54",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 38,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2504.08748",
+          "target": "concept:2",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 17,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2504.08748",
+          "target": "concept:54",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 17,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2504.19754",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 16,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2505.13129",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 23,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2505.13129",
+          "target": "concept:78",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 23,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2505.14381",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 24,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2505.14381",
+          "target": "concept:83",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 24,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:40",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:41",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:44",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:46",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2507.05714",
+          "target": "concept:5",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 11,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2508.14066",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 18,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2508.15253",
+          "target": "concept:62",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 20,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2509.21336",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 6,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2509.21336",
+          "target": "concept:22",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 6,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2510.01600",
+          "target": "concept:54",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 13,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.05264",
+          "target": "concept:2",
+          "relation": "SURVEYS",
+          "weight": 1,
+          "evidence_insight_id": 33,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.11722",
+          "target": "concept:106",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 34,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.11863",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 1,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.13744",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 22,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.16503",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 36,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.16503",
+          "target": "concept:54",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 36,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2601.17212",
+          "target": "concept:55",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 14,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.07525",
+          "target": "concept:113",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 37,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.07525",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 37,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.18734",
+          "target": "concept:1",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 2,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.18734",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 2,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.18734",
+          "target": "concept:4",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 2,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2602.18734",
+          "target": "concept:5",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 2,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2603.05698",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 10,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2603.05698",
+          "target": "concept:37",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 10,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2603.05698",
+          "target": "concept:40",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 10,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.12138",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 21,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.12138",
+          "target": "concept:72",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 21,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.18509",
+          "target": "concept:100",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 29,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.18509",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 29,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.18509",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 29,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.19899",
+          "target": "concept:23",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 7,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.19899",
+          "target": "concept:26",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 7,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2605.18769",
+          "target": "concept:32",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 12,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2605.24366",
+          "target": "concept:2",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 25,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2605.24366",
+          "target": "concept:94",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 25,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2606.28358",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 39,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2606.28358",
+          "target": "concept:46",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 39,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2606.28358",
+          "target": "concept:5",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 39,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2607.01852",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 4,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2609.00513",
+          "target": "concept:118",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 40,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2609.00513",
+          "target": "concept:26",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 40,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2609.31660",
+          "target": "concept:2",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 35,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2609.31660",
+          "target": "concept:78",
+          "relation": "USES",
+          "weight": 1,
+          "evidence_insight_id": 35,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        }
+      ],
+      "meta": {
+        "papers": 40,
+        "concepts_reached": 126,
+        "concepts_after_pruning": 31,
+        "concepts_shown": 31,
+        "concepts_pruned": 95,
+        "concepts_capped": 0,
+        "max_concept_nodes": 120,
+        "edges_by_relation": {
+          "ADDRESSES": 21,
+          "EVALUATES_ON": 7,
+          "INTRODUCES": 21,
+          "RELATED_TO": 1,
+          "SURVEYS": 2,
+          "USES": 20
+        },
+        "dropped_null_provenance_edges": 0,
+        "dropped_paper_edges_outside_topic": 0,
+        "dropped_dangling_concept_edges": 0,
+        "related_edges_before_cap": 1,
+        "related_edges": 1,
+        "max_related_edges": 200,
+        "related_rule": "cooccurrence_v1",
+        "paper_size_basis": {
+          "default": 40
+        },
+        "as_of": "2026-11-20T13:13:26.064842+00:00",
+        "topic": "rag",
+        "graph_job_id": "dac1c362-b797-4d32-baa7-0f2c5a4f19da",
+        "threshold": 0.98,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9"
+      }
+    },
+    "timeline": [
+      {
+        "year": 2022,
+        "count": 1,
+        "top_paper_ids": [
+          "2207.03030"
+        ],
+        "new_concepts": [
+          {
+            "id": 4,
+            "label": "knowledge-intensive tasks"
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "count": 0,
+        "top_paper_ids": [],
+        "new_concepts": []
+      },
+      {
+        "year": 2024,
+        "count": 8,
+        "top_paper_ids": [
+          "2410.11321",
+          "2412.15404",
+          "2412.14457"
+        ],
+        "new_concepts": [
+          {
+            "id": 2,
+            "label": "retrieval-augmented generation"
+          },
+          {
+            "id": 9,
+            "label": "SAM-RAG"
+          },
+          {
+            "id": 27,
+            "label": "VISA"
+          },
+          {
+            "id": 48,
+            "label": "Loops On Retrieval Augmented Generation"
+          },
+          {
+            "id": 98,
+            "label": "R^2AG"
+          },
+          {
+            "id": 104,
+            "label": "Calibrated Retrieval-Augmented Generation"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "count": 14,
+        "top_paper_ids": [
+          "2509.21336",
+          "2507.05714",
+          "2510.01600"
+        ],
+        "new_concepts": [
+          {
+            "id": 54,
+            "label": "question answering"
+          },
+          {
+            "id": 5,
+            "label": "PopQA"
+          },
+          {
+            "id": 37,
+            "label": "GraphRAG"
+          },
+          {
+            "id": 40,
+            "label": "RGB"
+          },
+          {
+            "id": 44,
+            "label": "in-context learning"
+          },
+          {
+            "id": 46,
+            "label": "HotpotQA"
+          },
+          {
+            "id": 78,
+            "label": "BM25"
+          },
+          {
+            "id": 22,
+            "label": "HetaRAG"
+          },
+          {
+            "id": 41,
+            "label": "HIRAG"
+          },
+          {
+            "id": 62,
+            "label": "CARE"
+          },
+          {
+            "id": 83,
+            "label": "SCAN"
+          },
+          {
+            "id": 88,
+            "label": "Hybrid Model"
+          },
+          {
+            "id": 121,
+            "label": "DH-RAG"
+          }
+        ]
+      },
+      {
+        "year": 2026,
+        "count": 17,
+        "top_paper_ids": [
+          "2602.18734",
+          "2607.01852",
+          "2601.11863"
+        ],
+        "new_concepts": [
+          {
+            "id": 26,
+            "label": "multi-hop question answering"
+          },
+          {
+            "id": 1,
+            "label": "Cooperative Retrieval-Augmented Generation"
+          },
+          {
+            "id": 23,
+            "label": "MetaRAG"
+          },
+          {
+            "id": 32,
+            "label": "ClusterRAG"
+          },
+          {
+            "id": 55,
+            "label": "DF-RAG"
+          },
+          {
+            "id": 72,
+            "label": "Opinion-Aware RAG"
+          },
+          {
+            "id": 94,
+            "label": "SA-RAG"
+          },
+          {
+            "id": 100,
+            "label": "MASS-RAG"
+          },
+          {
+            "id": 106,
+            "label": "RAC"
+          },
+          {
+            "id": 113,
+            "label": "IGMiRAG"
+          },
+          {
+            "id": 118,
+            "label": "ISO-RAG"
+          }
+        ]
+      }
+    ],
+    "undated_papers": 0,
+    "open_problems": [
+      {
+        "rank": 1,
+        "text": "RAGAs based faithfulness shows limited reliability in this setup.",
+        "representative": {
+          "paper_id": "2607.01852",
+          "insight_id": 4,
+          "text": "RAGAs based faithfulness shows limited reliability in this setup.",
+          "quote": "RAGAs based faithfulness shows limited reliability in this setup",
+          "evidence_span_id": 39
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2607.01852",
+            "insight_id": 4,
+            "text": "RAGAs based faithfulness shows limited reliability in this setup.",
+            "quote": "RAGAs based faithfulness shows limited reliability in this setup",
+            "evidence_span_id": 39
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "text": "Design goal is planned; only preliminary explorations and a partial pipeline are reported.",
+        "representative": {
+          "paper_id": "2509.21336",
+          "insight_id": 6,
+          "text": "Design goal is planned; only preliminary explorations and a partial pipeline are reported.",
+          "quote": "We plan to design a system that unifies vector indices, knowledge graphs, full-text engines, and structured databases into a single retrieval plane",
+          "evidence_span_id": 57
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2509.21336",
+            "insight_id": 6,
+            "text": "Design goal is planned; only preliminary explorations and a partial pipeline are reported.",
+            "quote": "We plan to design a system that unifies vector indices, knowledge graphs, full-text engines, and structured databases into a single retrieval plane",
+            "evidence_span_id": 57
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "text": "Lower absolute scores than reported, due to closed-source LLM updates and missing details.",
+        "representative": {
+          "paper_id": "2604.19899",
+          "insight_id": 7,
+          "text": "Lower absolute scores than reported, due to closed-source LLM updates and missing details.",
+          "quote": "reveal lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details, and unreleased prompts",
+          "evidence_span_id": 71
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2604.19899",
+            "insight_id": 7,
+            "text": "Lower absolute scores than reported, due to closed-source LLM updates and missing details.",
+            "quote": "reveal lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details, and unreleased prompts",
+            "evidence_span_id": 71
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "text": "Highlights challenges for improvement in visual source attribution.",
+        "representative": {
+          "paper_id": "2412.14457",
+          "insight_id": 8,
+          "text": "Highlights challenges for improvement in visual source attribution.",
+          "quote": "as well as highlighting the challenges for improvement",
+          "evidence_span_id": 85
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2412.14457",
+            "insight_id": 8,
+            "text": "Highlights challenges for improvement in visual source attribution.",
+            "quote": "as well as highlighting the challenges for improvement",
+            "evidence_span_id": 85
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "text": "Late chunking tends to sacrifice relevance and completeness.",
+        "representative": {
+          "paper_id": "2504.19754",
+          "insight_id": 16,
+          "text": "Late chunking tends to sacrifice relevance and completeness.",
+          "quote": "late chunking offers higher efficiency but tends to sacrifice relevance and completeness",
+          "evidence_span_id": 157
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2504.19754",
+            "insight_id": 16,
+            "text": "Late chunking tends to sacrifice relevance and completeness.",
+            "quote": "late chunking offers higher efficiency but tends to sacrifice relevance and completeness",
+            "evidence_span_id": 157
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "statement": "Searched arXiv with 4 queries; found 150 unique papers; ranked all 150; selected the top 40 papers and extracted usable insights from 39 (1 failed); publication years span 2022–2026. Generated 2026-11-23 with claude-haiku-5-5 / extract_v3 / BAAI/bge-small-en-v1.5; theme labels and overview are deterministic fallbacks; no model-written text is shown. This map reflects arXiv only and excludes work published elsewhere.",
+      "numbers": {
+        "queries": 4,
+        "papers_found": 150,
+        "papers_ranked": 150,
+        "papers_selected": 40,
+        "papers_usable": 39,
+        "extraction": {
+          "ok": 39,
+          "unusable": 0,
+          "failed": 1,
+          "missing": 0
+        },
+        "year_min": 2022,
+        "year_max": 2026,
+        "generated_on": "2026-11-23",
+        "extraction_model": "claude-haiku-5-5",
+        "extraction_prompt_version": "extract_v3",
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "landscape_model": "claude-haiku-5-5",
+        "label_prompt_version": "label_v1",
+        "overview_prompt_version": "overview_v1"
+      },
+      "clustering": {
+        "k": 7,
+        "k_before_merge": 8,
+        "silhouette": 0.10379530863969202,
+        "candidate_silhouettes": {
+          "3": 0.060256533155224404,
+          "4": 0.06159827722465065,
+          "5": 0.07601675261814841,
+          "6": 0.08874276437504884,
+          "7": 0.10106966344290289,
+          "8": 0.10379530863969202
+        },
+        "candidate_themes": {
+          "3": 3,
+          "4": 4,
+          "5": 5,
+          "6": 6,
+          "7": 7,
+          "8": 7
+        }
+      },
+      "overview_source": "template",
+      "undated_papers": 0,
+      "labels": {
+        "stoplist": [
+          "a",
+          "an",
+          "the",
+          "and",
+          "or",
+          "of",
+          "for",
+          "in",
+          "on",
+          "to",
+          "with",
+          "via",
+          "by",
+          "from",
+          "as",
+          "at",
+          "into",
+          "over",
+          "under",
+          "between",
+          "across",
+          "through",
+          "without",
+          "vs",
+          "versus"
+        ],
+        "retried": true,
+        "themes": [
+          {
+            "rank": 1,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "GraphRAG",
+                "question answering",
+                "bidirectional diffusion algorithm",
+                "Chain of Thought Tracking",
+                "contrastive preference optimization",
+                "conversational agents",
+                "conversational search",
+                "cosine similarity",
+                "counterfactual robustness"
+              ],
+              "titles": [
+                "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+                "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+                "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+                "Retrieval-Augmented Generation Must Move Beyond Factual Grounding to Represent Diverse Opinions",
+                "A Note on k-NN Gating in RAG",
+                "Structure-Aware RAG: Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+                "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+                "MASS-RAG: Multi-Agent Synthesis Retrieval-Augmented Generation",
+                "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+                "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+                "ISO-RAG: Isoperimetric Noise Control for Retrieval-Augmented Generation",
+                "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 2,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "in-context learning",
+                "knowledge-intensive tasks",
+                "PopQA",
+                "Automatic question generation",
+                "Calibrated Retrieval-Augmented Generation",
+                "CARE",
+                "chain-of-thought prompting",
+                "cluster-level similarity",
+                "ClusterRAG"
+              ],
+              "titles": [
+                "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+                "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+                "DuetRAG: Collaborative Retrieval-Augmented Generation",
+                "ClusterRAG: Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+                "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+                "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation",
+                "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+                "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+                "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+                "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+                "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 3,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "BM25",
+                "cluster-based semantic chunking",
+                "clustered bootstrap confidence intervals",
+                "contextual chunks",
+                "contextual retrieval",
+                "dual-encoder late-fusion retrieval",
+                "dual-encoder unified embedding",
+                "enriched embeddings",
+                "FinanceBench"
+              ],
+              "titles": [
+                "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+                "Utilizing Metadata for Better Retrieval-Augmented Generation",
+                "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+                "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+                "Parser, Chunking, and Embedding Interactions in Retrieval-Augmented Generation over Indian Government Regulatory Documents"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 4,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "abstract-first retrieval",
+                "academic literature navigation",
+                "BM25",
+                "document layout analysis",
+                "English and Japanese datasets",
+                "fine-tuned embedding models",
+                "fine-tuning",
+                "GROBID",
+                "iterative loop mechanism"
+              ],
+              "titles": [
+                "A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science",
+                "Loops On Retrieval Augmented Generation (LoRAG)",
+                "Optimizing Retrieval Augmented Generation for Object Constraint Language",
+                "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 5,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "question answering",
+                "Image captions",
+                "multimodal RAG task",
+                "SAM-RAG"
+              ],
+              "titles": [
+                "Self-adaptive Multimodal Retrieval-Augmented Generation",
+                "A Survey of Multimodal Retrieval-Augmented Generation",
+                "MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 6,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "domain-specific QA",
+                "hybrid queries",
+                "semantic search"
+              ],
+              "titles": [
+                "Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation",
+                "RAG Does Not Work for Enterprises",
+                "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 7,
+            "vocabulary": {
+              "concepts": [
+                "retrieval-augmented generation",
+                "activation patching",
+                "HotpotQA",
+                "large vision-language models",
+                "Paper-VISA",
+                "PopQA",
+                "VISA",
+                "visual source attribution",
+                "Wiki-VISA"
+              ],
+              "titles": [
+                "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+                "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          }
+        ]
+      },
+      "overview": {
+        "allowed_ids": [
+          "2602.18734",
+          "2607.01852",
+          "2410.11321",
+          "2412.15404",
+          "2601.11863",
+          "2509.21336",
+          "2604.19899",
+          "2412.14457",
+          "2603.05698",
+          "2601.17212",
+          "2405.13002",
+          "2504.19754",
+          "2403.15450",
+          "2505.13129",
+          "2504.08748",
+          "2601.16503",
+          "2508.14066",
+          "2406.04369",
+          "2601.05264",
+          "2606.28358"
+        ],
+        "sheet": "<<<BEGIN FACT SHEET>>>\nTOPIC: rag\nTHEMES:\n  1. retrieval-augmented generation & GraphRAG: retrieval-augmented generation, GraphRAG, question answering, bidirectional diffusion algorithm, Chain of Thought Tracking\n  2. retrieval-augmented generation & in-context learning: retrieval-augmented generation, in-context learning, knowledge-intensive tasks, PopQA, Automatic question generation\n  3. retrieval-augmented generation & BM25: retrieval-augmented generation, BM25, cluster-based semantic chunking, clustered bootstrap confidence intervals, contextual chunks\n  4. retrieval-augmented generation & abstract-first retrieval: retrieval-augmented generation, abstract-first retrieval, academic literature navigation, BM25, document layout analysis\n  5. retrieval-augmented generation & question answering: retrieval-augmented generation, question answering, Image captions, multimodal RAG task, SAM-RAG\n  6. retrieval-augmented generation & domain-specific QA: retrieval-augmented generation, domain-specific QA, hybrid queries, semantic search\n  7. retrieval-augmented generation & activation patching: retrieval-augmented generation, activation patching, HotpotQA, large vision-language models, Paper-VISA\nKEY PAPERS:\n  - [arXiv:2602.18734] \"Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem\" (2026) theme 2\n      method: Cooperative Retrieval-Augmented Generation\n      summary: Treats reranker and generator as peer decision-makers jointly optimized toward a shared objective.\n  - [arXiv:2607.01852] \"Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts\" (2026) theme 3\n      summary: Compares cluster-based semantic chunking against fixed-size and recursive chunking in RAG evaluation.\n  - [arXiv:2410.11321] \"Self-adaptive Multimodal Retrieval-Augmented Generation\" (2024) theme 5\n      method: SAM-RAG\n      summary: Dynamically filters relevant documents per query, adds image captions when needed, and verifies quality.\n  - [arXiv:2412.15404] \"A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science\" (2024) theme 4\n  - [arXiv:2601.11863] \"Utilizing Metadata for Better Retrieval-Augmented Generation\" (2026) theme 3\n      summary: Systematic comparison of metadata-aware retrieval strategies against plain-text baselines.\n  - [arXiv:2509.21336] \"HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores\" (2025) theme 1\n      method: HetaRAG\n      summary: Hybrid RAG framework orchestrating evidence from vector, graph, full-text and relational stores.\n  - [arXiv:2604.19899] \"A Reproducibility Study of Metacognitive Retrieval-Augmented Generation\" (2026) theme 2\n      method: MetaRAG\n      summary: Framework where LLMs critique and refine their reasoning, inspired by metacognition, to decide retrieval stopping.\n  - [arXiv:2412.14457] \"VISA: Retrieval Augmented Generation with Visual Source Attribution\" (2024) theme 7\n      method: VISA\n      summary: Combines answer generation with visual source attribution using VLMs and bounding boxes on screenshots.\nTHEME REPRESENTATIVE PAPERS:\n  - [arXiv:2603.05698] \"Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis\" (2026) theme 1\n  - [arXiv:2601.17212] \"DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation\" (2026) theme 1\n  - [arXiv:2405.13002] \"DuetRAG: Collaborative Retrieval-Augmented Generation\" (2024) theme 2\n  - [arXiv:2504.19754] \"Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation\" (2025) theme 3\n  - [arXiv:2403.15450] \"Loops On Retrieval Augmented Generation (LoRAG)\" (2024) theme 4\n  - [arXiv:2505.13129] \"Optimizing Retrieval Augmented Generation for Object Constraint Language\" (2025) theme 4\n  - [arXiv:2504.08748] \"A Survey of Multimodal Retrieval-Augmented Generation\" (2025) theme 5\n  - [arXiv:2601.16503] \"MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine\" (2026) theme 5\n  - [arXiv:2508.14066] \"Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation\" (2025) theme 6\n  - [arXiv:2406.04369] \"RAG Does Not Work for Enterprises\" (2024) theme 6\n  - [arXiv:2601.05264] \"Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems\" (2025) theme 6\n  - [arXiv:2606.28358] \"How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation\" (2026) theme 7\nPAPERS PER YEAR: 2022: 1, 2023: 0, 2024: 8, 2025: 14, 2026: 17\nCROSS-THEME CONCEPTS: retrieval-augmented generation(27), question answering(5), PopQA(3), BM25(2), HotpotQA(2), multi-hop question answering(2), RGB(2)\n<<<END FACT SHEET>>>\n",
+        "replies": [],
+        "template": true
+      },
+      "llm": {
+        "requests": 4,
+        "cost_inr": 0,
+        "unknown_cost_requests": 0,
+        "unknown_cost_worst_inr": 0,
+        "events": [
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          }
+        ]
+      }
+    },
+    "provenance": {
+      "extraction_model": "claude-haiku-5-5",
+      "extraction_prompt_version": "extract_v3",
+      "landscape_model": "claude-haiku-5-5",
+      "label_prompt_version": "label_v1",
+      "overview_prompt_version": "overview_v1",
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "generated_at": "2026-11-23T06:31:56.896829Z"
+    }
+  }
+}

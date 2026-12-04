@@ -1,0 +1,140 @@
+{
+  "name": "paper-2604.18509",
+  "recorded_at": "2026-12-04T13:28:24.563Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.18509"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.18509",
+      "title": "MASS-RAG: Multi-Agent Synthesis Retrieval-Augmented Generation",
+      "abstract": "Large language models (LLMs) are widely used in retrieval-augmented generation (RAG) to incorporate external knowledge at inference time. However, when retrieved contexts are noisy, incomplete, or heterogeneous, a single generation process often struggles to reconcile evidence effectively. We propose \\textbf{MASS-RAG}, a multi-agent synthesis approach to retrieval-augmented generation that structures evidence processing into multiple role-specialized agents. MASS-RAG applies distinct agents for evidence summarization, evidence extraction, and reasoning over retrieved documents, and combines their outputs through a dedicated synthesis stage to produce the final answer. This design exposes multiple intermediate evidence views, allowing the model to compare and integrate complementary information before answer generation. Experiments on four benchmarks show that MASS-RAG consistently improves performance over strong RAG baselines, particularly in settings where relevant evidence is distributed across retrieved contexts.",
+      "authors": [
+        "Xingchen Xiao",
+        "Heyan Huang",
+        "Runheng Liu",
+        "Jincheng Xie"
+      ],
+      "published_at": "2026-04-20T17:00:38Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.18509v2",
+      "pdf_url": "https://arxiv.org/pdf/2604.18509v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 29,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:21.019066Z",
+      "stale": false,
+      "problem": "Single generation process struggles to reconcile noisy, incomplete, or heterogeneous retrieved evidence.",
+      "method_name": "MASS-RAG",
+      "method_summary": null,
+      "contributions": [
+        "Multi-agent synthesis approach structuring evidence processing into role-specialized agents."
+      ],
+      "techniques": [
+        "retrieval-augmented generation",
+        "multi-agent synthesis"
+      ],
+      "tasks": [
+        "retrieval-augmented generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Exposes multiple intermediate evidence views for comparison and integration before answer generation.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 284,
+        "field": "contributions[0]",
+        "quote": "We propose \\textbf{MASS-RAG}, a multi-agent synthesis approach to retrieval-augmented generation that structures evidence processing into multiple role-specialized agents",
+        "source": "abstract",
+        "char_start": 291,
+        "char_end": 461,
+        "match_score": 1
+      },
+      {
+        "id": 283,
+        "field": "method_name",
+        "quote": "MASS-RAG",
+        "source": "abstract",
+        "char_start": 310,
+        "char_end": 318,
+        "match_score": 1
+      },
+      {
+        "id": 288,
+        "field": "novelty_claim",
+        "quote": "This design exposes multiple intermediate evidence views, allowing the model to compare and integrate complementary information before answer generation",
+        "source": "abstract",
+        "char_start": 677,
+        "char_end": 829,
+        "match_score": 1
+      },
+      {
+        "id": 282,
+        "field": "problem",
+        "quote": "when retrieved contexts are noisy, incomplete, or heterogeneous, a single generation process often struggles to reconcile evidence effectively",
+        "source": "abstract",
+        "char_start": 147,
+        "char_end": 289,
+        "match_score": 1
+      },
+      {
+        "id": 287,
+        "field": "tasks[0]",
+        "quote": "Large language models (LLMs) are widely used in retrieval-augmented generation (RAG) to incorporate external knowledge at inference time",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 136,
+        "match_score": 1
+      },
+      {
+        "id": 285,
+        "field": "techniques[0]",
+        "quote": "incorporate external knowledge at inference time. However, when retrieved contexts are noisy",
+        "source": "abstract",
+        "char_start": 88,
+        "char_end": 180,
+        "match_score": 1
+      },
+      {
+        "id": 286,
+        "field": "techniques[1]",
+        "quote": "a multi-agent synthesis approach to retrieval-augmented generation",
+        "source": "abstract",
+        "char_start": 321,
+        "char_end": 387,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 29,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:21.019066Z",
+        "stale": false
+      }
+    ]
+  }
+}

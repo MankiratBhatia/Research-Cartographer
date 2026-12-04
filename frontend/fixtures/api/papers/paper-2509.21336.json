@@ -1,0 +1,172 @@
+{
+  "name": "paper-2509.21336",
+  "recorded_at": "2026-12-04T13:28:24.455Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2509.21336"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2509.21336",
+      "title": "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+      "abstract": "Retrieval-augmented generation (RAG) has become a dominant paradigm for mitigating knowledge hallucination and staleness in large language models (LLMs) while preserving data security. By retrieving relevant evidence from private, domain-specific corpora and injecting it into carefully engineered prompts, RAG delivers trustworthy responses without the prohibitive cost of fine-tuning. Traditional retrieval-augmented generation (RAG) systems are text-only and often rely on a single storage backend, most commonly a vector database. In practice, this monolithic design suffers from unavoidable trade-offs: vector search captures semantic similarity yet loses global context; knowledge graphs excel at relational precision but struggle with recall; full-text indexes are fast and exact yet semantically blind; and relational engines such as MySQL provide strong transactional guarantees but no semantic understanding. We argue that these heterogeneous retrieval paradigms are complementary, and propose a principled fusion scheme to orchestrate them synergistically, mitigating the weaknesses of any single modality. In this work we introduce HetaRAG, a hybrid, deep-retrieval augmented generation framework that orchestrates cross-modal evidence from heterogeneous data stores. We plan to design a system that unifies vector indices, knowledge graphs, full-text engines, and structured databases into a single retrieval plane, dynamically routing and fusing evidence to maximize recall, precision, and contextual fidelity. To achieve this design goal, we carried out preliminary explorations and constructed an initial RAG pipeline; this technical report provides a brief overview. The partial code is available at https://github.com/KnowledgeXLab/HetaRAG.",
+      "authors": [
+        "Guohang Yan",
+        "Yue Zhang",
+        "Pinlong Cai",
+        "Ding Wang",
+        "Song Mao",
+        "Hongwei Zhang",
+        "Yaoze Zhang",
+        "Hairong Zhang",
+        "Xinyu Cai",
+        "Botian Shi"
+      ],
+      "published_at": "2025-09-12T06:12:59Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2509.21336v1",
+      "pdf_url": "https://arxiv.org/pdf/2509.21336v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 6,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:01.506265Z",
+      "stale": false,
+      "problem": "Monolithic RAG systems suffer trade-offs when relying on a single storage backend.",
+      "method_name": "HetaRAG",
+      "method_summary": "Hybrid RAG framework orchestrating evidence from vector, graph, full-text and relational stores.",
+      "contributions": [
+        "Proposes a principled fusion scheme to orchestrate heterogeneous retrieval paradigms.",
+        "Provides a technical report with preliminary exploration and an initial RAG pipeline."
+      ],
+      "techniques": [
+        "Retrieval-augmented generation"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Design goal is planned; only preliminary explorations and a partial pipeline are reported."
+      ],
+      "builds_on": [],
+      "paper_type": "position",
+      "novelty_claim": "Fuses vector, graph, full-text and relational stores into one hybrid retrieval plane.",
+      "confidence": 0.5,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 54,
+        "field": "contributions[0]",
+        "quote": "propose a principled fusion scheme to orchestrate them synergistically, mitigating the weaknesses of any single modality",
+        "source": "abstract",
+        "char_start": 996,
+        "char_end": 1116,
+        "match_score": 1
+      },
+      {
+        "id": 55,
+        "field": "contributions[1]",
+        "quote": "we carried out preliminary explorations and constructed an initial RAG pipeline; this technical report provides a brief overview",
+        "source": "abstract",
+        "char_start": 1554,
+        "char_end": 1682,
+        "match_score": 1
+      },
+      {
+        "id": 57,
+        "field": "limitations[0]",
+        "quote": "We plan to design a system that unifies vector indices, knowledge graphs, full-text engines, and structured databases into a single retrieval plane",
+        "source": "abstract",
+        "char_start": 1280,
+        "char_end": 1427,
+        "match_score": 1
+      },
+      {
+        "id": 58,
+        "field": "limitations[0]",
+        "quote": "this technical report provides a brief overview",
+        "source": "abstract",
+        "char_start": 1635,
+        "char_end": 1682,
+        "match_score": 1
+      },
+      {
+        "id": 51,
+        "field": "method_name",
+        "quote": "HetaRAG",
+        "source": "abstract",
+        "char_start": 1144,
+        "char_end": 1151,
+        "match_score": 1
+      },
+      {
+        "id": 52,
+        "field": "method_summary",
+        "quote": "we introduce HetaRAG, a hybrid, deep-retrieval augmented generation framework that orchestrates cross-modal evidence from heterogeneous data stores",
+        "source": "abstract",
+        "char_start": 1131,
+        "char_end": 1278,
+        "match_score": 1
+      },
+      {
+        "id": 53,
+        "field": "method_summary",
+        "quote": "unifies vector indices, knowledge graphs, full-text engines, and structured databases into a single retrieval plane",
+        "source": "abstract",
+        "char_start": 1312,
+        "char_end": 1427,
+        "match_score": 1
+      },
+      {
+        "id": 59,
+        "field": "novelty_claim",
+        "quote": "we introduce HetaRAG, a hybrid, deep-retrieval augmented generation framework that orchestrates cross-modal evidence from heterogeneous data stores",
+        "source": "abstract",
+        "char_start": 1131,
+        "char_end": 1278,
+        "match_score": 1
+      },
+      {
+        "id": 50,
+        "field": "problem",
+        "quote": "Traditional retrieval-augmented generation (RAG) systems are text-only and often rely on a single storage backend, most commonly a vector database",
+        "source": "abstract",
+        "char_start": 387,
+        "char_end": 533,
+        "match_score": 1
+      },
+      {
+        "id": 56,
+        "field": "techniques[0]",
+        "quote": "Retrieval-augmented generation (RAG) has become a dominant paradigm for mitigating knowledge hallucination and staleness in large language models (LLMs",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 151,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 6,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:01.506265Z",
+        "stale": false
+      }
+    ]
+  }
+}

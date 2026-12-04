@@ -1,0 +1,178 @@
+{
+  "name": "paper-2503.14892",
+  "recorded_at": "2026-12-04T13:28:24.365Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2503.14892"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2503.14892",
+      "title": "Degradation Alchemy: Self-Supervised Unknown-to-Known Transformation for Blind Hyperspectral Image Fusion",
+      "abstract": "Hyperspectral image (HSI) fusion is an efficient technique that combines low-resolution HSI (LR-HSI) and high-resolution multispectral images (HR-MSI) to generate high-resolution HSI (HR-HSI). Existing supervised learning methods (SLMs) can yield promising results when test data degradation matches the training ones, but they face challenges in generalizing to unknown degradations. To unleash the potential and generalization ability of SLMs, we propose a novel self-supervised unknown-to-known degradation transformation framework (U2K) for blind HSI fusion, which adaptively transforms unknown degradation into the same type of degradation as those handled by pre-trained SLMs. Specifically, the proposed U2K framework consists of: (1) spatial and spectral Degradation Wrapping (DW) modules that map HR-HSI to unknown degraded HR-MSI and LR-HSI, and (2) Degradation Transformation (DT) modules that convert these wrapped data into predefined degradation patterns. The transformed HR-MSI and LR-HSI pairs are then processed by a pre-trained network to reconstruct the target HR-HSI. We train the U2K framework in a self-supervised manner using consistency loss and greedy alternating optimization, significantly improving the flexibility of blind HSI fusion. Extensive experiments confirm the effectiveness of our proposed U2K framework in boosting the adaptability of five existing SLMs under various degradation settings and surpassing state-of-the-art blind methods.",
+      "authors": [
+        "He Huang",
+        "Yong Chen",
+        "Yujun Guo",
+        "Wei He"
+      ],
+      "published_at": "2025-03-19T04:37:10Z",
+      "year": 2025,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2503.14892v1",
+      "pdf_url": "https://arxiv.org/pdf/2503.14892v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 68,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:32.033163Z",
+      "stale": false,
+      "problem": "Supervised HSI fusion methods struggle to generalize to unknown degradations.",
+      "method_name": "U2K",
+      "method_summary": "Self-supervised framework transforming unknown degradation into degradation types handled by pre-trained networks.",
+      "contributions": [
+        "Proposes a self-supervised unknown-to-known degradation transformation framework for blind HSI fusion.",
+        "Trains the framework with consistency loss and greedy alternating optimization."
+      ],
+      "techniques": [
+        "Degradation Wrapping",
+        "Degradation Transformation",
+        "consistency loss",
+        "greedy alternating optimization"
+      ],
+      "tasks": [
+        "Blind hyperspectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Transforms unknown degradations into known degradation types for pre-trained supervised networks.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 666,
+        "field": "contributions[0]",
+        "quote": "we propose a novel self-supervised unknown-to-known degradation transformation framework (U2K) for blind HSI fusion",
+        "source": "abstract",
+        "char_start": 446,
+        "char_end": 561,
+        "match_score": 1
+      },
+      {
+        "id": 667,
+        "field": "contributions[1]",
+        "quote": "We train the U2K framework in a self-supervised manner using consistency loss and greedy alternating optimization",
+        "source": "abstract",
+        "char_start": 1087,
+        "char_end": 1200,
+        "match_score": 1
+      },
+      {
+        "id": 664,
+        "field": "method_name",
+        "quote": "U2K",
+        "source": "abstract",
+        "char_start": 536,
+        "char_end": 539,
+        "match_score": 1
+      },
+      {
+        "id": 665,
+        "field": "method_summary",
+        "quote": "adaptively transforms unknown degradation into the same type of degradation as those handled by pre-trained SLMs",
+        "source": "abstract",
+        "char_start": 569,
+        "char_end": 681,
+        "match_score": 1
+      },
+      {
+        "id": 673,
+        "field": "novelty_claim",
+        "quote": "adaptively transforms unknown degradation into the same type of degradation as those handled by pre-trained SLMs",
+        "source": "abstract",
+        "char_start": 569,
+        "char_end": 681,
+        "match_score": 1
+      },
+      {
+        "id": 663,
+        "field": "problem",
+        "quote": "they face challenges in generalizing to unknown degradations",
+        "source": "abstract",
+        "char_start": 323,
+        "char_end": 383,
+        "match_score": 1
+      },
+      {
+        "id": 672,
+        "field": "tasks[0]",
+        "quote": "we propose a novel self-supervised unknown-to-known degradation transformation framework (U2K) for blind HSI fusion",
+        "source": "abstract",
+        "char_start": 446,
+        "char_end": 561,
+        "match_score": 1
+      },
+      {
+        "id": 668,
+        "field": "techniques[0]",
+        "quote": "spatial and spectral Degradation Wrapping (DW) modules that map HR-HSI to unknown degraded HR-MSI and LR-HSI",
+        "source": "abstract",
+        "char_start": 741,
+        "char_end": 849,
+        "match_score": 1
+      },
+      {
+        "id": 669,
+        "field": "techniques[1]",
+        "quote": "Degradation Transformation (DT) modules that convert these wrapped data into predefined degradation patterns",
+        "source": "abstract",
+        "char_start": 859,
+        "char_end": 967,
+        "match_score": 1
+      },
+      {
+        "id": 670,
+        "field": "techniques[2]",
+        "quote": "We train the U2K framework in a self-supervised manner using consistency loss and greedy alternating optimization",
+        "source": "abstract",
+        "char_start": 1087,
+        "char_end": 1200,
+        "match_score": 1
+      },
+      {
+        "id": 671,
+        "field": "techniques[3]",
+        "quote": "using consistency loss and greedy alternating optimization",
+        "source": "abstract",
+        "char_start": 1142,
+        "char_end": 1200,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 68,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:32.033163Z",
+        "stale": false
+      }
+    ]
+  }
+}

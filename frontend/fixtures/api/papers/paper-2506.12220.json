@@ -1,0 +1,120 @@
+{
+  "name": "paper-2506.12220",
+  "recorded_at": "2026-12-04T13:28:24.405Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2506.12220"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2506.12220",
+      "title": "Two Heads Are Better than One: Simulating Large Transformers with Small Ones",
+      "abstract": "The quadratic complexity of self-attention prevents transformers from scaling effectively to long input sequences. On the other hand, modern GPUs and other specialized hardware accelerators are well-optimized for processing small input sequences in transformers during both training and inference. A natural question arises: can we take advantage of the efficiency of small transformers to deal with long input sequences? In this paper, we show that transformers with long input sequences (large transformers) can be efficiently simulated by transformers that can only take short input sequences (small transformers). Specifically, we prove that any transformer with input length $N$ can be efficiently simulated by only $O((N/M)^2)$ transformers with input length $M \\ll N$, and that this cannot be improved in the worst case. However, we then prove that in various natural scenarios including average-case inputs, sliding window masking and attention sinks, the optimal number $O(N/M)$ of small transformers suffice.",
+      "authors": [
+        "Hantao Yu",
+        "Josh Alman"
+      ],
+      "published_at": "2025-06-13T20:47:12Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2506.12220v2",
+      "pdf_url": "https://arxiv.org/pdf/2506.12220v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 91,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:33.376420Z",
+      "stale": false,
+      "problem": "Quadratic complexity of self-attention prevents transformers from scaling to long input sequences.",
+      "method_name": null,
+      "method_summary": "Simulates large transformers with long inputs using multiple small transformers with short inputs.",
+      "contributions": [],
+      "techniques": [
+        "sliding window masking",
+        "attention sinks"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "The O((N/M)^2) simulation bound cannot be improved in the worst case."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]",
+        "contributions[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 911,
+        "field": "limitations[0]",
+        "quote": "and that this cannot be improved in the worst case",
+        "source": "abstract",
+        "char_start": 776,
+        "char_end": 826,
+        "match_score": 1
+      },
+      {
+        "id": 908,
+        "field": "method_summary",
+        "quote": "we show that transformers with long input sequences (large transformers) can be efficiently simulated by transformers that can only take short input sequences (small transformers",
+        "source": "abstract",
+        "char_start": 437,
+        "char_end": 615,
+        "match_score": 1
+      },
+      {
+        "id": 907,
+        "field": "problem",
+        "quote": "The quadratic complexity of self-attention prevents transformers from scaling effectively to long input sequences",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 113,
+        "match_score": 1
+      },
+      {
+        "id": 909,
+        "field": "techniques[0]",
+        "quote": "in various natural scenarios including average-case inputs, sliding window masking and attention sinks",
+        "source": "abstract",
+        "char_start": 856,
+        "char_end": 958,
+        "match_score": 1
+      },
+      {
+        "id": 910,
+        "field": "techniques[1]",
+        "quote": "in various natural scenarios including average-case inputs, sliding window masking and attention sinks",
+        "source": "abstract",
+        "char_start": 856,
+        "char_end": 958,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 91,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:33.376420Z",
+        "stale": false
+      }
+    ]
+  }
+}

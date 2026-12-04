@@ -1,0 +1,1384 @@
+{
+  "name": "course-transformers",
+  "recorded_at": "2026-12-04T13:28:23.920Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/transformers/course"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "transformers",
+    "topic": "transformers",
+    "title": "Transformers, the basic ideas",
+    "version": 1,
+    "built_at": "2026-12-04T11:56:49.548741Z",
+    "landscape_version": 1,
+    "primer": {
+      "version": 1,
+      "sha256": "b43987cae7abb909fe4f0c627f7c3467e0c5d05120a9ce318128f669cddbd22f",
+      "reviewed": false,
+      "ai_drafted": true
+    },
+    "index_version": "split_v1/roles_v1",
+    "notice": "Evidence sentences are quoted verbatim from 150 stored abstracts and chosen by fixed rules; no model wrote, shortened or paraphrased them. Background, examples and check questions come from a curated primer drafted with an AI assistant, not reviewed yet; they are not research evidence.",
+    "lessons": [
+      {
+        "id": "tokens",
+        "title": "Before you start: tokens and vectors",
+        "short": "How text becomes numbers",
+        "needs": [],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A model cannot read letters directly. Text is first cut into small pieces called tokens, often whole words or parts of words, and each token is replaced by a vector, a list of numbers the model learns during training."
+              },
+              {
+                "kind": "example",
+                "text": "The word \"unhappiness\" might become three tokens, \"un\", \"happi\" and \"ness\", each with its own vector."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2603.11099",
+                "title": "Graph Tokenization for Bridging Graphs and Transformers",
+                "year": 2026,
+                "on_map": false,
+                "text": "Empirical results demonstrate that the proposed tokenizer enables Transformers such as BERT to be directly applied to graph benchmarks without architectural modifications.",
+                "char_start": 746,
+                "char_end": 917,
+                "role": "motivation",
+                "terms": [
+                  "tokenizer"
+                ]
+              },
+              {
+                "paper_id": "2206.12710",
+                "title": "Protoformer: Embedding Prototypes for Transformers",
+                "year": 2022,
+                "on_map": false,
+                "text": "Protoformer features a selection mechanism for embedding samples that allows us to efficiently extract and utilize anomalies prototypes and difficult class prototypes.",
+                "char_start": 326,
+                "char_end": 493,
+                "role": "motivation",
+                "terms": [
+                  "embedding"
+                ]
+              },
+              {
+                "paper_id": "2303.15105",
+                "title": "Vision Transformer with Quadrangle Attention",
+                "year": 2023,
+                "on_map": false,
+                "text": "Our method employs an end-to-end learnable quadrangle regression module that predicts a transformation matrix to transform default windows into target quadrangles for token sampling and attention calculation, enabling the network to model various targets with different shapes and orientations and capture rich context information.",
+                "char_start": 494,
+                "char_end": 825,
+                "role": "motivation",
+                "terms": [
+                  "token"
+                ]
+              },
+              {
+                "paper_id": "2011.04006",
+                "title": "Long Range Arena: A Benchmark for Efficient Transformers",
+                "year": 2020,
+                "on_map": true,
+                "text": "Our benchmark is a suite of tasks consisting of sequences ranging from $1K$ to $16K$ tokens, encompassing a wide range of data types and modalities such as text, natural, synthetic images, and mathematical expressions requiring similarity, structural, and visual-spatial reasoning.",
+                "char_start": 711,
+                "char_end": 992,
+                "role": "definition",
+                "terms": [
+                  "token"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Because the model sees a set of vectors rather than a sentence, it also needs to know where each token sits. Position information is added to each token's vector, either as a fixed pattern or as learned values."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2611.14357",
+                "title": "The Unused Input: The Initial State as a Conditioning Interface for Recurrent TSFMs",
+                "year": 2026,
+                "on_map": false,
+                "text": "An embedding of text attached to each series, evaluated on six MoTime datasets, reveals two roles for the state.",
+                "char_start": 1050,
+                "char_end": 1162,
+                "role": "mechanism",
+                "terms": [
+                  "embedding"
+                ]
+              },
+              {
+                "paper_id": "2404.00672",
+                "title": "A General and Efficient Training for Transformer via Token Expansion",
+                "year": 2024,
+                "on_map": true,
+                "text": "In this paper, we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs.",
+                "char_start": 479,
+                "char_end": 615,
+                "role": "mechanism",
+                "terms": [
+                  "token"
+                ]
+              },
+              {
+                "paper_id": "2303.00086",
+                "title": "Applying Plain Transformers to Real-World Point Clouds",
+                "year": 2023,
+                "on_map": false,
+                "text": "We first take a closer look at some fundamental components of plain transformers, e.g., patchifier and positional embedding, for both efficiency and performance.",
+                "char_start": 521,
+                "char_end": 682,
+                "role": "mechanism",
+                "terms": [
+                  "embedding"
+                ]
+              },
+              {
+                "paper_id": "2112.09300",
+                "title": "Towards End-to-End Image Compression and Analysis with Transformers",
+                "year": 2021,
+                "on_map": false,
+                "text": "Specifically, we first replace the patchify stem (i.e., image splitting and embedding) of the ViT model with a lightweight image encoder modelled by a convolutional neural network.",
+                "char_start": 452,
+                "char_end": 632,
+                "role": "mechanism",
+                "terms": [
+                  "embedding"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2509.10312",
+                "title": "Compute Only 16 Tokens in One Timestep: Accelerating Diffusion Transformers with Cluster-Driven Feature Caching",
+                "year": 2025,
+                "on_map": false,
+                "text": "Specifically, ClusCa performs spatial clustering on tokens in each timestep, computes only one token in each cluster and propagates their information to all the other tokens, which is able to reduce the number of tokens by over 90%.",
+                "char_start": 668,
+                "char_end": 900,
+                "role": "result",
+                "terms": [
+                  "token"
+                ]
+              },
+              {
+                "paper_id": "2406.06484",
+                "title": "Parallelizing Linear Transformers with the Delta Rule over Sequence Length",
+                "year": 2024,
+                "on_map": false,
+                "text": "We train a 1.3B model for 100B tokens and find that it outperforms recent linear-time baselines such as Mamba and GLA in terms of perplexity and zero-shot performance on downstream tasks.",
+                "char_start": 929,
+                "char_end": 1116,
+                "role": "result",
+                "terms": [
+                  "token"
+                ]
+              },
+              {
+                "paper_id": "2611.14236",
+                "title": "StaRSE: Compact Russian Sentence Embeddings with a Sign-Coded Static Encoder",
+                "year": 2026,
+                "on_map": false,
+                "text": "Transformer sentence encoders provide strong retrieval quality, but their inference cost becomes a bottleneck when embeddings must be produced on CPUs or refreshed frequently.",
+                "char_start": 0,
+                "char_end": 175,
+                "role": "limitation",
+                "terms": [
+                  "embedding"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What does a transformer actually receive as input?",
+          "options": [
+            "A vector for each token",
+            "The raw letters of the text",
+            "A picture of the page"
+          ],
+          "answer": 0,
+          "why": "General background: text is cut into tokens, and each token is turned into a vector before the model sees it."
+        }
+      },
+      {
+        "id": "attention",
+        "title": "Attention",
+        "short": "Letting every token look at every other",
+        "needs": [
+          "tokens"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Attention lets each token decide which other tokens matter for understanding it, and mix in information from them. In \"the animal did not cross the street because it was tired\", attention can link \"it\" to \"animal\"."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2502.20525",
+                "title": "Revisiting Kernel Attention with Correlated Gaussian Process Representation",
+                "year": 2025,
+                "on_map": false,
+                "text": "To mitigate this restriction, we propose the Correlated Gaussian Process Transformer (CGPT), a new class of transformers whose self-attention units are modeled as cross-covariance between two correlated GPs (CGPs).",
+                "char_start": 678,
+                "char_end": 892,
+                "role": "motivation",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2209.07738",
+                "title": "DMFormer: Closing the Gap Between CNN and Vision Transformers",
+                "year": 2022,
+                "on_map": false,
+                "text": "In this paper, we propose a Dynamic Multi-level Attention mechanism (DMA), which captures different patterns of input images by multiple kernel sizes and enables input-adaptive weights with a gating mechanism.",
+                "char_start": 440,
+                "char_end": 649,
+                "role": "motivation",
+                "terms": [
+                  "attention"
+                ]
+              },
+              {
+                "paper_id": "2412.09925",
+                "title": "Simulating Hard Attention Using Soft Attention",
+                "year": 2024,
+                "on_map": false,
+                "text": "Second, we demonstrate how temperature scaling allows softmax transformers to simulate general hard-attention transformers, using a temperature that depends on the minimum gap between the maximum attention scores and other attention scores.",
+                "char_start": 460,
+                "char_end": 700,
+                "role": "motivation",
+                "terms": [
+                  "attention"
+                ]
+              },
+              {
+                "paper_id": "2303.15105",
+                "title": "Vision Transformer with Quadrangle Attention",
+                "year": 2023,
+                "on_map": false,
+                "text": "To address this issue, we propose a novel quadrangle attention (QA) method that extends the window-based attention to a general quadrangle formulation.",
+                "char_start": 342,
+                "char_end": 493,
+                "role": "motivation",
+                "terms": [
+                  "attention"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Each token produces a query, a key and a value. A token's query is compared with every key; the scores are turned into weights that add up to one, and the token's new vector is the weighted mix of the values. Several such heads run side by side, each free to learn a different kind of link."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2603.19272",
+                "title": "Transformers are Stateless Differentiable Neural Computers",
+                "year": 2026,
+                "on_map": true,
+                "text": "In this work we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC) where (1) the controller has no recurrent internal state, (2) the external memory is a write-once matrix of value vectors, (3) content-based addressing via keys implements attention, and (4) multi-head attention corresponds to multiple parallel read heads.",
+                "char_start": 283,
+                "char_end": 681,
+                "role": "mechanism",
+                "terms": [
+                  "attention",
+                  "multi-head attention"
+                ]
+              },
+              {
+                "paper_id": "2112.09300",
+                "title": "Towards End-to-End Image Compression and Analysis with Transformers",
+                "year": 2021,
+                "on_map": false,
+                "text": "The aggregated features can obtain the long-term information from the self-attention mechanism of the Transformer and improve the compression performance.",
+                "char_start": 1056,
+                "char_end": 1210,
+                "role": "mechanism",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2101.01169",
+                "title": "Transformers in Vision: A Survey",
+                "year": 2021,
+                "on_map": true,
+                "text": "We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding.",
+                "char_start": 1002,
+                "char_end": 1166,
+                "role": "mechanism",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2207.03041",
+                "title": "Vision Transformers: State of the Art and Research Challenges",
+                "year": 2022,
+                "on_map": true,
+                "text": "Due to the powerful capability of self-attention mechanism in transformers, researchers develop the vision transformers for a variety of computer vision tasks, such as image recognition, object detection, image segmentation, pose estimation, and 3D reconstruction.",
+                "char_start": 73,
+                "char_end": 337,
+                "role": "mechanism",
+                "terms": [
+                  "self-attention"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "For query, key and value matrices Q, K and V, attention computes softmax(Q K^T / sqrt(d)) V, where d is the key size. Comparing every token with every other makes the cost grow with the square of the sequence length, which many later papers try to reduce."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2209.07738",
+                "title": "DMFormer: Closing the Gap Between CNN and Vision Transformers",
+                "year": 2022,
+                "on_map": false,
+                "text": "As the computation cost of their self-attention mechanism is expensive, recent works tried to replace the self-attention mechanism in vision transformers with convolutional operations, which is more efficient with built-in inductive bias.",
+                "char_start": 79,
+                "char_end": 317,
+                "role": "limitation",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2205.07417",
+                "title": "Transformers in 3D Point Clouds: A Survey",
+                "year": 2022,
+                "on_map": true,
+                "text": "Furthermore, we present the results of an investigation of the variants and improvements of the self-attention mechanism in 3D.",
+                "char_start": 981,
+                "char_end": 1108,
+                "role": "result",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2302.10322",
+                "title": "Deep Transformers without Shortcuts: Modifying Self-attention for Faithful Signal Propagation",
+                "year": 2023,
+                "on_map": false,
+                "text": "However, these approaches are incompatible with the self-attention layers present in transformers, whose kernels are intrinsically more complicated to analyse and control.",
+                "char_start": 455,
+                "char_end": 626,
+                "role": "limitation",
+                "terms": [
+                  "self-attention"
+                ]
+              },
+              {
+                "paper_id": "2206.02977",
+                "title": "DETR++: Taming Your Multi-Scale Detection Transformer",
+                "year": 2022,
+                "on_map": false,
+                "text": "However, due to the quadratic complexity in the self-attention mechanism in the Transformer, DETR is never able to incorporate multi-scale features as performed in existing CNN-based detectors, leading to inferior results in small object detection.",
+                "char_start": 299,
+                "char_end": 547,
+                "role": "limitation",
+                "terms": [
+                  "self-attention"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What does attention let a token do?",
+          "options": [
+            "Skip the rest of the sentence",
+            "Mix in information from the tokens most relevant to it",
+            "Change its own spelling"
+          ],
+          "answer": 1,
+          "why": "General background: attention weighs the other tokens and mixes in information from the most relevant ones."
+        }
+      },
+      {
+        "id": "architecture",
+        "title": "The transformer block",
+        "short": "Attention, a small network, repeated",
+        "needs": [
+          "attention"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A transformer is a stack of identical blocks. Each block first lets tokens exchange information through attention, then passes each token through a small network on its own. Stacking many blocks lets the model build up more abstract understanding."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2304.06446",
+                "title": "SpectFormer: Frequency and Attention is what you need in a Vision Transformer",
+                "year": 2023,
+                "on_map": false,
+                "text": "We believe that the resulting representation allows the transformer to capture the feature representation appropriately and it yields improved performance over other transformer representations.",
+                "char_start": 756,
+                "char_end": 950,
+                "role": "motivation",
+                "terms": [
+                  "transformer"
+                ]
+              },
+              {
+                "paper_id": "2111.05464",
+                "title": "Are Transformers More Robust Than CNNs?",
+                "year": 2021,
+                "on_map": true,
+                "text": "Transformer emerges as a powerful tool for visual recognition.",
+                "char_start": 0,
+                "char_end": 62,
+                "role": "motivation",
+                "terms": [
+                  "transformer"
+                ]
+              },
+              {
+                "paper_id": "2209.11750",
+                "title": "Transformer-based Models to Deal with Heterogeneous Environments in Human Activity Recognition",
+                "year": 2022,
+                "on_map": false,
+                "text": "To address this problem, we propose and publicly release the code of two sensor-wise Transformer architectures called HART and MobileHART for Human Activity Recognition Transformer.",
+                "char_start": 674,
+                "char_end": 855,
+                "role": "motivation",
+                "terms": [
+                  "transformer"
+                ]
+              },
+              {
+                "paper_id": "1910.03771",
+                "title": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+                "year": 2019,
+                "on_map": true,
+                "text": "The library consists of carefully engineered state-of-the art Transformer architectures under a unified API.",
+                "char_start": 435,
+                "char_end": 543,
+                "role": "definition",
+                "terms": [
+                  "transformer"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Encoder-only models read the whole input at once and suit understanding tasks; decoder-only models see only earlier tokens and suit writing text one token at a time; encoder-decoder models read an input and then write an output, as in translation."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2305.14858",
+                "title": "Pre-RMSNorm and Pre-CRMSNorm Transformers: Equivalent and Efficient Pre-LN Transformers",
+                "year": 2023,
+                "on_map": false,
+                "text": "Normalization techniques, such as Layer Normalization (LayerNorm, LN) and Root Mean Square Normalization (RMSNorm), play a critical role in accelerating and stabilizing the training of Transformers.",
+                "char_start": 75,
+                "char_end": 273,
+                "role": "mechanism",
+                "terms": [
+                  "transformer",
+                  "layer normalization"
+                ]
+              },
+              {
+                "paper_id": "2511.10566",
+                "title": "Impact of Layer Norm on Memorization and Generalization in Transformers",
+                "year": 2025,
+                "on_map": false,
+                "text": "Layer Normalization (LayerNorm) is one of the fundamental components in transformers that stabilizes training and improves optimization.",
+                "char_start": 0,
+                "char_end": 136,
+                "role": "mechanism",
+                "terms": [
+                  "transformer",
+                  "layer normalization"
+                ]
+              },
+              {
+                "paper_id": "2605.07705",
+                "title": "Encoder-Decoder Transformers: Logical Characterizations and Periodicity",
+                "year": 2026,
+                "on_map": false,
+                "text": "First, we characterize such transformers via a new temporal logic that extends propositional logic with a counting global modality over the encoder input and a past modality over the decoder input, as well as via a type of distributed automata.",
+                "char_start": 251,
+                "char_end": 495,
+                "role": "mechanism",
+                "terms": [
+                  "transformer",
+                  "encoder",
+                  "decoder"
+                ]
+              },
+              {
+                "paper_id": "2603.19272",
+                "title": "Transformers are Stateless Differentiable Neural Computers",
+                "year": 2026,
+                "on_map": true,
+                "text": "We further extend this equivalence to cross-attention, showing that encoder-decoder Transformers are precisely sDNCs with distinct read-from and write-to memories.",
+                "char_start": 682,
+                "char_end": 845,
+                "role": "mechanism",
+                "terms": [
+                  "transformer"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Each sub-layer is wrapped with a residual connection and layer normalisation, which keeps training stable as the stack gets deep. Decoders use a causal mask so a position cannot attend to later positions."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2209.03452",
+                "title": "AILAB-Udine@SMM4H 22: Limits of Transformers and BERT Ensembles",
+                "year": 2022,
+                "on_map": false,
+                "text": "We explored the limits of Transformer based models on text classification, entity extraction and entity normalization, tackling Tasks 1, 2, 5, 6 and 10.",
+                "char_start": 96,
+                "char_end": 248,
+                "role": "limitation",
+                "terms": [
+                  "transformer"
+                ]
+              },
+              {
+                "paper_id": "2305.14858",
+                "title": "Pre-RMSNorm and Pre-CRMSNorm Transformers: Equivalent and Efficient Pre-LN Transformers",
+                "year": 2023,
+                "on_map": false,
+                "text": "It is challenging to convert Transformers with one normalization to the other type.",
+                "char_start": 682,
+                "char_end": 765,
+                "role": "limitation",
+                "terms": [
+                  "transformer"
+                ]
+              },
+              {
+                "paper_id": "2611.13911",
+                "title": "Adapting a Vision Foundation Model for Fracture Characterization in Acoustic Image Logs",
+                "year": 2026,
+                "on_map": false,
+                "text": "A progressive upsampling decoder with full fine-tuning performed best among the DINOv3 configurations tested, while fracture-focused image enhancement did not consistently improve accuracy.",
+                "char_start": 1033,
+                "char_end": 1222,
+                "role": "result",
+                "terms": [
+                  "decoder"
+                ]
+              },
+              {
+                "paper_id": "2406.06484",
+                "title": "Parallelizing Linear Transformers with the Delta Rule over Sequence Length",
+                "year": 2024,
+                "on_map": false,
+                "text": "We also experiment with two hybrid models which combine DeltaNet layers with (1) sliding-window attention layers every other layer or (2) two global attention layers, and find that these hybrids outperform strong transformer baselines.",
+                "char_start": 1117,
+                "char_end": 1352,
+                "role": "result",
+                "terms": [
+                  "transformer"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Which kind of transformer writes text one token at a time, seeing only earlier tokens?",
+          "options": [
+            "Encoder-only",
+            "Neither; transformers cannot write text",
+            "Decoder-only"
+          ],
+          "answer": 2,
+          "why": "General background: decoder-only models use a causal mask and generate text token by token."
+        }
+      },
+      {
+        "id": "limits",
+        "title": "Costs and limits",
+        "short": "What the stored papers say is hard",
+        "needs": [
+          "architecture"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Because every token is compared with every other, doubling the length of the input roughly quadruples the work of attention. Long documents are therefore expensive, and a large share of research looks for cheaper ways to attend."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2410.03810",
+                "title": "Exploring the Limitations of Mamba in COPY and CoT Reasoning",
+                "year": 2024,
+                "on_map": false,
+                "text": "Transformers have become the backbone of modern Large Language Models (LLMs); however, their inference overhead grows linearly with the sequence length, posing challenges for modeling long sequences.",
+                "char_start": 0,
+                "char_end": 199,
+                "role": "limitation",
+                "terms": [
+                  "long sequences"
+                ]
+              },
+              {
+                "paper_id": "2303.15105",
+                "title": "Vision Transformer with Quadrangle Attention",
+                "year": 2023,
+                "on_map": false,
+                "text": "Window-based attention has become a popular choice in vision transformers due to its superior performance, lower computational complexity, and less memory footprint.",
+                "char_start": 0,
+                "char_end": 165,
+                "role": "motivation",
+                "terms": [
+                  "memory"
+                ]
+              },
+              {
+                "paper_id": "2206.02977",
+                "title": "DETR++: Taming Your Multi-Scale Detection Transformer",
+                "year": 2022,
+                "on_map": false,
+                "text": "However, due to the quadratic complexity in the self-attention mechanism in the Transformer, DETR is never able to incorporate multi-scale features as performed in existing CNN-based detectors, leading to inferior results in small object detection.",
+                "char_start": 299,
+                "char_end": 547,
+                "role": "limitation",
+                "terms": [
+                  "quadratic"
+                ]
+              },
+              {
+                "paper_id": "2601.10007",
+                "title": "Continuous-Depth Transformers with Learned Control Dynamics",
+                "year": 2026,
+                "on_map": false,
+                "text": "The adjoint method enables $O(1)$ memory training regardless of integration depth.",
+                "char_start": 1180,
+                "char_end": 1262,
+                "role": "motivation",
+                "terms": [
+                  "memory"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2209.11750",
+                "title": "Transformer-based Models to Deal with Heterogeneous Environments in Human Activity Recognition",
+                "year": 2022,
+                "on_map": false,
+                "text": "These models have used Convolutional Neural Networks (CNNs), Long Short-Term Memory (LSTMs), Transformers or a combination of these to achieve state-of-the-art results with real-time performance.",
+                "char_start": 180,
+                "char_end": 375,
+                "role": "mechanism",
+                "terms": [
+                  "memory"
+                ]
+              },
+              {
+                "paper_id": "2106.02242",
+                "title": "Scalable Transformers for Neural Machine Translation",
+                "year": 2021,
+                "on_map": false,
+                "text": "Naively training multiple Transformers is redundant in terms of both computation and memory.",
+                "char_start": 283,
+                "char_end": 375,
+                "role": "mechanism",
+                "terms": [
+                  "memory"
+                ]
+              },
+              {
+                "paper_id": "2603.19272",
+                "title": "Transformers are Stateless Differentiable Neural Computers",
+                "year": 2026,
+                "on_map": true,
+                "text": "In this work we give a formal derivation showing that a causal Transformer layer is exactly a stateless Differentiable Neural Computer (sDNC) where (1) the controller has no recurrent internal state, (2) the external memory is a write-once matrix of value vectors, (3) content-based addressing via keys implements attention, and (4) multi-head attention corresponds to multiple parallel read heads.",
+                "char_start": 283,
+                "char_end": 681,
+                "role": "mechanism",
+                "terms": [
+                  "memory"
+                ]
+              },
+              {
+                "paper_id": "2207.03481",
+                "title": "Training Transformers Together",
+                "year": 2022,
+                "on_map": false,
+                "text": "We explained how to address the engineering challenges associated with such a training run (slow communication, limited memory, uneven performance between devices, and security concerns) and discussed how the viewers can set up collaborative training runs themselves.",
+                "char_start": 614,
+                "char_end": 881,
+                "role": "limitation",
+                "terms": [
+                  "memory"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": true
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Why are very long inputs expensive for a standard transformer?",
+          "options": [
+            "Attention compares every token with every other token",
+            "Tokens get longer as the input grows",
+            "The model has to be retrained for each input"
+          ],
+          "answer": 0,
+          "why": "General background: the comparisons in attention grow with the square of the input length."
+        }
+      }
+    ],
+    "concepts": [
+      {
+        "concept_id": 341,
+        "label": "natural language processing",
+        "kind": "task",
+        "papers": 15,
+        "evidence": [
+          {
+            "paper_id": "2205.07417",
+            "title": "Transformers in 3D Point Clouds: A Survey",
+            "year": 2022,
+            "on_map": true,
+            "text": "Transformers have been at the heart of the Natural Language Processing (NLP) and Computer Vision (CV) revolutions.",
+            "char_start": 0,
+            "char_end": 114,
+            "role": "mechanism",
+            "terms": [
+              "natural language processing",
+              "nlp"
+            ]
+          },
+          {
+            "paper_id": "2105.00813",
+            "title": "Transformers: \"The End of History\" for NLP?",
+            "year": 2021,
+            "on_map": false,
+            "text": "Recent advances in neural architectures, such as the Transformer, coupled with the emergence of large-scale pre-trained models such as BERT, have revolutionized the field of Natural Language Processing (NLP), pushing the state of the art for a number of NLP tasks.",
+            "char_start": 0,
+            "char_end": 264,
+            "role": "mechanism",
+            "terms": [
+              "natural language processing",
+              "nlp"
+            ]
+          },
+          {
+            "paper_id": "2307.00067",
+            "title": "Transformers in Healthcare: A Survey",
+            "year": 2023,
+            "on_map": true,
+            "text": "Transformer is a type of deep learning architecture initially developed to solve general-purpose Natural Language Processing (NLP) tasks and has subsequently been adapted in many fields, including healthcare.",
+            "char_start": 208,
+            "char_end": 416,
+            "role": "definition",
+            "terms": [
+              "natural language processing",
+              "nlp"
+            ]
+          },
+          {
+            "paper_id": "2402.15478",
+            "title": "Transformers are Expressive, But Are They Expressive Enough for Regression?",
+            "year": 2024,
+            "on_map": true,
+            "text": "Transformers have become pivotal in Natural Language Processing, demonstrating remarkable success in applications like Machine Translation and Summarization.",
+            "char_start": 0,
+            "char_end": 157,
+            "role": "motivation",
+            "terms": [
+              "natural language processing"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 356,
+        "label": "classification",
+        "kind": "task",
+        "papers": 11,
+        "evidence": [
+          {
+            "paper_id": "2201.09873",
+            "title": "Transformers in Medical Imaging: A Survey",
+            "year": 2022,
+            "on_map": true,
+            "text": "Specifically, we survey the use of Transformers in medical image segmentation, detection, classification, reconstruction, synthesis, registration, clinical report generation, and other tasks.",
+            "char_start": 752,
+            "char_end": 943,
+            "role": "mechanism",
+            "terms": [
+              "classification"
+            ]
+          },
+          {
+            "paper_id": "2112.09300",
+            "title": "Towards End-to-End Image Compression and Analysis with Transformers",
+            "year": 2021,
+            "on_map": false,
+            "text": "The compressed features generated by the image encoder are injected convolutional inductive bias and are fed to the Transformer for image classification bypassing image reconstruction.",
+            "char_start": 633,
+            "char_end": 817,
+            "role": "mechanism",
+            "terms": [
+              "classification"
+            ]
+          },
+          {
+            "paper_id": "2204.13791",
+            "title": "Depth Estimation with Simplified Transformer",
+            "year": 2022,
+            "on_map": false,
+            "text": "Transformer and its variants have shown state-of-the-art results in many vision tasks recently, ranging from image classification to dense prediction.",
+            "char_start": 0,
+            "char_end": 150,
+            "role": "mechanism",
+            "terms": [
+              "classification"
+            ]
+          },
+          {
+            "paper_id": "2209.03452",
+            "title": "AILAB-Udine@SMM4H 22: Limits of Transformers and BERT Ensembles",
+            "year": 2022,
+            "on_map": false,
+            "text": "We explored the limits of Transformer based models on text classification, entity extraction and entity normalization, tackling Tasks 1, 2, 5, 6 and 10.",
+            "char_start": 96,
+            "char_end": 248,
+            "role": "limitation",
+            "terms": [
+              "classification"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 340,
+        "label": "positional encoding",
+        "kind": "technique",
+        "papers": 7,
+        "evidence": [
+          {
+            "paper_id": "2302.10322",
+            "title": "Deep Transformers without Shortcuts: Modifying Self-attention for Faithful Signal Propagation",
+            "year": 2023,
+            "on_map": false,
+            "text": "Our methods address various intricacies specific to signal propagation in transformers, including the interaction with positional encoding and causal masking.",
+            "char_start": 945,
+            "char_end": 1103,
+            "role": "mechanism",
+            "terms": [
+              "positional encoding"
+            ]
+          },
+          {
+            "paper_id": "2511.20038",
+            "title": "Softmax Transformers are Turing-Complete",
+            "year": 2025,
+            "on_map": false,
+            "text": "While we show this is not Turing-complete for arbitrary languages, we prove that its extension with relative positional encoding is Turing-complete for arbitrary languages.",
+            "char_start": 629,
+            "char_end": 801,
+            "role": "mechanism",
+            "terms": [
+              "positional encoding"
+            ]
+          },
+          {
+            "paper_id": "2602.05896",
+            "title": "Parity, Sensitivity, and Transformers",
+            "year": 2026,
+            "on_map": false,
+            "text": "In particular, the existing transformers for PARITY rely on such impractical assumptions as length-dependent positional encoding, hardmax, layernorm without a regularisation parameter, or incompatibility with causal masking.",
+            "char_start": 919,
+            "char_end": 1143,
+            "role": "mechanism",
+            "terms": [
+              "positional encoding"
+            ]
+          },
+          {
+            "paper_id": "2601.16450",
+            "title": "On the Expressive Power of Floating-Point Transformers",
+            "year": 2026,
+            "on_map": false,
+            "text": "We also found the minimal equivariance structure in floating-point transformers, and show that all non-trivial additive positional encoding can harm the representability of floating-point transformers.",
+            "char_start": 942,
+            "char_end": 1143,
+            "role": "mechanism",
+            "terms": [
+              "positional encoding"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 84,
+        "label": "object detection",
+        "kind": "task",
+        "papers": 6,
+        "evidence": [
+          {
+            "paper_id": "2207.05205",
+            "title": "Scaling Novel Object Detection with Weakly Supervised Detection Transformers",
+            "year": 2022,
+            "on_map": false,
+            "text": "Weakly supervised object detection (WSOD) offers an appealing alternative, where object detectors can be trained using image-level labels.",
+            "char_start": 201,
+            "char_end": 339,
+            "role": "mechanism",
+            "terms": [
+              "object detection"
+            ]
+          },
+          {
+            "paper_id": "2303.00086",
+            "title": "Applying Plain Transformers to Real-World Point Clouds",
+            "year": 2023,
+            "on_map": false,
+            "text": "Our models achieve SOTA results in semantic segmentation on the S3DIS dataset and object detection on the ScanNet dataset with lower computational costs.",
+            "char_start": 966,
+            "char_end": 1119,
+            "role": "result",
+            "terms": [
+              "object detection"
+            ]
+          },
+          {
+            "paper_id": "2303.15105",
+            "title": "Vision Transformer with Quadrangle Attention",
+            "year": 2023,
+            "on_map": false,
+            "text": "Extensive experiments on public benchmarks demonstrate that QFormer outperforms existing representative vision transformers on various vision tasks, including classification, object detection, semantic segmentation, and pose estimation.",
+            "char_start": 1013,
+            "char_end": 1249,
+            "role": "mechanism",
+            "terms": [
+              "object detection"
+            ]
+          },
+          {
+            "paper_id": "2207.03041",
+            "title": "Vision Transformers: State of the Art and Research Challenges",
+            "year": 2022,
+            "on_map": true,
+            "text": "Due to the powerful capability of self-attention mechanism in transformers, researchers develop the vision transformers for a variety of computer vision tasks, such as image recognition, object detection, image segmentation, pose estimation, and 3D reconstruction.",
+            "char_start": 73,
+            "char_end": 337,
+            "role": "mechanism",
+            "terms": [
+              "object detection"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 44,
+        "label": "in-context learning",
+        "kind": "technique",
+        "papers": 6,
+        "evidence": [
+          {
+            "paper_id": "2506.19351",
+            "title": "In-Context Occam's Razor: How Transformers Prefer Simpler Hypotheses on the Fly",
+            "year": 2025,
+            "on_map": false,
+            "text": "In-context learning (ICL) enables transformers to adapt to new tasks through contextual examples without parameter updates.",
+            "char_start": 0,
+            "char_end": 123,
+            "role": "motivation",
+            "terms": [
+              "in-context learning",
+              "icl"
+            ]
+          },
+          {
+            "paper_id": "2502.09844",
+            "title": "Solving Empirical Bayes via Transformers",
+            "year": 2025,
+            "on_map": false,
+            "text": "A transformer model is pre-trained on a set of synthetically generated pairs $(X,θ)$ and learns to do in-context learning (ICL) by adapting to unknown $π$.",
+            "char_start": 318,
+            "char_end": 473,
+            "role": "mechanism",
+            "terms": [
+              "in-context learning",
+              "icl"
+            ]
+          },
+          {
+            "paper_id": "2212.07677",
+            "title": "Transformers learn in-context by gradient descent",
+            "year": 2022,
+            "on_map": false,
+            "text": "This allows us, at least in the domain of regression problems, to mechanistically understand the inner workings of in-context learning in optimized Transformers.",
+            "char_start": 875,
+            "char_end": 1036,
+            "role": "motivation",
+            "terms": [
+              "in-context learning"
+            ]
+          },
+          {
+            "paper_id": "2502.08136",
+            "title": "In-Context Learning of Linear Dynamical Systems with Transformers: Approximation Bounds and Depth-Separation",
+            "year": 2025,
+            "on_map": false,
+            "text": "This paper investigates approximation-theoretic aspects of the in-context learning capability of the transformers in representing a family of noisy linear dynamical systems.",
+            "char_start": 0,
+            "char_end": 173,
+            "role": "mechanism",
+            "terms": [
+              "in-context learning"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 338,
+        "label": "language modeling",
+        "kind": "task",
+        "papers": 4,
+        "evidence": [
+          {
+            "paper_id": "2406.06484",
+            "title": "Parallelizing Linear Transformers with the Delta Rule over Sequence Length",
+            "year": 2024,
+            "on_map": false,
+            "text": "This algorithm allows us to scale up DeltaNet to standard language modeling settings.",
+            "char_start": 843,
+            "char_end": 928,
+            "role": "motivation",
+            "terms": [
+              "language modeling"
+            ]
+          },
+          {
+            "paper_id": "2404.16367",
+            "title": "Learning Syntax Without Planting Trees: Understanding Hierarchical Generalization in Transformers",
+            "year": 2024,
+            "on_map": false,
+            "text": "We extensively experiment with transformer models trained on multiple synthetic datasets and with different training objectives and show that while other objectives e.g. sequence-to-sequence modeling, prefix language modeling, often failed to lead to hierarchical generalization, models trained with the language modeling objective consistently learned to generalize hierarchically.",
+            "char_start": 361,
+            "char_end": 743,
+            "role": "mechanism",
+            "terms": [
+              "language modeling"
+            ]
+          },
+          {
+            "paper_id": "2109.08668",
+            "title": "Primer: Searching for Efficient Transformers for Language Modeling",
+            "year": 2021,
+            "on_map": false,
+            "text": "We identify an architecture, named Primer, that has a smaller training cost than the original Transformer and other variants for auto-regressive language modeling.",
+            "char_start": 440,
+            "char_end": 603,
+            "role": "mechanism",
+            "terms": [
+              "language modeling"
+            ]
+          },
+          {
+            "paper_id": "2307.05979",
+            "title": "Transformers in Reinforcement Learning: A Survey",
+            "year": 2023,
+            "on_map": true,
+            "text": "We present a broad overview of how transformers have been adapted for several applications, including robotics, medicine, language modeling, cloud computing, and combinatorial optimization.",
+            "char_start": 1171,
+            "char_end": 1360,
+            "role": "mechanism",
+            "terms": [
+              "language modeling"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 322,
+        "label": "gradient descent",
+        "kind": "technique",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2306.00297",
+            "title": "Transformers learn to implement preconditioned gradient descent for in-context learning",
+            "year": 2023,
+            "on_map": false,
+            "text": "For a single attention layer, we prove the global minimum of the training objective implements a single iteration of preconditioned gradient descent.",
+            "char_start": 591,
+            "char_end": 740,
+            "role": "mechanism",
+            "terms": [
+              "gradient descent"
+            ]
+          },
+          {
+            "paper_id": "2212.07677",
+            "title": "Transformers learn in-context by gradient descent",
+            "year": 2022,
+            "on_map": false,
+            "text": "Thus we show how trained Transformers become mesa-optimizers i.e. learn models by gradient descent in their forward pass.",
+            "char_start": 753,
+            "char_end": 874,
+            "role": "mechanism",
+            "terms": [
+              "gradient descent"
+            ]
+          },
+          {
+            "paper_id": "2310.17086",
+            "title": "Transformers Learn to Achieve Second-Order Convergence Rates for In-Context Linear Regression",
+            "year": 2023,
+            "on_map": false,
+            "text": "We also show that Transformers can learn in-context on ill-conditioned data, a setting where Gradient Descent struggles but Iterative Newton succeeds.",
+            "char_start": 864,
+            "char_end": 1014,
+            "role": "limitation",
+            "terms": [
+              "gradient descent"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 365,
+        "label": "image classification",
+        "kind": "task",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2112.09300",
+            "title": "Towards End-to-End Image Compression and Analysis with Transformers",
+            "year": 2021,
+            "on_map": false,
+            "text": "The compressed features generated by the image encoder are injected convolutional inductive bias and are fed to the Transformer for image classification bypassing image reconstruction.",
+            "char_start": 633,
+            "char_end": 817,
+            "role": "mechanism",
+            "terms": [
+              "image classification"
+            ]
+          },
+          {
+            "paper_id": "2204.13791",
+            "title": "Depth Estimation with Simplified Transformer",
+            "year": 2022,
+            "on_map": false,
+            "text": "Transformer and its variants have shown state-of-the-art results in many vision tasks recently, ranging from image classification to dense prediction.",
+            "char_start": 0,
+            "char_end": 150,
+            "role": "mechanism",
+            "terms": [
+              "image classification"
+            ]
+          },
+          {
+            "paper_id": "2209.07474",
+            "title": "On the Surprising Effectiveness of Transformers in Low-Labeled Video Recognition",
+            "year": 2022,
+            "on_map": true,
+            "text": "However, in the image classification setting this flexibility comes with a trade-off with respect to sample efficiency, where transformers require ImageNet-scale training.",
+            "char_start": 257,
+            "char_end": 428,
+            "role": "limitation",
+            "terms": [
+              "image classification"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 354,
+        "label": "forecasting",
+        "kind": "task",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "2611.13941",
+            "title": "PARDIG: Global Precipitation Estimates Learned from Sparse Satellite Observations",
+            "year": 2026,
+            "on_map": false,
+            "text": "The improvements also extend to forecasting: WeatherNext 3, a global weather model, produces more skillful precipitation forecasts when trained to predict PARDIG.",
+            "char_start": 1471,
+            "char_end": 1633,
+            "role": "result",
+            "terms": [
+              "forecasting"
+            ]
+          },
+          {
+            "paper_id": "2611.14491",
+            "title": "TimeSeek: Multi-Task and Multi-Domain Pretraining for Generalized Time Series Analytics",
+            "year": 2026,
+            "on_map": false,
+            "text": "2) Current TSFMs are primarily pre-trained for specific tasks, e.g., forecasting or anomaly detection, and a few models support multiple tasks, but they fail to fully leverage task specificity and commonality, resulting in suboptimal performance.",
+            "char_start": 376,
+            "char_end": 622,
+            "role": "limitation",
+            "terms": [
+              "forecasting"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "scope_topics": [
+        "transformers"
+      ],
+      "missing_topics": [],
+      "papers_in_scope": 150,
+      "papers_with_abstract": 150,
+      "sentences": 1121,
+      "gaps": [
+        {
+          "lesson": "limits",
+          "level": "technical"
+        }
+      ],
+      "concepts_considered": 64,
+      "concepts_shown": 9,
+      "concepts_without_evidence": [
+        "cross-attention",
+        "sequential composition",
+        "parallel composition",
+        "recursion for feedback",
+        "verify the correctness of transformer based applications",
+        "self-supervised temporal learning",
+        "simulated prenatal visual input",
+        "position-only attention",
+        "3D reconstruction",
+        "attention sinks",
+        "clinical diagnosis",
+        "report generation",
+        "data reconstruction",
+        "drug/protein synthesis",
+        "combinatorial optimization",
+        "neural machine translation",
+        "MambaPEFT",
+        "Cross-Axis Transformer",
+        "C-RASP",
+        "temporal logic with counting operators",
+        "initialization-expansion-merging pipeline",
+        "medical image segmentation",
+        "clinical report generation",
+        "LRA",
+        "Efficient Transformers",
+        "anomaly detection",
+        "Amurth2",
+        "program synthesis",
+        "JavaScript program analysis",
+        "stateless Differentiable Neural Computer",
+        "multi-head self-attention",
+        "content-based addressing",
+        "bidirectional encoding",
+        "grokking",
+        "Deeply Normalized Transformer",
+        "momentum SGDW",
+        "adversarial robustness",
+        "Maximal Update Parametrization",
+        "3D point cloud analysis",
+        "C*-RASP",
+        "decoder-only models",
+        "causal interventions",
+        "formal language tasks",
+        "Kinetics-400",
+        "hybrid transformer",
+        "gaze estimation",
+        "parametric lifetime model",
+        "age-adjusted life distributions",
+        "energy company's fleet of high-voltage transmission and distribution transformers",
+        "generalization from in-context information",
+        "average hard attention",
+        "looping",
+        "looped transformers",
+        "padding symbols",
+        "context-free recognition"
+      ]
+    }
+  }
+}

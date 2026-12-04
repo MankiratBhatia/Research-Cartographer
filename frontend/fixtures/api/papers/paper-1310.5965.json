@@ -1,0 +1,147 @@
+{
+  "name": "paper-1310.5965",
+  "recorded_at": "2026-12-04T13:28:24.005Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1310.5965"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1310.5965",
+      "title": "Fusion of Hyperspectral and Panchromatic Images using Spectral Uumixing Results",
+      "abstract": "Hyperspectral imaging, due to providing high spectral resolution images, is one of the most important tools in the remote sensing field. Because of technological restrictions hyperspectral sensors has a limited spatial resolution. On the other hand panchromatic image has a better spatial resolution. Combining this information together can provide a better understanding of the target scene. Spectral unmixing of mixed pixels in hyperspectral images results in spectral signature and abundance fractions of endmembers but gives no information about their location in a mixed pixel. In this paper we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion. The proposed method has been applied on simulated data using AVRIS Indian Pines datasets. Results show that this method can effectively combine information in hyperspectral and panchromatic images.",
+      "authors": [
+        "Roozbeh Rajabi",
+        "Hassan Ghassemian"
+      ],
+      "published_at": "2013-10-22T15:44:51Z",
+      "year": 2013,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1310.5965v1",
+      "pdf_url": "https://arxiv.org/pdf/1310.5965v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 58,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:25.770763Z",
+      "stale": false,
+      "problem": "Hyperspectral sensors have limited spatial resolution while panchromatic images have better spatial resolution.",
+      "method_name": null,
+      "method_summary": "Fuses spectral unmixing results of hyperspectral images with segmentation of panchromatic images.",
+      "contributions": [
+        "Proposes a fusion method using unmixing results and panchromatic segmentation."
+      ],
+      "techniques": [
+        "spectral unmixing",
+        "segmentation"
+      ],
+      "tasks": [
+        "data fusion"
+      ],
+      "datasets": [
+        "AVRIS Indian Pines"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 567,
+        "field": "contributions[0]",
+        "quote": "In this paper we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion",
+        "source": "abstract",
+        "char_start": 583,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 571,
+        "field": "datasets[0]",
+        "quote": "The proposed method has been applied on simulated data using AVRIS Indian Pines datasets",
+        "source": "abstract",
+        "char_start": 724,
+        "char_end": 812,
+        "match_score": 1
+      },
+      {
+        "id": 566,
+        "field": "method_summary",
+        "quote": "we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion",
+        "source": "abstract",
+        "char_start": 597,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 564,
+        "field": "problem",
+        "quote": "Because of technological restrictions hyperspectral sensors has a limited spatial resolution",
+        "source": "abstract",
+        "char_start": 137,
+        "char_end": 229,
+        "match_score": 1
+      },
+      {
+        "id": 565,
+        "field": "problem",
+        "quote": "On the other hand panchromatic image has a better spatial resolution",
+        "source": "abstract",
+        "char_start": 231,
+        "char_end": 299,
+        "match_score": 1
+      },
+      {
+        "id": 570,
+        "field": "tasks[0]",
+        "quote": "we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion",
+        "source": "abstract",
+        "char_start": 597,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 568,
+        "field": "techniques[0]",
+        "quote": "Spectral unmixing of mixed pixels in hyperspectral images results in spectral signature and abundance fractions of endmembers",
+        "source": "abstract",
+        "char_start": 393,
+        "char_end": 518,
+        "match_score": 1
+      },
+      {
+        "id": 569,
+        "field": "techniques[1]",
+        "quote": "segmentation results of panchromatic image for data fusion",
+        "source": "abstract",
+        "char_start": 664,
+        "char_end": 722,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 58,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:25.770763Z",
+        "stale": false
+      }
+    ]
+  }
+}

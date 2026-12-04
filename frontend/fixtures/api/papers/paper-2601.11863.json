@@ -1,0 +1,185 @@
+{
+  "name": "paper-2601.11863",
+  "recorded_at": "2026-12-04T13:28:24.494Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.11863"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.11863",
+      "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+      "abstract": "Retrieval-Augmented Generation systems depend on retrieving semantically relevant document chunks to support accurate, grounded outputs from large language models. In structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish between documents with overlapping language. Practitioners often flatten metadata into input text as a heuristic, but the impact and trade-offs of this practice remain poorly understood. We present a systematic study of metadata-aware retrieval strategies, comparing plain-text baselines with approaches that embed metadata directly. Our evaluation spans metadata-as-text (prefix and suffix), a dual-encoder unified embedding that fuses metadata and content in a single index, dual-encoder late-fusion retrieval, and metadata-aware query reformulation. Across multiple retrieval metrics and question types, we find that prefixing and unified embeddings consistently outperform plain-text baselines, with the unified at times exceeding prefixing while being easier to maintain. Beyond empirical comparisons, we analyze embedding space, showing that metadata integration improves effectiveness by increasing intra-document cohesion, reducing inter-document confusion, and widening the separation between relevant and irrelevant chunks. Field-level ablations show that structural cues provide strong disambiguating signals. Our code, evaluation framework, and the RAGMATE-10K dataset are publicly hosted.",
+      "authors": [
+        "Raquib Bin Yousuf",
+        "Shengzhe Xu",
+        "Mandar Sharma",
+        "Andrew Neeser",
+        "Chris Latimer",
+        "Naren Ramakrishnan"
+      ],
+      "published_at": "2026-01-17T01:11:03Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CE",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.11863v1",
+      "pdf_url": "https://arxiv.org/pdf/2601.11863v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 1,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:44:57.329068Z",
+      "stale": false,
+      "problem": "Chunk similarity alone often fails to distinguish documents with overlapping language in structured corpora.",
+      "method_name": null,
+      "method_summary": "Systematic comparison of metadata-aware retrieval strategies against plain-text baselines.",
+      "contributions": [
+        "Systematic study comparing metadata-aware retrieval strategies with plain-text baselines.",
+        "Embedding space analysis of how metadata integration affects retrieval effectiveness.",
+        "Release of the RAGMATE-10K dataset."
+      ],
+      "techniques": [
+        "metadata-as-text prefix and suffix",
+        "dual-encoder unified embedding",
+        "dual-encoder late-fusion retrieval",
+        "metadata-aware query reformulation"
+      ],
+      "tasks": [
+        "Retrieval-Augmented Generation"
+      ],
+      "datasets": [
+        "RAGMATE-10K"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 3,
+        "field": "contributions[0]",
+        "quote": "We present a systematic study of metadata-aware retrieval strategies, comparing plain-text baselines with approaches that embed metadata directly",
+        "source": "abstract",
+        "char_start": 466,
+        "char_end": 611,
+        "match_score": 1
+      },
+      {
+        "id": 4,
+        "field": "contributions[1]",
+        "quote": "we analyze embedding space, showing that metadata integration improves effectiveness by increasing intra-document cohesion, reducing inter-document confusion",
+        "source": "abstract",
+        "char_start": 1086,
+        "char_end": 1243,
+        "match_score": 1
+      },
+      {
+        "id": 5,
+        "field": "contributions[2]",
+        "quote": "Our code, evaluation framework, and the RAGMATE-10K dataset are publicly hosted",
+        "source": "abstract",
+        "char_start": 1400,
+        "char_end": 1479,
+        "match_score": 1
+      },
+      {
+        "id": 11,
+        "field": "datasets[0]",
+        "quote": "Our code, evaluation framework, and the RAGMATE-10K dataset are publicly hosted",
+        "source": "abstract",
+        "char_start": 1400,
+        "char_end": 1479,
+        "match_score": 1
+      },
+      {
+        "id": 2,
+        "field": "method_summary",
+        "quote": "We present a systematic study of metadata-aware retrieval strategies, comparing plain-text baselines with approaches that embed metadata directly",
+        "source": "abstract",
+        "char_start": 466,
+        "char_end": 611,
+        "match_score": 1
+      },
+      {
+        "id": 1,
+        "field": "problem",
+        "quote": "In structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish between documents with overlapping language",
+        "source": "abstract",
+        "char_start": 164,
+        "char_end": 322,
+        "match_score": 1
+      },
+      {
+        "id": 10,
+        "field": "tasks[0]",
+        "quote": "Retrieval-Augmented Generation systems depend on retrieving semantically relevant document chunks to support accurate, grounded outputs",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 135,
+        "match_score": 1
+      },
+      {
+        "id": 6,
+        "field": "techniques[0]",
+        "quote": "Our evaluation spans metadata-as-text (prefix and suffix), a dual-encoder unified embedding that fuses metadata and content in a single index",
+        "source": "abstract",
+        "char_start": 613,
+        "char_end": 754,
+        "match_score": 1
+      },
+      {
+        "id": 7,
+        "field": "techniques[1]",
+        "quote": "a dual-encoder unified embedding that fuses metadata and content in a single index",
+        "source": "abstract",
+        "char_start": 672,
+        "char_end": 754,
+        "match_score": 1
+      },
+      {
+        "id": 8,
+        "field": "techniques[2]",
+        "quote": "dual-encoder late-fusion retrieval, and metadata-aware query reformulation",
+        "source": "abstract",
+        "char_start": 756,
+        "char_end": 830,
+        "match_score": 1
+      },
+      {
+        "id": 9,
+        "field": "techniques[3]",
+        "quote": "dual-encoder late-fusion retrieval, and metadata-aware query reformulation",
+        "source": "abstract",
+        "char_start": 756,
+        "char_end": 830,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 1,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:44:57.329068Z",
+        "stale": false
+      }
+    ]
+  }
+}

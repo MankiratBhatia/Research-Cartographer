@@ -1,0 +1,169 @@
+{
+  "name": "paper-2602.01681",
+  "recorded_at": "2026-12-04T13:28:24.511Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2602.01681"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2602.01681",
+      "title": "Hyperspectral Image Fusion with Spectral-Band and Fusion-Scale Agnosticism",
+      "abstract": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion) are typically designed for fixed spectral bands and spatial scales, which limits their transferability across diverse sensors. To address this, we propose SSA, a universal framework for MS/HS fusion with spectral-band and fusion-scale agnosticism. Specifically, we introduce Matryoshka Kernel (MK), a novel operator that enables a single model to adapt to arbitrary numbers of spectral channels. Meanwhile, we build SSA upon an Implicit Neural Representation (INR) backbone that models the HS signal as a continuous function, enabling reconstruction at arbitrary spatial resolutions. Together, these two forms of agnosticism enable a single MS/HS fusion model that generalizes effectively to unseen sensors and spatial scales. Extensive experiments demonstrate that our single model achieves state-of-the-art performance while generalizing well to unseen sensors and scales, paving the way toward future HS foundation models.",
+      "authors": [
+        "Yu-Jie Liang",
+        "Zihan Cao",
+        "Liang-Jian Deng",
+        "Yang Yang",
+        "Malu Zhang"
+      ],
+      "published_at": "2026-02-02T05:48:53Z",
+      "year": 2026,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.MM"
+      ],
+      "abs_url": "https://arxiv.org/abs/2602.01681v1",
+      "pdf_url": "https://arxiv.org/pdf/2602.01681v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 42,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:13.186649Z",
+      "stale": false,
+      "problem": "Fixed spectral bands and spatial scales limit transferability of MS/HS fusion models across sensors.",
+      "method_name": "SSA",
+      "method_summary": "Universal MS/HS fusion framework using Matryoshka Kernel and an implicit neural representation backbone.",
+      "contributions": [
+        "Proposes Matryoshka Kernel, an operator adapting a single model to arbitrary spectral channel counts.",
+        "Builds an INR backbone enabling reconstruction at arbitrary spatial resolutions."
+      ],
+      "techniques": [
+        "Matryoshka Kernel",
+        "Implicit Neural Representation"
+      ],
+      "tasks": [
+        "Multispectral and Hyperspectral Image Fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Single model generalizes to unseen sensors and spatial scales for MS/HS fusion.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 410,
+        "field": "contributions[0]",
+        "quote": "we introduce Matryoshka Kernel (MK), a novel operator that enables a single model to adapt to arbitrary numbers of spectral channels",
+        "source": "abstract",
+        "char_start": 355,
+        "char_end": 487,
+        "match_score": 1
+      },
+      {
+        "id": 411,
+        "field": "contributions[1]",
+        "quote": "enabling reconstruction at arbitrary spatial resolutions",
+        "source": "abstract",
+        "char_start": 619,
+        "char_end": 675,
+        "match_score": 1
+      },
+      {
+        "id": 407,
+        "field": "method_name",
+        "quote": "SSA",
+        "source": "abstract",
+        "char_start": 248,
+        "char_end": 251,
+        "match_score": 1
+      },
+      {
+        "id": 408,
+        "field": "method_summary",
+        "quote": "we propose SSA, a universal framework for MS/HS fusion with spectral-band and fusion-scale agnosticism",
+        "source": "abstract",
+        "char_start": 237,
+        "char_end": 339,
+        "match_score": 1
+      },
+      {
+        "id": 409,
+        "field": "method_summary",
+        "quote": "we build SSA upon an Implicit Neural Representation (INR) backbone that models the HS signal as a continuous function",
+        "source": "abstract",
+        "char_start": 500,
+        "char_end": 617,
+        "match_score": 1
+      },
+      {
+        "id": 415,
+        "field": "novelty_claim",
+        "quote": "agnosticism enable a single MS/HS fusion model that generalizes effectively to unseen sensors and spatial scales",
+        "source": "abstract",
+        "char_start": 706,
+        "char_end": 818,
+        "match_score": 0.9900990099009901
+      },
+      {
+        "id": 406,
+        "field": "problem",
+        "quote": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion) are typically designed for fixed spectral bands and spatial scales",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 159,
+        "match_score": 1
+      },
+      {
+        "id": 414,
+        "field": "tasks[0]",
+        "quote": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 91,
+        "match_score": 1
+      },
+      {
+        "id": 412,
+        "field": "techniques[0]",
+        "quote": "we introduce Matryoshka Kernel (MK), a novel operator that enables a single model to adapt to arbitrary numbers of spectral channels",
+        "source": "abstract",
+        "char_start": 355,
+        "char_end": 487,
+        "match_score": 1
+      },
+      {
+        "id": 413,
+        "field": "techniques[1]",
+        "quote": "we build SSA upon an Implicit Neural Representation (INR) backbone that models the HS signal as a continuous function",
+        "source": "abstract",
+        "char_start": 500,
+        "char_end": 617,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 42,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:13.186649Z",
+        "stale": false
+      }
+    ]
+  }
+}

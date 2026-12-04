@@ -1,0 +1,148 @@
+{
+  "name": "paper-2601.01754",
+  "recorded_at": "2026-12-04T13:28:24.479Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.01754"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.01754",
+      "title": "Context-Free Recognition with Transformers",
+      "abstract": "Transformers excel empirically on tasks that process well-formed inputs according to some grammar, such as natural language and code. However, it remains unclear how they can process grammatical syntax. In fact, under standard complexity conjectures, standard transformers cannot recognize context-free languages (CFLs), a canonical formalism to describe syntax, or even regular languages, a subclass of CFLs. Past work has shown that $\\mathcal{O}(\\log(N))$ looping layers (w.r.t. input length $N$) allow transformers to recognize regular languages, but the question of context-free recognition with looped transformers remained open. In this work, we show that looped transformers with $\\mathcal{O}(\\log(N))$ looping layers and $\\mathcal{O}(N^6)$ padding symbols can recognize all CFLs. However, training and inference with $\\mathcal{O}(N^6)$ padding symbols is potentially impractical. Fortunately, we show that, for natural subclasses such as unambiguous CFLs, the recognition problem on transformers becomes more tractable, requiring $\\mathcal{O}(N^3)$ padding. Empirically, looped and padded transformers perform better than fixed-depth transformers in recognizing CFLs. Overall, our results shed light on the intricacy of CFL recognition by transformers: while general recognition may require an intractable amount of padding, natural constraints such as unambiguity yield efficient recognition algorithms.",
+      "authors": [
+        "Selim Jerad",
+        "Anej Svete",
+        "Sophie Hao",
+        "Ryan Cotterell",
+        "William Merrill"
+      ],
+      "published_at": "2026-01-05T03:14:23Z",
+      "year": 2026,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CC",
+        "cs.CL",
+        "cs.FL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.01754v3",
+      "pdf_url": "https://arxiv.org/pdf/2601.01754v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 125,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:55.786304Z",
+      "stale": false,
+      "problem": "Standard transformers cannot recognize context-free languages under standard complexity conjectures.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Unambiguous CFLs need only O(N^3) padding for transformer recognition."
+      ],
+      "techniques": [
+        "looped transformers",
+        "padding symbols"
+      ],
+      "tasks": [
+        "context-free recognition"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Training and inference with O(N^6) padding symbols is potentially impractical."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "First showing looped transformers with padding can recognize all context-free languages.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "contributions[0]",
+        "builds_on[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1156,
+        "field": "contributions[0]",
+        "quote": "for natural subclasses such as unambiguous CFLs, the recognition problem on transformers becomes more tractable, requiring $\\mathcal{O}(N^3)$ padding",
+        "source": "abstract",
+        "char_start": 915,
+        "char_end": 1064,
+        "match_score": 1
+      },
+      {
+        "id": 1160,
+        "field": "limitations[0]",
+        "quote": "However, training and inference with $\\mathcal{O}(N^6)$ padding symbols is potentially impractical",
+        "source": "abstract",
+        "char_start": 788,
+        "char_end": 886,
+        "match_score": 1
+      },
+      {
+        "id": 1161,
+        "field": "novelty_claim",
+        "quote": "the question of context-free recognition with looped transformers remained open. In this work, we show that looped transformers",
+        "source": "abstract",
+        "char_start": 554,
+        "char_end": 681,
+        "match_score": 1
+      },
+      {
+        "id": 1155,
+        "field": "problem",
+        "quote": "under standard complexity conjectures, standard transformers cannot recognize context-free languages (CFLs",
+        "source": "abstract",
+        "char_start": 212,
+        "char_end": 318,
+        "match_score": 1
+      },
+      {
+        "id": 1159,
+        "field": "tasks[0]",
+        "quote": "the question of context-free recognition with looped transformers remained open",
+        "source": "abstract",
+        "char_start": 554,
+        "char_end": 633,
+        "match_score": 1
+      },
+      {
+        "id": 1157,
+        "field": "techniques[0]",
+        "quote": "looped transformers with $\\mathcal{O}(\\log(N))$ looping layers",
+        "source": "abstract",
+        "char_start": 662,
+        "char_end": 724,
+        "match_score": 1
+      },
+      {
+        "id": 1158,
+        "field": "techniques[1]",
+        "quote": "looped transformers with $\\mathcal{O}(\\log(N))$ looping layers and $\\mathcal{O}(N^6)$ padding symbols can recognize all CFLs",
+        "source": "abstract",
+        "char_start": 662,
+        "char_end": 786,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 125,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:55.786304Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -26,7 +26,13 @@ const read = (dir: URL) =>
  * scratch server with zero spend). The build-flow ones are never served by default; a test asks
  * for them by name.
  */
-const all = [...read(DIR), ...read(BUILD_DIR)];
+const all = [
+  ...read(DIR),
+  ...read(BUILD_DIR),
+  // Every stored landscape's reading set (document, graph, course, paper details), GET only.
+  ...read(new URL("landscapes/", DIR)),
+  ...read(new URL("papers/", DIR)),
+];
 
 /**
  * Recorded responses keyed by "GET /api/path?query" (see scripts/record-fixtures.ts). The

@@ -1,0 +1,163 @@
+{
+  "name": "paper-2605.18769",
+  "recorded_at": "2026-12-04T13:28:24.576Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2605.18769"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2605.18769",
+      "title": "ClusterRAG: Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+      "abstract": "Personalized Retrieval-Augmented Generation (RAG) relies on accurately selecting user-relevant documents. In practice, existing RAG approaches often suffer from high retrieval costs and overlook that collaborative signals from similar users can enhance personalized generation for the current user. We propose ClusterRAG, a Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation. ClusterRAG represents users through their profile documents, organizes users into semantically coherent clusters using density-based clustering, and performs retrieval at both the cluster and document levels via cluster-level similarity and fine-grained ranking. Extensive experiments on the LaMP benchmark demonstrate that jointly leveraging the target user's profile and profiles from top similar users consistently yields the best performance across diverse tasks. Further analysis shows that ClusterRAG integrates seamlessly with different dense retrievers and rankers, and remains effective when paired with both fine-tuned and zero-shot language models.",
+      "authors": [
+        "Gibson Nkhata",
+        "Uttamasha Anjally Oyshi",
+        "Quan Mai",
+        "Susan Gauch"
+      ],
+      "published_at": "2026-04-14T01:52:09Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2605.18769v1",
+      "pdf_url": "https://arxiv.org/pdf/2605.18769v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 12,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:07.263895Z",
+      "stale": false,
+      "problem": "Existing personalized RAG approaches suffer from high retrieval costs and overlook collaborative signals.",
+      "method_name": "ClusterRAG",
+      "method_summary": null,
+      "contributions": [
+        "Cluster-based collaborative filtering approach for personalized RAG retrieval.",
+        "Joint use of target user and top similar users' profiles yields best performance on LaMP."
+      ],
+      "techniques": [
+        "density-based clustering",
+        "cluster-level similarity",
+        "dense retrievers"
+      ],
+      "tasks": [],
+      "datasets": [
+        "LaMP benchmark"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Adds collaborative signals from similar users to personalized RAG via clustering.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 126,
+        "field": "contributions[0]",
+        "quote": "We propose ClusterRAG, a Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+        "source": "abstract",
+        "char_start": 299,
+        "char_end": 409,
+        "match_score": 1
+      },
+      {
+        "id": 127,
+        "field": "contributions[1]",
+        "quote": "jointly leveraging the target user's profile and profiles from top similar users consistently yields the best performance across diverse tasks",
+        "source": "abstract",
+        "char_start": 735,
+        "char_end": 877,
+        "match_score": 1
+      },
+      {
+        "id": 131,
+        "field": "datasets[0]",
+        "quote": "Extensive experiments on the LaMP benchmark demonstrate that jointly leveraging the target user's profile",
+        "source": "abstract",
+        "char_start": 674,
+        "char_end": 779,
+        "match_score": 1
+      },
+      {
+        "id": 125,
+        "field": "method_name",
+        "quote": "ClusterRAG",
+        "source": "abstract",
+        "char_start": 310,
+        "char_end": 320,
+        "match_score": 1
+      },
+      {
+        "id": 132,
+        "field": "novelty_claim",
+        "quote": "overlook that collaborative signals from similar users can enhance personalized generation for the current user",
+        "source": "abstract",
+        "char_start": 186,
+        "char_end": 297,
+        "match_score": 1
+      },
+      {
+        "id": 124,
+        "field": "problem",
+        "quote": "existing RAG approaches often suffer from high retrieval costs and overlook that collaborative signals from similar users can enhance personalized generation",
+        "source": "abstract",
+        "char_start": 119,
+        "char_end": 276,
+        "match_score": 1
+      },
+      {
+        "id": 128,
+        "field": "techniques[0]",
+        "quote": "organizes users into semantically coherent clusters using density-based clustering",
+        "source": "abstract",
+        "char_start": 472,
+        "char_end": 554,
+        "match_score": 1
+      },
+      {
+        "id": 129,
+        "field": "techniques[1]",
+        "quote": "performs retrieval at both the cluster and document levels via cluster-level similarity and fine-grained ranking",
+        "source": "abstract",
+        "char_start": 560,
+        "char_end": 672,
+        "match_score": 1
+      },
+      {
+        "id": 130,
+        "field": "techniques[2]",
+        "quote": "ClusterRAG integrates seamlessly with different dense retrievers and rankers",
+        "source": "abstract",
+        "char_start": 907,
+        "char_end": 983,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 12,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:07.263895Z",
+        "stale": false
+      }
+    ]
+  }
+}

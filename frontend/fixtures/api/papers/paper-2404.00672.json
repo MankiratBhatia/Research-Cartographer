@@ -1,0 +1,180 @@
+{
+  "name": "paper-2404.00672",
+  "recorded_at": "2026-12-04T13:28:24.253Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2404.00672"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2404.00672",
+      "title": "A General and Efficient Training for Transformer via Token Expansion",
+      "abstract": "The remarkable performance of Vision Transformers (ViTs) typically requires an extremely large training cost. Existing methods have attempted to accelerate the training of ViTs, yet typically disregard method universality with accuracy dropping. Meanwhile, they break the training consistency of the original transformers, including the consistency of hyper-parameters, architecture, and strategy, which prevents them from being widely applied to different Transformer networks. In this paper, we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs. We introduce an \"initialization-expansion-merging\" pipeline to maintain the integrity of the intermediate feature distribution of original transformers, preventing the loss of crucial learnable information in the training process. ToE can not only be seamlessly integrated into the training and fine-tuning process of transformers (e.g., DeiT and LV-ViT), but also effective for efficient training frameworks (e.g., EfficientTrain), without twisting the original training hyper-parameters, architecture, and introducing additional training strategies. Extensive experiments demonstrate that ToE achieves about 1.3x faster for the training of ViTs in a lossless manner, or even with performance gains over the full-token training baselines. Code is available at https://github.com/Osilly/TokenExpansion .",
+      "authors": [
+        "Wenxuan Huang",
+        "Yunhang Shen",
+        "Jiao Xie",
+        "Baochang Zhang",
+        "Gaoqi He",
+        "Ke Li",
+        "Xing Sun",
+        "Shaohui Lin"
+      ],
+      "published_at": "2024-03-31T12:44:24Z",
+      "year": 2024,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2404.00672v1",
+      "pdf_url": "https://arxiv.org/pdf/2404.00672v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 103,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:39.757294Z",
+      "stale": false,
+      "problem": "Existing ViT training acceleration methods lose accuracy and break training consistency.",
+      "method_name": "Token Expansion",
+      "method_summary": "Token growth scheme using an initialization-expansion-merging pipeline to accelerate ViT training.",
+      "contributions": [
+        "Proposes Token Expansion, a token growth scheme for consistent ViT training acceleration.",
+        "Integrates without changing original hyper-parameters, architecture, or training strategies."
+      ],
+      "techniques": [
+        "initialization-expansion-merging pipeline"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "training speedup",
+          "value": "about 1.3x faster",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [
+        "EfficientTrain"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Novel token growth scheme that keeps original training consistency.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 989,
+        "field": "builds_on[0]",
+        "quote": "effective for efficient training frameworks (e.g., EfficientTrain",
+        "source": "abstract",
+        "char_start": 981,
+        "char_end": 1046,
+        "match_score": 1
+      },
+      {
+        "id": 985,
+        "field": "contributions[0]",
+        "quote": "we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs",
+        "source": "abstract",
+        "char_start": 494,
+        "char_end": 614,
+        "match_score": 1
+      },
+      {
+        "id": 986,
+        "field": "contributions[1]",
+        "quote": "without twisting the original training hyper-parameters, architecture, and introducing additional training strategies",
+        "source": "abstract",
+        "char_start": 1049,
+        "char_end": 1166,
+        "match_score": 1
+      },
+      {
+        "id": 982,
+        "field": "method_name",
+        "quote": "Token Expansion",
+        "source": "abstract",
+        "char_start": 533,
+        "char_end": 548,
+        "match_score": 1
+      },
+      {
+        "id": 983,
+        "field": "method_summary",
+        "quote": "we propose a novel token growth scheme Token Expansion (termed ToE) to achieve consistent training acceleration for ViTs",
+        "source": "abstract",
+        "char_start": 494,
+        "char_end": 614,
+        "match_score": 1
+      },
+      {
+        "id": 984,
+        "field": "method_summary",
+        "quote": "We introduce an \"initialization-expansion-merging\" pipeline to maintain the integrity of the intermediate feature distribution of original transformers",
+        "source": "abstract",
+        "char_start": 616,
+        "char_end": 767,
+        "match_score": 1
+      },
+      {
+        "id": 988,
+        "field": "metrics[0]",
+        "quote": "ToE achieves about 1.3x faster for the training of ViTs in a lossless manner",
+        "source": "abstract",
+        "char_start": 1207,
+        "char_end": 1283,
+        "match_score": 1
+      },
+      {
+        "id": 990,
+        "field": "novelty_claim",
+        "quote": "we propose a novel token growth scheme Token Expansion (termed ToE",
+        "source": "abstract",
+        "char_start": 494,
+        "char_end": 560,
+        "match_score": 1
+      },
+      {
+        "id": 981,
+        "field": "problem",
+        "quote": "Existing methods have attempted to accelerate the training of ViTs, yet typically disregard method universality with accuracy dropping",
+        "source": "abstract",
+        "char_start": 110,
+        "char_end": 244,
+        "match_score": 1
+      },
+      {
+        "id": 987,
+        "field": "techniques[0]",
+        "quote": "We introduce an \"initialization-expansion-merging\" pipeline to maintain the integrity of the intermediate feature distribution of original transformers",
+        "source": "abstract",
+        "char_start": 616,
+        "char_end": 767,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 103,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:39.757294Z",
+        "stale": false
+      }
+    ]
+  }
+}

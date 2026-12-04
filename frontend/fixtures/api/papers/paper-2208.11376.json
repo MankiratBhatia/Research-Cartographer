@@ -1,0 +1,178 @@
+{
+  "name": "paper-2208.11376",
+  "recorded_at": "2026-12-04T13:28:24.145Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2208.11376"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2208.11376",
+      "title": "Deep Hyperspectral and Multispectral Image Fusion with Inter-image Variability",
+      "abstract": "Hyperspectral and multispectral image fusion allows us to overcome the hardware limitations of hyperspectral imaging systems inherent to their lower spatial resolution. Nevertheless, existing algorithms usually fail to consider realistic image acquisition conditions. This paper presents a general imaging model that considers inter-image variability of data from heterogeneous sources and flexible image priors. The fusion problem is stated as an optimization problem in the maximum a posteriori framework. We introduce an original image fusion method that, on the one hand, solves the optimization problem accounting for inter-image variability with an iteratively reweighted scheme and, on the other hand, that leverages light-weight CNN-based networks to learn realistic image priors from data. In addition, we propose a zero-shot strategy to directly learn the image-specific prior of the latent images in an unsupervised manner. The performance of the algorithm is illustrated with real data subject to inter-image variability.",
+      "authors": [
+        "Xiuheng Wang",
+        "Ricardo Augusto Borsoi",
+        "Cédric Richard",
+        "Jie Chen"
+      ],
+      "published_at": "2022-08-24T08:53:38Z",
+      "year": 2022,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "eess.SP"
+      ],
+      "abs_url": "https://arxiv.org/abs/2208.11376v2",
+      "pdf_url": "https://arxiv.org/pdf/2208.11376v2",
+      "doi": "10.1109/TGRS.2023.3273118"
+    },
+    "insight": {
+      "id": 45,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:16.527018Z",
+      "stale": false,
+      "problem": "Existing fusion algorithms usually fail to consider realistic image acquisition conditions.",
+      "method_name": null,
+      "method_summary": "MAP-based fusion using an iteratively reweighted scheme and CNN-based image priors.",
+      "contributions": [
+        "General imaging model accounting for inter-image variability from heterogeneous sources.",
+        "Zero-shot strategy to learn image-specific priors of latent images unsupervised."
+      ],
+      "techniques": [
+        "maximum a posteriori framework",
+        "iteratively reweighted scheme",
+        "light-weight CNN-based networks",
+        "zero-shot strategy"
+      ],
+      "tasks": [
+        "Hyperspectral and multispectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes a general imaging model considering inter-image variability for image fusion.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 437,
+        "field": "contributions[0]",
+        "quote": "This paper presents a general imaging model that considers inter-image variability of data from heterogeneous sources",
+        "source": "abstract",
+        "char_start": 268,
+        "char_end": 385,
+        "match_score": 1
+      },
+      {
+        "id": 438,
+        "field": "contributions[1]",
+        "quote": "we propose a zero-shot strategy to directly learn the image-specific prior of the latent images in an unsupervised manner",
+        "source": "abstract",
+        "char_start": 812,
+        "char_end": 933,
+        "match_score": 1
+      },
+      {
+        "id": 435,
+        "field": "method_summary",
+        "quote": "solves the optimization problem accounting for inter-image variability with an iteratively reweighted scheme",
+        "source": "abstract",
+        "char_start": 576,
+        "char_end": 684,
+        "match_score": 1
+      },
+      {
+        "id": 436,
+        "field": "method_summary",
+        "quote": "leverages light-weight CNN-based networks to learn realistic image priors from data",
+        "source": "abstract",
+        "char_start": 714,
+        "char_end": 797,
+        "match_score": 1
+      },
+      {
+        "id": 444,
+        "field": "novelty_claim",
+        "quote": "This paper presents a general imaging model that considers inter-image variability of data from heterogeneous sources and flexible image priors",
+        "source": "abstract",
+        "char_start": 268,
+        "char_end": 411,
+        "match_score": 1
+      },
+      {
+        "id": 434,
+        "field": "problem",
+        "quote": "existing algorithms usually fail to consider realistic image acquisition conditions",
+        "source": "abstract",
+        "char_start": 183,
+        "char_end": 266,
+        "match_score": 1
+      },
+      {
+        "id": 443,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral image fusion allows us to overcome the hardware limitations of hyperspectral imaging systems",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 124,
+        "match_score": 1
+      },
+      {
+        "id": 439,
+        "field": "techniques[0]",
+        "quote": "The fusion problem is stated as an optimization problem in the maximum a posteriori framework",
+        "source": "abstract",
+        "char_start": 413,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 440,
+        "field": "techniques[1]",
+        "quote": "solves the optimization problem accounting for inter-image variability with an iteratively reweighted scheme",
+        "source": "abstract",
+        "char_start": 576,
+        "char_end": 684,
+        "match_score": 1
+      },
+      {
+        "id": 441,
+        "field": "techniques[2]",
+        "quote": "leverages light-weight CNN-based networks to learn realistic image priors from data",
+        "source": "abstract",
+        "char_start": 714,
+        "char_end": 797,
+        "match_score": 1
+      },
+      {
+        "id": 442,
+        "field": "techniques[3]",
+        "quote": "we propose a zero-shot strategy to directly learn the image-specific prior of the latent images in an unsupervised manner",
+        "source": "abstract",
+        "char_start": 812,
+        "char_end": 933,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 45,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:16.527018Z",
+        "stale": false
+      }
+    ]
+  }
+}

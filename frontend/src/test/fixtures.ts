@@ -45,6 +45,7 @@ import invalidVersion from "../../fixtures/api/invalid-version.json";
 import landscapeNotFound from "../../fixtures/api/landscape-not-found.json";
 import paperInvalidId from "../../fixtures/api/paper-invalid-id.json";
 import topics from "../../fixtures/api/topics.json";
+import courseNotFound from "../../fixtures/api/course-not-found.json";
 
 export interface Recorded {
   name: string;
@@ -67,7 +68,47 @@ export const recorded = {
   landscapeNotFound,
   invalidVersion,
   paperInvalidId,
+  courseNotFound,
 } satisfies Record<string, Recorded>;
+
+/**
+ * The reading set of every stored landscape (fixtures/api/landscapes/ and fixtures/api/papers/,
+ * `node scripts/record-fixtures.ts --landscapes` against the local API on `data/app.db`, GET
+ * only): each landscape's document, graph and course, and every paper detail on it.
+ */
+const landscapeFiles = import.meta.glob<Recorded>("../../fixtures/api/landscapes/*.json", {
+  eager: true,
+  import: "default",
+});
+const paperFiles = import.meta.glob<Recorded>("../../fixtures/api/papers/*.json", {
+  eager: true,
+  import: "default",
+});
+
+function byName(files: Record<string, Recorded>): Map<string, Recorded> {
+  return new Map(Object.values(files).map((r) => [r.name, r]));
+}
+
+export const reading = {
+  landscapes: byName(landscapeFiles),
+  papers: byName(paperFiles),
+};
+
+function named(map: Map<string, Recorded>, name: string): Recorded {
+  const r = map.get(name);
+  if (r === undefined) throw new Error(`no recording named ${name}`);
+  return r;
+}
+
+/** `landscape-<slug>`, `graph-<slug>` or `course-<slug>`. */
+export function landscapeRecording(kind: "landscape" | "graph" | "course", slug: string): Recorded {
+  return named(reading.landscapes, `${kind}-${slug}`);
+}
+
+/** The recorded `GET /api/papers/<id>`. */
+export function paperRecording(arxivId: string): Recorded {
+  return named(reading.papers, `paper-${arxivId}`);
+}
 
 /**
  * The build-flow recordings (fixtures/api/build/): POST, DELETE and job states, recorded by
@@ -107,7 +148,12 @@ export const build = {
   topicsEmpty,
 } satisfies Record<string, Recorded>;
 
-export const allRecorded: Recorded[] = [...Object.values(recorded), ...Object.values(build)];
+export const allRecorded: Recorded[] = [
+  ...Object.values(recorded),
+  ...Object.values(build),
+  ...reading.landscapes.values(),
+  ...reading.papers.values(),
+];
 
 /**
  * A recorded job status as the generated type. The JSON import widens the enum strings to

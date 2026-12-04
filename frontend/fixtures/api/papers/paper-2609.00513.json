@@ -1,0 +1,186 @@
+{
+  "name": "paper-2609.00513",
+  "recorded_at": "2026-12-04T13:28:24.626Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2609.00513"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2609.00513",
+      "title": "ISO-RAG: Isoperimetric Noise Control for Retrieval-Augmented Generation",
+      "abstract": "Retrieval-Augmented Generation (RAG) mitigates large language models (LLMs) hallucinations, yet conventional dense retrieval struggles with the complex reasoning paths of multi-hop question answering (QA). Graph-based RAG captures multi-step relationships but suffers from severe semantic drift and high online latency due to noisy global graph traversals. Thus, we propose ISO-RAG (ISOperimetric Retrieval-Augmented Generation), a geometry-aware RAG framework. By projecting the underlying knowledge graph into a hyperbolic Poincare ball to precompute node-wise isoperimetric profiles, ISO-RAG prunes spurious edges during retrieval, restricting the search space to a strictly localized subgraph. This topological purification regulates Personalized PageRank (PPR) diffusion driving the retrieval process, ensuring exact and low-latency convergence. Experiments on multi-hop QA benchmarks demonstrate that ISO-RAG outperforms state-of-the-art baselines by average absolute gains of 10.0% in retrieval recall and 4.3% in downstream exact match, achieving a superior accuracy-efficiency trade-off by fundamentally eliminating the latency bottleneck of global traversals. Our source code is available at https://github.com/ZaiizaiZHANG/ISO-RAG.",
+      "authors": [
+        "Siyuan Zhang",
+        "Hanchen Wang",
+        "Dong Wen",
+        "Ying Zhang",
+        "Wenjie Zhang"
+      ],
+      "published_at": "2026-09-01T00:27:33Z",
+      "year": 2026,
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2609.00513v1",
+      "pdf_url": "https://arxiv.org/pdf/2609.00513v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 40,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:33.356061Z",
+      "stale": false,
+      "problem": "Dense retrieval struggles with complex reasoning paths in multi-hop question answering.",
+      "method_name": "ISO-RAG",
+      "method_summary": "Prunes spurious graph edges using isoperimetric profiles from a hyperbolic Poincare ball embedding.",
+      "contributions": [
+        "Outperforms baselines with 10.0% average retrieval recall gain and 4.3% exact match gain."
+      ],
+      "techniques": [
+        "Personalized PageRank",
+        "hyperbolic Poincare ball"
+      ],
+      "tasks": [
+        "multi-hop question answering"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "retrieval recall average absolute gain",
+          "value": "10.0%",
+          "dataset": null
+        },
+        {
+          "name": "downstream exact match average absolute gain",
+          "value": "4.3%",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Restricts retrieval to a localized subgraph by pruning spurious edges.",
+      "confidence": 0.8,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 394,
+        "field": "contributions[0]",
+        "quote": "and 4.3% in downstream exact match",
+        "source": "abstract",
+        "char_start": 1009,
+        "char_end": 1043,
+        "match_score": 1
+      },
+      {
+        "id": 391,
+        "field": "method_name",
+        "quote": "ISO-RAG",
+        "source": "abstract",
+        "char_start": 374,
+        "char_end": 381,
+        "match_score": 1
+      },
+      {
+        "id": 392,
+        "field": "method_summary",
+        "quote": "By projecting the underlying knowledge graph into a hyperbolic Poincare ball to precompute node-wise isoperimetric profiles",
+        "source": "abstract",
+        "char_start": 462,
+        "char_end": 585,
+        "match_score": 1
+      },
+      {
+        "id": 393,
+        "field": "method_summary",
+        "quote": "ISO-RAG prunes spurious edges during retrieval, restricting the search space to a strictly localized subgraph",
+        "source": "abstract",
+        "char_start": 587,
+        "char_end": 696,
+        "match_score": 1
+      },
+      {
+        "id": 398,
+        "field": "metrics[0]",
+        "quote": "outperforms state-of-the-art baselines by average absolute gains of 10.0% in retrieval recall",
+        "source": "abstract",
+        "char_start": 915,
+        "char_end": 1008,
+        "match_score": 1
+      },
+      {
+        "id": 399,
+        "field": "metrics[1]",
+        "quote": "and 4.3% in downstream exact match",
+        "source": "abstract",
+        "char_start": 1009,
+        "char_end": 1043,
+        "match_score": 1
+      },
+      {
+        "id": 400,
+        "field": "novelty_claim",
+        "quote": "restricting the search space to a strictly localized subgraph",
+        "source": "abstract",
+        "char_start": 635,
+        "char_end": 696,
+        "match_score": 1
+      },
+      {
+        "id": 390,
+        "field": "problem",
+        "quote": "conventional dense retrieval struggles with the complex reasoning paths of multi-hop question answering (QA",
+        "source": "abstract",
+        "char_start": 96,
+        "char_end": 203,
+        "match_score": 1
+      },
+      {
+        "id": 397,
+        "field": "tasks[0]",
+        "quote": "complex reasoning paths of multi-hop question answering (QA",
+        "source": "abstract",
+        "char_start": 144,
+        "char_end": 203,
+        "match_score": 1
+      },
+      {
+        "id": 395,
+        "field": "techniques[0]",
+        "quote": "This topological purification regulates Personalized PageRank (PPR) diffusion driving the retrieval process",
+        "source": "abstract",
+        "char_start": 698,
+        "char_end": 805,
+        "match_score": 1
+      },
+      {
+        "id": 396,
+        "field": "techniques[1]",
+        "quote": "By projecting the underlying knowledge graph into a hyperbolic Poincare ball to precompute node-wise isoperimetric profiles",
+        "source": "abstract",
+        "char_start": 462,
+        "char_end": 585,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 40,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:33.356061Z",
+        "stale": false
+      }
+    ]
+  }
+}

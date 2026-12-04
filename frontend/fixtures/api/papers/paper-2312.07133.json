@@ -1,0 +1,158 @@
+{
+  "name": "paper-2312.07133",
+  "recorded_at": "2026-12-04T13:28:24.224Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2312.07133"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2312.07133",
+      "title": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+      "abstract": "We propose a zero-shot approach for generating consistent videos of animated characters based on Text-to-Image (T2I) diffusion models. Existing Text-to-Video (T2V) methods are expensive to train and require large-scale video datasets to produce diverse characters and motions. At the same time, their zero-shot alternatives fail to produce temporally consistent videos with continuous motion. We strive to bridge this gap, and we introduce LatentMan, which leverages existing text-based motion diffusion models to generate diverse continuous motions to guide the T2I model. To boost the temporal consistency, we introduce the Spatial Latent Alignment module that exploits cross-frame dense correspondences that we compute to align the latents of the video frames. Furthermore, we propose Pixel-Wise Guidance to steer the diffusion process in a direction that minimizes visual discrepancies between frames. Our proposed approach outperforms existing zero-shot T2V approaches in generating videos of animated characters in terms of pixel-wise consistency and user preference. Project page https://abdo-eldesokey.github.io/latentman/.",
+      "authors": [
+        "Abdelrahman Eldesokey",
+        "Peter Wonka"
+      ],
+      "published_at": "2023-12-12T10:07:37Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2312.07133v2",
+      "pdf_url": "https://arxiv.org/pdf/2312.07133v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 84,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:02.101034Z",
+      "stale": false,
+      "problem": "Zero-shot text-to-video methods fail to produce temporally consistent videos with continuous motion.",
+      "method_name": "LatentMan",
+      "method_summary": "Zero-shot video generation of animated characters guided by text-based motion diffusion and T2I models.",
+      "contributions": [
+        "Spatial Latent Alignment module aligning video frame latents using cross-frame dense correspondences.",
+        "Pixel-Wise Guidance that minimizes visual discrepancies between frames during diffusion."
+      ],
+      "techniques": [
+        "Spatial Latent Alignment",
+        "Pixel-Wise Guidance"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "text-based motion diffusion models"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Zero-shot approach producing temporally consistent animated character videos from T2I models.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 857,
+        "field": "builds_on[0]",
+        "quote": "leverages existing text-based motion diffusion models to generate diverse continuous motions to guide the T2I model",
+        "source": "abstract",
+        "char_start": 457,
+        "char_end": 572,
+        "match_score": 1
+      },
+      {
+        "id": 853,
+        "field": "contributions[0]",
+        "quote": "we introduce the Spatial Latent Alignment module that exploits cross-frame dense correspondences that we compute to align the latents of the video frames",
+        "source": "abstract",
+        "char_start": 609,
+        "char_end": 762,
+        "match_score": 1
+      },
+      {
+        "id": 854,
+        "field": "contributions[1]",
+        "quote": "we propose Pixel-Wise Guidance to steer the diffusion process in a direction that minimizes visual discrepancies between frames",
+        "source": "abstract",
+        "char_start": 777,
+        "char_end": 904,
+        "match_score": 1
+      },
+      {
+        "id": 851,
+        "field": "method_name",
+        "quote": "LatentMan",
+        "source": "abstract",
+        "char_start": 440,
+        "char_end": 449,
+        "match_score": 1
+      },
+      {
+        "id": 852,
+        "field": "method_summary",
+        "quote": "we introduce LatentMan, which leverages existing text-based motion diffusion models to generate diverse continuous motions to guide the T2I model",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 572,
+        "match_score": 1
+      },
+      {
+        "id": 858,
+        "field": "novelty_claim",
+        "quote": "We propose a zero-shot approach for generating consistent videos of animated characters based on Text-to-Image (T2I) diffusion models",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 133,
+        "match_score": 1
+      },
+      {
+        "id": 850,
+        "field": "problem",
+        "quote": "their zero-shot alternatives fail to produce temporally consistent videos with continuous motion",
+        "source": "abstract",
+        "char_start": 295,
+        "char_end": 391,
+        "match_score": 1
+      },
+      {
+        "id": 855,
+        "field": "techniques[0]",
+        "quote": "we introduce the Spatial Latent Alignment module that exploits cross-frame dense correspondences that we compute to align the latents of the video frames",
+        "source": "abstract",
+        "char_start": 609,
+        "char_end": 762,
+        "match_score": 1
+      },
+      {
+        "id": 856,
+        "field": "techniques[1]",
+        "quote": "we propose Pixel-Wise Guidance to steer the diffusion process in a direction that minimizes visual discrepancies between frames",
+        "source": "abstract",
+        "char_start": 777,
+        "char_end": 904,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 84,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:02.101034Z",
+        "stale": false
+      }
+    ]
+  }
+}

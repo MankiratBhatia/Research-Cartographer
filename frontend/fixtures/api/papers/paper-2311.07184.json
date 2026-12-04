@@ -1,0 +1,129 @@
+{
+  "name": "paper-2311.07184",
+  "recorded_at": "2026-12-04T13:28:24.210Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2311.07184"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2311.07184",
+      "title": "Cross-Axis Transformer with 3D Rotary Positional Embeddings",
+      "abstract": "Despite lagging behind their modal cousins in many respects, Vision Transformers have provided an interesting opportunity to bridge the gap between sequence modeling and image modeling. Up until now however, vision transformers have largely been held back, due to both computational inefficiency, and lack of proper handling of spatial dimensions. In this paper, we introduce the Cross-Axis Transformer. CAT is a model inspired by both Axial Transformers, and Microsoft's recent Retentive Network, that drastically reduces the required number of floating point operations required to process an image, while simultaneously converging faster and more accurately than the Vision Transformers it replaces.",
+      "authors": [
+        "Lily Erickson"
+      ],
+      "published_at": "2023-11-13T09:19:14Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2311.07184v3",
+      "pdf_url": "https://arxiv.org/pdf/2311.07184v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 102,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:39.329667Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "Cross-Axis Transformer",
+      "method_summary": null,
+      "contributions": [
+        "Introduces the Cross-Axis Transformer (CAT) model for image processing."
+      ],
+      "techniques": [
+        "Retentive Network"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "Axial Transformers",
+        "Retentive Network"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Claims faster and more accurate convergence than the Vision Transformers it replaces.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 978,
+        "field": "builds_on[0]",
+        "quote": "CAT is a model inspired by both Axial Transformers, and Microsoft's recent Retentive Network",
+        "source": "abstract",
+        "char_start": 404,
+        "char_end": 496,
+        "match_score": 1
+      },
+      {
+        "id": 979,
+        "field": "builds_on[1]",
+        "quote": "inspired by both Axial Transformers, and Microsoft's recent Retentive Network",
+        "source": "abstract",
+        "char_start": 419,
+        "char_end": 496,
+        "match_score": 1
+      },
+      {
+        "id": 976,
+        "field": "contributions[0]",
+        "quote": "In this paper, we introduce the Cross-Axis Transformer",
+        "source": "abstract",
+        "char_start": 348,
+        "char_end": 402,
+        "match_score": 1
+      },
+      {
+        "id": 975,
+        "field": "method_name",
+        "quote": "Cross-Axis Transformer",
+        "source": "abstract",
+        "char_start": 380,
+        "char_end": 402,
+        "match_score": 1
+      },
+      {
+        "id": 980,
+        "field": "novelty_claim",
+        "quote": "while simultaneously converging faster and more accurately than the Vision Transformers it replaces",
+        "source": "abstract",
+        "char_start": 602,
+        "char_end": 701,
+        "match_score": 1
+      },
+      {
+        "id": 977,
+        "field": "techniques[0]",
+        "quote": "inspired by both Axial Transformers, and Microsoft's recent Retentive Network",
+        "source": "abstract",
+        "char_start": 419,
+        "char_end": 496,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 102,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:39.329667Z",
+        "stale": false
+      }
+    ]
+  }
+}

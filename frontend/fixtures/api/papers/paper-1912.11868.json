@@ -1,0 +1,170 @@
+{
+  "name": "paper-1912.11868",
+  "recorded_at": "2026-12-04T13:28:24.050Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1912.11868"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1912.11868",
+      "title": "Hyperspectral and multispectral image fusion under spectrally varying spatial blurs -- Application to high dimensional infrared astronomical imaging",
+      "abstract": "Hyperspectral imaging has become a significant source of valuable data for astronomers over the past decades. Current instrumental and observing time constraints allow direct acquisition of multispectral images, with high spatial but low spectral resolution, and hyperspectral images, with low spatial but high spectral resolution. To enhance scientific interpretation of the data, we propose a data fusion method which combines the benefits of each image to recover a high spatio-spectral resolution datacube. The proposed inverse problem accounts for the specificities of astronomical instruments, such as spectrally variant blurs. We provide a fast implementation by solving the problem in the frequency domain and in a low-dimensional subspace to efficiently handle the convolution operators as well as the high dimensionality of the data. We conduct experiments on a realistic synthetic dataset of simulated observation of the upcoming James Webb Space Telescope, and we show that our fusion algorithm outperforms state-of-the-art methods commonly used in remote sensing for Earth observation.",
+      "authors": [
+        "Claire Guilloteau",
+        "Thomas Oberlin",
+        "Olivier Berné",
+        "Nicolas Dobigeon"
+      ],
+      "published_at": "2019-12-26T13:58:40Z",
+      "year": 2019,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "astro-ph.IM",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1912.11868v1",
+      "pdf_url": "https://arxiv.org/pdf/1912.11868v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 60,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:26.981470Z",
+      "stale": false,
+      "problem": "Hyperspectral and multispectral images are acquired separately, lacking high spatial and spectral resolution together.",
+      "method_name": null,
+      "method_summary": "Data fusion method recovering a high spatio-spectral resolution datacube with spectrally variant blurs.",
+      "contributions": [
+        "Fusion method accounting for spectrally variant blurs of astronomical instruments.",
+        "Fast implementation solving the problem in frequency domain and low-dimensional subspace."
+      ],
+      "techniques": [
+        "frequency domain",
+        "low-dimensional subspace"
+      ],
+      "tasks": [
+        "hyperspectral and multispectral image fusion"
+      ],
+      "datasets": [
+        "realistic synthetic dataset of simulated observation of the upcoming James Webb Space Telescope"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Fusion algorithm outperforms state-of-the-art methods commonly used in remote sensing for Earth observation.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 584,
+        "field": "contributions[0]",
+        "quote": "The proposed inverse problem accounts for the specificities of astronomical instruments, such as spectrally variant blurs",
+        "source": "abstract",
+        "char_start": 511,
+        "char_end": 632,
+        "match_score": 1
+      },
+      {
+        "id": 585,
+        "field": "contributions[1]",
+        "quote": "We provide a fast implementation by solving the problem in the frequency domain and in a low-dimensional subspace",
+        "source": "abstract",
+        "char_start": 634,
+        "char_end": 747,
+        "match_score": 1
+      },
+      {
+        "id": 589,
+        "field": "datasets[0]",
+        "quote": "We conduct experiments on a realistic synthetic dataset of simulated observation of the upcoming James Webb Space Telescope",
+        "source": "abstract",
+        "char_start": 844,
+        "char_end": 967,
+        "match_score": 1
+      },
+      {
+        "id": 582,
+        "field": "method_summary",
+        "quote": "we propose a data fusion method which combines the benefits of each image to recover a high spatio-spectral resolution datacube",
+        "source": "abstract",
+        "char_start": 382,
+        "char_end": 509,
+        "match_score": 1
+      },
+      {
+        "id": 583,
+        "field": "method_summary",
+        "quote": "The proposed inverse problem accounts for the specificities of astronomical instruments, such as spectrally variant blurs",
+        "source": "abstract",
+        "char_start": 511,
+        "char_end": 632,
+        "match_score": 1
+      },
+      {
+        "id": 590,
+        "field": "novelty_claim",
+        "quote": "we show that our fusion algorithm outperforms state-of-the-art methods commonly used in remote sensing for Earth observation",
+        "source": "abstract",
+        "char_start": 973,
+        "char_end": 1097,
+        "match_score": 1
+      },
+      {
+        "id": 581,
+        "field": "problem",
+        "quote": "Current instrumental and observing time constraints allow direct acquisition of multispectral images, with high spatial but low spectral resolution",
+        "source": "abstract",
+        "char_start": 110,
+        "char_end": 257,
+        "match_score": 1
+      },
+      {
+        "id": 588,
+        "field": "tasks[0]",
+        "quote": "we propose a data fusion method which combines the benefits of each image to recover a high spatio-spectral resolution datacube",
+        "source": "abstract",
+        "char_start": 382,
+        "char_end": 509,
+        "match_score": 1
+      },
+      {
+        "id": 586,
+        "field": "techniques[0]",
+        "quote": "We provide a fast implementation by solving the problem in the frequency domain and in a low-dimensional subspace",
+        "source": "abstract",
+        "char_start": 634,
+        "char_end": 747,
+        "match_score": 1
+      },
+      {
+        "id": 587,
+        "field": "techniques[1]",
+        "quote": "solving the problem in the frequency domain and in a low-dimensional subspace to efficiently handle the convolution operators",
+        "source": "abstract",
+        "char_start": 670,
+        "char_end": 795,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 60,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:26.981470Z",
+        "stale": false
+      }
+    ]
+  }
+}

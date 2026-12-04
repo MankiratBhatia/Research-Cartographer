@@ -1,17 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { ListFilter, X } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { landscapeQuery } from "../../api/queries";
 import type { TopicSummary } from "../../api/types";
 import { Modal } from "../../components/ui/Modal";
+import { buildLandscapeModel } from "../../data/landscapeModel";
+import { Button, Eyebrow, IconButton } from "../../design/primitives";
+import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
+import { SignatureStrip } from "../../visuals/charts";
 import { Inspector } from "./Inspector";
-import { LegendContent } from "./LegendRail";
-import { LENS_INFO } from "./lenses";
-import { LensTabs } from "./LensTabs";
+import { LENS_INFO, STAGE_NAMES } from "./lenses";
+import { LensRail } from "./LensRail";
+import { ThemeKey } from "./ThemeKey";
 import { useWorkspaceView } from "./useWorkspaceView";
 import type { Lens } from "./workspaceUrl";
 
 /**
- * The workspace frame: header with the landscape's context, lens tabs, legend rail, lens canvas
- * and Inspector. Lenses are placeholders until C5 to C9; the frame and its URL state are final.
+ * The workspace frame (R5.1): a header band with the landscape's context, the rail (lenses by
+ * learning stage, the theme key, the filters), the lens canvas and the Inspector. The rail is a
+ * column from 720 px; below that the lenses are a row under the header and the key opens as a
+ * sheet. Lenses are placeholders until their own steps (R5.2 onwards).
  */
 export function WorkspaceLayout({
   slug,
@@ -23,46 +31,87 @@ export function WorkspaceLayout({
   topic: TopicSummary;
 }) {
   const view = useWorkspaceView(slug);
-  const [legendOpen, setLegendOpen] = useState(false);
+  const wide = useMediaQuery(WIDE);
+  const [keyOpen, setKeyOpen] = useState(false);
   const info = LENS_INFO.find((l) => l.id === lens);
   const current = view.params.version === null || view.params.version === topic.version;
 
-  const legend = (
-    <LegendContent
+  // The current version is asked for without `?version`, so it shares one cache entry.
+  const doc = useQuery(landscapeQuery(slug, current ? null : view.params.version));
+  const model = useMemo(
+    () => (doc.data === undefined ? undefined : buildLandscapeModel(doc.data)),
+    [doc.data],
+  );
+
+  const key = (
+    <ThemeKey
+      model={model}
+      status={{ pending: doc.isPending, error: doc.error }}
+      onRetry={() => void doc.refetch()}
       params={view.params}
+      selection={view.selection}
+      onSelect={(selection) => {
+        setKeyOpen(false);
+        view.select(selection);
+      }}
       onClearYear={() => {
         view.setParams({ year: null });
       }}
     />
   );
 
+  const years = model?.years ?? [];
+  const span =
+    years.length === 0
+      ? null
+      : `${String(years[0]?.year)}–${String(years[years.length - 1]?.year)}`;
+
   return (
     <div className="flex flex-1 flex-col">
-      <header className="grid gap-2 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-5">
-        <h1 className="text-2xl leading-tight font-bold min-[720px]:text-3xl">{topic.topic}</h1>
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-1 border-b border-line bg-surface px-4 pt-4 min-[720px]:px-(--pad) min-[720px]:pb-4">
+        <Eyebrow>Landscape</Eyebrow>
+        <h1 className="text-2xl leading-tight font-bold min-[720px]:text-[28px]">{topic.topic}</h1>
         <p className="text-[13.5px] text-muted">
           {current ? (
             <>
               Version {topic.version} · {topic.paper_count} papers
+              {model !== undefined && (
+                <>
+                  {" "}
+                  · {model.themes.length} themes{span !== null && <> · {span}</>}
+                </>
+              )}
             </>
           ) : (
             <>Version {view.params.version} requested</>
           )}
         </p>
-        <LensTabs current={lens} hrefFor={view.href} />
+        {model !== undefined && (
+          <div className="mt-1 max-w-xl">
+            <SignatureStrip model={model} label="Papers by theme" />
+          </div>
+        )}
+        {!wide && (
+          <div className="mt-1">
+            <LensRail current={lens} hrefFor={view.href} />
+          </div>
+        )}
       </header>
 
       <div
-        className={`grid flex-1 min-[720px]:grid-cols-[14rem_minmax(0,1fr)] ${
-          view.selection === null ? "" : "min-[1100px]:grid-cols-[14rem_minmax(0,1fr)_22rem]"
+        className={`grid flex-1 min-[720px]:grid-cols-[15rem_minmax(0,1fr)] ${
+          view.selection === null ? "" : "min-[1100px]:grid-cols-[15rem_minmax(0,1fr)_23rem]"
         }`}
       >
-        <aside
-          aria-label="Legend"
-          className="hidden border-r border-line bg-surface p-4 min-[720px]:block"
-        >
-          {legend}
-        </aside>
+        {wide && (
+          <aside
+            aria-label="Workspace rail"
+            className="grid content-start gap-6 border-r border-line bg-surface p-3"
+          >
+            <LensRail current={lens} hrefFor={view.href} />
+            <div className="px-1">{key}</div>
+          </aside>
+        )}
 
         <section
           id="lens"
@@ -70,19 +119,23 @@ export function WorkspaceLayout({
           className="grid min-w-0 content-start gap-3 p-4 min-[720px]:p-6"
         >
           <div className="flex items-center justify-between gap-3">
-            <h2 id="lens-title" className="text-xl font-semibold">
-              {info?.label}
-            </h2>
-            <button
-              type="button"
-              onClick={() => {
-                setLegendOpen(true);
-              }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-1.5 text-sm text-ink min-[720px]:hidden"
-            >
-              <ListFilter size={15} aria-hidden="true" />
-              Legend
-            </button>
+            <div className="grid gap-0.5">
+              {info !== undefined && <Eyebrow>{STAGE_NAMES[info.stage]}</Eyebrow>}
+              <h2 id="lens-title" className="text-xl font-semibold">
+                {info?.label}
+              </h2>
+            </div>
+            {!wide && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setKeyOpen(true);
+                }}
+              >
+                <ListFilter size={15} aria-hidden="true" />
+                Themes and filters
+              </Button>
+            )}
           </div>
           <div className="grid gap-1 rounded-card border border-dashed border-line bg-sunk p-6 text-muted">
             <p className="text-ink">{info?.summary}</p>
@@ -91,33 +144,36 @@ export function WorkspaceLayout({
         </section>
 
         {view.selection !== null && (
-          <Inspector selection={view.selection} onClose={view.closeInspector} />
+          <Inspector
+            selection={view.selection}
+            onClose={view.closeInspector}
+            model={model}
+            variant={wide ? "pane" : "sheet"}
+          />
         )}
       </div>
 
       <Modal
-        open={legendOpen}
+        open={keyOpen && !wide}
         onClose={() => {
-          setLegendOpen(false);
+          setKeyOpen(false);
         }}
-        label="Legend"
+        label="Themes and filters"
         placement="bottom"
       >
-        <div className="grid gap-3 p-4">
+        <div className="grid max-h-[75dvh] gap-3 overflow-y-auto p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Legend</h2>
-            <button
-              type="button"
+            <h2 className="text-lg font-semibold">Themes and filters</h2>
+            <IconButton
+              label="Close themes and filters"
               onClick={() => {
-                setLegendOpen(false);
+                setKeyOpen(false);
               }}
-              aria-label="Close legend"
-              className="grid size-8 cursor-pointer place-items-center rounded-control border border-line bg-surface text-ink"
             >
               <X size={16} aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
-          {legend}
+          {key}
         </div>
       </Modal>
     </div>

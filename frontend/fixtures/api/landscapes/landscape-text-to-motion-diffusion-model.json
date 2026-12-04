@@ -1,0 +1,912 @@
+{
+  "name": "landscape-text-to-motion-diffusion-model",
+  "recorded_at": "2026-12-04T13:28:23.932Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/text-to-motion-diffusion-model"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "topic": "text-to-motion diffusion model",
+    "slug": "text-to-motion-diffusion-model",
+    "landscape_id": 3,
+    "version": 1,
+    "job_id": "c709dfe7-223c-4d8d-a5c6-c509ff4b8f43",
+    "overview_md": "This landscape of text-to-motion diffusion model covers 6 selected papers published from 2023 to 2026 [arXiv:2509.25304].\n\nTheme 1, decoupled cross-attention maps & denoising diffusion models, groups 4 papers such as [arXiv:2604.16135]. Theme 2, HumanML3D & text-to-motion generation, groups 2 papers such as [arXiv:2509.25304].",
+    "overview_source": "template",
+    "clustering": {
+      "k": 2,
+      "k_before_merge": 3,
+      "silhouette": 0.11368684509232725,
+      "candidate_silhouettes": {
+        "3": 0.11368684509232725,
+        "4": 0.11368684509232725,
+        "5": 0.11368684509232725
+      },
+      "candidate_themes": {
+        "3": 2,
+        "4": 2,
+        "5": 2
+      }
+    },
+    "themes": [
+      {
+        "id": 14,
+        "rank": 1,
+        "title": "decoupled cross-attention maps & denoising diffusion models",
+        "description": "decoupled cross-attention maps, denoising diffusion models, diffusion-based motion models, diffusion model, goal-reaching constraints",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2604.16135",
+          "2404.10685",
+          "2312.07133",
+          "2312.11538"
+        ],
+        "concept_ids": [
+          302,
+          304,
+          312,
+          154,
+          305,
+          311,
+          310,
+          313,
+          307,
+          301
+        ],
+        "concept_labels": [
+          "decoupled cross-attention maps",
+          "denoising diffusion models",
+          "diffusion-based motion models",
+          "diffusion model",
+          "goal-reaching constraints",
+          "keyframe constraints",
+          "kinematic motion editing operators",
+          "language models",
+          "LatentMan",
+          "Motion-Adapter"
+        ],
+        "coherence": 0.09804813830708023,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      },
+      {
+        "id": 15,
+        "rank": 2,
+        "title": "HumanML3D & text-to-motion generation",
+        "description": "HumanML3D, text-to-motion generation, 100STYLE, discrete cosine transform, dual-path anchoring",
+        "distinguishes_from": null,
+        "paper_ids": [
+          "2509.25304",
+          "2605.13333"
+        ],
+        "concept_ids": [
+          295,
+          294,
+          300,
+          210,
+          291,
+          297,
+          296,
+          290,
+          292,
+          299
+        ],
+        "concept_labels": [
+          "HumanML3D",
+          "text-to-motion generation",
+          "100STYLE",
+          "discrete cosine transform",
+          "dual-path anchoring",
+          "hypernetwork",
+          "KIT-ML",
+          "LUMA",
+          "MoCLIP",
+          "stylization"
+        ],
+        "coherence": 0.1449642586628213,
+        "label_source": "fallback",
+        "fallback_basis": "concepts"
+      }
+    ],
+    "papers": [
+      {
+        "paper_id": "2509.25304",
+        "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+        "abs_url": "https://arxiv.org/abs/2509.25304v1",
+        "published_at": "2025-09-29T17:58:28Z",
+        "year": 2025,
+        "rank": 1,
+        "final_score": 0.9124709568922968,
+        "breakdown": {
+          "semantic": 0.9201698025207327,
+          "lexical": 1,
+          "recency": 0.7726690291967182,
+          "influence": null,
+          "mmr_penalty": 0,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 15,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2605.13333",
+        "title": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+        "abs_url": "https://arxiv.org/abs/2605.13333v1",
+        "published_at": "2026-05-13T10:51:54Z",
+        "year": 2026,
+        "rank": 2,
+        "final_score": 0.9094052793558058,
+        "breakdown": {
+          "semantic": 1,
+          "lexical": 0.7191829296153925,
+          "recency": 0.8912509170771079,
+          "influence": null,
+          "mmr_penalty": 0.2596080085332508,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 15,
+        "theme_rank": 2,
+        "usable": true
+      },
+      {
+        "paper_id": "2604.16135",
+        "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+        "abs_url": "https://arxiv.org/abs/2604.16135v2",
+        "published_at": "2026-04-17T15:08:17Z",
+        "year": 2026,
+        "rank": 3,
+        "final_score": 0.8588798561957378,
+        "breakdown": {
+          "semantic": 0.955232522760092,
+          "lexical": 0.628637905510323,
+          "recency": 0.8768111240832286,
+          "influence": null,
+          "mmr_penalty": 0.26360411264295486,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "recent",
+        "theme_id": 14,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2404.10685",
+        "title": "Generating Human Interaction Motions in Scenes with Text Control",
+        "abs_url": "https://arxiv.org/abs/2404.10685v1",
+        "published_at": "2024-04-16T16:04:38Z",
+        "year": 2024,
+        "rank": 4,
+        "final_score": 0.8133888112189034,
+        "breakdown": {
+          "semantic": 0.9176064022864407,
+          "lexical": 0.7747942985076643,
+          "recency": 0.5521953882979431,
+          "influence": null,
+          "mmr_penalty": 0.26650631095567257,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 14,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2312.07133",
+        "title": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+        "abs_url": "https://arxiv.org/abs/2312.07133v2",
+        "published_at": "2023-12-12T10:07:37Z",
+        "year": 2023,
+        "rank": 5,
+        "final_score": 0.3828286500714422,
+        "breakdown": {
+          "semantic": 0.5106472266921548,
+          "lexical": 0,
+          "recency": 0.5098111203045607,
+          "influence": null,
+          "mmr_penalty": 0.25703021546214433,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 14,
+        "theme_rank": 1,
+        "usable": true
+      },
+      {
+        "paper_id": "2312.11538",
+        "title": "Iterative Motion Editing with Natural Language",
+        "abs_url": "https://arxiv.org/abs/2312.11538v2",
+        "published_at": "2023-12-15T22:38:24Z",
+        "year": 2023,
+        "rank": 6,
+        "final_score": 0.10415296222745231,
+        "breakdown": {
+          "semantic": 0,
+          "lexical": 0.033400838831669936,
+          "recency": 0.5109480134375192,
+          "influence": null,
+          "mmr_penalty": 0.25961400374274035,
+          "foundation": null,
+          "weights": {
+            "semantic": 0.5625,
+            "lexical": 0.25,
+            "recency": 0.18749999999999997,
+            "influence": 0
+          },
+          "dropped": {
+            "influence": "no data"
+          }
+        },
+        "role": "core",
+        "theme_id": 14,
+        "theme_rank": 1,
+        "usable": true
+      }
+    ],
+    "graph": {
+      "nodes": [
+        {
+          "id": "paper:2509.25304",
+          "type": "paper",
+          "label": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+          "kind": null,
+          "size": 1,
+          "year": 2025,
+          "role": "core",
+          "theme_id": 15,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2605.13333",
+          "type": "paper",
+          "label": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 15,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2604.16135",
+          "type": "paper",
+          "label": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+          "kind": null,
+          "size": 1,
+          "year": 2026,
+          "role": "recent",
+          "theme_id": 14,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2404.10685",
+          "type": "paper",
+          "label": "Generating Human Interaction Motions in Scenes with Text Control",
+          "kind": null,
+          "size": 1,
+          "year": 2024,
+          "role": "core",
+          "theme_id": 14,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2312.07133",
+          "type": "paper",
+          "label": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "core",
+          "theme_id": 14,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "paper:2312.11538",
+          "type": "paper",
+          "label": "Iterative Motion Editing with Natural Language",
+          "kind": null,
+          "size": 1,
+          "year": 2023,
+          "role": "core",
+          "theme_id": 14,
+          "mention_count": null,
+          "meta": {
+            "size_basis": "default",
+            "citation_count": null
+          }
+        },
+        {
+          "id": "concept:290",
+          "type": "concept",
+          "label": "LUMA",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "luma"
+          }
+        },
+        {
+          "id": "concept:294",
+          "type": "concept",
+          "label": "text-to-motion generation",
+          "kind": "task",
+          "size": 1.386294,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 3,
+          "meta": {
+            "roles": {
+              "ADDRESSES": 3
+            },
+            "global_mention_count": 3,
+            "label_norm": "text to motion generation"
+          }
+        },
+        {
+          "id": "concept:295",
+          "type": "concept",
+          "label": "HumanML3D",
+          "kind": "dataset",
+          "size": 1.098612,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 2,
+          "meta": {
+            "roles": {
+              "EVALUATES_ON": 2
+            },
+            "global_mention_count": 2,
+            "label_norm": "humanml3d"
+          }
+        },
+        {
+          "id": "concept:301",
+          "type": "concept",
+          "label": "Motion-Adapter",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "motion adapter"
+          }
+        },
+        {
+          "id": "concept:303",
+          "type": "concept",
+          "label": "TeSMo",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "tesmo"
+          }
+        },
+        {
+          "id": "concept:307",
+          "type": "concept",
+          "label": "LatentMan",
+          "kind": "method",
+          "size": 0.693147,
+          "year": null,
+          "role": null,
+          "theme_id": null,
+          "mention_count": 1,
+          "meta": {
+            "roles": {
+              "INTRODUCES": 1
+            },
+            "global_mention_count": 1,
+            "label_norm": "latentman"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "paper:2312.07133",
+          "target": "concept:307",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 84,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2404.10685",
+          "target": "concept:303",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 85,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2509.25304",
+          "target": "concept:290",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 83,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2509.25304",
+          "target": "concept:294",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 83,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2509.25304",
+          "target": "concept:295",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 83,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.16135",
+          "target": "concept:294",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 81,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2604.16135",
+          "target": "concept:301",
+          "relation": "INTRODUCES",
+          "weight": 1,
+          "evidence_insight_id": 81,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2605.13333",
+          "target": "concept:294",
+          "relation": "ADDRESSES",
+          "weight": 1,
+          "evidence_insight_id": 82,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        },
+        {
+          "source": "paper:2605.13333",
+          "target": "concept:295",
+          "relation": "EVALUATES_ON",
+          "weight": 1,
+          "evidence_insight_id": 82,
+          "derived": false,
+          "rule": null,
+          "co_papers": null,
+          "n_papers": null,
+          "pmi": null,
+          "support": null
+        }
+      ],
+      "meta": {
+        "papers": 6,
+        "concepts_reached": 27,
+        "concepts_after_pruning": 6,
+        "concepts_shown": 6,
+        "concepts_pruned": 21,
+        "concepts_capped": 0,
+        "max_concept_nodes": 120,
+        "edges_by_relation": {
+          "ADDRESSES": 3,
+          "EVALUATES_ON": 2,
+          "INTRODUCES": 4
+        },
+        "dropped_null_provenance_edges": 0,
+        "dropped_paper_edges_outside_topic": 0,
+        "dropped_dangling_concept_edges": 0,
+        "related_edges_before_cap": 0,
+        "related_edges": 0,
+        "max_related_edges": 200,
+        "related_rule": "cooccurrence_v1",
+        "paper_size_basis": {
+          "default": 6
+        },
+        "as_of": "2026-11-23T06:31:37.530921+00:00",
+        "topic": "text-to-motion-diffusion-model",
+        "graph_job_id": "4e05fea5-2cc2-442d-a68d-fe3d2831afee",
+        "threshold": 0.98,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9"
+      }
+    },
+    "timeline": [
+      {
+        "year": 2023,
+        "count": 2,
+        "top_paper_ids": [
+          "2312.07133",
+          "2312.11538"
+        ],
+        "new_concepts": [
+          {
+            "id": 307,
+            "label": "LatentMan"
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "count": 1,
+        "top_paper_ids": [
+          "2404.10685"
+        ],
+        "new_concepts": [
+          {
+            "id": 303,
+            "label": "TeSMo"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "count": 1,
+        "top_paper_ids": [
+          "2509.25304"
+        ],
+        "new_concepts": [
+          {
+            "id": 294,
+            "label": "text-to-motion generation"
+          },
+          {
+            "id": 295,
+            "label": "HumanML3D"
+          },
+          {
+            "id": 290,
+            "label": "LUMA"
+          }
+        ]
+      },
+      {
+        "year": 2026,
+        "count": 2,
+        "top_paper_ids": [
+          "2605.13333",
+          "2604.16135"
+        ],
+        "new_concepts": [
+          {
+            "id": 301,
+            "label": "Motion-Adapter"
+          }
+        ]
+      }
+    ],
+    "undated_papers": 0,
+    "open_problems": [
+      {
+        "rank": 1,
+        "text": "Text-to-motion diffusion models lack fine-grained motion editing controls.",
+        "representative": {
+          "paper_id": "2312.11538",
+          "insight_id": 86,
+          "text": "Text-to-motion diffusion models lack fine-grained motion editing controls.",
+          "quote": "but do not support fine-grained motion editing controls",
+          "evidence_span_id": 877
+        },
+        "frequency": 1,
+        "members": [
+          {
+            "paper_id": "2312.11538",
+            "insight_id": 86,
+            "text": "Text-to-motion diffusion models lack fine-grained motion editing controls.",
+            "quote": "but do not support fine-grained motion editing controls",
+            "evidence_span_id": 877
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "statement": "Searched arXiv with 3 queries; found 6 unique papers; ranked all 6; selected the top 6 papers and extracted usable insights from 6 (no extraction failures); publication years span 2023–2026. Generated 2026-11-23 with claude-haiku-5-5 / extract_v3 / BAAI/bge-small-en-v1.5; theme labels and overview are deterministic fallbacks; no model-written text is shown. This map reflects arXiv only and excludes work published elsewhere.",
+      "numbers": {
+        "queries": 3,
+        "papers_found": 6,
+        "papers_ranked": 6,
+        "papers_selected": 6,
+        "papers_usable": 6,
+        "extraction": {
+          "ok": 6,
+          "unusable": 0,
+          "failed": 0,
+          "missing": 0
+        },
+        "year_min": 2023,
+        "year_max": 2026,
+        "generated_on": "2026-11-23",
+        "extraction_model": "claude-haiku-5-5",
+        "extraction_prompt_version": "extract_v3",
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "landscape_model": "claude-haiku-5-5",
+        "label_prompt_version": "label_v1",
+        "overview_prompt_version": "overview_v1"
+      },
+      "clustering": {
+        "k": 2,
+        "k_before_merge": 3,
+        "silhouette": 0.11368684509232725,
+        "candidate_silhouettes": {
+          "3": 0.11368684509232725,
+          "4": 0.11368684509232725,
+          "5": 0.11368684509232725
+        },
+        "candidate_themes": {
+          "3": 2,
+          "4": 2,
+          "5": 2
+        }
+      },
+      "overview_source": "template",
+      "undated_papers": 0,
+      "labels": {
+        "stoplist": [
+          "a",
+          "an",
+          "the",
+          "and",
+          "or",
+          "of",
+          "for",
+          "in",
+          "on",
+          "to",
+          "with",
+          "via",
+          "by",
+          "from",
+          "as",
+          "at",
+          "into",
+          "over",
+          "under",
+          "between",
+          "across",
+          "through",
+          "without",
+          "vs",
+          "versus"
+        ],
+        "retried": true,
+        "themes": [
+          {
+            "rank": 1,
+            "vocabulary": {
+              "concepts": [
+                "decoupled cross-attention maps",
+                "denoising diffusion models",
+                "diffusion-based motion models",
+                "diffusion model",
+                "goal-reaching constraints",
+                "keyframe constraints",
+                "kinematic motion editing operators",
+                "language models",
+                "LatentMan",
+                "Motion-Adapter"
+              ],
+              "titles": [
+                "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "Generating Human Interaction Motions in Scenes with Text Control",
+                "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+                "Iterative Motion Editing with Natural Language"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          },
+          {
+            "rank": 2,
+            "vocabulary": {
+              "concepts": [
+                "HumanML3D",
+                "text-to-motion generation",
+                "100STYLE",
+                "discrete cosine transform",
+                "dual-path anchoring",
+                "hypernetwork",
+                "KIT-ML",
+                "LUMA",
+                "MoCLIP",
+                "stylization"
+              ],
+              "titles": [
+                "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation"
+              ]
+            },
+            "raw": null,
+            "retry": null,
+            "label_source": "fallback",
+            "fallback_basis": "concepts",
+            "distinguishes_from": null,
+            "distinguishes_from_rank": null
+          }
+        ]
+      },
+      "overview": {
+        "allowed_ids": [
+          "2509.25304",
+          "2605.13333",
+          "2604.16135",
+          "2404.10685",
+          "2312.07133",
+          "2312.11538"
+        ],
+        "sheet": "<<<BEGIN FACT SHEET>>>\nTOPIC: text-to-motion diffusion model\nTHEMES:\n  1. decoupled cross-attention maps & denoising diffusion models: decoupled cross-attention maps, denoising diffusion models, diffusion-based motion models, diffusion model, goal-reaching constraints\n  2. HumanML3D & text-to-motion generation: HumanML3D, text-to-motion generation, 100STYLE, discrete cosine transform, dual-path anchoring\nKEY PAPERS:\n  - [arXiv:2509.25304] \"LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model\" (2025) theme 2\n      method: LUMA\n      summary: Diffusion motion model with dual-path anchoring from temporal MoCLIP and frequency DCT signals.\n  - [arXiv:2605.13333] \"Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation\" (2026) theme 2\n      summary: Lightweight style conditioning modulating a pretrained diffusion model via hypernetwork-generated LoRA parameters.\n  - [arXiv:2604.16135] \"Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions\" (2026) theme 1\n      method: Motion-Adapter\n  - [arXiv:2404.10685] \"Generating Human Interaction Motions in Scenes with Text Control\" (2024) theme 1\n      method: TeSMo\n      summary: Text-controlled scene-aware motion generation with a pre-trained diffusion model and scene-aware component.\n  - [arXiv:2312.07133] \"LatentMan: Generating Consistent Animated Characters using Image Diffusion Models\" (2023) theme 1\n      method: LatentMan\n      summary: Zero-shot video generation of animated characters guided by text-based motion diffusion and T2I models.\n  - [arXiv:2312.11538] \"Iterative Motion Editing with Natural Language\" (2023) theme 1\n      summary: Translates text motion edits into programs of editing operators, executed via keyframe constraints and diffusion.\nTHEME REPRESENTATIVE PAPERS:\n  (all listed above)\nPAPERS PER YEAR: 2023: 2, 2024: 1, 2025: 1, 2026: 2\nCROSS-THEME CONCEPTS: text-to-motion generation(3)\n<<<END FACT SHEET>>>\n",
+        "replies": [],
+        "template": true
+      },
+      "llm": {
+        "requests": 4,
+        "cost_inr": 0,
+        "unknown_cost_requests": 0,
+        "unknown_cost_worst_inr": 0,
+        "events": [
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "label",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          },
+          {
+            "section": "overview",
+            "kind": "unusable"
+          }
+        ]
+      }
+    },
+    "provenance": {
+      "extraction_model": "claude-haiku-5-5",
+      "extraction_prompt_version": "extract_v3",
+      "landscape_model": "claude-haiku-5-5",
+      "label_prompt_version": "label_v1",
+      "overview_prompt_version": "overview_v1",
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "generated_at": "2026-11-23T06:31:37.871675Z"
+    }
+  }
+}

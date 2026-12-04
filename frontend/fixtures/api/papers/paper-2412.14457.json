@@ -1,0 +1,221 @@
+{
+  "name": "paper-2412.14457",
+  "recorded_at": "2026-12-04T13:28:24.322Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2412.14457"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2412.14457",
+      "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+      "abstract": "Generation with source attribution is important for enhancing the verifiability of retrieval-augmented generation (RAG) systems. However, existing approaches in RAG primarily link generated content to document-level references, making it challenging for users to locate evidence among multiple content-rich retrieved documents. To address this challenge, we propose Retrieval-Augmented Generation with Visual Source Attribution (VISA), a novel approach that combines answer generation with visual source attribution. Leveraging large vision-language models (VLMs), VISA identifies the evidence and highlights the exact regions that support the generated answers with bounding boxes in the retrieved document screenshots. To evaluate its effectiveness, we curated two datasets: Wiki-VISA, based on crawled Wikipedia webpage screenshots, and Paper-VISA, derived from PubLayNet and tailored to the medical domain. Experimental results demonstrate the effectiveness of VISA for visual source attribution on documents' original look, as well as highlighting the challenges for improvement. Code, data, and model checkpoints will be released.",
+      "authors": [
+        "Xueguang Ma",
+        "Shengyao Zhuang",
+        "Bevan Koopman",
+        "Guido Zuccon",
+        "Wenhu Chen",
+        "Jimmy Lin"
+      ],
+      "published_at": "2024-12-19T02:17:35Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2412.14457v1",
+      "pdf_url": "https://arxiv.org/pdf/2412.14457v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 8,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:02.061969Z",
+      "stale": false,
+      "problem": "Existing RAG approaches link generated content only to document-level references, making evidence hard to locate.",
+      "method_name": "VISA",
+      "method_summary": "Combines answer generation with visual source attribution using VLMs and bounding boxes on screenshots.",
+      "contributions": [
+        "Proposes VISA, combining answer generation with visual source attribution in RAG.",
+        "Curates two datasets, Wiki-VISA and Paper-VISA, for evaluation."
+      ],
+      "techniques": [
+        "visual source attribution",
+        "large vision-language models"
+      ],
+      "tasks": [
+        "retrieval-augmented generation",
+        "visual source attribution"
+      ],
+      "datasets": [
+        "Wiki-VISA",
+        "Paper-VISA"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Highlights challenges for improvement in visual source attribution."
+      ],
+      "builds_on": [
+        "PubLayNet"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Novel approach combining answer generation with visual source attribution in RAG.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 86,
+        "field": "builds_on[0]",
+        "quote": "Paper-VISA, derived from PubLayNet and tailored to the medical domain",
+        "source": "abstract",
+        "char_start": 840,
+        "char_end": 909,
+        "match_score": 1
+      },
+      {
+        "id": 77,
+        "field": "contributions[0]",
+        "quote": "we propose Retrieval-Augmented Generation with Visual Source Attribution (VISA), a novel approach that combines answer generation with visual source attribution",
+        "source": "abstract",
+        "char_start": 355,
+        "char_end": 515,
+        "match_score": 1
+      },
+      {
+        "id": 78,
+        "field": "contributions[1]",
+        "quote": "we curated two datasets: Wiki-VISA, based on crawled Wikipedia webpage screenshots, and Paper-VISA, derived from PubLayNet and tailored to the medical domain",
+        "source": "abstract",
+        "char_start": 752,
+        "char_end": 909,
+        "match_score": 1
+      },
+      {
+        "id": 83,
+        "field": "datasets[0]",
+        "quote": "we curated two datasets: Wiki-VISA, based on crawled Wikipedia webpage screenshots",
+        "source": "abstract",
+        "char_start": 752,
+        "char_end": 834,
+        "match_score": 1
+      },
+      {
+        "id": 84,
+        "field": "datasets[1]",
+        "quote": "Paper-VISA, derived from PubLayNet and tailored to the medical domain",
+        "source": "abstract",
+        "char_start": 840,
+        "char_end": 909,
+        "match_score": 1
+      },
+      {
+        "id": 85,
+        "field": "limitations[0]",
+        "quote": "as well as highlighting the challenges for improvement",
+        "source": "abstract",
+        "char_start": 1029,
+        "char_end": 1083,
+        "match_score": 1
+      },
+      {
+        "id": 74,
+        "field": "method_name",
+        "quote": "VISA",
+        "source": "abstract",
+        "char_start": 429,
+        "char_end": 433,
+        "match_score": 1
+      },
+      {
+        "id": 76,
+        "field": "method_summary",
+        "quote": "Leveraging large vision-language models (VLMs), VISA identifies the evidence",
+        "source": "abstract",
+        "char_start": 517,
+        "char_end": 593,
+        "match_score": 1
+      },
+      {
+        "id": 75,
+        "field": "method_summary",
+        "quote": "VISA identifies the evidence and highlights the exact regions that support the generated answers with bounding boxes in the retrieved document screenshots",
+        "source": "abstract",
+        "char_start": 565,
+        "char_end": 719,
+        "match_score": 1
+      },
+      {
+        "id": 87,
+        "field": "novelty_claim",
+        "quote": "a novel approach that combines answer generation with visual source attribution",
+        "source": "abstract",
+        "char_start": 436,
+        "char_end": 515,
+        "match_score": 1
+      },
+      {
+        "id": 73,
+        "field": "problem",
+        "quote": "existing approaches in RAG primarily link generated content to document-level references",
+        "source": "abstract",
+        "char_start": 138,
+        "char_end": 226,
+        "match_score": 1
+      },
+      {
+        "id": 81,
+        "field": "tasks[0]",
+        "quote": "retrieval-augmented generation (RAG) systems",
+        "source": "abstract",
+        "char_start": 83,
+        "char_end": 127,
+        "match_score": 1
+      },
+      {
+        "id": 82,
+        "field": "tasks[1]",
+        "quote": "effectiveness of VISA for visual source attribution on documents' original look",
+        "source": "abstract",
+        "char_start": 948,
+        "char_end": 1027,
+        "match_score": 1
+      },
+      {
+        "id": 79,
+        "field": "techniques[0]",
+        "quote": "combines answer generation with visual source attribution",
+        "source": "abstract",
+        "char_start": 458,
+        "char_end": 515,
+        "match_score": 1
+      },
+      {
+        "id": 80,
+        "field": "techniques[1]",
+        "quote": "Leveraging large vision-language models (VLMs), VISA identifies the evidence",
+        "source": "abstract",
+        "char_start": 517,
+        "char_end": 593,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 8,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:02.061969Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,593 @@
+{
+  "name": "course-text-to-motion-diffusion-model",
+  "recorded_at": "2026-12-04T13:28:23.945Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/text-to-motion-diffusion-model/course"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "text-to-motion-diffusion-model",
+    "topic": "text-to-motion diffusion model",
+    "title": "Text-to-motion diffusion models, the basic ideas",
+    "version": 1,
+    "built_at": "2026-12-04T11:56:51.854030Z",
+    "landscape_version": 1,
+    "primer": {
+      "version": 1,
+      "sha256": "7fefe156e7ac8f363a0b24a5c2ab55f0ae30398fd0dfdf80d7e33bbe0d338283",
+      "reviewed": false,
+      "ai_drafted": true
+    },
+    "index_version": "split_v1/roles_v1",
+    "notice": "Evidence sentences are quoted verbatim from 6 stored abstracts and chosen by fixed rules; no model wrote, shortened or paraphrased them. Background, examples and check questions come from a curated primer drafted with an AI assistant, not reviewed yet; they are not research evidence.",
+    "lessons": [
+      {
+        "id": "motion",
+        "title": "Before you start: motion as data",
+        "short": "A body pose, frame after frame",
+        "needs": [],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A human motion can be stored as a sequence of poses, one per frame. Each pose lists where the joints of a simple skeleton are, such as hips, knees and wrists, or how each joint is rotated."
+              },
+              {
+                "kind": "example",
+                "text": "A two-second walk recorded at 30 frames per second is 60 poses. Played in order, they animate a character."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2605.13333",
+                "title": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+                "year": 2026,
+                "on_map": true,
+                "text": "Text-driven motion diffusion models are capable of generating realistic human motions, but text alone often struggles to express fine-level nuances of motion, commonly referred to as style.",
+                "char_start": 0,
+                "char_end": 189,
+                "role": "definition",
+                "terms": [
+                  "human motion"
+                ]
+              }
+            ],
+            "gap": true
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2604.16135",
+                "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "year": 2026,
+                "on_map": true,
+                "text": "Recent advances in generative motion synthesis have enabled the production of realistic human motions from diverse input modalities.",
+                "char_start": 0,
+                "char_end": 132,
+                "role": "mechanism",
+                "terms": [
+                  "human motion"
+                ]
+              }
+            ],
+            "gap": true
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": true
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "How is a human motion usually represented for these models?",
+          "options": [
+            "As one photo",
+            "As a sequence of skeleton poses over time",
+            "As a sound recording"
+          ],
+          "answer": 1,
+          "why": "General background: motion is stored as poses of a skeleton, one per frame."
+        }
+      },
+      {
+        "id": "diffusion",
+        "title": "Diffusion models",
+        "short": "Learning to remove noise step by step",
+        "needs": [
+          "motion"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A diffusion model is trained by taking real examples, adding random noise to them, and learning to undo that noise. To create something new, it starts from pure noise and removes noise step by step until a clean example appears."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2509.25304",
+                "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "These two anchors are adaptively fused through a temporal modulation mechanism, allowing the model to progressively transition from coarse alignment to fine-grained semantic refinement throughout the denoising process.",
+                "char_start": 966,
+                "char_end": 1184,
+                "role": "motivation",
+                "terms": [
+                  "denoising"
+                ]
+              },
+              {
+                "paper_id": "2604.16135",
+                "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "year": 2026,
+                "on_map": true,
+                "text": "To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models in generating compound actions by computing decoupled cross-attention maps, which serve as structural masks during the denoising process.",
+                "char_start": 1045,
+                "char_end": 1305,
+                "role": "motivation",
+                "terms": [
+                  "diffusion model",
+                  "denoising"
+                ]
+              },
+              {
+                "paper_id": "2312.07133",
+                "title": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+                "year": 2023,
+                "on_map": true,
+                "text": "We strive to bridge this gap, and we introduce LatentMan, which leverages existing text-based motion diffusion models to generate diverse continuous motions to guide the T2I model.",
+                "char_start": 393,
+                "char_end": 573,
+                "role": "motivation",
+                "terms": [
+                  "diffusion model"
+                ]
+              },
+              {
+                "paper_id": "2605.13333",
+                "title": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+                "year": 2026,
+                "on_map": true,
+                "text": "Text-driven motion diffusion models are capable of generating realistic human motions, but text alone often struggles to express fine-level nuances of motion, commonly referred to as style.",
+                "char_start": 0,
+                "char_end": 189,
+                "role": "definition",
+                "terms": [
+                  "diffusion model"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Training picks a random noise level for each example and teaches the network to predict either the added noise or the clean example. Generation runs the learned denoiser many times, from heavy noise down to none."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2605.13333",
+                "title": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+                "year": 2026,
+                "on_map": true,
+                "text": "A style reference motion is encoded into a global style embedding, which is mapped by a hypernetwork to low-rank updates applied at each denoising step of the diffusion model.",
+                "char_start": 686,
+                "char_end": 861,
+                "role": "mechanism",
+                "terms": [
+                  "diffusion model",
+                  "denoising"
+                ]
+              },
+              {
+                "paper_id": "2404.10685",
+                "title": "Generating Human Interaction Motions in Scenes with Text Control",
+                "year": 2024,
+                "on_map": true,
+                "text": "We present TeSMo, a method for text-controlled scene-aware motion generation based on denoising diffusion models.",
+                "char_start": 0,
+                "char_end": 113,
+                "role": "mechanism",
+                "terms": [
+                  "diffusion model",
+                  "denoising"
+                ]
+              },
+              {
+                "paper_id": "2312.07133",
+                "title": "LatentMan: Generating Consistent Animated Characters using Image Diffusion Models",
+                "year": 2023,
+                "on_map": true,
+                "text": "We propose a zero-shot approach for generating consistent videos of animated characters based on Text-to-Image (T2I) diffusion models.",
+                "char_start": 0,
+                "char_end": 134,
+                "role": "mechanism",
+                "terms": [
+                  "diffusion model"
+                ]
+              },
+              {
+                "paper_id": "2312.11538",
+                "title": "Iterative Motion Editing with Natural Language",
+                "year": 2023,
+                "on_map": true,
+                "text": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls.",
+                "char_start": 0,
+                "char_end": 141,
+                "role": "mechanism",
+                "terms": [
+                  "diffusion model"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "The forward process mixes the data with Gaussian noise according to a fixed schedule; the reverse process is learned. Fewer sampling steps make generation faster, usually at some cost in quality."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2605.13333",
+                "title": "Stylized Text-to-Motion Generation via Hypernetwork-Driven Low-Rank Adaptation",
+                "year": 2026,
+                "on_map": true,
+                "text": "Recent approaches have tackled this challenge by attaching a style injection mechanism to a pretrained text-driven diffusion model.",
+                "char_start": 190,
+                "char_end": 321,
+                "role": "limitation",
+                "terms": [
+                  "diffusion model"
+                ]
+              },
+              {
+                "paper_id": "2604.16135",
+                "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "year": 2026,
+                "on_map": true,
+                "text": "We identify two key limitations in current text-to-motion diffusion models: (i) catastrophic neglect, where earlier actions are overwritten by later ones due to improper handling of temporal information, and (ii) attention collapse, which arises from excessive feature fusion in cross-attention mechanisms.",
+                "char_start": 290,
+                "char_end": 596,
+                "role": "limitation",
+                "terms": [
+                  "diffusion model"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "How does a diffusion model create a new example?",
+          "options": [
+            "It copies the closest training example",
+            "It searches the internet",
+            "It starts from noise and removes it step by step"
+          ],
+          "answer": 2,
+          "why": "General background: generation starts from random noise and denoises it in many small steps."
+        }
+      },
+      {
+        "id": "conditioning",
+        "title": "Steering motion with text",
+        "short": "Turning a sentence into a movement",
+        "needs": [
+          "diffusion"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "In text-to-motion, a sentence such as \"a person jumps forward twice\" is turned into numbers by a text encoder, and the denoiser is given those numbers at every step, so the motion it uncovers matches the description."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2604.16135",
+                "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "year": 2026,
+                "on_map": true,
+                "text": "To address these issues, we propose the Motion-Adapter, a plug-and-play module that guides text-to-motion diffusion models in generating compound actions by computing decoupled cross-attention maps, which serve as structural masks during the denoising process.",
+                "char_start": 1045,
+                "char_end": 1305,
+                "role": "motivation",
+                "terms": [
+                  "text-to-motion"
+                ]
+              },
+              {
+                "paper_id": "2509.25304",
+                "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "To address this issue, we propose \\textbf{LUMA} (\\textit{\\textbf{L}ow-dimension \\textbf{U}nified \\textbf{M}otion \\textbf{A}lignment}), a text-to-motion diffusion model that incorporates dual-path anchoring to enhance semantic alignment.",
+                "char_start": 386,
+                "char_end": 622,
+                "role": "motivation",
+                "terms": [
+                  "text-to-motion"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A common trick, classifier-free guidance, runs the denoiser with and without the text and pushes the result further in the direction the text suggests. A stronger push follows the text more closely but can make motion less natural."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2312.11538",
+                "title": "Iterative Motion Editing with Natural Language",
+                "year": 2023,
+                "on_map": true,
+                "text": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls.",
+                "char_start": 0,
+                "char_end": 141,
+                "role": "mechanism",
+                "terms": [
+                  "text-to-motion"
+                ]
+              },
+              {
+                "paper_id": "2404.10685",
+                "title": "Generating Human Interaction Motions in Scenes with Text Control",
+                "year": 2024,
+                "on_map": true,
+                "text": "Our approach begins with pre-training a scene-agnostic text-to-motion diffusion model, emphasizing goal-reaching constraints on large-scale motion-capture datasets.",
+                "char_start": 314,
+                "char_end": 478,
+                "role": "mechanism",
+                "terms": [
+                  "text-to-motion"
+                ]
+              },
+              {
+                "paper_id": "2509.25304",
+                "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "Furthermore, LUMA accelerates convergence by 1.4$\\times$ compared to the baseline, making it an efficient and scalable solution for high-fidelity text-to-motion generation.",
+                "char_start": 1341,
+                "char_end": 1513,
+                "role": "mechanism",
+                "terms": [
+                  "text-to-motion"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2404.10685",
+                "title": "Generating Human Interaction Motions in Scenes with Text Control",
+                "year": 2024,
+                "on_map": true,
+                "text": "Previous text-to-motion methods focus on characters in isolation without considering scenes due to the limited availability of datasets that include motion, text descriptions, and interactive scenes.",
+                "char_start": 114,
+                "char_end": 313,
+                "role": "limitation",
+                "terms": [
+                  "text-to-motion",
+                  "text description"
+                ]
+              },
+              {
+                "paper_id": "2509.25304",
+                "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "While current diffusion-based models, typically built on U-Net architectures, have shown promising results on the text-to-motion generation task, they still suffer from semantic misalignment and kinematic artifacts.",
+                "char_start": 0,
+                "char_end": 215,
+                "role": "limitation",
+                "terms": [
+                  "text-to-motion"
+                ]
+              },
+              {
+                "paper_id": "2604.16135",
+                "title": "Motion-Adapter: A Diffusion Model Adapter for Text-to-Motion Generation of Compound Actions",
+                "year": 2026,
+                "on_map": true,
+                "text": "We identify two key limitations in current text-to-motion diffusion models: (i) catastrophic neglect, where earlier actions are overwritten by later ones due to improper handling of temporal information, and (ii) attention collapse, which arises from excessive feature fusion in cross-attention mechanisms.",
+                "char_start": 290,
+                "char_end": 596,
+                "role": "limitation",
+                "terms": [
+                  "text-to-motion"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "How does the text reach the diffusion model?",
+          "options": [
+            "A text encoder turns it into numbers the denoiser receives at each step",
+            "The words are drawn onto the skeleton",
+            "The text is ignored until the motion is finished"
+          ],
+          "answer": 0,
+          "why": "General background: the description is encoded and given to the denoiser as a condition."
+        }
+      },
+      {
+        "id": "limits",
+        "title": "Open difficulties",
+        "short": "What the stored papers say is hard",
+        "needs": [
+          "conditioning"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2509.25304",
+                "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "These two anchors are adaptively fused through a temporal modulation mechanism, allowing the model to progressively transition from coarse alignment to fine-grained semantic refinement throughout the denoising process.",
+                "char_start": 966,
+                "char_end": 1184,
+                "role": "motivation",
+                "terms": [
+                  "fine-grained"
+                ]
+              }
+            ],
+            "gap": true
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2312.11538",
+                "title": "Iterative Motion Editing with Natural Language",
+                "year": 2023,
+                "on_map": true,
+                "text": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls.",
+                "char_start": 0,
+                "char_end": 141,
+                "role": "mechanism",
+                "terms": [
+                  "fine-grained"
+                ]
+              },
+              {
+                "paper_id": "2404.10685",
+                "title": "Generating Human Interaction Motions in Scenes with Text Control",
+                "year": 2024,
+                "on_map": true,
+                "text": "Extensive experiments demonstrate that our approach surpasses prior techniques in terms of the plausibility of human-scene interactions, as well as the realism and variety of the generated motions.",
+                "char_start": 943,
+                "char_end": 1140,
+                "role": "mechanism",
+                "terms": [
+                  "realism"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": true
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Which of these is a known difficulty for generated motion?",
+          "options": [
+            "Motions can break physics, for example feet sliding on the ground",
+            "Motions can only be one frame long",
+            "Text cannot describe movement"
+          ],
+          "answer": 0,
+          "why": "General background: generated motion can look unnatural, for example with feet that slide or bodies that float."
+        }
+      }
+    ],
+    "concepts": [],
+    "coverage": {
+      "scope_topics": [
+        "text-to-motion-diffusion-model"
+      ],
+      "missing_topics": [],
+      "papers_in_scope": 6,
+      "papers_with_abstract": 6,
+      "sentences": 44,
+      "gaps": [
+        {
+          "lesson": "motion",
+          "level": "beginner"
+        },
+        {
+          "lesson": "motion",
+          "level": "intermediate"
+        },
+        {
+          "lesson": "motion",
+          "level": "technical"
+        },
+        {
+          "lesson": "limits",
+          "level": "beginner"
+        },
+        {
+          "lesson": "limits",
+          "level": "technical"
+        }
+      ],
+      "concepts_considered": 19,
+      "concepts_shown": 0,
+      "concepts_without_evidence": [
+        "discrete cosine transform",
+        "LUMA",
+        "dual-path anchoring",
+        "MoCLIP",
+        "text-to-motion generation",
+        "HumanML3D",
+        "KIT-ML",
+        "hypernetwork",
+        "stylization",
+        "100STYLE",
+        "Motion-Adapter",
+        "decoupled cross-attention maps",
+        "denoising diffusion models",
+        "goal-reaching constraints",
+        "LatentMan",
+        "kinematic motion editing operators",
+        "keyframe constraints",
+        "diffusion-based motion models",
+        "language models"
+      ]
+    }
+  }
+}

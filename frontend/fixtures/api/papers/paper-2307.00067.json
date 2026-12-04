@@ -1,0 +1,181 @@
+{
+  "name": "paper-2307.00067",
+  "recorded_at": "2026-12-04T13:28:24.180Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2307.00067"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2307.00067",
+      "title": "Transformers in Healthcare: A Survey",
+      "abstract": "With Artificial Intelligence (AI) increasingly permeating various aspects of society, including healthcare, the adoption of the Transformers neural network architecture is rapidly changing many applications. Transformer is a type of deep learning architecture initially developed to solve general-purpose Natural Language Processing (NLP) tasks and has subsequently been adapted in many fields, including healthcare. In this survey paper, we provide an overview of how this architecture has been adopted to analyze various forms of data, including medical imaging, structured and unstructured Electronic Health Records (EHR), social media, physiological signals, and biomolecular sequences. Those models could help in clinical diagnosis, report generation, data reconstruction, and drug/protein synthesis. We identified relevant studies using the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) guidelines. We also discuss the benefits and limitations of using transformers in healthcare and examine issues such as computational cost, model interpretability, fairness, alignment with human values, ethical implications, and environmental impact.",
+      "authors": [
+        "Subhash Nerella",
+        "Sabyasachi Bandyopadhyay",
+        "Jiaqing Zhang",
+        "Miguel Contreras",
+        "Scott Siegel",
+        "Aysegul Bumin",
+        "Brandon Silva",
+        "Jessica Sena",
+        "Benjamin Shickel",
+        "Azra Bihorac",
+        "Kia Khezeli",
+        "Parisa Rashidi"
+      ],
+      "published_at": "2023-06-30T18:14:20Z",
+      "year": 2023,
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CY",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2307.00067v1",
+      "pdf_url": "https://arxiv.org/pdf/2307.00067v1",
+      "doi": "10.1016/j.artmed.2024.102900"
+    },
+    "insight": {
+      "id": 93,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:34.400356Z",
+      "stale": false,
+      "problem": "Transformers are rapidly changing many healthcare applications, but their adoption has not been surveyed.",
+      "method_name": null,
+      "method_summary": "Survey of Transformer adoption across healthcare data types, identified via PRISMA guidelines.",
+      "contributions": [
+        "Discussion of benefits and limitations of Transformers in healthcare."
+      ],
+      "techniques": [
+        "Transformers"
+      ],
+      "tasks": [
+        "clinical diagnosis",
+        "report generation",
+        "data reconstruction",
+        "drug/protein synthesis"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Examines computational cost, interpretability, fairness, and environmental impact of transformers."
+      ],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 921,
+        "field": "contributions[0]",
+        "quote": "We also discuss the benefits and limitations of using transformers in healthcare",
+        "source": "abstract",
+        "char_start": 935,
+        "char_end": 1015,
+        "match_score": 1
+      },
+      {
+        "id": 927,
+        "field": "limitations[0]",
+        "quote": "examine issues such as computational cost, model interpretability, fairness, alignment with human values, ethical implications, and environmental impact",
+        "source": "abstract",
+        "char_start": 1020,
+        "char_end": 1172,
+        "match_score": 1
+      },
+      {
+        "id": 920,
+        "field": "method_summary",
+        "quote": "we provide an overview of how this architecture has been adopted to analyze various forms of data",
+        "source": "abstract",
+        "char_start": 439,
+        "char_end": 536,
+        "match_score": 1
+      },
+      {
+        "id": 919,
+        "field": "method_summary",
+        "quote": "We identified relevant studies using the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) guidelines",
+        "source": "abstract",
+        "char_start": 806,
+        "char_end": 933,
+        "match_score": 1
+      },
+      {
+        "id": 918,
+        "field": "problem",
+        "quote": "the adoption of the Transformers neural network architecture is rapidly changing many applications",
+        "source": "abstract",
+        "char_start": 108,
+        "char_end": 206,
+        "match_score": 1
+      },
+      {
+        "id": 923,
+        "field": "tasks[0]",
+        "quote": "Those models could help in clinical diagnosis, report generation, data reconstruction, and drug/protein synthesis",
+        "source": "abstract",
+        "char_start": 691,
+        "char_end": 804,
+        "match_score": 1
+      },
+      {
+        "id": 924,
+        "field": "tasks[1]",
+        "quote": "Those models could help in clinical diagnosis, report generation, data reconstruction, and drug/protein synthesis",
+        "source": "abstract",
+        "char_start": 691,
+        "char_end": 804,
+        "match_score": 1
+      },
+      {
+        "id": 925,
+        "field": "tasks[2]",
+        "quote": "Those models could help in clinical diagnosis, report generation, data reconstruction, and drug/protein synthesis",
+        "source": "abstract",
+        "char_start": 691,
+        "char_end": 804,
+        "match_score": 1
+      },
+      {
+        "id": 926,
+        "field": "tasks[3]",
+        "quote": "Those models could help in clinical diagnosis, report generation, data reconstruction, and drug/protein synthesis",
+        "source": "abstract",
+        "char_start": 691,
+        "char_end": 804,
+        "match_score": 1
+      },
+      {
+        "id": 922,
+        "field": "techniques[0]",
+        "quote": "Transformer is a type of deep learning architecture initially developed to solve general-purpose Natural Language Processing (NLP) tasks",
+        "source": "abstract",
+        "char_start": 208,
+        "char_end": 344,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 93,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:34.400356Z",
+        "stale": false
+      }
+    ]
+  }
+}

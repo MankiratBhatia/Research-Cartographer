@@ -1,0 +1,228 @@
+{
+  "name": "paper-2602.07525",
+  "recorded_at": "2026-12-04T13:28:24.516Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2602.07525"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2602.07525",
+      "title": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+      "abstract": "Retrieval-augmented generation (RAG) equips large language models (LLMs) with reliable knowledge memory. To strengthen cross-text associations, recent research integrates graphs and hypergraphs into RAG to capture pairwise and multi-entity relations as structured links. However, their misaligned memory organization necessitates costly, disjointed retrieval. To address these limitations, we propose IGMiRAG, a framework inspired by human intuition-guided reasoning. It constructs a hierarchical heterogeneous hypergraph to align multi-granular knowledge, incorporating deductive pathways to simulate realistic memory structures. During querying, IGMiRAG distills intuitive strategies via a question parser to control mining depth and memory window, and activates instantaneous memories as anchors using dual-focus retrieval. Mirroring human intuition, the framework guides retrieval resource allocation dynamically. Furthermore, we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories, emulating human reasoning processes. Extensive evaluations indicate IGMiRAG outperforms the state-of-the-art baseline by 4.8% EM and 5.0% F1 overall, with token costs adapting to task complexity (average 6.3k+, minimum 3.0k+). This work presents a cost-effective RAG paradigm that improves both efficiency and effectiveness.",
+      "authors": [
+        "Xingliang Hou",
+        "Yuyan Liu",
+        "Qi Sun",
+        "haoxiu wang",
+        "Hao Hu",
+        "Shaoyi Du",
+        "Zhiqiang Tian"
+      ],
+      "published_at": "2026-02-07T12:42:31Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2602.07525v1",
+      "pdf_url": "https://arxiv.org/pdf/2602.07525v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 37,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:31.390212Z",
+      "stale": false,
+      "problem": "Graph and hypergraph RAG methods have misaligned memory organization, requiring costly, disjointed retrieval.",
+      "method_name": "IGMiRAG",
+      "method_summary": "Hierarchical heterogeneous hypergraph RAG with intuition-guided querying and bidirectional diffusion.",
+      "contributions": [
+        "Hierarchical heterogeneous hypergraph aligning multi-granular knowledge with deductive pathways.",
+        "Question parser controlling mining depth and memory window, with dual-focus retrieval.",
+        "Bidirectional diffusion algorithm mining in-depth memories along deductive paths."
+      ],
+      "techniques": [
+        "hypergraph",
+        "bidirectional diffusion algorithm",
+        "dual-focus retrieval",
+        "question parser"
+      ],
+      "tasks": [
+        "retrieval-augmented generation"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "EM",
+          "value": "4.8%",
+          "dataset": null
+        },
+        {
+          "name": "F1",
+          "value": "5.0%",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes a cost-effective RAG paradigm improving both efficiency and effectiveness.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 355,
+        "field": "contributions[0]",
+        "quote": "It constructs a hierarchical heterogeneous hypergraph to align multi-granular knowledge, incorporating deductive pathways to simulate realistic memory structures",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 629,
+        "match_score": 1
+      },
+      {
+        "id": 356,
+        "field": "contributions[1]",
+        "quote": "IGMiRAG distills intuitive strategies via a question parser to control mining depth and memory window",
+        "source": "abstract",
+        "char_start": 648,
+        "char_end": 749,
+        "match_score": 1
+      },
+      {
+        "id": 357,
+        "field": "contributions[2]",
+        "quote": "we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories",
+        "source": "abstract",
+        "char_start": 931,
+        "char_end": 1033,
+        "match_score": 1
+      },
+      {
+        "id": 352,
+        "field": "method_name",
+        "quote": "IGMiRAG",
+        "source": "abstract",
+        "char_start": 401,
+        "char_end": 408,
+        "match_score": 1
+      },
+      {
+        "id": 353,
+        "field": "method_summary",
+        "quote": "It constructs a hierarchical heterogeneous hypergraph to align multi-granular knowledge",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 555,
+        "match_score": 1
+      },
+      {
+        "id": 354,
+        "field": "method_summary",
+        "quote": "we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories",
+        "source": "abstract",
+        "char_start": 931,
+        "char_end": 1033,
+        "match_score": 1
+      },
+      {
+        "id": 363,
+        "field": "metrics[0]",
+        "quote": "IGMiRAG outperforms the state-of-the-art baseline by 4.8% EM and 5.0% F1 overall",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1183,
+        "match_score": 1
+      },
+      {
+        "id": 364,
+        "field": "metrics[1]",
+        "quote": "IGMiRAG outperforms the state-of-the-art baseline by 4.8% EM and 5.0% F1 overall",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1183,
+        "match_score": 1
+      },
+      {
+        "id": 365,
+        "field": "novelty_claim",
+        "quote": "This work presents a cost-effective RAG paradigm that improves both efficiency and effectiveness",
+        "source": "abstract",
+        "char_start": 1262,
+        "char_end": 1358,
+        "match_score": 1
+      },
+      {
+        "id": 351,
+        "field": "problem",
+        "quote": "their misaligned memory organization necessitates costly, disjointed retrieval",
+        "source": "abstract",
+        "char_start": 280,
+        "char_end": 358,
+        "match_score": 1
+      },
+      {
+        "id": 362,
+        "field": "tasks[0]",
+        "quote": "Retrieval-augmented generation (RAG) equips large language models (LLMs) with reliable knowledge memory",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 103,
+        "match_score": 1
+      },
+      {
+        "id": 358,
+        "field": "techniques[0]",
+        "quote": "recent research integrates graphs and hypergraphs into RAG to capture pairwise and multi-entity relations",
+        "source": "abstract",
+        "char_start": 144,
+        "char_end": 249,
+        "match_score": 1
+      },
+      {
+        "id": 359,
+        "field": "techniques[1]",
+        "quote": "we design a bidirectional diffusion algorithm that navigates deductive paths to mine in-depth memories",
+        "source": "abstract",
+        "char_start": 931,
+        "char_end": 1033,
+        "match_score": 1
+      },
+      {
+        "id": 360,
+        "field": "techniques[2]",
+        "quote": "activates instantaneous memories as anchors using dual-focus retrieval",
+        "source": "abstract",
+        "char_start": 755,
+        "char_end": 825,
+        "match_score": 1
+      },
+      {
+        "id": 361,
+        "field": "techniques[3]",
+        "quote": "distills intuitive strategies via a question parser to control mining depth and memory window",
+        "source": "abstract",
+        "char_start": 656,
+        "char_end": 749,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 37,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:31.390212Z",
+        "stale": false
+      }
+    ]
+  }
+}

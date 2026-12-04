@@ -261,7 +261,7 @@ Each step follows the project's rules:
 | R4-3 | Production Learn shows B0 as background first, then "What the papers say" quotes, until B1 exists | Approve |
 | R4-4 | Per-paper detail by client batching, no backend change unless R5 measures more than 2 s (closes R3-4) | Approve |
 | R4-5 | Remove `@radix-ui/react-dialog` (blocked by the CSP); keep the other Radix packages only if used and CSP-safe | Approve |
-| R4-6 | Spectral display font (R2-7): add `@fontsource/spectral` at a verified exact version in R5.1, or use Plex Sans | Your choice; the plan works either way |
+| R4-6 | Spectral display font (R2-7): add `@fontsource/spectral` at a verified exact version in R5.1, or use Plex Sans | Your choice; the plan works either way. **Decided 2026-12-04: IBM Plex Sans** ("Start, Plex Sans"); nothing added (`docs/PHASE_8_R5_1_FOUNDATION.md`) |
 | R4-7 | Add `@axe-core/playwright` (dev only) for automated accessibility checks in R5.10 | Approve. **Correction (2026-12-04, R5.0):** the package is already installed (4.14.0) and used by C3's shell tests, so nothing is added; R5 extends its use to every route |
 | R4-8 | R5 order of section 6, starting with R5.0 (commit C4 and the redesign records) | Approve |
 | R4-9 | Also close: R3-2 (hide "shared between maps"), R3-3 (Matrix as lens with tasks by default), R1-5 (keep the C4.1 identity) | Approve |

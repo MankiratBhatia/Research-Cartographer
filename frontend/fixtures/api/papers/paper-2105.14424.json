@@ -1,0 +1,166 @@
+{
+  "name": "paper-2105.14424",
+  "recorded_at": "2026-12-04T13:28:24.098Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2105.14424"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2105.14424",
+      "title": "Gaze Estimation using Transformer",
+      "abstract": "Recent work has proven the effectiveness of transformers in many computer vision tasks. However, the performance of transformers in gaze estimation is still unexplored. In this paper, we employ transformers and assess their effectiveness for gaze estimation. We consider two forms of vision transformer which are pure transformers and hybrid transformers. We first follow the popular ViT and employ a pure transformer to estimate gaze from images. On the other hand, we preserve the convolutional layers and integrate CNNs as well as transformers. The transformer serves as a component to complement CNNs. We compare the performance of the two transformers in gaze estimation. The Hybrid transformer significantly outperforms the pure transformer in all evaluation datasets with less parameters. We further conduct experiments to assess the effectiveness of the hybrid transformer and explore the advantage of self-attention mechanism. Experiments show the hybrid transformer can achieve state-of-the-art performance in all benchmarks with pre-training.To facilitate further research, we release codes and models in https://github.com/yihuacheng/GazeTR.",
+      "authors": [
+        "Yihua Cheng",
+        "Feng Lu"
+      ],
+      "published_at": "2021-05-30T04:06:29Z",
+      "year": 2021,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2105.14424v1",
+      "pdf_url": "https://arxiv.org/pdf/2105.14424v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 121,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:51.699386Z",
+      "stale": false,
+      "problem": "The performance of transformers in gaze estimation is still unexplored.",
+      "method_name": null,
+      "method_summary": "Employs pure and hybrid vision transformers to estimate gaze from images.",
+      "contributions": [
+        "Compares pure and hybrid transformers for gaze estimation, with hybrid performing better.",
+        "Hybrid transformer achieves state-of-the-art performance in all benchmarks with pre-training.",
+        "Releases codes and models publicly."
+      ],
+      "techniques": [
+        "pure transformer",
+        "hybrid transformer",
+        "self-attention mechanism"
+      ],
+      "tasks": [
+        "gaze estimation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1125,
+        "field": "contributions[0]",
+        "quote": "The Hybrid transformer significantly outperforms the pure transformer in all evaluation datasets with less parameters",
+        "source": "abstract",
+        "char_start": 677,
+        "char_end": 794,
+        "match_score": 1
+      },
+      {
+        "id": 1126,
+        "field": "contributions[1]",
+        "quote": "Experiments show the hybrid transformer can achieve state-of-the-art performance in all benchmarks with pre-training",
+        "source": "abstract",
+        "char_start": 936,
+        "char_end": 1052,
+        "match_score": 1
+      },
+      {
+        "id": 1127,
+        "field": "contributions[2]",
+        "quote": "we release codes and models in https://github.com/yihuacheng/GazeTR",
+        "source": "abstract",
+        "char_start": 1085,
+        "char_end": 1152,
+        "match_score": 1
+      },
+      {
+        "id": 1123,
+        "field": "method_summary",
+        "quote": "We consider two forms of vision transformer which are pure transformers and hybrid transformers",
+        "source": "abstract",
+        "char_start": 259,
+        "char_end": 354,
+        "match_score": 1
+      },
+      {
+        "id": 1124,
+        "field": "method_summary",
+        "quote": "We first follow the popular ViT and employ a pure transformer to estimate gaze from images",
+        "source": "abstract",
+        "char_start": 356,
+        "char_end": 446,
+        "match_score": 1
+      },
+      {
+        "id": 1122,
+        "field": "problem",
+        "quote": "However, the performance of transformers in gaze estimation is still unexplored",
+        "source": "abstract",
+        "char_start": 88,
+        "char_end": 167,
+        "match_score": 1
+      },
+      {
+        "id": 1131,
+        "field": "tasks[0]",
+        "quote": "we employ transformers and assess their effectiveness for gaze estimation",
+        "source": "abstract",
+        "char_start": 184,
+        "char_end": 257,
+        "match_score": 1
+      },
+      {
+        "id": 1128,
+        "field": "techniques[0]",
+        "quote": "We first follow the popular ViT and employ a pure transformer to estimate gaze from images",
+        "source": "abstract",
+        "char_start": 356,
+        "char_end": 446,
+        "match_score": 1
+      },
+      {
+        "id": 1129,
+        "field": "techniques[1]",
+        "quote": "we preserve the convolutional layers and integrate CNNs as well as transformers",
+        "source": "abstract",
+        "char_start": 467,
+        "char_end": 546,
+        "match_score": 1
+      },
+      {
+        "id": 1130,
+        "field": "techniques[2]",
+        "quote": "explore the advantage of self-attention mechanism",
+        "source": "abstract",
+        "char_start": 885,
+        "char_end": 934,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 121,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:51.699386Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "name": "paper-2408.04040",
+  "recorded_at": "2026-12-04T13:28:24.298Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2408.04040"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2408.04040",
+      "title": "Synthesizing Abstract Transformers for Reduced-Product Domains",
+      "abstract": "Recently, we showed how to apply program-synthesis techniques to create abstract transformers in a user-provided domain-specific language (DSL) L (i.e., ''L-transformers\"). However, we found that the algorithm of Kalita et al. does not succeed when applied to reduced-product domains: the need to synthesize transformers for all of the domains simultaneously blows up the search space. Because reduced-product domains are an important device for improving the precision of abstract interpretation, in this paper, we propose an algorithm to synthesize reduced L-transformers $\\langle f_1^{\\sharp R}, f_2^{\\sharp R},..., f_n^{\\sharp R}\\rangle$ for a product domain $A_1 \\times A_2 \\times \\ldots \\times A_n$ , using multiple DSLs: $\\mathcal{L} = \\langle \\mathcal{L}_1 , \\mathcal{L}_2, ... , \\mathcal{L}_n \\rangle$. Synthesis of reduced-product transformers is quite challenging: first, the synthesis task has to tackle an increased ''feature set\" because each component transformer now has access to the abstract inputs from all component domains in the product. Second, to ensure that the product transformer is maximally precise, the synthesis task needs to arrange for the component transformers to cooperate with each other. We implemented our algorithm in a tool, Amurth2, and used it to synthesize abstract transformers for two product domains -- SAFE and JSAI -- available within the SAFEstr framework for JavaScript program analysis. For four of the six operations supported by SAFEstr, Amurth2 synthesizes more precise abstract transformers than the manually written ones available in SAFEstr.",
+      "authors": [
+        "Pankaj Kumar Kalita",
+        "Thomas Reps",
+        "Subhajit Roy"
+      ],
+      "published_at": "2024-08-07T18:47:35Z",
+      "year": 2024,
+      "primary_category": "cs.PL",
+      "categories": [
+        "cs.PL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2408.04040v1",
+      "pdf_url": "https://arxiv.org/pdf/2408.04040v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 107,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:43.421471Z",
+      "stale": false,
+      "problem": "Synthesis of reduced-product abstract transformers blows up the search space when applied to product domains.",
+      "method_name": "Amurth2",
+      "method_summary": "Synthesizes reduced L-transformers for product domains using multiple DSLs, one per component domain.",
+      "contributions": [
+        "Implementation in tool Amurth2 applied to SAFE and JSAI product domains.",
+        "Synthesized transformers are more precise than manual ones for four of six operations."
+      ],
+      "techniques": [
+        "program synthesis"
+      ],
+      "tasks": [
+        "JavaScript program analysis"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Algorithm of Kalita et al. does not succeed on reduced-product domains."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]",
+        "builds_on[0]",
+        "novelty_claim"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1013,
+        "field": "contributions[0]",
+        "quote": "We implemented our algorithm in a tool, Amurth2, and used it to synthesize abstract transformers for two product domains -- SAFE and JSAI",
+        "source": "abstract",
+        "char_start": 1226,
+        "char_end": 1363,
+        "match_score": 1
+      },
+      {
+        "id": 1014,
+        "field": "contributions[1]",
+        "quote": "For four of the six operations supported by SAFEstr, Amurth2 synthesizes more precise abstract transformers than the manually written ones available in SAFEstr",
+        "source": "abstract",
+        "char_start": 1439,
+        "char_end": 1598,
+        "match_score": 1
+      },
+      {
+        "id": 1017,
+        "field": "limitations[0]",
+        "quote": "we found that the algorithm of Kalita et al. does not succeed when applied to reduced-product domains",
+        "source": "abstract",
+        "char_start": 182,
+        "char_end": 283,
+        "match_score": 1
+      },
+      {
+        "id": 1010,
+        "field": "method_name",
+        "quote": "Amurth2",
+        "source": "abstract",
+        "char_start": 1266,
+        "char_end": 1273,
+        "match_score": 1
+      },
+      {
+        "id": 1011,
+        "field": "method_summary",
+        "quote": "we propose an algorithm to synthesize reduced L-transformers",
+        "source": "abstract",
+        "char_start": 513,
+        "char_end": 573,
+        "match_score": 1
+      },
+      {
+        "id": 1012,
+        "field": "method_summary",
+        "quote": "using multiple DSLs: $\\mathcal{L} = \\langle \\mathcal{L}_1 , \\mathcal{L}_2, ... , \\mathcal{L}_n \\rangle$",
+        "source": "abstract",
+        "char_start": 707,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 1009,
+        "field": "problem",
+        "quote": "the need to synthesize transformers for all of the domains simultaneously blows up the search space",
+        "source": "abstract",
+        "char_start": 285,
+        "char_end": 384,
+        "match_score": 1
+      },
+      {
+        "id": 1016,
+        "field": "tasks[0]",
+        "quote": "available within the SAFEstr framework for JavaScript program analysis",
+        "source": "abstract",
+        "char_start": 1367,
+        "char_end": 1437,
+        "match_score": 1
+      },
+      {
+        "id": 1015,
+        "field": "techniques[0]",
+        "quote": "we showed how to apply program-synthesis techniques to create abstract transformers",
+        "source": "abstract",
+        "char_start": 10,
+        "char_end": 93,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 107,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:43.421471Z",
+        "stale": false
+      }
+    ]
+  }
+}

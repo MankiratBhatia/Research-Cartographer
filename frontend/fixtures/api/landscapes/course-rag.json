@@ -1,0 +1,2629 @@
+{
+  "name": "course-rag",
+  "recorded_at": "2026-12-04T13:28:23.877Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag/course"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "rag",
+    "topic": "rag",
+    "title": "Retrieval-augmented generation, from the ground up",
+    "version": 1,
+    "built_at": "2026-12-04T11:56:47.858686Z",
+    "landscape_version": 2,
+    "primer": {
+      "version": 1,
+      "sha256": "49ecb69eda403611ec817be7cd6c1b888951a1d2a08fcc8fd2f7f91a96422d2f",
+      "reviewed": false,
+      "ai_drafted": true
+    },
+    "index_version": "split_v1/roles_v1",
+    "notice": "Evidence sentences are quoted verbatim from 262 stored abstracts and chosen by fixed rules; no model wrote, shortened or paraphrased them. Background, examples and check questions come from a curated primer drafted with an AI assistant, not reviewed yet; they are not research evidence.",
+    "lessons": [
+      {
+        "id": "before",
+        "title": "Before you start: three ideas you need",
+        "short": "Language models, prompts, vectors",
+        "needs": [],
+        "stages": [],
+        "searched": false,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A large language model (LLM) is a program trained on a huge amount of text. Given some text, it writes a continuation one small piece (a token) at a time, choosing each piece that fits best with everything before it. Everything it \"knows\" was absorbed during training and is stored inside its parameters."
+              },
+              {
+                "kind": "general",
+                "text": "The prompt is the text you give the model: your question, any instructions, and any extra material you paste in. The model can only read a limited amount of text at once. That limit is called the context window."
+              },
+              {
+                "kind": "general",
+                "text": "A vector is just a list of numbers, such as [0.2, -1.3, 0.7]. Two lists can be compared: if their numbers point the same way, they count as similar. Computers can compare millions of vectors very quickly."
+              },
+              {
+                "kind": "example",
+                "text": "Ask a model trained last year about a rule your company changed last week. It has never seen the new rule, so it can only guess. Now paste the new rule into the prompt and ask again: the model can read it and answer correctly. RAG is a way of doing that pasting automatically."
+              }
+            ],
+            "evidence": [],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Where does a language model's knowledge come from if you give it no extra material?",
+          "options": [
+            "From what it absorbed during training",
+            "From a live web search on every question",
+            "From the context window of earlier users"
+          ],
+          "answer": 0,
+          "why": "General background: without retrieval, the model only has what it learned during training."
+        }
+      },
+      {
+        "id": "what",
+        "title": "What retrieval-augmented generation is",
+        "short": "The idea in one picture",
+        "needs": [
+          "before"
+        ],
+        "stages": [
+          "index",
+          "embed",
+          "search",
+          "rerank",
+          "generate"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Retrieval-augmented generation (RAG) means: before the model answers, look up relevant text in a collection of documents, and give that text to the model together with the question."
+              },
+              {
+                "kind": "example",
+                "text": "Think of an open-book exam. The student (the model) is the same, but before each answer they may look things up in the book (the document collection). The skill RAG adds is finding the right page quickly."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2402.13178",
+                "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+                "year": 2024,
+                "on_map": false,
+                "text": "Retrieval-augmented generation (RAG) is a promising solution and has been widely adopted.",
+                "char_start": 207,
+                "char_end": 296,
+                "role": "motivation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2403.15450",
+                "title": "Loops On Retrieval Augmented Generation (LoRAG)",
+                "year": 2024,
+                "on_map": true,
+                "text": "This paper presents Loops On Retrieval Augmented Generation (LoRAG), a new framework designed to enhance the quality of retrieval-augmented text generation through the incorporation of an iterative loop mechanism.",
+                "char_start": 0,
+                "char_end": 213,
+                "role": "motivation",
+                "terms": [
+                  "retrieval augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2405.13002",
+                "title": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+                "year": 2024,
+                "on_map": true,
+                "text": "To address this issue, we propose a novel Collaborative Retrieval-Augmented Generation framework, DuetRAG.",
+                "char_start": 403,
+                "char_end": 509,
+                "role": "motivation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2510.20296",
+                "title": "RAG-Stack: Co-Optimizing RAG Quality and Performance From the Vector Database Perspective",
+                "year": 2025,
+                "on_map": false,
+                "text": "Retrieval-augmented generation (RAG) has emerged as one of the most prominent applications of vector databases.",
+                "char_start": 0,
+                "char_end": 111,
+                "role": "motivation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "The pipeline has an offline half and an online half. Offline, documents are split into pieces, each piece is turned into a vector, and the vectors are stored in an index. Online, the question is turned into a vector the same way, the closest pieces are fetched, optionally re-ordered, and placed into the prompt."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2402.12317",
+                "title": "EVOR: Evolving Retrieval for Code Generation",
+                "year": 2024,
+                "on_map": false,
+                "text": "Recently the retrieval-augmented generation (RAG) has been successfully applied in code generation.",
+                "char_start": 0,
+                "char_end": 99,
+                "role": "mechanism",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2412.14457",
+                "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+                "year": 2024,
+                "on_map": true,
+                "text": "Generation with source attribution is important for enhancing the verifiability of retrieval-augmented generation (RAG) systems.",
+                "char_start": 0,
+                "char_end": 128,
+                "role": "mechanism",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2503.16581",
+                "title": "Investigating Retrieval-Augmented Generation in Quranic Studies: A Study of 13 Open-Source Large Language Models",
+                "year": 2025,
+                "on_map": false,
+                "text": "A Retrieval-Augmented Generation (RAG) is used to make up for the problems that come with using separate models.",
+                "char_start": 729,
+                "char_end": 841,
+                "role": "mechanism",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2508.13828",
+                "title": "Revisiting RAG Ensemble: A Theoretical and Mechanistic Analysis of Multi-RAG System Collaboration",
+                "year": 2025,
+                "on_map": false,
+                "text": "Retrieval-Augmented Generation (RAG) technology has been widely applied in recent years.",
+                "char_start": 0,
+                "char_end": 88,
+                "role": "mechanism",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Formally, with an encoder E, a query q and passages p, retrieval returns the top-k passages by s(q, p) = E(q) · E(p), and the generator conditions on the concatenation of q and those passages. Many variants change one stage: how passages are split, how they are scored, how many are kept, or how the generator uses them."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2504.08748",
+                "title": "A Survey of Multimodal Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": true,
+                "text": "Multimodal Retrieval-Augmented Generation (MRAG) enhances large language models (LLMs) by integrating multimodal data (text, images, videos) into retrieval and generation processes, overcoming the limitations of text-only Retrieval-Augmented Generation (RAG).",
+                "char_start": 0,
+                "char_end": 259,
+                "role": "limitation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2409.01666",
+                "title": "In Defense of RAG in the Era of Long-Context Language Models",
+                "year": 2024,
+                "on_map": false,
+                "text": "Overcoming the limited context limitations in early-generation LLMs, retrieval-augmented generation (RAG) has been a reliable solution for context-based answer generation in the past.",
+                "char_start": 0,
+                "char_end": 183,
+                "role": "limitation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2509.10467",
+                "title": "DSRAG: A Domain-Specific Retrieval Framework Based on Document-derived Multimodal Knowledge Graph",
+                "year": 2025,
+                "on_map": false,
+                "text": "Retrieval-augmented generation (RAG) effectively tackles these challenges by integrating external knowledge to enhance accuracy and relevance.",
+                "char_start": 240,
+                "char_end": 382,
+                "role": "limitation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              },
+              {
+                "paper_id": "2608.08994",
+                "title": "Guardian Crawler: Retrieval-First Knowledge Discovery with Bounded LLM Augmentation for Noisy Web Intelligence",
+                "year": 2026,
+                "on_map": false,
+                "text": "The architecture combines BM25 retrieval with risk-aware, embedding-augmented, and hybrid reranking, followed by constrained retrieval-augmented generation with explicit document citations.",
+                "char_start": 365,
+                "char_end": 554,
+                "role": "limitation",
+                "terms": [
+                  "retrieval-augmented generation"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What are the two parts of a RAG system?",
+          "options": [
+            "A training part and a testing part",
+            "A database and a web browser",
+            "A retrieval part and a generation part"
+          ],
+          "answer": 2,
+          "why": "A RAG system pairs a retrieval part, which finds text in a collection, with a generation part, the language model, which writes the answer."
+        }
+      },
+      {
+        "id": "why",
+        "title": "Why RAG was developed",
+        "short": "Hallucination, stale knowledge, cost",
+        "needs": [
+          "what"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2411.00744",
+                "title": "CARROT: A Learned Cost-Constrained Retrieval Optimization System for RAG",
+                "year": 2024,
+                "on_map": false,
+                "text": "Large Language Models (LLMs) have demonstrated impressive ability in generation and reasoning tasks but struggle with handling up-to-date knowledge, leading to inaccuracies or hallucinations.",
+                "char_start": 0,
+                "char_end": 191,
+                "role": "limitation",
+                "terms": [
+                  "hallucination",
+                  "up-to-date"
+                ]
+              },
+              {
+                "paper_id": "2412.14457",
+                "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+                "year": 2024,
+                "on_map": true,
+                "text": "To address this challenge, we propose Retrieval-Augmented Generation with Visual Source Attribution (VISA), a novel approach that combines answer generation with visual source attribution.",
+                "char_start": 328,
+                "char_end": 516,
+                "role": "limitation",
+                "terms": [
+                  "source attribution"
+                ]
+              },
+              {
+                "paper_id": "2603.05698",
+                "title": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+                "year": 2026,
+                "on_map": true,
+                "text": "This is achieved by providing LLMs with an external source of knowledge, which helps reduce factual hallucinations and enables access to new information not available during pretraining.",
+                "char_start": 150,
+                "char_end": 336,
+                "role": "motivation",
+                "terms": [
+                  "hallucination"
+                ]
+              },
+              {
+                "paper_id": "2508.15253",
+                "title": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": true,
+                "text": "However, when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge, known as context-memory conflict.",
+                "char_start": 157,
+                "char_end": 378,
+                "role": "definition",
+                "terms": [
+                  "parametric knowledge"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2404.14464",
+                "title": "Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering",
+                "year": 2024,
+                "on_map": false,
+                "text": "Large Language Models (LLMs) use their Chain of Thoughts (CoT) capability to reason complex problems step by step, and retrieval-augmentation can effectively alleviate factual errors caused by outdated and unknown knowledge in LLMs.",
+                "char_start": 71,
+                "char_end": 303,
+                "role": "mechanism",
+                "terms": [
+                  "outdated",
+                  "factual errors"
+                ]
+              },
+              {
+                "paper_id": "2405.13002",
+                "title": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+                "year": 2024,
+                "on_map": true,
+                "text": "Retrieval-Augmented Generation (RAG) methods augment the input of Large Language Models (LLMs) with relevant retrieved passages, reducing factual errors in knowledge-intensive tasks.",
+                "char_start": 0,
+                "char_end": 182,
+                "role": "mechanism",
+                "terms": [
+                  "factual errors"
+                ]
+              },
+              {
+                "paper_id": "2412.14457",
+                "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+                "year": 2024,
+                "on_map": true,
+                "text": "Generation with source attribution is important for enhancing the verifiability of retrieval-augmented generation (RAG) systems.",
+                "char_start": 0,
+                "char_end": 128,
+                "role": "mechanism",
+                "terms": [
+                  "source attribution"
+                ]
+              },
+              {
+                "paper_id": "2510.22344",
+                "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": false,
+                "text": "While Retrieval-Augmented Generation (RAG) mitigates hallucination and knowledge staleness in Large Language Models (LLMs), existing frameworks often falter on complex, multi-hop queries that require synthesizing information from disparate sources.",
+                "char_start": 0,
+                "char_end": 248,
+                "role": "mechanism",
+                "terms": [
+                  "hallucination"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": true
+          }
+        ],
+        "gap_note": "The history of RAG, who introduced it and when, is not covered in this course.",
+        "check": {
+          "question": "Which problem is RAG NOT mainly meant to solve?",
+          "options": [
+            "Hallucinated facts",
+            "Making the model run faster on a phone",
+            "Outdated knowledge"
+          ],
+          "answer": 1,
+          "why": "RAG gives the model current sources so that it makes fewer factual mistakes and is not stuck with outdated knowledge. Speed is not its point."
+        }
+      },
+      {
+        "id": "embeddings",
+        "title": "Embeddings: turning meaning into numbers",
+        "short": "How text becomes a vector",
+        "needs": [
+          "before"
+        ],
+        "stages": [
+          "index",
+          "embed"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "An embedding is a vector that represents a piece of text. A trained model reads the text and outputs a list of a few hundred numbers. Texts with similar meaning get similar lists, even when they use different words."
+              },
+              {
+                "kind": "example",
+                "text": "Picture each text as a point on a map. \"How do I reset my password?\" and \"I forgot my login details\" land close together. \"Best pizza in Rome\" lands far away. Searching becomes: find the points nearest to the question's point."
+              },
+              {
+                "kind": "app",
+                "text": "NOVARA does this too: it turns every stored abstract into an embedding with a small model called bge-small-en-v1.5, and uses those embeddings to rank papers for a topic."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2212.09114",
+                "title": "CAPSTONE: Curriculum Sampling for Dense Retrieval with Document Expansion",
+                "year": 2022,
+                "on_map": false,
+                "text": "The dual-encoder has become the de facto architecture for dense retrieval.",
+                "char_start": 0,
+                "char_end": 74,
+                "role": "motivation",
+                "terms": [
+                  "dual-encoder"
+                ]
+              },
+              {
+                "paper_id": "2205.02303",
+                "title": "Analysing the Robustness of Dual Encoders for Dense Retrieval Against Misspellings",
+                "year": 2022,
+                "on_map": false,
+                "text": "The dual-encoder architecture is widely adopted for scoring question-passage pairs due to its efficiency and high performance.",
+                "char_start": 93,
+                "char_end": 219,
+                "role": "motivation",
+                "terms": [
+                  "dual-encoder"
+                ]
+              },
+              {
+                "paper_id": "2304.01016",
+                "title": "Quick Dense Retrievers Consume KALE: Post Training Kullback Leibler Alignment of Embeddings for Asymmetrical dual encoders",
+                "year": 2023,
+                "on_map": false,
+                "text": "Specifically, KALE extends traditional Knowledge Distillation after bi-encoder training, allowing for effective query encoder compression without full retraining or index generation.",
+                "char_start": 700,
+                "char_end": 882,
+                "role": "motivation",
+                "terms": [
+                  "bi-encoder"
+                ]
+              },
+              {
+                "paper_id": "2108.06279",
+                "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                "year": 2021,
+                "on_map": false,
+                "text": "In the existing literature in neural ranking, two dense retrieval families have become apparent: single representation, where entire passages are represented by a single embedding (usually BERT's [CLS] token, as exemplified by the recent ANCE approach), or multiple representations, where each token in a passage is represented by its own embedding (as exemplified by the recent ColBERT approach).",
+                "char_start": 289,
+                "char_end": 686,
+                "role": "motivation",
+                "terms": [
+                  "embedding"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A common design, the dual encoder, encodes questions and documents separately, so every document can be encoded once, in advance, and only the question needs encoding at search time."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2601.11863",
+                "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+                "year": 2026,
+                "on_map": true,
+                "text": "Our evaluation spans metadata-as-text (prefix and suffix), a dual-encoder unified embedding that fuses metadata and content in a single index, dual-encoder late-fusion retrieval, and metadata-aware query reformulation.",
+                "char_start": 613,
+                "char_end": 831,
+                "role": "mechanism",
+                "terms": [
+                  "embedding",
+                  "dual-encoder"
+                ]
+              },
+              {
+                "paper_id": "2210.05156",
+                "title": "Task-Aware Specialization for Efficient and Robust Dense Retrieval for Open-Domain Question Answering",
+                "year": 2022,
+                "on_map": false,
+                "text": "In out-of-domain evaluations, TASER is also empirically more robust than bi-encoder dense retrievers.",
+                "char_start": 935,
+                "char_end": 1036,
+                "role": "mechanism",
+                "terms": [
+                  "bi-encoder"
+                ]
+              },
+              {
+                "paper_id": "2304.14522",
+                "title": "Multivariate Representation Learning for Information Retrieval",
+                "year": 2023,
+                "on_map": false,
+                "text": "Dense retrieval models use bi-encoder network architectures for learning query and document representations.",
+                "char_start": 0,
+                "char_end": 108,
+                "role": "mechanism",
+                "terms": [
+                  "bi-encoder"
+                ]
+              },
+              {
+                "paper_id": "2203.11163",
+                "title": "Evaluating Token-Level and Passage-Level Dense Retrieval Models for Math Information Retrieval",
+                "year": 2022,
+                "on_map": false,
+                "text": "Specifically, we have evaluated two representative bi-encoder models for token-level and passage-level dense retrieval on recent MIR tasks.",
+                "char_start": 639,
+                "char_end": 778,
+                "role": "mechanism",
+                "terms": [
+                  "bi-encoder"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Encoders are usually trained contrastively: a question and a passage that answers it are pulled together, while other passages in the batch are pushed apart. Single-vector models are cheap to store and search; multi-vector models match more finely but store one vector per token."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2505.19588",
+                "title": "LogiCoL: Logically-Informed Contrastive Learning for Set-based Dense Retrieval",
+                "year": 2025,
+                "on_map": false,
+                "text": "While significant progress has been made with dual- and bi-encoder dense retrievers, they often struggle on queries with logical connectives, a use case that is often overlooked yet important in downstream applications.",
+                "char_start": 0,
+                "char_end": 219,
+                "role": "limitation",
+                "terms": [
+                  "bi-encoder"
+                ]
+              },
+              {
+                "paper_id": "2210.05156",
+                "title": "Task-Aware Specialization for Efficient and Robust Dense Retrieval for Open-Domain Question Answering",
+                "year": 2022,
+                "on_map": false,
+                "text": "Our experiments on five question answering datasets show that TASER can achieve superior accuracy, surpassing BM25, while using about 60% of the parameters as bi-encoder dense retrievers.",
+                "char_start": 747,
+                "char_end": 934,
+                "role": "result",
+                "terms": [
+                  "bi-encoder"
+                ]
+              },
+              {
+                "paper_id": "2304.12139",
+                "title": "Anserini Gets Dense Retrieval: Integration of Lucene's HNSW Indexes",
+                "year": 2023,
+                "on_map": false,
+                "text": "However, the introduction of HNSW indexes for dense vector search in Lucene promises the integration of both dense and sparse retrieval within a single software framework.",
+                "char_start": 803,
+                "char_end": 974,
+                "role": "limitation",
+                "terms": [
+                  "dense vector"
+                ]
+              },
+              {
+                "paper_id": "2402.12774",
+                "title": "Interpreting Conversational Dense Retrieval by Rewriting-Enhanced Inversion of Session Embedding",
+                "year": 2024,
+                "on_map": false,
+                "text": "Such transformation is achieved by training a recently proposed Vec2Text model based on the ad-hoc query encoder, leveraging the fact that the session and query embeddings share the same space in existing conversational dense retrieval.",
+                "char_start": 573,
+                "char_end": 809,
+                "role": "result",
+                "terms": [
+                  "embedding"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Two sentences use completely different words but mean the same thing. What should happen to their embeddings?",
+          "options": [
+            "They should be close together",
+            "They should be far apart",
+            "They should be identical lists"
+          ],
+          "answer": 0,
+          "why": "General background: embeddings place texts with similar meaning near each other. Identical lists would only happen for identical inputs."
+        }
+      },
+      {
+        "id": "vectorsearch",
+        "title": "Vector search and vector databases",
+        "short": "Finding the nearest vectors fast",
+        "needs": [
+          "embeddings"
+        ],
+        "stages": [
+          "search"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Once every document piece has an embedding, retrieval is a search problem: which stored vectors are closest to the question's vector? A vector database is a store built to answer that question quickly, even with millions of vectors."
+              },
+              {
+                "kind": "general",
+                "text": "Closeness is measured with a simple score, such as cosine similarity (do the two vectors point the same way?) or the inner product (multiply the numbers pairwise and add them up)."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2606.17910",
+                "title": "Non-negative Elastic Net Decoding for Information Retrieval",
+                "year": 2026,
+                "on_map": false,
+                "text": "Dense retrieval has become the dominant paradigm in information retrieval, in which each document is scored against a query by the inner product of their vector embeddings, and the top-$k$ documents by score are retrieved for this query.",
+                "char_start": 0,
+                "char_end": 237,
+                "role": "motivation",
+                "terms": [
+                  "inner product"
+                ]
+              },
+              {
+                "paper_id": "2411.15766",
+                "title": "ScalingNote: Scaling up Retrievers with Large Language Models for Real-World Dense Retrieval",
+                "year": 2024,
+                "on_map": false,
+                "text": "Then, we distill only the query tower using mean squared error loss and cosine similarity to reduce online costs.",
+                "char_start": 808,
+                "char_end": 921,
+                "role": "motivation",
+                "terms": [
+                  "cosine similarity"
+                ]
+              },
+              {
+                "paper_id": "2602.22462",
+                "title": "MammoWise: Multi-Model Local RAG Pipeline for Mammography Report Generation",
+                "year": 2026,
+                "on_map": false,
+                "text": "MammoWise supports any Ollama-hosted VLM and mammography dataset, and enables zero-shot, few-shot, and Chain-of-Thought prompting, with optional multimodal Retrieval Augmented Generation (RAG) using a vector database for case-specific context.",
+                "char_start": 570,
+                "char_end": 813,
+                "role": "motivation",
+                "terms": [
+                  "vector database"
+                ]
+              },
+              {
+                "paper_id": "2510.20296",
+                "title": "RAG-Stack: Co-Optimizing RAG Quality and Performance From the Vector Database Perspective",
+                "year": 2025,
+                "on_map": false,
+                "text": "Retrieval-augmented generation (RAG) has emerged as one of the most prominent applications of vector databases.",
+                "char_start": 0,
+                "char_end": 111,
+                "role": "motivation",
+                "terms": [
+                  "vector database"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Comparing the question with every stored vector is exact but slow for large collections. Approximate nearest neighbour (ANN) indexes trade a little accuracy for a large gain in speed by only visiting promising regions."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2304.12139",
+                "title": "Anserini Gets Dense Retrieval: Integration of Lucene's HNSW Indexes",
+                "year": 2023,
+                "on_map": false,
+                "text": "Experiments on the MS MARCO passage and BEIR datasets show that our Anserini HNSW integration supports (reasonably) effective and (reasonably) efficient approximate nearest neighbor search for dense retrieval models, using only Lucene.",
+                "char_start": 1039,
+                "char_end": 1274,
+                "role": "mechanism",
+                "terms": [
+                  "nearest neighbor",
+                  "hnsw"
+                ]
+              },
+              {
+                "paper_id": "2304.14522",
+                "title": "Multivariate Representation Learning for Information Retrieval",
+                "year": 2023,
+                "on_map": false,
+                "text": "We provide a theoretical foundation for the proposed framework and show that it can be seamlessly integrated into the existing approximate nearest neighbor algorithms to perform retrieval efficiently.",
+                "char_start": 738,
+                "char_end": 938,
+                "role": "mechanism",
+                "terms": [
+                  "nearest neighbor"
+                ]
+              },
+              {
+                "paper_id": "2411.18814",
+                "title": "Unifying Generative and Dense Retrieval for Sequential Recommendation",
+                "year": 2024,
+                "on_map": false,
+                "text": "Sequential dense retrieval models utilize advanced sequence learning techniques to compute item and user representations, which are then used to rank relevant items for a user through inner product computation between the user and all item representations.",
+                "char_start": 0,
+                "char_end": 256,
+                "role": "mechanism",
+                "terms": [
+                  "inner product"
+                ]
+              },
+              {
+                "paper_id": "2307.16779",
+                "title": "Lexically-Accelerated Dense Retrieval",
+                "year": 2023,
+                "on_map": false,
+                "text": "Through extensive experiments across a variety of dense retrieval models, we find that LADR establishes a new dense retrieval effectiveness-efficiency Pareto frontier among approximate k nearest neighbor techniques.",
+                "char_start": 1436,
+                "char_end": 1651,
+                "role": "mechanism",
+                "terms": [
+                  "nearest neighbor"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2304.12139",
+                "title": "Anserini Gets Dense Retrieval: Integration of Lucene's HNSW Indexes",
+                "year": 2023,
+                "on_map": false,
+                "text": "However, the introduction of HNSW indexes for dense vector search in Lucene promises the integration of both dense and sparse retrieval within a single software framework.",
+                "char_start": 803,
+                "char_end": 974,
+                "role": "limitation",
+                "terms": [
+                  "vector search",
+                  "hnsw"
+                ]
+              },
+              {
+                "paper_id": "2601.17212",
+                "title": "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+                "year": 2026,
+                "on_map": true,
+                "text": "We show that DF-RAG improves F1 performance on reasoning-intensive QA benchmarks by 4-10 percent over vanilla RAG using cosine similarity and also outperforms other established baselines.",
+                "char_start": 943,
+                "char_end": 1130,
+                "role": "result",
+                "terms": [
+                  "cosine similarity"
+                ]
+              },
+              {
+                "paper_id": "2506.12571",
+                "title": "DoTA-RAG: Dynamic of Thought Aggregation RAG",
+                "year": 2025,
+                "on_map": false,
+                "text": "DoTA-RAG improves the answer correctness score from 0.752 (baseline, using LiveRAG pre-built vector store) to 1.478 while maintaining low latency, and it achieves a 0.929 correctness score on the Live Challenge Day.",
+                "char_start": 737,
+                "char_end": 952,
+                "role": "limitation",
+                "terms": [
+                  "vector store"
+                ]
+              },
+              {
+                "paper_id": "2509.21336",
+                "title": "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+                "year": 2025,
+                "on_map": true,
+                "text": "In practice, this monolithic design suffers from unavoidable trade-offs: vector search captures semantic similarity yet loses global context; knowledge graphs excel at relational precision but struggle with recall; full-text indexes are fast and exact yet semantically blind; and relational engines such as MySQL provide strong transactional guarantees but no semantic understanding.",
+                "char_start": 535,
+                "char_end": 918,
+                "role": "limitation",
+                "terms": [
+                  "vector search"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Why do vector databases often use approximate search?",
+          "options": [
+            "Approximate search is always more accurate",
+            "Embeddings cannot be compared exactly",
+            "Exact comparison against millions of vectors is too slow"
+          ],
+          "answer": 2,
+          "why": "Comparing a question with millions of stored vectors one by one is slow, so approximate indexes visit only promising regions and accept a small loss of accuracy."
+        }
+      },
+      {
+        "id": "chunking",
+        "title": "Chunking: cutting documents into pieces",
+        "short": "What gets stored",
+        "needs": [
+          "embeddings"
+        ],
+        "stages": [
+          "index"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Whole documents are too long to retrieve and paste into a prompt, and one vector cannot capture everything in them. So documents are cut into pieces called chunks, usually a paragraph or a few hundred words each, and every chunk gets its own embedding."
+              },
+              {
+                "kind": "example",
+                "text": "A 40-page employee handbook might become 200 chunks. A question about parental leave should retrieve the two or three chunks about leave, not the whole handbook."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2411.00744",
+                "title": "CARROT: A Learned Cost-Constrained Retrieval Optimization System for RAG",
+                "year": 2024,
+                "on_map": false,
+                "text": "In addition, to address the non-monotonicity of chunk utility, instead of treating budget exhaustion as the termination condition, we design a utility computation strategy to identify the optimal chunk combination without necessarily exhausting the budget.",
+                "char_start": 1052,
+                "char_end": 1308,
+                "role": "motivation",
+                "terms": [
+                  "chunk"
+                ]
+              },
+              {
+                "paper_id": "2411.16133",
+                "title": "Context Awareness Gate For Retrieval Augmented Generation",
+                "year": 2024,
+                "on_map": false,
+                "text": "Previous research has predominantly focused on improving the accuracy and quality of retrieved data chunks to enhance the overall performance of the generation pipeline.",
+                "char_start": 178,
+                "char_end": 347,
+                "role": "motivation",
+                "terms": [
+                  "chunk"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2607.01852",
+                "title": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+                "year": 2026,
+                "on_map": true,
+                "text": "Under the tested configuration, cluster-based chunking did not outperform simpler strategies.",
+                "char_start": 623,
+                "char_end": 716,
+                "role": "mechanism",
+                "terms": [
+                  "chunking"
+                ]
+              },
+              {
+                "paper_id": "2502.06864",
+                "title": "Knowledge Graph-Guided Retrieval Augmented Generation",
+                "year": 2025,
+                "on_map": false,
+                "text": "Specifically, after performing a semantic-based retrieval to provide seed chunks, KG$^2$RAG employs a KG-guided chunk expansion process and a KG-based chunk organization process to deliver relevant and important knowledge in well-organized paragraphs.",
+                "char_start": 594,
+                "char_end": 845,
+                "role": "mechanism",
+                "terms": [
+                  "chunk"
+                ]
+              },
+              {
+                "paper_id": "2504.19754",
+                "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": true,
+                "text": "In contrast, late chunking offers higher efficiency but tends to sacrifice relevance and completeness.",
+                "char_start": 1104,
+                "char_end": 1206,
+                "role": "mechanism",
+                "terms": [
+                  "chunking"
+                ]
+              },
+              {
+                "paper_id": "2411.00744",
+                "title": "CARROT: A Learned Cost-Constrained Retrieval Optimization System for RAG",
+                "year": 2024,
+                "on_map": false,
+                "text": "We adopt a Monte Carlo Tree Search (MCTS) based strategy to find the optimal chunk combination order, which considers the chunks' correlations.",
+                "char_start": 908,
+                "char_end": 1051,
+                "role": "mechanism",
+                "terms": [
+                  "chunk"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2601.11863",
+                "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+                "year": 2026,
+                "on_map": true,
+                "text": "In structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish between documents with overlapping language.",
+                "char_start": 164,
+                "char_end": 323,
+                "role": "limitation",
+                "terms": [
+                  "chunk"
+                ]
+              },
+              {
+                "paper_id": "2504.19754",
+                "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": true,
+                "text": "To overcome these shortcomings, two advanced techniques, late chunking and contextual retrieval, have been introduced, both aiming to preserve global context.",
+                "char_start": 565,
+                "char_end": 723,
+                "role": "limitation",
+                "terms": [
+                  "chunking"
+                ]
+              },
+              {
+                "paper_id": "2601.06551",
+                "title": "L-RAG: Balancing Context and Retrieval with Entropy-Based Lazy Loading",
+                "year": 2026,
+                "on_map": false,
+                "text": "L-RAG employs a two-tier architecture: queries are first processed with a compact document summary, and expensive chunk retrieval is triggered only when the model's predictive entropy exceeds a calibrated threshold, signaling genuine uncertainty.",
+                "char_start": 648,
+                "char_end": 894,
+                "role": "limitation",
+                "terms": [
+                  "chunk"
+                ]
+              },
+              {
+                "paper_id": "2610.26313",
+                "title": "StrucChunk: Structure-Aware Retrieval for Legal Document RAG",
+                "year": 2026,
+                "on_map": false,
+                "text": "On 501 queries each for CrPC and CPC (Indian law), Recall@5 improves from 0.557 to 0.804 (+44.4%) and from 0.158 to 0.259 (+64.6%); chunking accounts for 88% and 73% of the gain.",
+                "char_start": 1054,
+                "char_end": 1232,
+                "role": "result",
+                "terms": [
+                  "chunking"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What problem do contextual chunks address?",
+          "options": [
+            "Vector databases cannot store short text",
+            "A chunk loses track of its document and section",
+            "Chunks are too expensive to embed"
+          ],
+          "answer": 1,
+          "why": "General background: a chunk cut out of a long document no longer carries its title or section; contextual chunks add that information back."
+        }
+      },
+      {
+        "id": "retrieval",
+        "title": "Retrieval: keyword, meaning, or both",
+        "short": "Sparse, dense and hybrid",
+        "needs": [
+          "vectorsearch",
+          "chunking"
+        ],
+        "stages": [
+          "search"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "example",
+                "text": "Question: \"Can I return a laptop I bought online?\" A keyword search may miss a page titled \"Refund policy for internet orders\" because few words match. A dense search finds it because the meanings match. But for an exact product code like \"XPS-9320\", keyword search is often better, because the code has no \"meaning\" to embed."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2203.06169",
+                "title": "LaPraDoR: Unsupervised Pretrained Dense Retriever for Zero-Shot Text Retrieval",
+                "year": 2022,
+                "on_map": false,
+                "text": "We then propose Lexicon-Enhanced Dense Retrieval (LEDR) as a simple yet effective way to enhance dense retrieval with lexical matching.",
+                "char_start": 413,
+                "char_end": 548,
+                "role": "motivation",
+                "terms": [
+                  "lexical",
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2108.06279",
+                "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                "year": 2021,
+                "on_map": false,
+                "text": "The advent of contextualised language models has brought gains in search effectiveness, not just when applied for re-ranking the output of classical weighting models such as BM25, but also when used directly for passage indexing and retrieval, a technique which is called dense retrieval.",
+                "char_start": 0,
+                "char_end": 288,
+                "role": "definition",
+                "terms": [
+                  "bm25",
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2411.18814",
+                "title": "Unifying Generative and Dense Retrieval for Sequential Recommendation",
+                "year": 2024,
+                "on_map": false,
+                "text": "To address this, we compare these two approaches under controlled conditions on academic benchmarks and propose LIGER (LeveragIng dense retrieval for GEnerative Retrieval), a hybrid model that combines the strengths of these two widely used methods.",
+                "char_start": 890,
+                "char_end": 1139,
+                "role": "motivation",
+                "terms": [
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2501.15067",
+                "title": "CG-RAG: Research Question Answering by Citation Graph Retrieval-Augmented LLMs",
+                "year": 2025,
+                "on_map": false,
+                "text": "In this paper, we introduce Contextualized Graph Retrieval-Augmented Generation (CG-RAG), a novel framework that integrates sparse and dense retrieval signals within graph structures to enhance retrieval efficiency and subsequently improve generation quality for research question answering.",
+                "char_start": 266,
+                "char_end": 557,
+                "role": "motivation",
+                "terms": [
+                  "dense retrieval"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "BM25 is the classic keyword scoring formula. It rewards words that appear often in a document but rarely in the collection, so rare, specific words count most."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2610.01324",
+                "title": "Evaluating Biomedical Reranking for LLM-Based Question Answering over Longitudinal Clinical Notes",
+                "year": 2026,
+                "on_map": false,
+                "text": "The pipeline combines PubMedBERT dense retrieval, BM25 lexical retrieval, weighted reciprocal-rank fusion, and MedCPT cross-encoder reranking.",
+                "char_start": 482,
+                "char_end": 624,
+                "role": "mechanism",
+                "terms": [
+                  "bm25",
+                  "lexical",
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2609.34776",
+                "title": "Page-Aware Retrieval-Augmented Generation for EvalLLM 2026: A Five-Variant Study on French PDFs",
+                "year": 2026,
+                "on_map": false,
+                "text": "Dense retrieval alone and a simple lexical--dense fusion both underperform BM25.",
+                "char_start": 400,
+                "char_end": 480,
+                "role": "mechanism",
+                "terms": [
+                  "bm25",
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2610.22703",
+                "title": "NoveltyScope: A Multi-Agent Research Assistant for Evidence-Grounded Novelty Assessment of Scientific Papers",
+                "year": 2026,
+                "on_map": false,
+                "text": "The system extracts the core task and at most two author-claimed contributions, then searches a closed local corpus using BM25 and dense retrieval with reciprocal rank fusion.",
+                "char_start": 152,
+                "char_end": 327,
+                "role": "mechanism",
+                "terms": [
+                  "bm25",
+                  "dense retrieval",
+                  "reciprocal rank fusion"
+                ]
+              },
+              {
+                "paper_id": "2502.10639",
+                "title": "LSTM-based Selective Dense Text Retrieval Guided by Sparse Lexical Retrieval",
+                "year": 2025,
+                "on_map": false,
+                "text": "This paper studies fast fusion of dense retrieval and sparse lexical retrieval, and proposes a cluster-based selective dense retrieval method called CluSD guided by sparse lexical retrieval.",
+                "char_start": 0,
+                "char_end": 190,
+                "role": "mechanism",
+                "terms": [
+                  "lexical",
+                  "dense retrieval"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Reciprocal Rank Fusion gives each document the sum of 1 / (k + rank) over the lists it appears in, with k often set to 60. It needs only ranks, not scores, so it can merge retrievers whose scores are not comparable."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2602.00899",
+                "title": "Domain-Adaptive and Scalable Dense Retrieval for Content-Based Recommendation",
+                "year": 2026,
+                "on_map": false,
+                "text": "E-commerce recommendation and search commonly rely on sparse keyword matching (e.g., BM25), which breaks down under vocabulary mismatch when user intent has limited lexical overlap with product metadata.",
+                "char_start": 0,
+                "char_end": 203,
+                "role": "limitation",
+                "terms": [
+                  "bm25",
+                  "lexical",
+                  "keyword"
+                ]
+              },
+              {
+                "paper_id": "2312.05708",
+                "title": "Context Tuning for Retrieval Augmented Generation",
+                "year": 2023,
+                "on_map": false,
+                "text": "Additionally, we show that our proposed lightweight model using Reciprocal Rank Fusion (RRF) with LambdaMART outperforms GPT-4 based retrieval.",
+                "char_start": 1118,
+                "char_end": 1261,
+                "role": "result",
+                "terms": [
+                  "reciprocal rank fusion"
+                ]
+              },
+              {
+                "paper_id": "2608.21365",
+                "title": "KSE-Web: An Analysis of Hybrid Retrieval and LLM-Assisted Query Expansion for Low-Resource Khmer Semantic Search",
+                "year": 2026,
+                "on_map": false,
+                "text": "Hybrid BM25+dense retrieval performs comparably, achieving 0.929 Recall and 0.871 nDCG, while dense retrieval alone performs lower.",
+                "char_start": 940,
+                "char_end": 1071,
+                "role": "result",
+                "terms": [
+                  "bm25",
+                  "dense retrieval"
+                ]
+              },
+              {
+                "paper_id": "2608.08994",
+                "title": "Guardian Crawler: Retrieval-First Knowledge Discovery with Bounded LLM Augmentation for Noisy Web Intelligence",
+                "year": 2026,
+                "on_map": false,
+                "text": "The best hybrid and BM25+Semantic configurations reached NDCG@10 values of 0.94 and 0.88, respectively.",
+                "char_start": 770,
+                "char_end": 873,
+                "role": "result",
+                "terms": [
+                  "bm25"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "A user searches for an exact error code. Which retriever is most likely to find the right page?",
+          "options": [
+            "Keyword retrieval such as BM25",
+            "Dense retrieval alone",
+            "No retrieval"
+          ],
+          "answer": 0,
+          "why": "An exact string such as an error code has no wider meaning to embed, so keyword matching is usually the safer way to find it."
+        }
+      },
+      {
+        "id": "reranking",
+        "title": "Reranking: a second, more careful look",
+        "short": "Fast first pass, precise second pass",
+        "needs": [
+          "retrieval"
+        ],
+        "stages": [
+          "rerank"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "The first search must be fast, so it is a little rough. Reranking takes its top results, say the best 50, and re-scores each one more carefully against the question, keeping only the best few."
+              },
+              {
+                "kind": "example",
+                "text": "Like a hiring process: a quick CV screen picks 50 candidates (retrieval), then interviews pick the best 5 (reranking). Interviewing all 10,000 applicants would be too slow."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2108.06279",
+                "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                "year": 2021,
+                "on_map": false,
+                "text": "The advent of contextualised language models has brought gains in search effectiveness, not just when applied for re-ranking the output of classical weighting models such as BM25, but also when used directly for passage indexing and retrieval, a technique which is called dense retrieval.",
+                "char_start": 0,
+                "char_end": 288,
+                "role": "definition",
+                "terms": [
+                  "re-ranking"
+                ]
+              },
+              {
+                "paper_id": "2602.18734",
+                "title": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+                "year": 2026,
+                "on_map": true,
+                "text": "By jointly optimizing their behaviors toward a shared task objective, the reranker and generator are encouraged to cooperate, ensuring that document reranking and generation work in concert to improve the final response.",
+                "char_start": 622,
+                "char_end": 842,
+                "role": "motivation",
+                "terms": [
+                  "reranking",
+                  "reranker"
+                ]
+              },
+              {
+                "paper_id": "2601.15518",
+                "title": "DS@GT at TREC TOT 2025: Bridging Vague Recollection with Fusion Retrieval and Learned Reranking",
+                "year": 2026,
+                "on_map": false,
+                "text": "We develop a two-stage retrieval system that combines multiple complementary retrieval methods with a learned reranker and LLM-based reranking, to address the TREC Tip-of-the-Tongue (ToT) task.",
+                "char_start": 0,
+                "char_end": 193,
+                "role": "motivation",
+                "terms": [
+                  "reranking",
+                  "reranker"
+                ]
+              },
+              {
+                "paper_id": "2508.13828",
+                "title": "Revisiting RAG Ensemble: A Theoretical and Mechanistic Analysis of Multi-RAG System Collaboration",
+                "year": 2025,
+                "on_map": false,
+                "text": "We carefully select four different pipelines (Branching, Iterative, Loop, and Agentic) and three different modules (Generator, Retriever, and Reranker) to solve seven different research questions.",
+                "char_start": 840,
+                "char_end": 1036,
+                "role": "motivation",
+                "terms": [
+                  "reranker"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2510.25518",
+                "title": "Retrieval Augmented Generation (RAG) for Fintech: Agentic Design and Evaluation",
+                "year": 2025,
+                "on_map": false,
+                "text": "The proposed system supports intelligent query reformulation, iterative sub-query decomposition guided by keyphrase extraction, contextual acronym resolution, and cross-encoder-based context re-ranking.",
+                "char_start": 357,
+                "char_end": 559,
+                "role": "mechanism",
+                "terms": [
+                  "re-ranking"
+                ]
+              },
+              {
+                "paper_id": "2610.15837",
+                "title": "KhyontekAI at CheckThat! 2026: Multilingual Dense Retrieval and Cross-Encoder Reranking for Scientific Web Claims",
+                "year": 2026,
+                "on_map": false,
+                "text": "Our system combines fine-tuned dense retrieval models with cross-encoder reranking for improving multilingual scientific document retrieval.",
+                "char_start": 541,
+                "char_end": 681,
+                "role": "mechanism",
+                "terms": [
+                  "reranking",
+                  "cross-encoder"
+                ]
+              },
+              {
+                "paper_id": "2610.01324",
+                "title": "Evaluating Biomedical Reranking for LLM-Based Question Answering over Longitudinal Clinical Notes",
+                "year": 2026,
+                "on_map": false,
+                "text": "The pipeline combines PubMedBERT dense retrieval, BM25 lexical retrieval, weighted reciprocal-rank fusion, and MedCPT cross-encoder reranking.",
+                "char_start": 482,
+                "char_end": 624,
+                "role": "mechanism",
+                "terms": [
+                  "reranking",
+                  "cross-encoder"
+                ]
+              },
+              {
+                "paper_id": "2204.13679",
+                "title": "Curriculum Learning for Dense Retrieval Distillation",
+                "year": 2022,
+                "on_map": false,
+                "text": "Recent work has shown that more effective dense retrieval models can be obtained by distilling ranking knowledge from an existing base re-ranking model.",
+                "char_start": 0,
+                "char_end": 152,
+                "role": "mechanism",
+                "terms": [
+                  "re-ranking"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A cross-encoder reads the question and one passage together and outputs one relevance score. It sees both texts at once, so it judges better than comparing two separate vectors, but it cannot pre-compute anything, so it runs only on a short list."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2201.00365",
+                "title": "Establishing Strong Baselines for TripClick Health Retrieval",
+                "year": 2022,
+                "on_map": false,
+                "text": "We achieve large gains over BM25 in the re-ranking task of TripClick, which were not achieved with the original baselines.",
+                "char_start": 243,
+                "char_end": 365,
+                "role": "result",
+                "terms": [
+                  "re-ranking"
+                ]
+              },
+              {
+                "paper_id": "2203.06169",
+                "title": "LaPraDoR: Unsupervised Pretrained Dense Retriever for Zero-Shot Text Retrieval",
+                "year": 2022,
+                "on_map": false,
+                "text": "Compared to re-ranking, our lexicon-enhanced approach can be run in milliseconds (22.5x faster) while achieving superior performance.",
+                "char_start": 885,
+                "char_end": 1018,
+                "role": "result",
+                "terms": [
+                  "re-ranking"
+                ]
+              },
+              {
+                "paper_id": "2610.01064",
+                "title": "JoinGR: Learning to Traverse Join Graphs for Table Retrieval",
+                "year": 2026,
+                "on_map": false,
+                "text": "On BEAVER, a challenging enterprise benchmark with multi-hop table requirements, JOINGR substantially improves recall over dense retrieval and re-ranking baselines.",
+                "char_start": 985,
+                "char_end": 1149,
+                "role": "limitation",
+                "terms": [
+                  "re-ranking"
+                ]
+              },
+              {
+                "paper_id": "2604.07863",
+                "title": "Task-Adaptive Retrieval over Agentic Multi-Modal Web Histories via Learned Graph Memory",
+                "year": 2026,
+                "on_map": false,
+                "text": "Across WebShop, VisualWebArena, and Mind2Web, ACGM improves retrieval quality to \\textbf{82.7 nDCG@10} (+9.3 over GPT-4o, $p{<}0.001$) and \\textbf{89.2\\% Precision@10} (+7.7), outperforming 19 strong dense, re-ranking, multi-modal, and graph-based baselines.",
+                "char_start": 820,
+                "char_end": 1078,
+                "role": "result",
+                "terms": [
+                  "re-ranking"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": "How a cross-encoder works inside, as described above, is general background.",
+        "check": {
+          "question": "Why not use the careful reranker on the whole collection?",
+          "options": [
+            "It is less accurate than the first search",
+            "It only works on keywords",
+            "It is too slow to run on every document"
+          ],
+          "answer": 2,
+          "why": "General background: a cross-encoder must read each question-passage pair, so it is only practical on a short list."
+        }
+      },
+      {
+        "id": "generation",
+        "title": "Generation: writing the answer from the evidence",
+        "short": "What the model does with the chunks",
+        "needs": [
+          "reranking"
+        ],
+        "stages": [
+          "generate"
+        ],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "The prompt typically says something like: \"Answer the question using only the sources below. If they do not contain the answer, say so.\" Then come the chunks, then the question. The model writes its answer by reading all of it."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2510.20296",
+                "title": "RAG-Stack: Co-Optimizing RAG Quality and Performance From the Vector Database Perspective",
+                "year": 2025,
+                "on_map": false,
+                "text": "By integrating documents retrieved from a database into the prompt of a large language model (LLM), RAG enables more reliable and informative content generation.",
+                "char_start": 112,
+                "char_end": 273,
+                "role": "motivation",
+                "terms": [
+                  "prompt"
+                ]
+              },
+              {
+                "paper_id": "2602.18734",
+                "title": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+                "year": 2026,
+                "on_map": true,
+                "text": "By jointly optimizing their behaviors toward a shared task objective, the reranker and generator are encouraged to cooperate, ensuring that document reranking and generation work in concert to improve the final response.",
+                "char_start": 622,
+                "char_end": 842,
+                "role": "motivation",
+                "terms": [
+                  "generator"
+                ]
+              },
+              {
+                "paper_id": "2610.19065",
+                "title": "Revisiting Generative vs. Dense Retrieval: A Static Value Prior Reverses the Gap",
+                "year": 2026,
+                "on_map": false,
+                "text": "Generative retrieval (GR) has emerged as a strong candidate generator for sequential recommendation as language models and semantic-item identifiers have improved.",
+                "char_start": 0,
+                "char_end": 163,
+                "role": "motivation",
+                "terms": [
+                  "generator"
+                ]
+              },
+              {
+                "paper_id": "2508.13828",
+                "title": "Revisiting RAG Ensemble: A Theoretical and Mechanistic Analysis of Multi-RAG System Collaboration",
+                "year": 2025,
+                "on_map": false,
+                "text": "We carefully select four different pipelines (Branching, Iterative, Loop, and Agentic) and three different modules (Generator, Retriever, and Reranker) to solve seven different research questions.",
+                "char_start": 840,
+                "char_end": 1036,
+                "role": "motivation",
+                "terms": [
+                  "generator"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2606.07924",
+                "title": "Decoupling Semantics and Logic: A Training-Free Coarse-to-Fine Pipeline for Video Retrieval-Augmented Generation",
+                "year": 2026,
+                "on_map": false,
+                "text": "Finally, a Prompt Sculpting mechanism constrains the generator to synthesize the distilled subset into strictly formatted JSON responses with exact chunk-level citations.",
+                "char_start": 1116,
+                "char_end": 1286,
+                "role": "mechanism",
+                "terms": [
+                  "generator",
+                  "prompt",
+                  "citation"
+                ]
+              },
+              {
+                "paper_id": "2412.14510",
+                "title": "PA-RAG: RAG Alignment via Multi-Perspective Preference Optimization",
+                "year": 2024,
+                "on_map": false,
+                "text": "Specifically, we construct high-quality instruction fine-tuning data and multi-perspective preference data by sampling varied quality responses from the generator across different prompt documents quality scenarios.",
+                "char_start": 972,
+                "char_end": 1187,
+                "role": "mechanism",
+                "terms": [
+                  "generator",
+                  "prompt"
+                ]
+              },
+              {
+                "paper_id": "2610.28957",
+                "title": "Scan or Index? large Evidence Coverage, Answer Quality, and Cost in Long-Document RAG",
+                "year": 2026,
+                "on_map": false,
+                "text": "Our evaluation uses 396 QASPER questions and 80 questions from eight complete textbooks, with common passages, a five-passage limit, and a fixed answer generator.",
+                "char_start": 295,
+                "char_end": 457,
+                "role": "mechanism",
+                "terms": [
+                  "generator"
+                ]
+              },
+              {
+                "paper_id": "2610.07731",
+                "title": "Learning to Retrieve via Reinforcement Learning in Embedding Space",
+                "year": 2026,
+                "on_map": false,
+                "text": "We further evaluate downstream utility through retrieval-augmented generation (RAG), where we adapt only the query encoder while keeping the document index and generator fixed.",
+                "char_start": 1359,
+                "char_end": 1535,
+                "role": "mechanism",
+                "terms": [
+                  "generator"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2412.14510",
+                "title": "PA-RAG: RAG Alignment via Multi-Perspective Preference Optimization",
+                "year": 2024,
+                "on_map": false,
+                "text": "When a general-purpose LLM serves as the RAG generator, it often suffers from inadequate response informativeness, response robustness, and citation quality.",
+                "char_start": 212,
+                "char_end": 369,
+                "role": "limitation",
+                "terms": [
+                  "generator",
+                  "citation"
+                ]
+              },
+              {
+                "paper_id": "2603.14170",
+                "title": "Citation-Enforced RAG for Fiscal Document Intelligence: Cited, Explainable Knowledge Retrieval in Tax Compliance",
+                "year": 2026,
+                "on_map": false,
+                "text": "While recent advances in generative AI and retrieval-augmented generation (RAG) have shown promise for document-centric question answering, existing approaches often lack the transparency, citation fidelity, and conservative behaviour required in high-stakes regulatory domains.",
+                "char_start": 268,
+                "char_end": 546,
+                "role": "limitation",
+                "terms": [
+                  "citation"
+                ]
+              },
+              {
+                "paper_id": "2412.14457",
+                "title": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+                "year": 2024,
+                "on_map": true,
+                "text": "However, existing approaches in RAG primarily link generated content to document-level references, making it challenging for users to locate evidence among multiple content-rich retrieved documents.",
+                "char_start": 129,
+                "char_end": 327,
+                "role": "limitation",
+                "terms": [
+                  "retrieved document"
+                ]
+              },
+              {
+                "paper_id": "2610.15832",
+                "title": "Local Citation Recommendation Without Graph Signals",
+                "year": 2026,
+                "on_map": false,
+                "text": "Using this dataset we systematically compare retrieval methods and develop a citation recommendation system that avoids citation graph bias while achieving 8.0% improvement in Recall@25 and 6.9% improvement in NDCG@25 over dense retrieval baselines without model fine-tuning.",
+                "char_start": 662,
+                "char_end": 937,
+                "role": "result",
+                "terms": [
+                  "citation"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": "How the language model itself turns a prompt into an answer is general background.",
+        "check": {
+          "question": "Why does the prompt tell the model to answer only from the sources it is given?",
+          "options": [
+            "To make the model run faster",
+            "To keep the answer tied to the retrieved text",
+            "Because the model cannot read a question"
+          ],
+          "answer": 1,
+          "why": "General background: the instruction asks the model to rely on the retrieved chunks rather than on what it absorbed during training."
+        }
+      },
+      {
+        "id": "walkthrough",
+        "title": "Putting it together: one question, start to finish",
+        "short": "A worked example",
+        "needs": [
+          "generation"
+        ],
+        "stages": [
+          "index",
+          "embed",
+          "search",
+          "rerank",
+          "generate"
+        ],
+        "searched": false,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "example",
+                "text": "Setup, done once. A company has 300 support articles. Each is cut into chunks of about 200 words, about 1,500 chunks in all. Each chunk is turned into an embedding and stored in a vector database, and also in a keyword index."
+              },
+              {
+                "kind": "example",
+                "text": "1. Question. A customer asks: \"My order arrived damaged, can I get a refund?\""
+              },
+              {
+                "kind": "example",
+                "text": "2. Embed. The question is turned into a vector by the same model that embedded the chunks."
+              },
+              {
+                "kind": "example",
+                "text": "3. Retrieve. The vector database returns the 30 nearest chunks; the keyword index returns its own 30 for \"damaged\" and \"refund\". The two lists are merged."
+              },
+              {
+                "kind": "example",
+                "text": "4. Rerank. A reranker reads the question with each candidate and keeps the best 4: the damaged-goods policy, the refund timeline, the return-label instructions and a note about photos as proof."
+              },
+              {
+                "kind": "example",
+                "text": "5. Generate. The 4 chunks and the question go into the prompt. The model answers: \"Yes. Send a photo of the damage within 14 days; the refund arrives within 5 working days [Refund policy, section 2].\""
+              },
+              {
+                "kind": "example",
+                "text": "6. What could go wrong. If the damaged-goods page was never retrieved, the model might still answer confidently from general knowledge. The next lesson, on limitations, is about failures like this."
+              }
+            ],
+            "evidence": [],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": null
+      },
+      {
+        "id": "limits",
+        "title": "Limitations and open problems",
+        "short": "Where RAG still fails",
+        "needs": [
+          "walkthrough"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2504.04915",
+                "title": "Collab-RAG: Boosting Retrieval-Augmented Generation for Complex Question Answering via White-Box and Black-Box LLM Collaboration",
+                "year": 2025,
+                "on_map": false,
+                "text": "Retrieval-Augmented Generation (RAG) systems often struggle to handle multi-hop question-answering tasks accurately due to irrelevant context retrieval and limited complex reasoning capabilities.",
+                "char_start": 0,
+                "char_end": 195,
+                "role": "limitation",
+                "terms": [
+                  "irrelevant",
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2510.22344",
+                "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+                "year": 2025,
+                "on_map": false,
+                "text": "We conducted experiments on challenging multi-hop QA benchmarks, including HotpotQA, 2WikiMultiHopQA, and MusiQue.",
+                "char_start": 1242,
+                "char_end": 1356,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2401.15391",
+                "title": "MultiHop-RAG: Benchmarking Retrieval-Augmented Generation for Multi-Hop Queries",
+                "year": 2024,
+                "on_map": false,
+                "text": "However, we find that existing RAG systems are inadequate in answering multi-hop queries, which require retrieving and reasoning over multiple pieces of supporting evidence.",
+                "char_start": 262,
+                "char_end": 435,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2502.11228",
+                "title": "Vendi-RAG: Adaptively Trading-Off Diversity And Quality Significantly Improves Retrieval Augmented Generation With LLMs",
+                "year": 2025,
+                "on_map": false,
+                "text": "Experiments on three challenging datasets -- HotpotQA, MuSiQue, and 2WikiMultiHopQA -- demonstrate Vendi-RAG's effectiveness in multi-hop reasoning tasks.",
+                "char_start": 954,
+                "char_end": 1108,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2404.14464",
+                "title": "Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering",
+                "year": 2024,
+                "on_map": false,
+                "text": "Recent works have introduced retrieval-augmentation in the CoT reasoning to solve multi-hop question answering.",
+                "char_start": 304,
+                "char_end": 415,
+                "role": "motivation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2604.19899",
+                "title": "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+                "year": 2026,
+                "on_map": true,
+                "text": "Recently, Retrieval Augmented Generation (RAG) has shifted focus to multi-retrieval approaches to tackle complex tasks such as multi-hop question answering.",
+                "char_start": 0,
+                "char_end": 156,
+                "role": "motivation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2610.01064",
+                "title": "JoinGR: Learning to Traverse Join Graphs for Table Retrieval",
+                "year": 2026,
+                "on_map": false,
+                "text": "On BEAVER, a challenging enterprise benchmark with multi-hop table requirements, JOINGR substantially improves recall over dense retrieval and re-ranking baselines.",
+                "char_start": 985,
+                "char_end": 1149,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2503.07519",
+                "title": "GRITHopper: Decomposition-Free Multi-Hop Dense Retrieval",
+                "year": 2025,
+                "on_map": false,
+                "text": "Decomposition-free methods tackle this, but current decomposition-free approaches struggle with longer multi-hop problems and generalization to out-of-distribution data.",
+                "char_start": 189,
+                "char_end": 358,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2608.08994",
+                "title": "Guardian Crawler: Retrieval-First Knowledge Discovery with Bounded LLM Augmentation for Noisy Web Intelligence",
+                "year": 2026,
+                "on_map": false,
+                "text": "Retrieving relevant evidence from noisy web data is challenging, particularly in sensitive domains containing incomplete reports, heterogeneous language, and irrelevant content.",
+                "char_start": 0,
+                "char_end": 177,
+                "role": "limitation",
+                "terms": [
+                  "noisy",
+                  "irrelevant"
+                ]
+              },
+              {
+                "paper_id": "2503.07519",
+                "title": "GRITHopper: Decomposition-Free Multi-Hop Dense Retrieval",
+                "year": 2025,
+                "on_map": false,
+                "text": "Decomposition-based multi-hop retrieval methods rely on many autoregressive steps to break down complex queries, which breaks end-to-end differentiability and is computationally expensive.",
+                "char_start": 0,
+                "char_end": 188,
+                "role": "limitation",
+                "terms": [
+                  "multi-hop"
+                ]
+              },
+              {
+                "paper_id": "2309.01431",
+                "title": "Benchmarking Large Language Models in Retrieval-Augmented Generation",
+                "year": 2023,
+                "on_map": false,
+                "text": "Evaluation reveals that while LLMs exhibit a certain degree of noise robustness, they still struggle significantly in terms of negative rejection, information integration, and dealing with false information.",
+                "char_start": 1097,
+                "char_end": 1304,
+                "role": "limitation",
+                "terms": [
+                  "negative rejection"
+                ]
+              },
+              {
+                "paper_id": "2501.00332",
+                "title": "MAIN-RAG: Multi-Agent Filtering Retrieval-Augmented Generation",
+                "year": 2024,
+                "on_map": false,
+                "text": "However, the existing RAG systems frequently struggle with the quality of retrieval documents, as irrelevant or noisy documents degrade performance, increase computational overhead, and undermine response reliability.",
+                "char_start": 314,
+                "char_end": 531,
+                "role": "limitation",
+                "terms": [
+                  "noisy",
+                  "irrelevant"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Which of these is a known weakness of RAG systems?",
+          "options": [
+            "They can only answer questions about images",
+            "They never need a document collection",
+            "Irrelevant retrieved text can mislead the answer"
+          ],
+          "answer": 2,
+          "why": "General background: retrieval can bring back noisy or irrelevant text, and the model may use it."
+        }
+      }
+    ],
+    "concepts": [
+      {
+        "concept_id": 54,
+        "label": "question answering",
+        "kind": "task",
+        "papers": 47,
+        "evidence": [
+          {
+            "paper_id": "2401.00165",
+            "title": "Mitigating the Impact of False Negatives in Dense Retrieval with Contrastive Confidence Regularization",
+            "year": 2023,
+            "on_map": false,
+            "text": "In open-domain Question Answering (QA), dense retrieval is crucial for finding relevant passages for answer generation.",
+            "char_start": 0,
+            "char_end": 119,
+            "role": "mechanism",
+            "terms": [
+              "question answering",
+              "qa"
+            ]
+          },
+          {
+            "paper_id": "2106.08433",
+            "title": "Combining Lexical and Dense Retrieval for Computationally Efficient Multi-hop Question Answering",
+            "year": 2021,
+            "on_map": false,
+            "text": "In simple open-domain question answering (QA), dense retrieval has become one of the standard approaches for retrieving the relevant passages to infer an answer.",
+            "char_start": 0,
+            "char_end": 161,
+            "role": "motivation",
+            "terms": [
+              "question answering",
+              "qa"
+            ]
+          },
+          {
+            "paper_id": "2402.13178",
+            "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+            "year": 2024,
+            "on_map": false,
+            "text": "While large language models (LLMs) have achieved state-of-the-art performance on a wide range of medical question answering (QA) tasks, they still face challenges with hallucinations and outdated knowledge.",
+            "char_start": 0,
+            "char_end": 206,
+            "role": "limitation",
+            "terms": [
+              "question answering",
+              "qa"
+            ]
+          },
+          {
+            "paper_id": "2502.11228",
+            "title": "Vendi-RAG: Adaptively Trading-Off Diversity And Quality Significantly Improves Retrieval Augmented Generation With LLMs",
+            "year": 2025,
+            "on_map": false,
+            "text": "Retrieval-augmented generation (RAG) enhances large language models (LLMs) for domain-specific question-answering (QA) tasks by leveraging external knowledge sources.",
+            "char_start": 0,
+            "char_end": 166,
+            "role": "mechanism",
+            "terms": [
+              "qa"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 85,
+        "label": "fine-tuning",
+        "kind": "technique",
+        "papers": 25,
+        "evidence": [
+          {
+            "paper_id": "2505.14381",
+            "title": "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation",
+            "year": 2025,
+            "on_map": true,
+            "text": "We trained the SCAN model by fine-tuning object detection models on an annotated dataset.",
+            "char_start": 917,
+            "char_end": 1006,
+            "role": "mechanism",
+            "terms": [
+              "fine-tuning"
+            ]
+          },
+          {
+            "paper_id": "2503.17507",
+            "title": "Dense Passage Retrieval in Conversational Search",
+            "year": 2025,
+            "on_map": false,
+            "text": "Our findings indicate that dense retrieval outperforms BM25 even without extensive fine-tuning.",
+            "char_start": 756,
+            "char_end": 851,
+            "role": "result",
+            "terms": [
+              "fine-tuning"
+            ]
+          },
+          {
+            "paper_id": "2410.03780",
+            "title": "Reward-RAG: Enhancing RAG with Reward Driven Supervision",
+            "year": 2024,
+            "on_map": false,
+            "text": "The versatility of our approach allows it to be effectively applied across various domains through domain-specific fine-tuning.",
+            "char_start": 561,
+            "char_end": 688,
+            "role": "motivation",
+            "terms": [
+              "fine-tuning"
+            ]
+          },
+          {
+            "paper_id": "2602.10833",
+            "title": "Training-Induced Bias Toward LLM-Generated Content in Dense Retrieval",
+            "year": 2026,
+            "on_map": false,
+            "text": "4) Fine-tuning on LLM-generated corpora induces a pronounced pro-LLM bias.",
+            "char_start": 1186,
+            "char_end": 1260,
+            "role": "mechanism",
+            "terms": [
+              "fine-tuning"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 4,
+        "label": "knowledge-intensive tasks",
+        "kind": "task",
+        "papers": 8,
+        "evidence": [
+          {
+            "paper_id": "2207.03030",
+            "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+            "year": 2022,
+            "on_map": true,
+            "text": "This paper studies multi-task training of retrieval-augmented generation models for knowledge-intensive tasks.",
+            "char_start": 0,
+            "char_end": 110,
+            "role": "mechanism",
+            "terms": [
+              "knowledge-intensive tasks"
+            ]
+          },
+          {
+            "paper_id": "2506.02503",
+            "title": "KARE-RAG: Knowledge-Aware Refinement and Enhancement for RAG",
+            "year": 2025,
+            "on_map": false,
+            "text": "Retrieval-Augmented Generation (RAG) equips large language models with external knowledge and is central to knowledge-intensive tasks.",
+            "char_start": 0,
+            "char_end": 134,
+            "role": "mechanism",
+            "terms": [
+              "knowledge-intensive tasks"
+            ]
+          },
+          {
+            "paper_id": "2504.12560",
+            "title": "CDF-RAG: Causal Dynamic Feedback for Adaptive Retrieval-Augmented Generation",
+            "year": 2025,
+            "on_map": false,
+            "text": "Retrieval-Augmented Generation (RAG) has significantly enhanced large language models (LLMs) in knowledge-intensive tasks by incorporating external knowledge retrieval.",
+            "char_start": 0,
+            "char_end": 168,
+            "role": "mechanism",
+            "terms": [
+              "knowledge-intensive tasks"
+            ]
+          },
+          {
+            "paper_id": "2407.21059",
+            "title": "Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks",
+            "year": 2024,
+            "on_map": false,
+            "text": "Retrieval-augmented Generation (RAG) has markedly enhanced the capabilities of Large Language Models (LLMs) in tackling knowledge-intensive tasks.",
+            "char_start": 0,
+            "char_end": 146,
+            "role": "mechanism",
+            "terms": [
+              "knowledge-intensive tasks"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 46,
+        "label": "HotpotQA",
+        "kind": "dataset",
+        "papers": 6,
+        "evidence": [
+          {
+            "paper_id": "2405.13002",
+            "title": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+            "year": 2024,
+            "on_map": true,
+            "text": "Finally, we demonstrate DuetRAG' s matches with expert human researchers on HotPot QA.",
+            "char_start": 688,
+            "char_end": 774,
+            "role": "mechanism",
+            "terms": [
+              "hotpot qa"
+            ]
+          },
+          {
+            "paper_id": "2510.22344",
+            "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+            "year": 2025,
+            "on_map": false,
+            "text": "We conducted experiments on challenging multi-hop QA benchmarks, including HotpotQA, 2WikiMultiHopQA, and MusiQue.",
+            "char_start": 1242,
+            "char_end": 1356,
+            "role": "limitation",
+            "terms": [
+              "hotpotqa"
+            ]
+          },
+          {
+            "paper_id": "2507.05714",
+            "title": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+            "year": 2025,
+            "on_map": true,
+            "text": "Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+            "char_start": 1348,
+            "char_end": 1509,
+            "role": "mechanism",
+            "terms": [
+              "hotpotqa"
+            ]
+          },
+          {
+            "paper_id": "2502.11228",
+            "title": "Vendi-RAG: Adaptively Trading-Off Diversity And Quality Significantly Improves Retrieval Augmented Generation With LLMs",
+            "year": 2025,
+            "on_map": false,
+            "text": "Experiments on three challenging datasets -- HotpotQA, MuSiQue, and 2WikiMultiHopQA -- demonstrate Vendi-RAG's effectiveness in multi-hop reasoning tasks.",
+            "char_start": 954,
+            "char_end": 1108,
+            "role": "limitation",
+            "terms": [
+              "hotpotqa"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 108,
+        "label": "conversational search",
+        "kind": "task",
+        "papers": 5,
+        "evidence": [
+          {
+            "paper_id": "2402.12774",
+            "title": "Interpreting Conversational Dense Retrieval by Rewriting-Enhanced Inversion of Session Embedding",
+            "year": 2024,
+            "on_map": false,
+            "text": "Conversational dense retrieval has shown to be effective in conversational search.",
+            "char_start": 0,
+            "char_end": 82,
+            "role": "mechanism",
+            "terms": [
+              "conversational search"
+            ]
+          },
+          {
+            "paper_id": "2403.08970",
+            "title": "Domain Adaptation for Dense Retrieval and Conversational Dense Retrieval through Self-Supervision by Meticulous Pseudo-Relevance Labeling",
+            "year": 2024,
+            "on_map": false,
+            "text": "We also apply this strategy on conversational dense retrieval model for conversational search.",
+            "char_start": 706,
+            "char_end": 800,
+            "role": "mechanism",
+            "terms": [
+              "conversational search"
+            ]
+          },
+          {
+            "paper_id": "2503.17507",
+            "title": "Dense Passage Retrieval in Conversational Search",
+            "year": 2025,
+            "on_map": false,
+            "text": "Our work contributes to the growing body of research on neural-based retrieval methods in conversational search, and highlights the potential of dense retrieval in improving retrieval accuracy in conversational search systems.",
+            "char_start": 852,
+            "char_end": 1078,
+            "role": "mechanism",
+            "terms": [
+              "conversational search"
+            ]
+          },
+          {
+            "paper_id": "2309.06748",
+            "title": "CONVERSER: Few-Shot Conversational Dense Retrieval with Synthetic Data Generation",
+            "year": 2023,
+            "on_map": false,
+            "text": "Conversational search provides a natural interface for information retrieval (IR).",
+            "char_start": 0,
+            "char_end": 82,
+            "role": "mechanism",
+            "terms": [
+              "conversational search"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 102,
+        "label": "semantic search",
+        "kind": "technique",
+        "papers": 5,
+        "evidence": [
+          {
+            "paper_id": "2312.05708",
+            "title": "Context Tuning for Retrieval Augmented Generation",
+            "year": 2023,
+            "on_map": false,
+            "text": "This is a limitation, as semantic search, the widely adopted tool retrieval method, can fail when the query is incomplete or lacks context.",
+            "char_start": 372,
+            "char_end": 511,
+            "role": "limitation",
+            "terms": [
+              "semantic search"
+            ]
+          },
+          {
+            "paper_id": "2608.21365",
+            "title": "KSE-Web: An Analysis of Hybrid Retrieval and LLM-Assisted Query Expansion for Low-Resource Khmer Semantic Search",
+            "year": 2026,
+            "on_map": false,
+            "text": "This paper presents KSE-Web, an analysis of hybrid retrieval and LLM-assisted query expansion for Khmer semantic search.",
+            "char_start": 221,
+            "char_end": 341,
+            "role": "mechanism",
+            "terms": [
+              "semantic search"
+            ]
+          },
+          {
+            "paper_id": "2404.07220",
+            "title": "Blended RAG: Improving RAG (Retriever-Augmented Generation) Accuracy with Semantic Search and Hybrid Query-Based Retrievers",
+            "year": 2024,
+            "on_map": false,
+            "text": "In this paper, we propose the 'Blended RAG' method of leveraging semantic search techniques, such as Dense Vector indexes and Sparse Encoder indexes, blended with hybrid query strategies.",
+            "char_start": 447,
+            "char_end": 634,
+            "role": "mechanism",
+            "terms": [
+              "semantic search"
+            ]
+          },
+          {
+            "paper_id": "2406.04369",
+            "title": "RAG Does Not Work for Enterprises",
+            "year": 2024,
+            "on_map": true,
+            "text": "This paper explores the unique requirements for enterprise RAG, surveys current approaches and limitations, and discusses potential advances in semantic search, hybrid queries, and optimized retrieval.",
+            "char_start": 263,
+            "char_end": 464,
+            "role": "limitation",
+            "terms": [
+              "semantic search"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 43,
+        "label": "chain-of-thought prompting",
+        "kind": "technique",
+        "papers": 4,
+        "evidence": [
+          {
+            "paper_id": "2402.13178",
+            "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+            "year": 2024,
+            "on_map": false,
+            "text": "Overall, MedRAG improves the accuracy of six different LLMs by up to 18% over chain-of-thought prompting, elevating the performance of GPT-3.5 and Mixtral to GPT-4-level.",
+            "char_start": 889,
+            "char_end": 1059,
+            "role": "result",
+            "terms": [
+              "chain-of-thought prompting"
+            ]
+          },
+          {
+            "paper_id": "2602.22462",
+            "title": "MammoWise: Multi-Model Local RAG Pipeline for Mammography Report Generation",
+            "year": 2026,
+            "on_map": false,
+            "text": "MammoWise supports any Ollama-hosted VLM and mammography dataset, and enables zero-shot, few-shot, and Chain-of-Thought prompting, with optional multimodal Retrieval Augmented Generation (RAG) using a vector database for case-specific context.",
+            "char_start": 570,
+            "char_end": 813,
+            "role": "motivation",
+            "terms": [
+              "chain-of-thought prompting"
+            ]
+          },
+          {
+            "paper_id": "2404.14464",
+            "title": "Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering",
+            "year": 2024,
+            "on_map": false,
+            "text": "Recent works have introduced retrieval-augmentation in the CoT reasoning to solve multi-hop question answering.",
+            "char_start": 304,
+            "char_end": 415,
+            "role": "motivation",
+            "terms": [
+              "cot"
+            ]
+          },
+          {
+            "paper_id": "2502.13847",
+            "title": "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+            "year": 2025,
+            "on_map": true,
+            "text": "The center of DH-RAG is a Dynamic Historical Information database, which is further refined by three strategies within the Query Reconstruction Module: Historical Query Clustering, Hierarchical Matching, and Chain of Thought Tracking.",
+            "char_start": 975,
+            "char_end": 1209,
+            "role": "mechanism",
+            "terms": [
+              "chain of thought"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 37,
+        "label": "GraphRAG",
+        "kind": "technique",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2603.05698",
+            "title": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+            "year": 2026,
+            "on_map": true,
+            "text": "We test three GraphRAG customizations to improve robustness.",
+            "char_start": 834,
+            "char_end": 894,
+            "role": "motivation",
+            "terms": [
+              "graphrag"
+            ]
+          },
+          {
+            "paper_id": "2502.11371",
+            "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+            "year": 2025,
+            "on_map": true,
+            "text": "More recently, GraphRAG has been extended to general text settings by organizing unstructured text into graph representations, showing promise for reasoning and grounding.",
+            "char_start": 338,
+            "char_end": 509,
+            "role": "mechanism",
+            "terms": [
+              "graphrag"
+            ]
+          },
+          {
+            "paper_id": "2502.01113",
+            "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation",
+            "year": 2025,
+            "on_map": false,
+            "text": "Recently, graph-enhanced retrieval augmented generation (GraphRAG) builds graph structure to explicitly model these relationships, enabling more effective and efficient retrievers.",
+            "char_start": 325,
+            "char_end": 505,
+            "role": "motivation",
+            "terms": [
+              "graphrag"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 5,
+        "label": "PopQA",
+        "kind": "dataset",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2507.05714",
+            "title": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+            "year": 2025,
+            "on_map": true,
+            "text": "Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+            "char_start": 1348,
+            "char_end": 1509,
+            "role": "mechanism",
+            "terms": [
+              "popqa"
+            ]
+          },
+          {
+            "paper_id": "2602.18734",
+            "title": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+            "year": 2026,
+            "on_map": true,
+            "text": "Experimental results demonstrate good generalization and improved generation stability of CoRAG, even when the model is trained on only around 10K PopQA samples.",
+            "char_start": 843,
+            "char_end": 1004,
+            "role": "result",
+            "terms": [
+              "popqa"
+            ]
+          },
+          {
+            "paper_id": "2606.28358",
+            "title": "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation",
+            "year": 2026,
+            "on_map": true,
+            "text": "We show that amplifying or attenuating only those critical heads and MLPs repairs over 90% of missed citations and eliminates 69% of spurious ones on PopQA without harming answer accuracy.",
+            "char_start": 876,
+            "char_end": 1064,
+            "role": "result",
+            "terms": [
+              "popqa"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 44,
+        "label": "in-context learning",
+        "kind": "technique",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "2501.17397",
+            "title": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+            "year": 2025,
+            "on_map": true,
+            "text": "In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods.",
+            "char_start": 276,
+            "char_end": 507,
+            "role": "mechanism",
+            "terms": [
+              "in-context learning",
+              "icl"
+            ]
+          },
+          {
+            "paper_id": "2309.06748",
+            "title": "CONVERSER: Few-Shot Conversational Dense Retrieval with Synthetic Data Generation",
+            "year": 2023,
+            "on_map": false,
+            "text": "Specifically, we utilize the in-context learning capability of large language models to generate conversational queries given a passage in the retrieval corpus.",
+            "char_start": 540,
+            "char_end": 700,
+            "role": "mechanism",
+            "terms": [
+              "in-context learning"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "scope_topics": [
+        "rag",
+        "dense-retrieval"
+      ],
+      "missing_topics": [],
+      "papers_in_scope": 262,
+      "papers_with_abstract": 262,
+      "sentences": 1971,
+      "gaps": [
+        {
+          "lesson": "why",
+          "level": "technical"
+        }
+      ],
+      "concepts_considered": 46,
+      "concepts_shown": 10,
+      "concepts_without_evidence": [
+        "cluster-based semantic chunking",
+        "SAM-RAG",
+        "Image captions",
+        "multimodal RAG task",
+        "GROBID",
+        "fine-tuned embedding models",
+        "abstract-first retrieval",
+        "academic literature navigation",
+        "dual-encoder unified embedding",
+        "dual-encoder late-fusion retrieval",
+        "VISA",
+        "visual source attribution",
+        "large vision-language models",
+        "Wiki-VISA",
+        "Paper-VISA",
+        "ClusterRAG",
+        "cluster-level similarity",
+        "counterfactual robustness",
+        "iterative loop mechanism",
+        "contextual retrieval",
+        "domain-specific QA",
+        "CARE",
+        "enriched embeddings",
+        "contextual chunks",
+        "FinanceBench",
+        "document layout analysis",
+        "English and Japanese datasets",
+        "Automatic question generation",
+        "conversational agents",
+        "hybrid queries",
+        "Calibrated Retrieval-Augmented Generation",
+        "contrastive preference optimization",
+        "clustered bootstrap confidence intervals",
+        "bidirectional diffusion algorithm",
+        "Chain of Thought Tracking",
+        "activation patching"
+      ]
+    }
+  }
+}

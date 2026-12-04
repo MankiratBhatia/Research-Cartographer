@@ -1,0 +1,172 @@
+{
+  "name": "paper-2505.11800",
+  "recorded_at": "2026-12-04T13:28:24.384Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.11800"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.11800",
+      "title": "Self-Learning Hyperspectral and Multispectral Image Fusion via Adaptive Residual Guided Subspace Diffusion Model",
+      "abstract": "Hyperspectral and multispectral image (HSI-MSI) fusion involves combining a low-resolution hyperspectral image (LR-HSI) with a high-resolution multispectral image (HR-MSI) to generate a high-resolution hyperspectral image (HR-HSI). Most deep learning-based methods for HSI-MSI fusion rely on large amounts of hyperspectral data for supervised training, which is often scarce in practical applications. In this paper, we propose a self-learning Adaptive Residual Guided Subspace Diffusion Model (ARGS-Diff), which only utilizes the observed images without any extra training data. Specifically, as the LR-HSI contains spectral information and the HR-MSI contains spatial information, we design two lightweight spectral and spatial diffusion models to separately learn the spectral and spatial distributions from them. Then, we use these two models to reconstruct HR-HSI from two low-dimensional components, i.e, the spectral basis and the reduced coefficient, during the reverse diffusion process. Furthermore, we introduce an Adaptive Residual Guided Module (ARGM), which refines the two components through a residual guided function at each sampling step, thereby stabilizing the sampling process. Extensive experimental results demonstrate that ARGS-Diff outperforms existing state-of-the-art methods in terms of both performance and computational efficiency in the field of HSI-MSI fusion. Code is available at https://github.com/Zhu1116/ARGS-Diff.",
+      "authors": [
+        "Jian Zhu",
+        "He Wang",
+        "Yang Xu",
+        "Zebin Wu",
+        "Zhihui Wei"
+      ],
+      "published_at": "2025-05-17T03:05:13Z",
+      "year": 2025,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.11800v1",
+      "pdf_url": "https://arxiv.org/pdf/2505.11800v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 50,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:20.025631Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "ARGS-Diff",
+      "method_summary": "Self-learning subspace diffusion fusion using only observed images, with residual guidance during sampling.",
+      "contributions": [
+        "Self-learning HSI-MSI fusion model requiring no extra training data beyond observed images.",
+        "Two lightweight spectral and spatial diffusion models learn distributions from LR-HSI and HR-MSI.",
+        "Adaptive Residual Guided Module stabilizes the sampling process."
+      ],
+      "techniques": [
+        "diffusion model",
+        "Adaptive Residual Guided Module"
+      ],
+      "tasks": [
+        "HSI-MSI fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Self-learning subspace diffusion model for HSI-MSI fusion without extra training data.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "problem",
+        "techniques[2]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 492,
+        "field": "contributions[0]",
+        "quote": "which only utilizes the observed images without any extra training data",
+        "source": "abstract",
+        "char_start": 507,
+        "char_end": 578,
+        "match_score": 1
+      },
+      {
+        "id": 493,
+        "field": "contributions[1]",
+        "quote": "we design two lightweight spectral and spatial diffusion models to separately learn the spectral and spatial distributions from them",
+        "source": "abstract",
+        "char_start": 683,
+        "char_end": 815,
+        "match_score": 1
+      },
+      {
+        "id": 494,
+        "field": "contributions[2]",
+        "quote": "thereby stabilizing the sampling process",
+        "source": "abstract",
+        "char_start": 1157,
+        "char_end": 1197,
+        "match_score": 1
+      },
+      {
+        "id": 489,
+        "field": "method_name",
+        "quote": "ARGS-Diff",
+        "source": "abstract",
+        "char_start": 495,
+        "char_end": 504,
+        "match_score": 1
+      },
+      {
+        "id": 490,
+        "field": "method_summary",
+        "quote": "we propose a self-learning Adaptive Residual Guided Subspace Diffusion Model (ARGS-Diff), which only utilizes the observed images without any extra training data",
+        "source": "abstract",
+        "char_start": 417,
+        "char_end": 578,
+        "match_score": 1
+      },
+      {
+        "id": 491,
+        "field": "method_summary",
+        "quote": "we introduce an Adaptive Residual Guided Module (ARGM), which refines the two components through a residual guided function at each sampling step",
+        "source": "abstract",
+        "char_start": 1010,
+        "char_end": 1155,
+        "match_score": 1
+      },
+      {
+        "id": 498,
+        "field": "novelty_claim",
+        "quote": "we propose a self-learning Adaptive Residual Guided Subspace Diffusion Model (ARGS-Diff), which only utilizes the observed images without any extra training data",
+        "source": "abstract",
+        "char_start": 417,
+        "char_end": 578,
+        "match_score": 1
+      },
+      {
+        "id": 497,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral image (HSI-MSI) fusion involves combining a low-resolution hyperspectral image (LR-HSI) with a high-resolution multispectral image (HR-MSI",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 170,
+        "match_score": 1
+      },
+      {
+        "id": 495,
+        "field": "techniques[0]",
+        "quote": "we design two lightweight spectral and spatial diffusion models to separately learn the spectral and spatial distributions from them",
+        "source": "abstract",
+        "char_start": 683,
+        "char_end": 815,
+        "match_score": 1
+      },
+      {
+        "id": 496,
+        "field": "techniques[1]",
+        "quote": "we introduce an Adaptive Residual Guided Module (ARGM), which refines the two components through a residual guided function at each sampling step",
+        "source": "abstract",
+        "char_start": 1010,
+        "char_end": 1155,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 50,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:20.025631Z",
+        "stale": false
+      }
+    ]
+  }
+}

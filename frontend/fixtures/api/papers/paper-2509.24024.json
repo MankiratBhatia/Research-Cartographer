@@ -1,0 +1,89 @@
+{
+  "name": "paper-2509.24024",
+  "recorded_at": "2026-12-04T13:28:24.459Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2509.24024"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2509.24024",
+      "title": "The Role of Logic and Automata in Understanding Transformers",
+      "abstract": "The advent of transformers has in recent years led to powerful and revolutionary Large Language Models (LLMs). Despite this, our understanding on the capability of transformers is still meager. In this invited contribution, we recount the rapid progress in the last few years to the question of what transformers can do. In particular, we will see the integral role of logic and automata (also with some help from circuit complexity) in answering this question. We also mention several open problems at the intersection of logic, automata, verification and transformers.",
+      "authors": [
+        "Anthony W. Lin",
+        "Pablo Barcelo"
+      ],
+      "published_at": "2025-09-28T18:34:30Z",
+      "year": 2025,
+      "primary_category": "cs.FL",
+      "categories": [
+        "cs.FL",
+        "cs.CL",
+        "cs.LG",
+        "cs.LO"
+      ],
+      "abs_url": "https://arxiv.org/abs/2509.24024v1",
+      "pdf_url": "https://arxiv.org/pdf/2509.24024v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 87,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:30.804431Z",
+      "stale": false,
+      "problem": "Understanding the capabilities of transformers is still meager.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Recounts recent progress on what transformers can do."
+      ],
+      "techniques": [],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 880,
+        "field": "contributions[0]",
+        "quote": "In this invited contribution, we recount the rapid progress in the last few years to the question of what transformers can do",
+        "source": "abstract",
+        "char_start": 194,
+        "char_end": 319,
+        "match_score": 1
+      },
+      {
+        "id": 879,
+        "field": "problem",
+        "quote": "Despite this, our understanding on the capability of transformers is still meager",
+        "source": "abstract",
+        "char_start": 111,
+        "char_end": 192,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 87,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:30.804431Z",
+        "stale": false
+      }
+    ]
+  }
+}

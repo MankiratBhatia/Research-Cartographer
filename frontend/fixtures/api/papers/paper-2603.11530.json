@@ -1,0 +1,195 @@
+{
+  "name": "paper-2603.11530",
+  "recorded_at": "2026-12-04T13:28:24.530Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2603.11530"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2603.11530",
+      "title": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+      "abstract": "Hyperspectral and multispectral images fusion aims at integrating a low-resolution hyperspectral image (LR-HSI) and a high-resolution multispectral image (HR-MSI) to construct a high-resolution hyperspectral image (HR-HSI). It is generally assumed that spatial blurring operator and spectral response operator are prior-known. However, such an assumption is extremely restrictive in practice. To overcome this limitation, this paper formulates blind fusion as a coupled inverse problem, integrating blind deconvolution in the spatial domain with blind unmixing in the spectral domain. From this novel perspective, we propose a unified tensor fusion framework capable of flexible self-adjustment and real-time fusion without pre-training. We further introduce an optimization model for the joint estimation of the target HR-HSI, the spatial point spread function, and the spectral response function. To solve this model, we devise a partially linearized alternating direction method of multipliers (ADMM) algorithm with Moreau envelope smoothing, accompanied by the rigorous convergence analysis. An initialization estimator tailored to the specific characteristics of the fusion problem is proposed. Numerical comparisons with state-of-the-art methods on both synthetic and real-world datasets demonstrate the compelling performance of the proposed method.",
+      "authors": [
+        "Ying Gao",
+        "Michael K. Ng",
+        "Chunfeng cui"
+      ],
+      "published_at": "2026-03-12T04:32:45Z",
+      "year": 2026,
+      "primary_category": "math.OC",
+      "categories": [
+        "math.OC"
+      ],
+      "abs_url": "https://arxiv.org/abs/2603.11530v1",
+      "pdf_url": "https://arxiv.org/pdf/2603.11530v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 48,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:17.819677Z",
+      "stale": false,
+      "problem": "Blind fusion of HSI and MSI lacks known spatial blurring and spectral response operators.",
+      "method_name": null,
+      "method_summary": "Formulates blind fusion as a coupled inverse problem solved by partially linearized ADMM with Moreau envelope smoothing.",
+      "contributions": [
+        "Formulates blind fusion as a coupled inverse problem combining spatial deconvolution and spectral unmixing.",
+        "Proposes a unified tensor fusion framework without pre-training.",
+        "Proposes an initialization estimator tailored to fusion problem characteristics."
+      ],
+      "techniques": [
+        "alternating direction method of multipliers",
+        "Moreau envelope smoothing",
+        "blind deconvolution",
+        "blind unmixing"
+      ],
+      "tasks": [
+        "Hyperspectral and multispectral images fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel perspective casting blind fusion as a coupled inverse problem with a unified tensor framework.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 471,
+        "field": "contributions[0]",
+        "quote": "this paper formulates blind fusion as a coupled inverse problem, integrating blind deconvolution in the spatial domain with blind unmixing in the spectral domain",
+        "source": "abstract",
+        "char_start": 422,
+        "char_end": 583,
+        "match_score": 1
+      },
+      {
+        "id": 472,
+        "field": "contributions[1]",
+        "quote": "we propose a unified tensor fusion framework capable of flexible self-adjustment and real-time fusion without pre-training",
+        "source": "abstract",
+        "char_start": 614,
+        "char_end": 736,
+        "match_score": 1
+      },
+      {
+        "id": 473,
+        "field": "contributions[2]",
+        "quote": "An initialization estimator tailored to the specific characteristics of the fusion problem is proposed",
+        "source": "abstract",
+        "char_start": 1096,
+        "char_end": 1198,
+        "match_score": 1
+      },
+      {
+        "id": 469,
+        "field": "method_summary",
+        "quote": "we propose a unified tensor fusion framework capable of flexible self-adjustment and real-time fusion without pre-training",
+        "source": "abstract",
+        "char_start": 614,
+        "char_end": 736,
+        "match_score": 1
+      },
+      {
+        "id": 470,
+        "field": "method_summary",
+        "quote": "we devise a partially linearized alternating direction method of multipliers (ADMM) algorithm with Moreau envelope smoothing",
+        "source": "abstract",
+        "char_start": 920,
+        "char_end": 1044,
+        "match_score": 1
+      },
+      {
+        "id": 479,
+        "field": "novelty_claim",
+        "quote": "From this novel perspective, we propose a unified tensor fusion framework capable of flexible self-adjustment and real-time fusion without pre-training",
+        "source": "abstract",
+        "char_start": 585,
+        "char_end": 736,
+        "match_score": 1
+      },
+      {
+        "id": 467,
+        "field": "problem",
+        "quote": "It is generally assumed that spatial blurring operator and spectral response operator are prior-known",
+        "source": "abstract",
+        "char_start": 224,
+        "char_end": 325,
+        "match_score": 1
+      },
+      {
+        "id": 468,
+        "field": "problem",
+        "quote": "However, such an assumption is extremely restrictive in practice",
+        "source": "abstract",
+        "char_start": 327,
+        "char_end": 391,
+        "match_score": 1
+      },
+      {
+        "id": 478,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral images fusion aims at integrating a low-resolution hyperspectral image (LR-HSI) and a high-resolution multispectral image (HR-MSI",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 161,
+        "match_score": 1
+      },
+      {
+        "id": 474,
+        "field": "techniques[0]",
+        "quote": "we devise a partially linearized alternating direction method of multipliers (ADMM) algorithm with Moreau envelope smoothing",
+        "source": "abstract",
+        "char_start": 920,
+        "char_end": 1044,
+        "match_score": 1
+      },
+      {
+        "id": 475,
+        "field": "techniques[1]",
+        "quote": "we devise a partially linearized alternating direction method of multipliers (ADMM) algorithm with Moreau envelope smoothing",
+        "source": "abstract",
+        "char_start": 920,
+        "char_end": 1044,
+        "match_score": 1
+      },
+      {
+        "id": 476,
+        "field": "techniques[2]",
+        "quote": "integrating blind deconvolution in the spatial domain with blind unmixing in the spectral domain",
+        "source": "abstract",
+        "char_start": 487,
+        "char_end": 583,
+        "match_score": 1
+      },
+      {
+        "id": 477,
+        "field": "techniques[3]",
+        "quote": "integrating blind deconvolution in the spatial domain with blind unmixing in the spectral domain",
+        "source": "abstract",
+        "char_start": 487,
+        "char_end": 583,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 48,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:17.819677Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "name": "paper-2405.01095",
+  "recorded_at": "2026-12-04T13:28:24.265Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2405.01095"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2405.01095",
+      "title": "Transformers Fusion across Disjoint Samples for Hyperspectral Image Classification",
+      "abstract": "3D Swin Transformer (3D-ST) known for its hierarchical attention and window-based processing, excels in capturing intricate spatial relationships within images. Spatial-spectral Transformer (SST), meanwhile, specializes in modeling long-range dependencies through self-attention mechanisms. Therefore, this paper introduces a novel method: an attentional fusion of these two transformers to significantly enhance the classification performance of Hyperspectral Images (HSIs). What sets this approach apart is its emphasis on the integration of attentional mechanisms from both architectures. This integration not only refines the modeling of spatial and spectral information but also contributes to achieving more precise and accurate classification results. The experimentation and evaluation of benchmark HSI datasets underscore the importance of employing disjoint training, validation, and test samples. The results demonstrate the effectiveness of the fusion approach, showcasing its superiority over traditional methods and individual transformers. Incorporating disjoint samples enhances the robustness and reliability of the proposed methodology, emphasizing its potential for advancing hyperspectral image classification.",
+      "authors": [
+        "Muhammad Ahmad",
+        "Manuel Mazzara",
+        "Salvatore Distifano"
+      ],
+      "published_at": "2024-05-02T08:49:01Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2405.01095v1",
+      "pdf_url": "https://arxiv.org/pdf/2405.01095v1",
+      "doi": "10.1109/JSTARS.2024.3465831"
+    },
+    "insight": {
+      "id": 66,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:31.612649Z",
+      "stale": false,
+      "problem": "Enhancing classification performance of Hyperspectral Images (HSIs) with transformers.",
+      "method_name": null,
+      "method_summary": "Attentional fusion of 3D Swin Transformer and Spatial-spectral Transformer for HSI classification.",
+      "contributions": [
+        "Attentional fusion of two transformers for hyperspectral image classification.",
+        "Use of disjoint training, validation, and test samples in evaluation."
+      ],
+      "techniques": [
+        "3D Swin Transformer",
+        "Spatial-spectral Transformer"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel attentional fusion of two transformers for HSI classification.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 644,
+        "field": "contributions[0]",
+        "quote": "this paper introduces a novel method: an attentional fusion of these two transformers",
+        "source": "abstract",
+        "char_start": 302,
+        "char_end": 387,
+        "match_score": 1
+      },
+      {
+        "id": 645,
+        "field": "contributions[1]",
+        "quote": "underscore the importance of employing disjoint training, validation, and test samples",
+        "source": "abstract",
+        "char_start": 820,
+        "char_end": 906,
+        "match_score": 1
+      },
+      {
+        "id": 643,
+        "field": "method_summary",
+        "quote": "an attentional fusion of these two transformers to significantly enhance the classification performance of Hyperspectral Images (HSIs",
+        "source": "abstract",
+        "char_start": 340,
+        "char_end": 473,
+        "match_score": 1
+      },
+      {
+        "id": 648,
+        "field": "novelty_claim",
+        "quote": "this paper introduces a novel method: an attentional fusion of these two transformers",
+        "source": "abstract",
+        "char_start": 302,
+        "char_end": 387,
+        "match_score": 1
+      },
+      {
+        "id": 642,
+        "field": "problem",
+        "quote": "to significantly enhance the classification performance of Hyperspectral Images (HSIs",
+        "source": "abstract",
+        "char_start": 388,
+        "char_end": 473,
+        "match_score": 1
+      },
+      {
+        "id": 646,
+        "field": "techniques[0]",
+        "quote": "3D Swin Transformer (3D-ST) known for its hierarchical attention and window-based processing",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 92,
+        "match_score": 1
+      },
+      {
+        "id": 647,
+        "field": "techniques[1]",
+        "quote": "Spatial-spectral Transformer (SST), meanwhile, specializes in modeling long-range dependencies through self-attention mechanisms",
+        "source": "abstract",
+        "char_start": 161,
+        "char_end": 289,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 66,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:31.612649Z",
+        "stale": false
+      }
+    ]
+  }
+}

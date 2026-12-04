@@ -1,6 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { assertLoopback, RECORDINGS } from "./record-fixtures.ts";
+import {
+  assertLoopback,
+  fileName,
+  landscapeRecordings,
+  paperIds,
+  RECORDINGS,
+} from "./record-fixtures.ts";
+
+const READ_ONLY =
+  /^\/api\/(health|topics|landscapes\/[^/?]+(\/(graph|course))?|papers\/[^/?]+)(\?|$)/;
 
 describe("fixture recorder safety", () => {
   it("records from loopback addresses only", () => {
@@ -11,8 +20,35 @@ describe("fixture recorder safety", () => {
   });
 
   it("only ever requests read endpoints", () => {
-    for (const path of Object.values(RECORDINGS)) {
-      expect(path).toMatch(/^\/api\/(health|topics|landscapes\/[^/?]+|papers\/[^/?]+)(\?|$)/);
-    }
+    for (const path of Object.values(RECORDINGS)) expect(path).toMatch(READ_ONLY);
+    for (const path of Object.values(landscapeRecordings("rag"))) expect(path).toMatch(READ_ONLY);
+  });
+});
+
+describe("landscape reading set", () => {
+  it("names the document, graph and course of a landscape", () => {
+    expect(landscapeRecordings("text-to-motion")).toEqual({
+      "landscape-text-to-motion": "/api/landscapes/text-to-motion",
+      "graph-text-to-motion": "/api/landscapes/text-to-motion/graph",
+      "course-text-to-motion": "/api/landscapes/text-to-motion/course",
+    });
+  });
+
+  it("takes each paper id once, in document order, and ignores anything else", () => {
+    const doc = {
+      papers: [
+        { paper_id: "2005.11401" },
+        { paper_id: 7 },
+        { paper_id: "2005.11401" },
+        { paper_id: "1706.03762" },
+      ],
+    };
+    expect(paperIds(doc)).toEqual(["2005.11401", "1706.03762"]);
+    expect(paperIds({})).toEqual([]);
+  });
+
+  it("makes an old-style arXiv id a safe file name", () => {
+    expect(fileName("paper-cs/0112017")).toBe("paper-cs_0112017.json");
+    expect(fileName("paper-2005.11401")).toBe("paper-2005.11401.json");
   });
 });

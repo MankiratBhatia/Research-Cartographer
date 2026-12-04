@@ -1,0 +1,254 @@
+{
+  "name": "paper-2509.25304",
+  "recorded_at": "2026-12-04T13:28:24.465Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2509.25304"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2509.25304",
+      "title": "LUMA: Low-Dimension Unified Motion Alignment with Dual-Path Anchoring for Text-to-Motion Diffusion Model",
+      "abstract": "While current diffusion-based models, typically built on U-Net architectures, have shown promising results on the text-to-motion generation task, they still suffer from semantic misalignment and kinematic artifacts. Through analysis, we identify severe gradient attenuation in the deep layers of the network as a key bottleneck, leading to insufficient learning of high-level features. To address this issue, we propose \\textbf{LUMA} (\\textit{\\textbf{L}ow-dimension \\textbf{U}nified \\textbf{M}otion \\textbf{A}lignment}), a text-to-motion diffusion model that incorporates dual-path anchoring to enhance semantic alignment. The first path incorporates a lightweight MoCLIP model trained via contrastive learning without relying on external data, offering semantic supervision in the temporal domain. The second path introduces complementary alignment signals in the frequency domain, extracted from low-frequency DCT components known for their rich semantic content. These two anchors are adaptively fused through a temporal modulation mechanism, allowing the model to progressively transition from coarse alignment to fine-grained semantic refinement throughout the denoising process. Experimental results on HumanML3D and KIT-ML demonstrate that LUMA achieves state-of-the-art performance, with FID scores of 0.035 and 0.123, respectively. Furthermore, LUMA accelerates convergence by 1.4$\\times$ compared to the baseline, making it an efficient and scalable solution for high-fidelity text-to-motion generation.",
+      "authors": [
+        "Haozhe Jia",
+        "Wenshuo Chen",
+        "Yuqi Lin",
+        "Yang Yang",
+        "Lei Wang",
+        "Mang Ning",
+        "Bowen Tian",
+        "Songning Lai",
+        "Nanqian Jia",
+        "Yifan Chen",
+        "Yutao Yue"
+      ],
+      "published_at": "2025-09-29T17:58:28Z",
+      "year": 2025,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2509.25304v1",
+      "pdf_url": "https://arxiv.org/pdf/2509.25304v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 83,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:01.518488Z",
+      "stale": false,
+      "problem": "Diffusion text-to-motion models suffer from semantic misalignment and kinematic artifacts.",
+      "method_name": "LUMA",
+      "method_summary": "Diffusion motion model with dual-path anchoring from temporal MoCLIP and frequency DCT signals.",
+      "contributions": [
+        "Identifies severe gradient attenuation in deep layers as a key bottleneck.",
+        "Dual-path anchoring with MoCLIP and low-frequency DCT alignment signals."
+      ],
+      "techniques": [
+        "dual-path anchoring",
+        "MoCLIP",
+        "DCT",
+        "temporal modulation mechanism"
+      ],
+      "tasks": [
+        "text-to-motion generation"
+      ],
+      "datasets": [
+        "HumanML3D",
+        "KIT-ML"
+      ],
+      "metrics": [
+        {
+          "name": "FID",
+          "value": "0.035",
+          "dataset": "HumanML3D"
+        },
+        {
+          "name": "FID",
+          "value": "0.123",
+          "dataset": "KIT-ML"
+        }
+      ],
+      "limitations": [],
+      "builds_on": [
+        "U-Net architectures"
+      ],
+      "paper_type": "method",
+      "novelty_claim": "Dual-path anchoring fuses temporal and frequency alignment signals for text-to-motion diffusion.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 848,
+        "field": "builds_on[0]",
+        "quote": "typically built on U-Net architectures",
+        "source": "abstract",
+        "char_start": 38,
+        "char_end": 76,
+        "match_score": 1
+      },
+      {
+        "id": 837,
+        "field": "contributions[0]",
+        "quote": "we identify severe gradient attenuation in the deep layers of the network as a key bottleneck",
+        "source": "abstract",
+        "char_start": 234,
+        "char_end": 327,
+        "match_score": 1
+      },
+      {
+        "id": 838,
+        "field": "contributions[1]",
+        "quote": "The first path incorporates a lightweight MoCLIP model trained via contrastive learning without relying on external data",
+        "source": "abstract",
+        "char_start": 623,
+        "char_end": 743,
+        "match_score": 1
+      },
+      {
+        "id": 844,
+        "field": "datasets[0]",
+        "quote": "Experimental results on HumanML3D and KIT-ML demonstrate",
+        "source": "abstract",
+        "char_start": 1185,
+        "char_end": 1241,
+        "match_score": 1
+      },
+      {
+        "id": 845,
+        "field": "datasets[1]",
+        "quote": "Experimental results on HumanML3D and KIT-ML demonstrate",
+        "source": "abstract",
+        "char_start": 1185,
+        "char_end": 1241,
+        "match_score": 1
+      },
+      {
+        "id": 834,
+        "field": "method_name",
+        "quote": "LUMA",
+        "source": "abstract",
+        "char_start": 428,
+        "char_end": 432,
+        "match_score": 1
+      },
+      {
+        "id": 835,
+        "field": "method_summary",
+        "quote": "incorporates dual-path anchoring to enhance semantic alignment",
+        "source": "abstract",
+        "char_start": 559,
+        "char_end": 621,
+        "match_score": 1
+      },
+      {
+        "id": 836,
+        "field": "method_summary",
+        "quote": "The second path introduces complementary alignment signals in the frequency domain",
+        "source": "abstract",
+        "char_start": 799,
+        "char_end": 881,
+        "match_score": 1
+      },
+      {
+        "id": 846,
+        "field": "metrics[0]",
+        "quote": "with FID scores of 0.035 and 0.123, respectively",
+        "source": "abstract",
+        "char_start": 1291,
+        "char_end": 1339,
+        "match_score": 1
+      },
+      {
+        "id": 847,
+        "field": "metrics[1]",
+        "quote": "with FID scores of 0.035 and 0.123, respectively",
+        "source": "abstract",
+        "char_start": 1291,
+        "char_end": 1339,
+        "match_score": 1
+      },
+      {
+        "id": 849,
+        "field": "novelty_claim",
+        "quote": "incorporates dual-path anchoring to enhance semantic alignment",
+        "source": "abstract",
+        "char_start": 559,
+        "char_end": 621,
+        "match_score": 1
+      },
+      {
+        "id": 833,
+        "field": "problem",
+        "quote": "they still suffer from semantic misalignment and kinematic artifacts",
+        "source": "abstract",
+        "char_start": 146,
+        "char_end": 214,
+        "match_score": 1
+      },
+      {
+        "id": 843,
+        "field": "tasks[0]",
+        "quote": "on the text-to-motion generation task",
+        "source": "abstract",
+        "char_start": 107,
+        "char_end": 144,
+        "match_score": 1
+      },
+      {
+        "id": 839,
+        "field": "techniques[0]",
+        "quote": "incorporates dual-path anchoring to enhance semantic alignment",
+        "source": "abstract",
+        "char_start": 559,
+        "char_end": 621,
+        "match_score": 1
+      },
+      {
+        "id": 840,
+        "field": "techniques[1]",
+        "quote": "The first path incorporates a lightweight MoCLIP model trained via contrastive learning without relying on external data",
+        "source": "abstract",
+        "char_start": 623,
+        "char_end": 743,
+        "match_score": 1
+      },
+      {
+        "id": 841,
+        "field": "techniques[2]",
+        "quote": "extracted from low-frequency DCT components known for their rich semantic content",
+        "source": "abstract",
+        "char_start": 883,
+        "char_end": 964,
+        "match_score": 1
+      },
+      {
+        "id": 842,
+        "field": "techniques[3]",
+        "quote": "These two anchors are adaptively fused through a temporal modulation mechanism",
+        "source": "abstract",
+        "char_start": 966,
+        "char_end": 1044,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 83,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:01.518488Z",
+        "stale": false
+      }
+    ]
+  }
+}

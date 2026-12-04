@@ -1,0 +1,192 @@
+{
+  "name": "paper-2502.13847",
+  "recorded_at": "2026-12-04T13:28:24.358Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2502.13847"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2502.13847",
+      "title": "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+      "abstract": "Retrieval-Augmented Generation (RAG) systems have shown substantial benefits in applications such as question answering and multi-turn dialogue \\citep{lewis2020retrieval}. However, traditional RAG methods, while leveraging static knowledge bases, often overlook the potential of dynamic historical information in ongoing conversations. To bridge this gap, we introduce DH-RAG, a Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue. DH-RAG is inspired by human cognitive processes that utilize both long-term memory and immediate historical context in conversational responses \\citep{stafford1987conversational}. DH-RAG is structured around two principal components: a History-Learning based Query Reconstruction Module, designed to generate effective queries by synthesizing current and prior interactions, and a Dynamic History Information Updating Module, which continually refreshes historical context throughout the dialogue. The center of DH-RAG is a Dynamic Historical Information database, which is further refined by three strategies within the Query Reconstruction Module: Historical Query Clustering, Hierarchical Matching, and Chain of Thought Tracking. Experimental evaluations show that DH-RAG significantly surpasses conventional models on several benchmarks, enhancing response relevance, coherence, and dialogue quality.",
+      "authors": [
+        "Feiyuan Zhang",
+        "Dezhi Zhu",
+        "James Ming",
+        "Yilun Jin",
+        "Di Chai",
+        "Liu Yang",
+        "Han Tian",
+        "Zhaoxin Fan",
+        "Kai Chen"
+      ],
+      "published_at": "2025-02-19T16:10:43Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2502.13847v1",
+      "pdf_url": "https://arxiv.org/pdf/2502.13847v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 38,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:32.677355Z",
+      "stale": false,
+      "problem": "Traditional RAG methods overlook dynamic historical information in ongoing conversations.",
+      "method_name": "DH-RAG",
+      "method_summary": "RAG method using dynamic historical context for multi-turn dialogue via query reconstruction and history updating.",
+      "contributions": [
+        "Proposes DH-RAG with query reconstruction and dynamic history updating modules."
+      ],
+      "techniques": [
+        "Historical Query Clustering",
+        "Hierarchical Matching",
+        "Chain of Thought Tracking"
+      ],
+      "tasks": [
+        "question answering",
+        "multi-turn dialogue"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Uses dynamic historical information, which traditional static-knowledge RAG methods overlook.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 370,
+        "field": "contributions[0]",
+        "quote": "DH-RAG is structured around two principal components: a History-Learning based Query Reconstruction Module",
+        "source": "abstract",
+        "char_start": 657,
+        "char_end": 763,
+        "match_score": 1
+      },
+      {
+        "id": 371,
+        "field": "contributions[0]",
+        "quote": "a Dynamic History Information Updating Module, which continually refreshes historical context throughout the dialogue",
+        "source": "abstract",
+        "char_start": 856,
+        "char_end": 973,
+        "match_score": 1
+      },
+      {
+        "id": 367,
+        "field": "method_name",
+        "quote": "DH-RAG",
+        "source": "abstract",
+        "char_start": 369,
+        "char_end": 375,
+        "match_score": 1
+      },
+      {
+        "id": 368,
+        "field": "method_summary",
+        "quote": "we introduce DH-RAG, a Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+        "source": "abstract",
+        "char_start": 356,
+        "char_end": 475,
+        "match_score": 1
+      },
+      {
+        "id": 369,
+        "field": "method_summary",
+        "quote": "a Dynamic History Information Updating Module, which continually refreshes historical context throughout the dialogue",
+        "source": "abstract",
+        "char_start": 856,
+        "char_end": 973,
+        "match_score": 1
+      },
+      {
+        "id": 377,
+        "field": "novelty_claim",
+        "quote": "traditional RAG methods, while leveraging static knowledge bases, often overlook the potential of dynamic historical information in ongoing conversations",
+        "source": "abstract",
+        "char_start": 181,
+        "char_end": 334,
+        "match_score": 1
+      },
+      {
+        "id": 366,
+        "field": "problem",
+        "quote": "traditional RAG methods, while leveraging static knowledge bases, often overlook the potential of dynamic historical information in ongoing conversations",
+        "source": "abstract",
+        "char_start": 181,
+        "char_end": 334,
+        "match_score": 1
+      },
+      {
+        "id": 375,
+        "field": "tasks[0]",
+        "quote": "such as question answering and multi-turn dialogue",
+        "source": "abstract",
+        "char_start": 93,
+        "char_end": 143,
+        "match_score": 1
+      },
+      {
+        "id": 376,
+        "field": "tasks[1]",
+        "quote": "Retrieval-Augmented Generation (RAG) systems have shown substantial benefits in applications such as question answering and multi-turn dialogue",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 143,
+        "match_score": 1
+      },
+      {
+        "id": 372,
+        "field": "techniques[0]",
+        "quote": "Historical Query Clustering, Hierarchical Matching, and Chain of Thought Tracking",
+        "source": "abstract",
+        "char_start": 1127,
+        "char_end": 1208,
+        "match_score": 1
+      },
+      {
+        "id": 373,
+        "field": "techniques[1]",
+        "quote": "Historical Query Clustering, Hierarchical Matching, and Chain of Thought Tracking",
+        "source": "abstract",
+        "char_start": 1127,
+        "char_end": 1208,
+        "match_score": 1
+      },
+      {
+        "id": 374,
+        "field": "techniques[2]",
+        "quote": "Historical Query Clustering, Hierarchical Matching, and Chain of Thought Tracking",
+        "source": "abstract",
+        "char_start": 1127,
+        "char_end": 1208,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 38,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:32.677355Z",
+        "stale": false
+      }
+    ]
+  }
+}

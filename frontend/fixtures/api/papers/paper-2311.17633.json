@@ -1,0 +1,131 @@
+{
+  "name": "paper-2311.17633",
+  "recorded_at": "2026-12-04T13:28:24.214Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2311.17633"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2311.17633",
+      "title": "Introduction to Transformers: an NLP Perspective",
+      "abstract": "Transformers have dominated empirical machine learning models of natural language processing. In this paper, we introduce basic concepts of Transformers and present key techniques that form the recent advances of these models. This includes a description of the standard Transformer architecture, a series of model refinements, and common applications. Given that Transformers and related deep learning techniques might be evolving in ways we have never seen, we cannot dive into all the model details or cover all the technical areas. Instead, we focus on just those concepts that are helpful for gaining a good understanding of Transformers and their variants. We also summarize the key ideas that impact this field, thereby yielding some insights into the strengths and limitations of these models.",
+      "authors": [
+        "Tong Xiao",
+        "Jingbo Zhu"
+      ],
+      "published_at": "2023-11-29T13:51:04Z",
+      "year": 2023,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2311.17633v2",
+      "pdf_url": "https://arxiv.org/pdf/2311.17633v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 96,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:36.492721Z",
+      "stale": false,
+      "problem": "Understanding Transformers and their variants for natural language processing",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Introduces basic concepts of Transformers and key techniques behind recent advances",
+        "Describes the standard Transformer architecture, model refinements, and common applications"
+      ],
+      "techniques": [
+        "Transformer"
+      ],
+      "tasks": [
+        "natural language processing"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Does not cover all model details or technical areas"
+      ],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 937,
+        "field": "contributions[0]",
+        "quote": "we introduce basic concepts of Transformers and present key techniques that form the recent advances of these models",
+        "source": "abstract",
+        "char_start": 109,
+        "char_end": 225,
+        "match_score": 1
+      },
+      {
+        "id": 938,
+        "field": "contributions[1]",
+        "quote": "This includes a description of the standard Transformer architecture, a series of model refinements, and common applications",
+        "source": "abstract",
+        "char_start": 227,
+        "char_end": 351,
+        "match_score": 1
+      },
+      {
+        "id": 941,
+        "field": "limitations[0]",
+        "quote": "we cannot dive into all the model details or cover all the technical areas",
+        "source": "abstract",
+        "char_start": 460,
+        "char_end": 534,
+        "match_score": 1
+      },
+      {
+        "id": 936,
+        "field": "problem",
+        "quote": "we introduce basic concepts of Transformers and present key techniques that form the recent advances of these models",
+        "source": "abstract",
+        "char_start": 109,
+        "char_end": 225,
+        "match_score": 1
+      },
+      {
+        "id": 940,
+        "field": "tasks[0]",
+        "quote": "Transformers have dominated empirical machine learning models of natural language processing",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 92,
+        "match_score": 1
+      },
+      {
+        "id": 939,
+        "field": "techniques[0]",
+        "quote": "This includes a description of the standard Transformer architecture, a series of model refinements, and common applications",
+        "source": "abstract",
+        "char_start": 227,
+        "char_end": 351,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 96,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:36.492721Z",
+        "stale": false
+      }
+    ]
+  }
+}

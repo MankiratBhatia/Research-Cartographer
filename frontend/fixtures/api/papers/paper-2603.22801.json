@@ -1,0 +1,151 @@
+{
+  "name": "paper-2603.22801",
+  "recorded_at": "2026-12-04T13:28:24.544Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2603.22801"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2603.22801",
+      "title": "Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models",
+      "abstract": "Transformers have achieved great success across a wide range of applications, yet the theoretical foundations underlying their success remain largely unexplored. To demystify the strong capacities of transformers applied to versatile scenarios and tasks, we theoretically investigate utilizing transformers as students to learn from a class of teacher models. Specifically, the teacher models covered in our analysis include convolution layers with average pooling, graph convolution layers, and various classic statistical learning models, including a variant of sparse token selection models [Sanford et al., 2023, Wang et al., 2024] and group-sparse linear predictors [Zhang et al., 2025]. When learning from this class of teacher models, we prove that one-layer transformers with simplified \"position-only'' attention can successfully recover all parameter blocks of the teacher models, thus achieving the optimal population loss. Building upon the efficient mimicry of trained transformers towards teacher models, we further demonstrate that they can generalize well to a broad class of out-of-distribution data under mild assumptions. The key in our analysis is to identify a fundamental bilinear structure shared by various learning tasks, which enables us to establish unified learning guarantees for these tasks when treating them as teachers for transformers.",
+      "authors": [
+        "Chenyang Zhang",
+        "Qingyue Zhao",
+        "Quanquan Gu",
+        "Yuan Cao"
+      ],
+      "published_at": "2026-03-24T04:55:13Z",
+      "year": 2026,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2603.22801v1",
+      "pdf_url": "https://arxiv.org/pdf/2603.22801v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 95,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:35.126781Z",
+      "stale": false,
+      "problem": "Theoretical foundations underlying transformers' success remain largely unexplored.",
+      "method_name": null,
+      "method_summary": "One-layer transformers with position-only attention learn teacher models via gradient descent.",
+      "contributions": [
+        "Shows trained transformers generalize well to a broad class of out-of-distribution data."
+      ],
+      "techniques": [
+        "position-only attention",
+        "gradient descent"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "sparse token selection models",
+        "group-sparse linear predictors"
+      ],
+      "paper_type": "analysis",
+      "novelty_claim": "Identifies a fundamental bilinear structure shared by various learning tasks as teachers.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 933,
+        "field": "builds_on[0]",
+        "quote": "a variant of sparse token selection models [Sanford et al., 2023, Wang et al., 2024",
+        "source": "abstract",
+        "char_start": 551,
+        "char_end": 634,
+        "match_score": 1
+      },
+      {
+        "id": 934,
+        "field": "builds_on[1]",
+        "quote": "group-sparse linear predictors [Zhang et al., 2025",
+        "source": "abstract",
+        "char_start": 640,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 930,
+        "field": "contributions[0]",
+        "quote": "we further demonstrate that they can generalize well to a broad class of out-of-distribution data under mild assumptions",
+        "source": "abstract",
+        "char_start": 1019,
+        "char_end": 1139,
+        "match_score": 1
+      },
+      {
+        "id": 929,
+        "field": "method_summary",
+        "quote": "one-layer transformers with simplified \"position-only'' attention can successfully recover all parameter blocks of the teacher models",
+        "source": "abstract",
+        "char_start": 756,
+        "char_end": 889,
+        "match_score": 1
+      },
+      {
+        "id": 935,
+        "field": "novelty_claim",
+        "quote": "The key in our analysis is to identify a fundamental bilinear structure shared by various learning tasks",
+        "source": "abstract",
+        "char_start": 1141,
+        "char_end": 1245,
+        "match_score": 1
+      },
+      {
+        "id": 928,
+        "field": "problem",
+        "quote": "yet the theoretical foundations underlying their success remain largely unexplored",
+        "source": "abstract",
+        "char_start": 78,
+        "char_end": 160,
+        "match_score": 1
+      },
+      {
+        "id": 931,
+        "field": "techniques[0]",
+        "quote": "one-layer transformers with simplified \"position-only'' attention can successfully recover all parameter blocks of the teacher models",
+        "source": "abstract",
+        "char_start": 756,
+        "char_end": 889,
+        "match_score": 1
+      },
+      {
+        "id": 932,
+        "field": "techniques[1]",
+        "quote": "Transformers Trained via Gradient Descent Can Provably Learn a Class of Teacher Models",
+        "source": "title",
+        "char_start": 0,
+        "char_end": 86,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 95,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:35.126781Z",
+        "stale": false
+      }
+    ]
+  }
+}

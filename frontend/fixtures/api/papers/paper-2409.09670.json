@@ -1,0 +1,178 @@
+{
+  "name": "paper-2409.09670",
+  "recorded_at": "2026-12-04T13:28:24.303Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2409.09670"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2409.09670",
+      "title": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+      "abstract": "Hyperspectral and multispectral image fusion aims to generate high spectral and spatial resolution hyperspectral images (HR-HSI) by fusing high-resolution multispectral images (HR-MSI) and low-resolution hyperspectral images (LR-HSI). However, existing fusion methods encounter challenges such as unknown degradation parameters, incomplete exploitation of the correlation between high-dimensional structures and deep image features. To overcome these issues, in this article, an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed. We design a novel deep Tucker decomposition network that maps LR-HSI and HR-MSI into a consistent feature space, achieving reconstruction through decoders with shared parameter. To better exploit and fuse spatial-spectral features in the data, we design a core tensor fusion network that incorporates a spatial spectral attention mechanism for aligning and fusing features at different scales. Furthermore, to enhance the capacity in capturing global information, a Laplacian-based spatial-spectral manifold constraints is introduced in shared-decoders. Sufficient experiments have validated that this method enhances the accuracy and efficiency of hyperspectral and multispectral fusion on different remote sensing datasets. The source code is available at https://github.com/Shawn-H-Wang/DTDNML.",
+      "authors": [
+        "He Wang",
+        "Yang Xu",
+        "Zebin Wu",
+        "Zhihui Wei"
+      ],
+      "published_at": "2024-09-15T08:58:26Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2409.09670v2",
+      "pdf_url": "https://arxiv.org/pdf/2409.09670v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 56,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:24.916521Z",
+      "stale": false,
+      "problem": "Existing fusion methods face unknown degradation parameters and incomplete exploitation of structure correlations.",
+      "method_name": "DTDNML",
+      "method_summary": "Unsupervised blind fusion using deep Tucker decomposition with spatial-spectral manifold learning.",
+      "contributions": [
+        "Deep Tucker decomposition network mapping LR-HSI and HR-MSI into a consistent feature space.",
+        "Core tensor fusion network with spatial spectral attention for aligning and fusing multi-scale features.",
+        "Laplacian-based spatial-spectral manifold constraints added in shared decoders."
+      ],
+      "techniques": [
+        "Tucker decomposition",
+        "spatial spectral attention mechanism",
+        "Laplacian-based spatial-spectral manifold constraints"
+      ],
+      "tasks": [
+        "Hyperspectral and multispectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Unsupervised blind fusion combining deep Tucker decomposition with spatial-spectral manifold learning.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 547,
+        "field": "contributions[0]",
+        "quote": "We design a novel deep Tucker decomposition network that maps LR-HSI and HR-MSI into a consistent feature space",
+        "source": "abstract",
+        "char_start": 646,
+        "char_end": 757,
+        "match_score": 1
+      },
+      {
+        "id": 548,
+        "field": "contributions[1]",
+        "quote": "we design a core tensor fusion network that incorporates a spatial spectral attention mechanism for aligning and fusing features at different scales",
+        "source": "abstract",
+        "char_start": 890,
+        "char_end": 1038,
+        "match_score": 1
+      },
+      {
+        "id": 549,
+        "field": "contributions[2]",
+        "quote": "a Laplacian-based spatial-spectral manifold constraints is introduced in shared-decoders",
+        "source": "abstract",
+        "char_start": 1110,
+        "char_end": 1198,
+        "match_score": 1
+      },
+      {
+        "id": 545,
+        "field": "method_name",
+        "quote": "DTDNML",
+        "source": "abstract",
+        "char_start": 625,
+        "char_end": 631,
+        "match_score": 1
+      },
+      {
+        "id": 546,
+        "field": "method_summary",
+        "quote": "an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed",
+        "source": "abstract",
+        "char_start": 476,
+        "char_end": 644,
+        "match_score": 1
+      },
+      {
+        "id": 554,
+        "field": "novelty_claim",
+        "quote": "an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed",
+        "source": "abstract",
+        "char_start": 476,
+        "char_end": 644,
+        "match_score": 1
+      },
+      {
+        "id": 544,
+        "field": "problem",
+        "quote": "existing fusion methods encounter challenges such as unknown degradation parameters, incomplete exploitation of the correlation between high-dimensional structures and deep image features",
+        "source": "abstract",
+        "char_start": 244,
+        "char_end": 431,
+        "match_score": 1
+      },
+      {
+        "id": 553,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral image fusion aims to generate high spectral and spatial resolution hyperspectral images (HR-HSI",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 127,
+        "match_score": 1
+      },
+      {
+        "id": 550,
+        "field": "techniques[0]",
+        "quote": "an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed",
+        "source": "abstract",
+        "char_start": 476,
+        "char_end": 644,
+        "match_score": 1
+      },
+      {
+        "id": 551,
+        "field": "techniques[1]",
+        "quote": "incorporates a spatial spectral attention mechanism for aligning and fusing features at different scales",
+        "source": "abstract",
+        "char_start": 934,
+        "char_end": 1038,
+        "match_score": 1
+      },
+      {
+        "id": 552,
+        "field": "techniques[2]",
+        "quote": "a Laplacian-based spatial-spectral manifold constraints is introduced in shared-decoders",
+        "source": "abstract",
+        "char_start": 1110,
+        "char_end": 1198,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 56,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:24.916521Z",
+        "stale": false
+      }
+    ]
+  }
+}

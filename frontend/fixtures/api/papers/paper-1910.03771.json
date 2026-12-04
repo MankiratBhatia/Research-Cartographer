@@ -1,0 +1,147 @@
+{
+  "name": "paper-1910.03771",
+  "recorded_at": "2026-12-04T13:28:24.044Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1910.03771"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1910.03771",
+      "title": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+      "abstract": "Recent progress in natural language processing has been driven by advances in both model architecture and model pretraining. Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks. \\textit{Transformers} is an open-source library with the goal of opening up these advances to the wider machine learning community. The library consists of carefully engineered state-of-the art Transformer architectures under a unified API. Backing this library is a curated collection of pretrained models made by and available for the community. \\textit{Transformers} is designed to be extensible by researchers, simple for practitioners, and fast and robust in industrial deployments. The library is available at \\url{https://github.com/huggingface/transformers}.",
+      "authors": [
+        "Thomas Wolf",
+        "Lysandre Debut",
+        "Victor Sanh",
+        "Julien Chaumond",
+        "Clement Delangue",
+        "Anthony Moi",
+        "Pierric Cistac",
+        "Tim Rault",
+        "Rémi Louf",
+        "Morgan Funtowicz",
+        "Joe Davison",
+        "Sam Shleifer",
+        "Patrick von Platen",
+        "Clara Ma",
+        "Yacine Jernite",
+        "Julien Plu",
+        "Canwen Xu",
+        "Teven Le Scao",
+        "Sylvain Gugger",
+        "Mariama Drame",
+        "Quentin Lhoest",
+        "Alexander M. Rush"
+      ],
+      "published_at": "2019-10-09T03:23:22Z",
+      "year": 2019,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/1910.03771v5",
+      "pdf_url": "https://arxiv.org/pdf/1910.03771v5",
+      "doi": null
+    },
+    "insight": {
+      "id": 108,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:43.687965Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "Transformers",
+      "method_summary": "Open-source library providing state-of-the-art Transformer architectures under a unified API.",
+      "contributions": [
+        "Open-source library of carefully engineered Transformer architectures under a unified API.",
+        "Curated collection of pretrained models available to the community."
+      ],
+      "techniques": [
+        "Transformer architectures"
+      ],
+      "tasks": [
+        "natural language processing"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "application",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1020,
+        "field": "contributions[0]",
+        "quote": "Transformers} is an open-source library with the goal of opening up these advances to the wider machine learning community",
+        "source": "abstract",
+        "char_start": 311,
+        "char_end": 433,
+        "match_score": 1
+      },
+      {
+        "id": 1021,
+        "field": "contributions[1]",
+        "quote": "Backing this library is a curated collection of pretrained models made by and available for the community",
+        "source": "abstract",
+        "char_start": 544,
+        "char_end": 649,
+        "match_score": 1
+      },
+      {
+        "id": 1018,
+        "field": "method_name",
+        "quote": "Transformers",
+        "source": "abstract",
+        "char_start": 311,
+        "char_end": 323,
+        "match_score": 1
+      },
+      {
+        "id": 1019,
+        "field": "method_summary",
+        "quote": "The library consists of carefully engineered state-of-the art Transformer architectures under a unified API",
+        "source": "abstract",
+        "char_start": 435,
+        "char_end": 542,
+        "match_score": 1
+      },
+      {
+        "id": 1023,
+        "field": "tasks[0]",
+        "quote": "Recent progress in natural language processing has been driven by advances in both model architecture and model pretraining",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 123,
+        "match_score": 1
+      },
+      {
+        "id": 1022,
+        "field": "techniques[0]",
+        "quote": "Transformer architectures have facilitated building higher-capacity models and pretraining has made it possible to effectively utilize this capacity for a wide variety of tasks",
+        "source": "abstract",
+        "char_start": 125,
+        "char_end": 301,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 108,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:43.687965Z",
+        "stale": false
+      }
+    ]
+  }
+}

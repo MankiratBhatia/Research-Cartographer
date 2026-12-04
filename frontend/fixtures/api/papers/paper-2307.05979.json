@@ -1,0 +1,133 @@
+{
+  "name": "paper-2307.05979",
+  "recorded_at": "2026-12-04T13:28:24.195Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2307.05979"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2307.05979",
+      "title": "Transformers in Reinforcement Learning: A Survey",
+      "abstract": "Transformers have significantly impacted domains like natural language processing, computer vision, and robotics, where they improve performance compared to other neural networks. This survey explores how transformers are used in reinforcement learning (RL), where they are seen as a promising solution for addressing challenges such as unstable training, credit assignment, lack of interpretability, and partial observability. We begin by providing a brief domain overview of RL, followed by a discussion on the challenges of classical RL algorithms. Next, we delve into the properties of the transformer and its variants and discuss the characteristics that make them well-suited to address the challenges inherent in RL. We examine the application of transformers to various aspects of RL, including representation learning, transition and reward function modeling, and policy optimization. We also discuss recent research that aims to enhance the interpretability and efficiency of transformers in RL, using visualization techniques and efficient training strategies. Often, the transformer architecture must be tailored to the specific needs of a given application. We present a broad overview of how transformers have been adapted for several applications, including robotics, medicine, language modeling, cloud computing, and combinatorial optimization. We conclude by discussing the limitations of using transformers in RL and assess their potential for catalyzing future breakthroughs in this field.",
+      "authors": [
+        "Pranav Agarwal",
+        "Aamer Abdul Rahman",
+        "Pierre-Luc St-Charles",
+        "Simon J. D. Prince",
+        "Samira Ebrahimi Kahou"
+      ],
+      "published_at": "2023-07-12T07:51:12Z",
+      "year": 2023,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2307.05979v1",
+      "pdf_url": "https://arxiv.org/pdf/2307.05979v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 98,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:36.650078Z",
+      "stale": false,
+      "problem": "Classical RL algorithms face unstable training, credit assignment, interpretability, and partial observability.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Surveys how transformers are used in reinforcement learning across representation, modeling, and policy optimization.",
+        "Reviews research on interpretability and efficiency of transformers in RL."
+      ],
+      "techniques": [],
+      "tasks": [
+        "reinforcement learning",
+        "combinatorial optimization"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Discusses the limitations of using transformers in RL."
+      ],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 949,
+        "field": "contributions[0]",
+        "quote": "We examine the application of transformers to various aspects of RL, including representation learning, transition and reward function modeling, and policy optimization",
+        "source": "abstract",
+        "char_start": 724,
+        "char_end": 892,
+        "match_score": 1
+      },
+      {
+        "id": 950,
+        "field": "contributions[1]",
+        "quote": "We also discuss recent research that aims to enhance the interpretability and efficiency of transformers in RL, using visualization techniques and efficient training strategies",
+        "source": "abstract",
+        "char_start": 894,
+        "char_end": 1070,
+        "match_score": 1
+      },
+      {
+        "id": 953,
+        "field": "limitations[0]",
+        "quote": "We conclude by discussing the limitations of using transformers in RL and assess their potential for catalyzing future breakthroughs in this field",
+        "source": "abstract",
+        "char_start": 1361,
+        "char_end": 1507,
+        "match_score": 1
+      },
+      {
+        "id": 948,
+        "field": "problem",
+        "quote": "addressing challenges such as unstable training, credit assignment, lack of interpretability, and partial observability",
+        "source": "abstract",
+        "char_start": 307,
+        "char_end": 426,
+        "match_score": 1
+      },
+      {
+        "id": 951,
+        "field": "tasks[0]",
+        "quote": "how transformers are used in reinforcement learning (RL",
+        "source": "abstract",
+        "char_start": 201,
+        "char_end": 256,
+        "match_score": 1
+      },
+      {
+        "id": 952,
+        "field": "tasks[1]",
+        "quote": "cloud computing, and combinatorial optimization",
+        "source": "abstract",
+        "char_start": 1312,
+        "char_end": 1359,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 98,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:36.650078Z",
+        "stale": false
+      }
+    ]
+  }
+}

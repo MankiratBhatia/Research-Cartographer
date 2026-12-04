@@ -1,0 +1,188 @@
+{
+  "name": "paper-2404.15174",
+  "recorded_at": "2026-12-04T13:28:24.261Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2404.15174"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2404.15174",
+      "title": "Fourier-enhanced Implicit Neural Fusion Network for Multispectral and Hyperspectral Image Fusion",
+      "abstract": "Recently, implicit neural representations (INR) have made significant strides in various vision-related domains, providing a novel solution for Multispectral and Hyperspectral Image Fusion (MHIF) tasks. However, INR is prone to losing high-frequency information and is confined to the lack of global perceptual capabilities. To address these issues, this paper introduces a Fourier-enhanced Implicit Neural Fusion Network (FeINFN) specifically designed for MHIF task, targeting the following phenomena: The Fourier amplitudes of the HR-HSI latent code and LR-HSI are remarkably similar; however, their phases exhibit different patterns. In FeINFN, we innovatively propose a spatial and frequency implicit fusion function (Spa-Fre IFF), helping INR capture high-frequency information and expanding the receptive field. Besides, a new decoder employing a complex Gabor wavelet activation function, called Spatial-Frequency Interactive Decoder (SFID), is invented to enhance the interaction of INR features. Especially, we further theoretically prove that the Gabor wavelet activation possesses a time-frequency tightness property that favors learning the optimal bandwidths in the decoder. Experiments on two benchmark MHIF datasets verify the state-of-the-art (SOTA) performance of the proposed method, both visually and quantitatively. Also, ablation studies demonstrate the mentioned contributions. The code will be available on Anonymous GitHub (https://anonymous.4open.science/r/FeINFN-15C9/) after possible acceptance.",
+      "authors": [
+        "Yu-Jie Liang",
+        "Zihan Cao",
+        "Liang-Jian Deng",
+        "Xiao Wu"
+      ],
+      "published_at": "2024-04-23T16:14:20Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2404.15174v1",
+      "pdf_url": "https://arxiv.org/pdf/2404.15174v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 76,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:42.441111Z",
+      "stale": false,
+      "problem": "INR is prone to losing high-frequency information and lacks global perceptual capabilities.",
+      "method_name": "FeINFN",
+      "method_summary": "Fourier-enhanced implicit neural network with spatial-frequency fusion and Gabor wavelet decoder for MHIF.",
+      "contributions": [
+        "Spatial and frequency implicit fusion function (Spa-Fre IFF) to capture high-frequency information.",
+        "Spatial-Frequency Interactive Decoder using complex Gabor wavelet activation.",
+        "Theoretical proof of time-frequency tightness of Gabor wavelet activation."
+      ],
+      "techniques": [
+        "implicit neural representations",
+        "Gabor wavelet activation function",
+        "Spatial-Frequency Interactive Decoder"
+      ],
+      "tasks": [
+        "Multispectral and Hyperspectral Image Fusion"
+      ],
+      "datasets": [
+        "two benchmark MHIF datasets"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes Spa-Fre IFF and SFID for INR-based multispectral and hyperspectral fusion.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 757,
+        "field": "contributions[0]",
+        "quote": "we innovatively propose a spatial and frequency implicit fusion function (Spa-Fre IFF), helping INR capture high-frequency information and expanding the receptive field",
+        "source": "abstract",
+        "char_start": 648,
+        "char_end": 816,
+        "match_score": 1
+      },
+      {
+        "id": 758,
+        "field": "contributions[1]",
+        "quote": "a new decoder employing a complex Gabor wavelet activation function, called Spatial-Frequency Interactive Decoder (SFID), is invented",
+        "source": "abstract",
+        "char_start": 827,
+        "char_end": 960,
+        "match_score": 1
+      },
+      {
+        "id": 759,
+        "field": "contributions[2]",
+        "quote": "we further theoretically prove that the Gabor wavelet activation possesses a time-frequency tightness property that favors learning the optimal bandwidths in the decoder",
+        "source": "abstract",
+        "char_start": 1017,
+        "char_end": 1186,
+        "match_score": 1
+      },
+      {
+        "id": 764,
+        "field": "datasets[0]",
+        "quote": "Experiments on two benchmark MHIF datasets verify the state-of-the-art (SOTA) performance",
+        "source": "abstract",
+        "char_start": 1188,
+        "char_end": 1277,
+        "match_score": 1
+      },
+      {
+        "id": 755,
+        "field": "method_name",
+        "quote": "FeINFN",
+        "source": "abstract",
+        "char_start": 423,
+        "char_end": 429,
+        "match_score": 1
+      },
+      {
+        "id": 756,
+        "field": "method_summary",
+        "quote": "this paper introduces a Fourier-enhanced Implicit Neural Fusion Network (FeINFN) specifically designed for MHIF task",
+        "source": "abstract",
+        "char_start": 350,
+        "char_end": 466,
+        "match_score": 1
+      },
+      {
+        "id": 765,
+        "field": "novelty_claim",
+        "quote": "we innovatively propose a spatial and frequency implicit fusion function (Spa-Fre IFF",
+        "source": "abstract",
+        "char_start": 648,
+        "char_end": 733,
+        "match_score": 1
+      },
+      {
+        "id": 754,
+        "field": "problem",
+        "quote": "INR is prone to losing high-frequency information and is confined to the lack of global perceptual capabilities",
+        "source": "abstract",
+        "char_start": 212,
+        "char_end": 323,
+        "match_score": 1
+      },
+      {
+        "id": 763,
+        "field": "tasks[0]",
+        "quote": "providing a novel solution for Multispectral and Hyperspectral Image Fusion (MHIF) tasks",
+        "source": "abstract",
+        "char_start": 113,
+        "char_end": 201,
+        "match_score": 1
+      },
+      {
+        "id": 760,
+        "field": "techniques[0]",
+        "quote": "implicit neural representations (INR) have made significant strides in various vision-related domains",
+        "source": "abstract",
+        "char_start": 10,
+        "char_end": 111,
+        "match_score": 1
+      },
+      {
+        "id": 761,
+        "field": "techniques[1]",
+        "quote": "a new decoder employing a complex Gabor wavelet activation function",
+        "source": "abstract",
+        "char_start": 827,
+        "char_end": 894,
+        "match_score": 1
+      },
+      {
+        "id": 762,
+        "field": "techniques[2]",
+        "quote": "Spatial-Frequency Interactive Decoder (SFID",
+        "source": "abstract",
+        "char_start": 903,
+        "char_end": 946,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 76,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:42.441111Z",
+        "stale": false
+      }
+    ]
+  }
+}

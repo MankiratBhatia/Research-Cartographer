@@ -1,0 +1,134 @@
+{
+  "name": "paper-2602.08857",
+  "recorded_at": "2026-12-04T13:28:24.519Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2602.08857"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2602.08857",
+      "title": "Discovering Interpretable Algorithms by Decompiling Transformers to RASP",
+      "abstract": "Recent work has shown that the computations of Transformers can be simulated in the RASP family of programming languages. These findings have enabled improved understanding of the expressive capacity and generalization abilities of Transformers. In particular, Transformers have been suggested to length-generalize exactly on problems that have simple RASP programs. However, it remains open whether trained models actually implement simple interpretable programs. In this paper, we present a general method to extract such programs from trained Transformers. The idea is to faithfully re-parameterize a Transformer as a RASP program and then apply causal interventions to discover a small sufficient sub-program. In experiments on small Transformers trained on algorithmic and formal language tasks, we show that our method often recovers simple and interpretable RASP programs from length-generalizing transformers. Our results provide the most direct evidence so far that Transformers internally implement simple RASP programs.",
+      "authors": [
+        "Xinting Huang",
+        "Aleksandra Bakalova",
+        "Satwik Bhattamishra",
+        "William Merrill",
+        "Michael Hahn"
+      ],
+      "published_at": "2026-02-09T16:22:29Z",
+      "year": 2026,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2602.08857v2",
+      "pdf_url": "https://arxiv.org/pdf/2602.08857v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 119,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:50.843897Z",
+      "stale": false,
+      "problem": "Whether trained Transformers actually implement simple interpretable RASP programs remains open.",
+      "method_name": null,
+      "method_summary": "Re-parameterize a Transformer as a RASP program, then apply causal interventions to find a sufficient sub-program.",
+      "contributions": [
+        "A general method to extract simple RASP programs from trained Transformers."
+      ],
+      "techniques": [
+        "causal interventions"
+      ],
+      "tasks": [
+        "formal language tasks"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Provides the most direct evidence so far that Transformers internally implement simple RASP programs.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]",
+        "builds_on[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1107,
+        "field": "contributions[0]",
+        "quote": "we present a general method to extract such programs from trained Transformers",
+        "source": "abstract",
+        "char_start": 480,
+        "char_end": 558,
+        "match_score": 1
+      },
+      {
+        "id": 1106,
+        "field": "method_summary",
+        "quote": "The idea is to faithfully re-parameterize a Transformer as a RASP program and then apply causal interventions to discover a small sufficient sub-program",
+        "source": "abstract",
+        "char_start": 560,
+        "char_end": 712,
+        "match_score": 1
+      },
+      {
+        "id": 1110,
+        "field": "novelty_claim",
+        "quote": "Our results provide the most direct evidence so far that Transformers internally implement simple RASP programs",
+        "source": "abstract",
+        "char_start": 918,
+        "char_end": 1029,
+        "match_score": 1
+      },
+      {
+        "id": 1105,
+        "field": "problem",
+        "quote": "However, it remains open whether trained models actually implement simple interpretable programs",
+        "source": "abstract",
+        "char_start": 367,
+        "char_end": 463,
+        "match_score": 1
+      },
+      {
+        "id": 1109,
+        "field": "tasks[0]",
+        "quote": "small Transformers trained on algorithmic and formal language tasks",
+        "source": "abstract",
+        "char_start": 732,
+        "char_end": 799,
+        "match_score": 1
+      },
+      {
+        "id": 1108,
+        "field": "techniques[0]",
+        "quote": "then apply causal interventions to discover a small sufficient sub-program",
+        "source": "abstract",
+        "char_start": 638,
+        "char_end": 712,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 119,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:50.843897Z",
+        "stale": false
+      }
+    ]
+  }
+}

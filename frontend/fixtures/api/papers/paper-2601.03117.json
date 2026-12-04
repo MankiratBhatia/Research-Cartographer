@@ -1,0 +1,129 @@
+{
+  "name": "paper-2601.03117",
+  "recorded_at": "2026-12-04T13:28:24.483Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.03117"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.03117",
+      "title": "Transformers self-organize like newborn visual systems when trained in prenatal worlds",
+      "abstract": "Do transformers learn like brains? A key challenge in addressing this question is that transformers and brains are trained on fundamentally different data. Brains are initially \"trained\" on prenatal sensory experiences (e.g., retinal waves), whereas transformers are typically trained on large datasets that are not biologically plausible. We reasoned that if transformers learn like brains, then they should develop the same structure as newborn brains when exposed to the same prenatal data. To test this prediction, we simulated prenatal visual input using a retinal wave generator. Then, using self-supervised temporal learning, we trained transformers to adapt to those retinal waves. During training, the transformers spontaneously developed the same structure as newborn visual systems: (1) early layers became sensitive to edges, (2) later layers became sensitive to shapes, and (3) the models developed larger receptive fields across layers. The organization of newborn visual systems emerges spontaneously when transformers adapt to a prenatal visual world. This developmental convergence suggests that brains and transformers learn in common ways and follow the same general fitting principles.",
+      "authors": [
+        "Lalit Pandey",
+        "Samantha M. W. Wood",
+        "Justin N. Wood"
+      ],
+      "published_at": "2026-01-06T15:47:32Z",
+      "year": 2026,
+      "primary_category": "q-bio.NC",
+      "categories": [
+        "q-bio.NC",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.03117v1",
+      "pdf_url": "https://arxiv.org/pdf/2601.03117v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 88,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:31.392156Z",
+      "stale": false,
+      "problem": "Transformers are trained on data that is not biologically plausible, unlike brains' prenatal experience.",
+      "method_name": null,
+      "method_summary": "Transformers trained with self-supervised temporal learning on simulated retinal waves from a generator.",
+      "contributions": [
+        "Shows transformers trained on prenatal retinal waves develop newborn-like visual structure."
+      ],
+      "techniques": [
+        "self-supervised temporal learning"
+      ],
+      "tasks": [],
+      "datasets": [
+        "simulated prenatal visual input"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 884,
+        "field": "contributions[0]",
+        "quote": "the transformers spontaneously developed the same structure as newborn visual systems",
+        "source": "abstract",
+        "char_start": 707,
+        "char_end": 792,
+        "match_score": 1
+      },
+      {
+        "id": 886,
+        "field": "datasets[0]",
+        "quote": "we simulated prenatal visual input using a retinal wave generator",
+        "source": "abstract",
+        "char_start": 519,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 882,
+        "field": "method_summary",
+        "quote": "we simulated prenatal visual input using a retinal wave generator",
+        "source": "abstract",
+        "char_start": 519,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 883,
+        "field": "method_summary",
+        "quote": "using self-supervised temporal learning, we trained transformers to adapt to those retinal waves",
+        "source": "abstract",
+        "char_start": 592,
+        "char_end": 688,
+        "match_score": 1
+      },
+      {
+        "id": 881,
+        "field": "problem",
+        "quote": "transformers are typically trained on large datasets that are not biologically plausible",
+        "source": "abstract",
+        "char_start": 250,
+        "char_end": 338,
+        "match_score": 1
+      },
+      {
+        "id": 885,
+        "field": "techniques[0]",
+        "quote": "using self-supervised temporal learning, we trained transformers to adapt to those retinal waves",
+        "source": "abstract",
+        "char_start": 592,
+        "char_end": 688,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 88,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:31.392156Z",
+        "stale": false
+      }
+    ]
+  }
+}

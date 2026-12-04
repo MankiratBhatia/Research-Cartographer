@@ -1,0 +1,176 @@
+{
+  "name": "paper-2604.05742",
+  "recorded_at": "2026-12-04T13:28:24.548Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.05742"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.05742",
+      "title": "ASSR-Net: Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion",
+      "abstract": "Hyperspectral image fusion aims to reconstruct high-spatial-resolution hyperspectral images (HR-HSI) by integrating complementary information from multi-source inputs. Despite recent progress, existing methods still face two critical challenges: (1) inadequate reconstruction of anisotropic spatial structures, resulting in blurred details and compromised spatial quality; and (2) spectral distortion during fusion, which hinders fine-grained spectral representation. To address these issues, we propose \\textbf{ASSR-Net}: an Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion. ASSR-Net adopts a two-stage fusion strategy comprising anisotropic structure-aware spatial enhancement (ASSE) and hierarchical prior-guided spectral calibration (HPSC). In the first stage, a directional perception fusion module adaptively captures structural features along multiple orientations, effectively reconstructing anisotropic spatial patterns. In the second stage, a spectral recalibration module leverages the original low-resolution HSI as a spectral prior to explicitly correct spectral deviations in the fused results, thereby enhancing spectral fidelity. Extensive experiments on various benchmark datasets demonstrate that ASSR-Net consistently outperforms state-of-the-art methods, achieving superior spatial detail preservation and spectral consistency.",
+      "authors": [
+        "Qiya Song",
+        "Hongzhi Zhou",
+        "Lishan Tan",
+        "Renwei Dian",
+        "Shutao Li"
+      ],
+      "published_at": "2026-04-07T11:44:04Z",
+      "year": 2026,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.05742v1",
+      "pdf_url": "https://arxiv.org/pdf/2604.05742v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 43,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:13.576645Z",
+      "stale": false,
+      "problem": "Existing hyperspectral fusion methods blur anisotropic spatial structures and distort spectra.",
+      "method_name": "ASSR-Net",
+      "method_summary": "Two-stage network: directional spatial enhancement followed by spectral recalibration using the LR-HSI as prior.",
+      "contributions": [
+        "Two-stage fusion strategy with spatial enhancement and spectral calibration stages.",
+        "Directional perception fusion module capturing structural features along multiple orientations."
+      ],
+      "techniques": [
+        "directional perception fusion module",
+        "spectral recalibration module"
+      ],
+      "tasks": [
+        "Hyperspectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes ASSR-Net with directional spatial enhancement and prior-guided spectral recalibration.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 421,
+        "field": "contributions[0]",
+        "quote": "ASSR-Net adopts a two-stage fusion strategy comprising anisotropic structure-aware spatial enhancement (ASSE) and hierarchical prior-guided spectral calibration (HPSC",
+        "source": "abstract",
+        "char_start": 622,
+        "char_end": 788,
+        "match_score": 1
+      },
+      {
+        "id": 422,
+        "field": "contributions[1]",
+        "quote": "a directional perception fusion module adaptively captures structural features along multiple orientations",
+        "source": "abstract",
+        "char_start": 811,
+        "char_end": 917,
+        "match_score": 1
+      },
+      {
+        "id": 418,
+        "field": "method_name",
+        "quote": "ASSR-Net",
+        "source": "abstract",
+        "char_start": 512,
+        "char_end": 520,
+        "match_score": 1
+      },
+      {
+        "id": 419,
+        "field": "method_summary",
+        "quote": "ASSR-Net adopts a two-stage fusion strategy comprising anisotropic structure-aware spatial enhancement (ASSE) and hierarchical prior-guided spectral calibration (HPSC",
+        "source": "abstract",
+        "char_start": 622,
+        "char_end": 788,
+        "match_score": 1
+      },
+      {
+        "id": 420,
+        "field": "method_summary",
+        "quote": "a spectral recalibration module leverages the original low-resolution HSI as a spectral prior to explicitly correct spectral deviations in the fused results",
+        "source": "abstract",
+        "char_start": 997,
+        "char_end": 1153,
+        "match_score": 1
+      },
+      {
+        "id": 426,
+        "field": "novelty_claim",
+        "quote": "we propose \\textbf{ASSR-Net}: an Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion",
+        "source": "abstract",
+        "char_start": 493,
+        "char_end": 620,
+        "match_score": 1
+      },
+      {
+        "id": 416,
+        "field": "problem",
+        "quote": "inadequate reconstruction of anisotropic spatial structures, resulting in blurred details and compromised spatial quality",
+        "source": "abstract",
+        "char_start": 250,
+        "char_end": 371,
+        "match_score": 1
+      },
+      {
+        "id": 417,
+        "field": "problem",
+        "quote": "spectral distortion during fusion, which hinders fine-grained spectral representation",
+        "source": "abstract",
+        "char_start": 381,
+        "char_end": 466,
+        "match_score": 1
+      },
+      {
+        "id": 425,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral image fusion aims to reconstruct high-spatial-resolution hyperspectral images (HR-HSI",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 99,
+        "match_score": 1
+      },
+      {
+        "id": 423,
+        "field": "techniques[0]",
+        "quote": "a directional perception fusion module adaptively captures structural features along multiple orientations",
+        "source": "abstract",
+        "char_start": 811,
+        "char_end": 917,
+        "match_score": 1
+      },
+      {
+        "id": 424,
+        "field": "techniques[1]",
+        "quote": "a spectral recalibration module leverages the original low-resolution HSI as a spectral prior",
+        "source": "abstract",
+        "char_start": 997,
+        "char_end": 1090,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 43,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:13.576645Z",
+        "stale": false
+      }
+    ]
+  }
+}

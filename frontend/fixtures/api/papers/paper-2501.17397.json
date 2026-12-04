@@ -1,0 +1,202 @@
+{
+  "name": "paper-2501.17397",
+  "recorded_at": "2026-12-04T13:28:24.336Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2501.17397"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2501.17397",
+      "title": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+      "abstract": "Question generation in education is a time-consuming and cognitively demanding task, as it requires creating questions that are both contextually relevant and pedagogically sound. Current automated question generation methods often generate questions that are out of context. In this work, we explore advanced techniques for automated question generation in educational contexts, focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods. We implement GPT-4 for ICL using few-shot examples and BART with a retrieval module for RAG. The Hybrid Model combines RAG and ICL to address these issues and improve question quality. Evaluation is conducted using automated metrics, followed by human evaluation metrics. Our results show that both the ICL approach and the Hybrid Model consistently outperform other methods, including baseline models, by generating more contextually accurate and relevant questions.",
+      "authors": [
+        "Subhankar Maity",
+        "Aniket Deroy",
+        "Sudeshna Sarkar"
+      ],
+      "published_at": "2025-01-29T03:25:19Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2501.17397v1",
+      "pdf_url": "https://arxiv.org/pdf/2501.17397v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 27,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:19.320941Z",
+      "stale": false,
+      "problem": "Question generation in education is time-consuming; current methods often produce out-of-context questions.",
+      "method_name": "Hybrid Model",
+      "method_summary": "A Hybrid Model merging retrieval-augmented generation and in-context learning for question generation.",
+      "contributions": [
+        "Implements GPT-4 for in-context learning using few-shot examples for question generation.",
+        "Proposes a novel Hybrid Model combining RAG and ICL."
+      ],
+      "techniques": [
+        "In-Context Learning",
+        "Retrieval-Augmented Generation",
+        "few-shot examples"
+      ],
+      "tasks": [
+        "Automatic question generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "A novel Hybrid Model merging retrieval-augmented generation and in-context learning.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 262,
+        "field": "contributions[0]",
+        "quote": "We implement GPT-4 for ICL using few-shot examples and BART with a retrieval module for RAG",
+        "source": "abstract",
+        "char_start": 508,
+        "char_end": 599,
+        "match_score": 1
+      },
+      {
+        "id": 263,
+        "field": "contributions[1]",
+        "quote": "a novel Hybrid Model that merges both methods",
+        "source": "abstract",
+        "char_start": 461,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 259,
+        "field": "method_name",
+        "quote": "Hybrid Model",
+        "source": "abstract",
+        "char_start": 469,
+        "char_end": 481,
+        "match_score": 1
+      },
+      {
+        "id": 260,
+        "field": "method_summary",
+        "quote": "a novel Hybrid Model that merges both methods",
+        "source": "abstract",
+        "char_start": 461,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 261,
+        "field": "method_summary",
+        "quote": "The Hybrid Model combines RAG and ICL to address these issues and improve question quality",
+        "source": "abstract",
+        "char_start": 601,
+        "char_end": 691,
+        "match_score": 1
+      },
+      {
+        "id": 270,
+        "field": "novelty_claim",
+        "quote": "a novel Hybrid Model that merges both methods",
+        "source": "abstract",
+        "char_start": 461,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 257,
+        "field": "problem",
+        "quote": "Question generation in education is a time-consuming and cognitively demanding task",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 83,
+        "match_score": 1
+      },
+      {
+        "id": 258,
+        "field": "problem",
+        "quote": "Current automated question generation methods often generate questions that are out of context",
+        "source": "abstract",
+        "char_start": 180,
+        "char_end": 274,
+        "match_score": 1
+      },
+      {
+        "id": 269,
+        "field": "tasks[0]",
+        "quote": "Automatic Question Generation in Educational Domains",
+        "source": "title",
+        "char_start": 70,
+        "char_end": 122,
+        "match_score": 1
+      },
+      {
+        "id": 264,
+        "field": "techniques[0]",
+        "quote": "focusing on In-Context Learning (ICL), Retrieval-Augmented Generation (RAG",
+        "source": "abstract",
+        "char_start": 380,
+        "char_end": 454,
+        "match_score": 1
+      },
+      {
+        "id": 265,
+        "field": "techniques[0]",
+        "quote": "We implement GPT-4 for ICL using few-shot examples",
+        "source": "abstract",
+        "char_start": 508,
+        "char_end": 558,
+        "match_score": 1
+      },
+      {
+        "id": 266,
+        "field": "techniques[1]",
+        "quote": "Retrieval-Augmented Generation (RAG), and a novel Hybrid Model that merges both methods",
+        "source": "abstract",
+        "char_start": 419,
+        "char_end": 506,
+        "match_score": 1
+      },
+      {
+        "id": 267,
+        "field": "techniques[1]",
+        "quote": "BART with a retrieval module for RAG",
+        "source": "abstract",
+        "char_start": 563,
+        "char_end": 599,
+        "match_score": 1
+      },
+      {
+        "id": 268,
+        "field": "techniques[2]",
+        "quote": "We implement GPT-4 for ICL using few-shot examples and BART with a retrieval module for RAG",
+        "source": "abstract",
+        "char_start": 508,
+        "char_end": 599,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 27,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:19.320941Z",
+        "stale": false
+      }
+    ]
+  }
+}

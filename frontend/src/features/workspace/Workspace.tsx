@@ -17,7 +17,7 @@ export function Workspace() {
   const valid = isValidSlug(slug) && lens !== null;
   const topics = useQuery({ ...topicsQuery(), enabled: valid });
   const topic = valid ? topics.data?.find((t) => t.slug === slug) : undefined;
-  useDocumentTitle(topic ? `${topic.topic} · ${lensLabel(lens ?? "overview")}` : null);
+  useDocumentTitle(topic ? `${topic.topic} · ${lensLabel(lens ?? "learn")}` : null);
 
   // An unknown lens or a malformed slug is a mistyped address, and nothing is looked up.
   if (!valid) return <NotFound />;

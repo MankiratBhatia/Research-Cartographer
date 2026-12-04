@@ -1,0 +1,166 @@
+{
+  "name": "paper-2412.15404",
+  "recorded_at": "2026-12-04T13:28:24.326Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2412.15404"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2412.15404",
+      "title": "A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science",
+      "abstract": "In the rapidly evolving field of data science, efficiently navigating the expansive body of academic literature is crucial for informed decision-making and innovation. This paper presents an enhanced Retrieval-Augmented Generation (RAG) application, an artificial intelligence (AI)-based system designed to assist data scientists in accessing precise and contextually relevant academic resources. The AI-powered application integrates advanced techniques, including the GeneRation Of BIbliographic Data (GROBID) technique for extracting bibliographic information, fine-tuned embedding models, semantic chunking, and an abstract-first retrieval method, to significantly improve the relevance and accuracy of the retrieved information. This implementation of AI specifically addresses the challenge of academic literature navigation. A comprehensive evaluation using the Retrieval-Augmented Generation Assessment System (RAGAS) framework demonstrates substantial improvements in key metrics, particularly Context Relevance, underscoring the system's effectiveness in reducing information overload and enhancing decision-making processes. Our findings highlight the potential of this enhanced Retrieval-Augmented Generation system to transform academic exploration within data science, ultimately advancing the workflow of research and innovation in the field.",
+      "authors": [
+        "Ahmet Yasin Aytar",
+        "Kemal Kilic",
+        "Kamer Kaya"
+      ],
+      "published_at": "2024-12-19T21:14:54Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2412.15404v1",
+      "pdf_url": "https://arxiv.org/pdf/2412.15404v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 3,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:44:57.659341Z",
+      "stale": false,
+      "problem": "Navigating the large body of academic literature in data science is difficult and time-consuming.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "An enhanced RAG application for accessing academic resources in data science."
+      ],
+      "techniques": [
+        "GROBID",
+        "fine-tuned embedding models",
+        "semantic chunking",
+        "abstract-first retrieval"
+      ],
+      "tasks": [
+        "academic literature navigation"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "Context Relevance",
+          "value": "substantial improvements",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "application",
+      "novelty_claim": "Enhances RAG with GROBID, semantic chunking, and abstract-first retrieval for literature navigation.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 24,
+        "field": "contributions[0]",
+        "quote": "This paper presents an enhanced Retrieval-Augmented Generation (RAG) application, an artificial intelligence (AI)-based system designed to assist data scientists",
+        "source": "abstract",
+        "char_start": 168,
+        "char_end": 329,
+        "match_score": 1
+      },
+      {
+        "id": 30,
+        "field": "metrics[0]",
+        "quote": "demonstrates substantial improvements in key metrics, particularly Context Relevance",
+        "source": "abstract",
+        "char_start": 936,
+        "char_end": 1020,
+        "match_score": 1
+      },
+      {
+        "id": 31,
+        "field": "novelty_claim",
+        "quote": "This paper presents an enhanced Retrieval-Augmented Generation (RAG) application",
+        "source": "abstract",
+        "char_start": 168,
+        "char_end": 248,
+        "match_score": 1
+      },
+      {
+        "id": 23,
+        "field": "problem",
+        "quote": "efficiently navigating the expansive body of academic literature is crucial for informed decision-making and innovation",
+        "source": "abstract",
+        "char_start": 47,
+        "char_end": 166,
+        "match_score": 1
+      },
+      {
+        "id": 29,
+        "field": "tasks[0]",
+        "quote": "This implementation of AI specifically addresses the challenge of academic literature navigation",
+        "source": "abstract",
+        "char_start": 734,
+        "char_end": 830,
+        "match_score": 1
+      },
+      {
+        "id": 25,
+        "field": "techniques[0]",
+        "quote": "the GeneRation Of BIbliographic Data (GROBID) technique for extracting bibliographic information",
+        "source": "abstract",
+        "char_start": 466,
+        "char_end": 562,
+        "match_score": 1
+      },
+      {
+        "id": 26,
+        "field": "techniques[1]",
+        "quote": "fine-tuned embedding models, semantic chunking, and an abstract-first retrieval method",
+        "source": "abstract",
+        "char_start": 564,
+        "char_end": 650,
+        "match_score": 1
+      },
+      {
+        "id": 27,
+        "field": "techniques[2]",
+        "quote": "fine-tuned embedding models, semantic chunking, and an abstract-first retrieval method",
+        "source": "abstract",
+        "char_start": 564,
+        "char_end": 650,
+        "match_score": 1
+      },
+      {
+        "id": 28,
+        "field": "techniques[3]",
+        "quote": "semantic chunking, and an abstract-first retrieval method, to significantly improve the relevance",
+        "source": "abstract",
+        "char_start": 593,
+        "char_end": 690,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 3,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:44:57.659341Z",
+        "stale": false
+      }
+    ]
+  }
+}

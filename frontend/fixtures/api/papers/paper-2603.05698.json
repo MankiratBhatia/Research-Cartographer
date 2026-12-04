@@ -1,0 +1,171 @@
+{
+  "name": "paper-2603.05698",
+  "recorded_at": "2026-12-04T13:28:24.527Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2603.05698"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2603.05698",
+      "title": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+      "abstract": "Retrieval-Augmented Generation (RAG) was introduced to enhance the capabilities of Large Language Models (LLMs) beyond their encoded prior knowledge. This is achieved by providing LLMs with an external source of knowledge, which helps reduce factual hallucinations and enables access to new information not available during pretraining. However, inconsistent retrieved information can negatively affect LLM responses. The Retrieval-Augmented Generation Benchmark (RGB) was introduced to evaluate the robustness of RAG systems under such conditions. In this work, we use the RGB corpus to evaluate LLMs in four scenarios: noise robustness, information integration, negative rejection, and counterfactual robustness. We perform a comparative analysis between the RGB RAG baseline and GraphRAG, a knowledge graph based retrieval system. We test three GraphRAG customizations to improve robustness. Results show improvements over the RGB baseline and provide insights for designing more reliable RAG systems for real world scenarios.",
+      "authors": [
+        "Hazem Amamou",
+        "Stéphane Gagnon",
+        "Alan Davoust",
+        "Anderson R. Avila"
+      ],
+      "published_at": "2026-03-05T21:43:53Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2603.05698v2",
+      "pdf_url": "https://arxiv.org/pdf/2603.05698v2",
+      "doi": "10.1109/SMC58881.2025.11343466"
+    },
+    "insight": {
+      "id": 10,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:05.574465Z",
+      "stale": false,
+      "problem": "Inconsistent retrieved information can negatively affect LLM responses in RAG systems.",
+      "method_name": null,
+      "method_summary": "Compares RGB RAG baseline with GraphRAG, a knowledge graph based retrieval system, under robustness scenarios.",
+      "contributions": [
+        "Evaluates LLMs on RGB corpus across four robustness scenarios.",
+        "Tests three GraphRAG customizations to improve robustness."
+      ],
+      "techniques": [
+        "GraphRAG",
+        "Retrieval-Augmented Generation"
+      ],
+      "tasks": [
+        "noise robustness",
+        "counterfactual robustness"
+      ],
+      "datasets": [
+        "RGB"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "RGB RAG baseline"
+      ],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 107,
+        "field": "builds_on[0]",
+        "quote": "We perform a comparative analysis between the RGB RAG baseline and GraphRAG, a knowledge graph based retrieval system",
+        "source": "abstract",
+        "char_start": 715,
+        "char_end": 832,
+        "match_score": 1
+      },
+      {
+        "id": 100,
+        "field": "contributions[0]",
+        "quote": "In this work, we use the RGB corpus to evaluate LLMs in four scenarios: noise robustness, information integration, negative rejection, and counterfactual robustness",
+        "source": "abstract",
+        "char_start": 549,
+        "char_end": 713,
+        "match_score": 1
+      },
+      {
+        "id": 101,
+        "field": "contributions[1]",
+        "quote": "We test three GraphRAG customizations to improve robustness",
+        "source": "abstract",
+        "char_start": 834,
+        "char_end": 893,
+        "match_score": 1
+      },
+      {
+        "id": 106,
+        "field": "datasets[0]",
+        "quote": "The Retrieval-Augmented Generation Benchmark (RGB) was introduced to evaluate the robustness of RAG systems under such conditions",
+        "source": "abstract",
+        "char_start": 418,
+        "char_end": 547,
+        "match_score": 1
+      },
+      {
+        "id": 99,
+        "field": "method_summary",
+        "quote": "We perform a comparative analysis between the RGB RAG baseline and GraphRAG, a knowledge graph based retrieval system",
+        "source": "abstract",
+        "char_start": 715,
+        "char_end": 832,
+        "match_score": 1
+      },
+      {
+        "id": 98,
+        "field": "problem",
+        "quote": "However, inconsistent retrieved information can negatively affect LLM responses",
+        "source": "abstract",
+        "char_start": 337,
+        "char_end": 416,
+        "match_score": 1
+      },
+      {
+        "id": 104,
+        "field": "tasks[0]",
+        "quote": "we use the RGB corpus to evaluate LLMs in four scenarios: noise robustness, information integration, negative rejection, and counterfactual robustness",
+        "source": "abstract",
+        "char_start": 563,
+        "char_end": 713,
+        "match_score": 1
+      },
+      {
+        "id": 105,
+        "field": "tasks[1]",
+        "quote": "we use the RGB corpus to evaluate LLMs in four scenarios: noise robustness, information integration, negative rejection, and counterfactual robustness",
+        "source": "abstract",
+        "char_start": 563,
+        "char_end": 713,
+        "match_score": 1
+      },
+      {
+        "id": 102,
+        "field": "techniques[0]",
+        "quote": "We perform a comparative analysis between the RGB RAG baseline and GraphRAG, a knowledge graph based retrieval system",
+        "source": "abstract",
+        "char_start": 715,
+        "char_end": 832,
+        "match_score": 1
+      },
+      {
+        "id": 103,
+        "field": "techniques[1]",
+        "quote": "Retrieval-Augmented Generation (RAG) was introduced to enhance the capabilities of Large Language Models (LLMs) beyond their encoded prior knowledge",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 148,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 10,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:05.574465Z",
+        "stale": false
+      }
+    ]
+  }
+}

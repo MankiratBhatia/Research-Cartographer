@@ -1,0 +1,147 @@
+{
+  "name": "paper-2406.04369",
+  "recorded_at": "2026-12-04T13:28:24.280Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2406.04369"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2406.04369",
+      "title": "RAG Does Not Work for Enterprises",
+      "abstract": "Retrieval-Augmented Generation (RAG) improves the accuracy and relevance of large language model outputs by incorporating knowledge retrieval. However, implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration. This paper explores the unique requirements for enterprise RAG, surveys current approaches and limitations, and discusses potential advances in semantic search, hybrid queries, and optimized retrieval. It proposes an evaluation framework to validate enterprise RAG solutions, including quantitative testing, qualitative analysis, ablation studies, and industry case studies. This framework aims to help demonstrate the ability of purpose-built RAG architectures to deliver accuracy and relevance improvements with enterprise-grade security, compliance and integration. The paper concludes with implications for enterprise deployments, limitations, and future research directions. Close collaboration between researchers and industry partners may accelerate progress in developing and deploying retrieval-augmented generation technology.",
+      "authors": [
+        "Tilmann Bruckhaus"
+      ],
+      "published_at": "2024-05-31T23:30:52Z",
+      "year": 2024,
+      "primary_category": "cs.SE",
+      "categories": [
+        "cs.SE",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2406.04369v1",
+      "pdf_url": "https://arxiv.org/pdf/2406.04369v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 31,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:21.826123Z",
+      "stale": false,
+      "problem": "Implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration.",
+      "method_name": null,
+      "method_summary": "Proposes an evaluation framework to validate enterprise RAG solutions.",
+      "contributions": [
+        "Proposes an evaluation framework for validating enterprise RAG solutions.",
+        "Explores unique requirements for enterprise RAG and surveys current approaches."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "semantic search",
+        "hybrid queries"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Implementing RAG in enterprises faces data security, accuracy, scalability, and integration challenges."
+      ],
+      "builds_on": [],
+      "paper_type": "position",
+      "novelty_claim": null,
+      "confidence": 0.5,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 301,
+        "field": "contributions[0]",
+        "quote": "It proposes an evaluation framework to validate enterprise RAG solutions, including quantitative testing, qualitative analysis, ablation studies, and industry case studies",
+        "source": "abstract",
+        "char_start": 465,
+        "char_end": 636,
+        "match_score": 1
+      },
+      {
+        "id": 302,
+        "field": "contributions[1]",
+        "quote": "This paper explores the unique requirements for enterprise RAG, surveys current approaches and limitations",
+        "source": "abstract",
+        "char_start": 263,
+        "char_end": 369,
+        "match_score": 1
+      },
+      {
+        "id": 306,
+        "field": "limitations[0]",
+        "quote": "implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration",
+        "source": "abstract",
+        "char_start": 152,
+        "char_end": 261,
+        "match_score": 1
+      },
+      {
+        "id": 300,
+        "field": "method_summary",
+        "quote": "It proposes an evaluation framework to validate enterprise RAG solutions, including quantitative testing, qualitative analysis, ablation studies, and industry case studies",
+        "source": "abstract",
+        "char_start": 465,
+        "char_end": 636,
+        "match_score": 1
+      },
+      {
+        "id": 299,
+        "field": "problem",
+        "quote": "implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration",
+        "source": "abstract",
+        "char_start": 152,
+        "char_end": 261,
+        "match_score": 1
+      },
+      {
+        "id": 303,
+        "field": "techniques[0]",
+        "quote": "Retrieval-Augmented Generation (RAG) improves the accuracy and relevance of large language model outputs by incorporating knowledge retrieval",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 141,
+        "match_score": 1
+      },
+      {
+        "id": 304,
+        "field": "techniques[1]",
+        "quote": "discusses potential advances in semantic search, hybrid queries, and optimized retrieval",
+        "source": "abstract",
+        "char_start": 375,
+        "char_end": 463,
+        "match_score": 1
+      },
+      {
+        "id": 305,
+        "field": "techniques[2]",
+        "quote": "discusses potential advances in semantic search, hybrid queries, and optimized retrieval",
+        "source": "abstract",
+        "char_start": 375,
+        "char_end": 463,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 31,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:21.826123Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "name": "paper-2504.19754",
+  "recorded_at": "2026-12-04T13:28:24.375Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2504.19754"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2504.19754",
+      "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+      "abstract": "Retrieval-augmented generation (RAG) has become a transformative approach for enhancing large language models (LLMs) by grounding their outputs in external knowledge sources. Yet, a critical question persists: how can vast volumes of external knowledge be managed effectively within the input constraints of LLMs? Traditional methods address this by chunking external documents into smaller, fixed-size segments. While this approach alleviates input limitations, it often fragments context, resulting in incomplete retrieval and diminished coherence in generation. To overcome these shortcomings, two advanced techniques, late chunking and contextual retrieval, have been introduced, both aiming to preserve global context. Despite their potential, their comparative strengths and limitations remain unclear. This study presents a rigorous analysis of late chunking and contextual retrieval, evaluating their effectiveness and efficiency in optimizing RAG systems. Our results indicate that contextual retrieval preserves semantic coherence more effectively but requires greater computational resources. In contrast, late chunking offers higher efficiency but tends to sacrifice relevance and completeness.",
+      "authors": [
+        "Carlo Merola",
+        "Jaspinder Singh"
+      ],
+      "published_at": "2025-04-28T12:52:05Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2504.19754v1",
+      "pdf_url": "https://arxiv.org/pdf/2504.19754v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 16,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:09.475701Z",
+      "stale": false,
+      "problem": "Fixed-size chunking fragments context, causing incomplete retrieval and diminished generation coherence in RAG.",
+      "method_name": null,
+      "method_summary": "Comparative analysis of late chunking and contextual retrieval for RAG effectiveness and efficiency.",
+      "contributions": [
+        "Rigorous comparative evaluation of late chunking and contextual retrieval in RAG systems.",
+        "Finds contextual retrieval preserves semantic coherence better but needs more computation."
+      ],
+      "techniques": [
+        "late chunking",
+        "contextual retrieval"
+      ],
+      "tasks": [
+        "retrieval-augmented generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Late chunking tends to sacrifice relevance and completeness."
+      ],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 152,
+        "field": "contributions[0]",
+        "quote": "This study presents a rigorous analysis of late chunking and contextual retrieval, evaluating their effectiveness and efficiency in optimizing RAG systems",
+        "source": "abstract",
+        "char_start": 809,
+        "char_end": 963,
+        "match_score": 1
+      },
+      {
+        "id": 153,
+        "field": "contributions[1]",
+        "quote": "contextual retrieval preserves semantic coherence more effectively but requires greater computational resources",
+        "source": "abstract",
+        "char_start": 991,
+        "char_end": 1102,
+        "match_score": 1
+      },
+      {
+        "id": 157,
+        "field": "limitations[0]",
+        "quote": "late chunking offers higher efficiency but tends to sacrifice relevance and completeness",
+        "source": "abstract",
+        "char_start": 1117,
+        "char_end": 1205,
+        "match_score": 1
+      },
+      {
+        "id": 151,
+        "field": "method_summary",
+        "quote": "This study presents a rigorous analysis of late chunking and contextual retrieval, evaluating their effectiveness and efficiency in optimizing RAG systems",
+        "source": "abstract",
+        "char_start": 809,
+        "char_end": 963,
+        "match_score": 1
+      },
+      {
+        "id": 150,
+        "field": "problem",
+        "quote": "it often fragments context, resulting in incomplete retrieval and diminished coherence in generation",
+        "source": "abstract",
+        "char_start": 463,
+        "char_end": 563,
+        "match_score": 1
+      },
+      {
+        "id": 156,
+        "field": "tasks[0]",
+        "quote": "Retrieval-augmented generation (RAG) has become a transformative approach for enhancing large language models (LLMs",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 115,
+        "match_score": 1
+      },
+      {
+        "id": 154,
+        "field": "techniques[0]",
+        "quote": "two advanced techniques, late chunking and contextual retrieval, have been introduced, both aiming to preserve global context",
+        "source": "abstract",
+        "char_start": 597,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 155,
+        "field": "techniques[1]",
+        "quote": "two advanced techniques, late chunking and contextual retrieval, have been introduced, both aiming to preserve global context",
+        "source": "abstract",
+        "char_start": 597,
+        "char_end": 722,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 16,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:09.475701Z",
+        "stale": false
+      }
+    ]
+  }
+}
