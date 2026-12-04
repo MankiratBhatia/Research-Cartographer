@@ -45,6 +45,8 @@ const ON_TINT: [string, string][] = [
   ["warn", "warn-soft"],
   ["bad", "bad-soft"],
   ["lab-example", "nova-soft"],
+  // The open lesson in the Learn path: its title and what it builds on.
+  ["muted", "nova-soft"],
   ["lab-gap", "warn-soft"],
   ["lab-research", "accent-soft"],
 ];

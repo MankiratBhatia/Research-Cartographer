@@ -1,0 +1,35 @@
+{
+  "name": "paper-2401.00165",
+  "recorded_at": "2026-12-04T14:34:09.957Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2401.00165"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2401.00165",
+      "title": "Mitigating the Impact of False Negatives in Dense Retrieval with Contrastive Confidence Regularization",
+      "abstract": "In open-domain Question Answering (QA), dense retrieval is crucial for finding relevant passages for answer generation. Typically, contrastive learning is used to train a retrieval model that maps passages and queries to the same semantic space. The objective is to make similar ones closer and dissimilar ones further apart. However, training such a system is challenging due to the false negative issue, where relevant passages may be missed during data annotation. Hard negative sampling, which is commonly used to improve contrastive learning, can introduce more noise in training. This is because hard negatives are those closer to a given query, and thus more likely to be false negatives. To address this issue, we propose a novel contrastive confidence regularizer for Noise Contrastive Estimation (NCE) loss, a commonly used loss for dense retrieval. Our analysis shows that the regularizer helps dense retrieval models be more robust against false negatives with a theoretical guarantee. Additionally, we propose a model-agnostic method to filter out noisy negative passages in the dataset, improving any downstream dense retrieval models. Through experiments on three datasets, we demonstrate that our method achieves better retrieval performance in comparison to existing state-of-the-art dense retrieval systems.",
+      "authors": [
+        "Shiqi Wang",
+        "Yeqin Zhang",
+        "Cam-Tu Nguyen"
+      ],
+      "published_at": "2023-12-30T08:01:57Z",
+      "year": 2023,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2401.00165v2",
+      "pdf_url": "https://arxiv.org/pdf/2401.00165v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

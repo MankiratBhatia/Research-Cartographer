@@ -1,0 +1,36 @@
+{
+  "name": "paper-2008.00498",
+  "recorded_at": "2026-12-04T14:34:09.579Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2008.00498"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2008.00498",
+      "title": "HyperFaceNet: A Hyperspectral Face Recognition Method Based on Deep Fusion",
+      "abstract": "Face recognition has already been well studied under the visible light and the infrared,in both intra-spectral and cross-spectral cases. However, how to fuse different light bands, i.e., hyperspectral face recognition, is still an open research problem, which has the advantages of richer information retaining and all-weather functionality over single band face recognition. Among the very few works for hyperspectral face recognition, traditional non-deep learning techniques are largely used. Thus, we in this paper bring deep learning into the topic of hyperspectral face recognition, and propose a new fusion model (termed HyperFaceNet) especially for hyperspectral faces. The proposed fusion model is characterized by residual dense learning, a feedback style encoder and a recognition-oriented loss function. During the experiments, our method is proved to be of higher recognition rates than face recognition using either visible light or the infrared. Moreover, our fusion model is shown to be superior to other general-purposed image fusion methods including state-of-the-arts, in terms of both image quality and recognition performance.",
+      "authors": [
+        "Zhicheng Cao",
+        "Xi Cen",
+        "Liaojun Pang"
+      ],
+      "published_at": "2020-08-02T14:59:24Z",
+      "year": 2020,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2008.00498v2",
+      "pdf_url": "https://arxiv.org/pdf/2008.00498v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

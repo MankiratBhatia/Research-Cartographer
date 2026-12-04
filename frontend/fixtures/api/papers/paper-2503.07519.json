@@ -1,0 +1,36 @@
+{
+  "name": "paper-2503.07519",
+  "recorded_at": "2026-12-04T14:34:10.244Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2503.07519"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2503.07519",
+      "title": "GRITHopper: Decomposition-Free Multi-Hop Dense Retrieval",
+      "abstract": "Decomposition-based multi-hop retrieval methods rely on many autoregressive steps to break down complex queries, which breaks end-to-end differentiability and is computationally expensive. Decomposition-free methods tackle this, but current decomposition-free approaches struggle with longer multi-hop problems and generalization to out-of-distribution data. To address these challenges, we introduce GRITHopper-7B, a novel multi-hop dense retrieval model that achieves state-of-the-art performance on both in-distribution and out-of-distribution benchmarks. GRITHopper combines generative and representational instruction tuning by integrating causal language modeling with dense retrieval training. Through controlled studies, we find that incorporating additional context after the retrieval process, referred to as post-retrieval language modeling, enhances dense retrieval performance. By including elements such as final answers during training, the model learns to better contextualize and retrieve relevant information. GRITHopper-7B offers a robust, scalable, and generalizable solution for multi-hop dense retrieval, and we release it to the community for future research and applications requiring multi-hop reasoning and retrieval capabilities.",
+      "authors": [
+        "Justus-Jonas Erker",
+        "Nils Reimers",
+        "Iryna Gurevych"
+      ],
+      "published_at": "2025-03-10T16:42:48Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2503.07519v2",
+      "pdf_url": "https://arxiv.org/pdf/2503.07519v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

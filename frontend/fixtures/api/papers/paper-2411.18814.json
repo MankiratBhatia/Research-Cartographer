@@ -1,0 +1,47 @@
+{
+  "name": "paper-2411.18814",
+  "recorded_at": "2026-12-04T14:34:10.146Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2411.18814"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2411.18814",
+      "title": "Unifying Generative and Dense Retrieval for Sequential Recommendation",
+      "abstract": "Sequential dense retrieval models utilize advanced sequence learning techniques to compute item and user representations, which are then used to rank relevant items for a user through inner product computation between the user and all item representations. However, this approach requires storing a unique representation for each item, resulting in significant memory requirements as the number of items grow. In contrast, the recently proposed generative retrieval paradigm offers a promising alternative by directly predicting item indices using a generative model trained on semantic IDs that encapsulate items' semantic information. Despite its potential for large-scale applications, a comprehensive comparison between generative retrieval and sequential dense retrieval under fair conditions is still lacking, leaving open questions regarding performance, and computation trade-offs. To address this, we compare these two approaches under controlled conditions on academic benchmarks and propose LIGER (LeveragIng dense retrieval for GEnerative Retrieval), a hybrid model that combines the strengths of these two widely used methods. LIGER integrates sequential dense retrieval into generative retrieval, mitigating performance differences and enhancing cold-start item recommendation in the datasets evaluated. This hybrid approach provides insights into the trade-offs between these approaches and demonstrates improvements in efficiency and effectiveness for recommendation systems in small-scale benchmarks.",
+      "authors": [
+        "Liu Yang",
+        "Fabian Paischer",
+        "Kaveh Hassani",
+        "Jiacheng Li",
+        "Shuai Shao",
+        "Zhang Gabriel Li",
+        "Yun He",
+        "Xue Feng",
+        "Nima Noorshams",
+        "Sem Park",
+        "Bo Long",
+        "Robert D Nowak",
+        "Xiaoli Gao",
+        "Hamid Eghbalzadeh"
+      ],
+      "published_at": "2024-11-27T23:36:59Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2411.18814v2",
+      "pdf_url": "https://arxiv.org/pdf/2411.18814v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

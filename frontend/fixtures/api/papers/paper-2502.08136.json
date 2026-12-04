@@ -1,0 +1,37 @@
+{
+  "name": "paper-2502.08136",
+  "recorded_at": "2026-12-04T14:34:10.196Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2502.08136"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2502.08136",
+      "title": "In-Context Learning of Linear Dynamical Systems with Transformers: Approximation Bounds and Depth-Separation",
+      "abstract": "This paper investigates approximation-theoretic aspects of the in-context learning capability of the transformers in representing a family of noisy linear dynamical systems. Our first theoretical result establishes an upper bound on the approximation error of multi-layer transformers with respect to an $L^2$-testing loss uniformly defined across tasks. This result demonstrates that transformers with logarithmic depth can achieve error bounds comparable with those of the least-squares estimator. In contrast, our second result establishes a non-diminishing lower bound on the approximation error for a class of single-layer linear transformers, which suggests a depth-separation phenomenon for transformers in the in-context learning of dynamical systems. Moreover, this second result uncovers a critical distinction in the approximation power of single-layer linear transformers when learning from IID versus non-IID data.",
+      "authors": [
+        "Frank Cole",
+        "Yuxuan Zhao",
+        "Yulong Lu",
+        "Tianhao Zhang"
+      ],
+      "published_at": "2025-02-12T05:40:11Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "stat.ML"
+      ],
+      "abs_url": "https://arxiv.org/abs/2502.08136v3",
+      "pdf_url": "https://arxiv.org/pdf/2502.08136v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

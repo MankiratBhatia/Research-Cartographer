@@ -1,0 +1,36 @@
+{
+  "name": "paper-2204.13679",
+  "recorded_at": "2026-12-04T14:34:09.717Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2204.13679"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2204.13679",
+      "title": "Curriculum Learning for Dense Retrieval Distillation",
+      "abstract": "Recent work has shown that more effective dense retrieval models can be obtained by distilling ranking knowledge from an existing base re-ranking model. In this paper, we propose a generic curriculum learning based optimization framework called CL-DRD that controls the difficulty level of training data produced by the re-ranking (teacher) model. CL-DRD iteratively optimizes the dense retrieval (student) model by increasing the difficulty of the knowledge distillation data made available to it. In more detail, we initially provide the student model coarse-grained preference pairs between documents in the teacher's ranking and progressively move towards finer-grained pairwise document ordering requirements. In our experiments, we apply a simple implementation of the CL-DRD framework to enhance two state-of-the-art dense retrieval models. Experiments on three public passage retrieval datasets demonstrate the effectiveness of our proposed framework.",
+      "authors": [
+        "Hansi Zeng",
+        "Hamed Zamani",
+        "Vishwa Vinay"
+      ],
+      "published_at": "2022-04-28T17:42:21Z",
+      "year": 2022,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2204.13679v1",
+      "pdf_url": "https://arxiv.org/pdf/2204.13679v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

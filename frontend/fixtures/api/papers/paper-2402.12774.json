@@ -1,0 +1,35 @@
+{
+  "name": "paper-2402.12774",
+  "recorded_at": "2026-12-04T14:34:09.976Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2402.12774"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2402.12774",
+      "title": "Interpreting Conversational Dense Retrieval by Rewriting-Enhanced Inversion of Session Embedding",
+      "abstract": "Conversational dense retrieval has shown to be effective in conversational search. However, a major limitation of conversational dense retrieval is their lack of interpretability, hindering intuitive understanding of model behaviors for targeted improvements. This paper presents CONVINV, a simple yet effective approach to shed light on interpretable conversational dense retrieval models. CONVINV transforms opaque conversational session embeddings into explicitly interpretable text while faithfully maintaining their original retrieval performance as much as possible. Such transformation is achieved by training a recently proposed Vec2Text model based on the ad-hoc query encoder, leveraging the fact that the session and query embeddings share the same space in existing conversational dense retrieval. To further enhance interpretability, we propose to incorporate external interpretable query rewrites into the transformation process. Extensive evaluations on three conversational search benchmarks demonstrate that CONVINV can yield more interpretable text and faithfully preserve original retrieval performance than baselines. Our work connects opaque session embeddings with transparent query rewriting, paving the way toward trustworthy conversational search.",
+      "authors": [
+        "Yiruo Cheng",
+        "Kelong Mao",
+        "Zhicheng Dou"
+      ],
+      "published_at": "2024-02-20T07:25:34Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2402.12774v2",
+      "pdf_url": "https://arxiv.org/pdf/2402.12774v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

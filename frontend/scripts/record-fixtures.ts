@@ -80,9 +80,27 @@ export function paperIds(landscape: unknown): string[] {
 }
 
 /**
+ * The arXiv ids a course quotes (every lesson level's evidence and every concept's), each once.
+ * Most are stored papers that are not on the map, which a quote card still opens.
+ */
+export function coursePaperIds(course: unknown): string[] {
+  type Evidence = { paper_id?: unknown }[] | undefined;
+  const c = course as {
+    lessons?: { levels?: { evidence?: Evidence }[] }[];
+    concepts?: { evidence?: Evidence }[];
+  };
+  const evidence = [
+    ...(c.lessons ?? []).flatMap((l) => (l.levels ?? []).flatMap((v) => v.evidence ?? [])),
+    ...(c.concepts ?? []).flatMap((k) => k.evidence ?? []),
+  ];
+  const ids = evidence.map((e) => e.paper_id).filter((id): id is string => typeof id === "string");
+  return [...new Set(ids)];
+}
+
+/**
  * The reading set of every stored landscape: `/api/topics` names them; for each, the document,
- * its graph and its course (fixtures/api/landscapes/), then every paper on it
- * (fixtures/api/papers/). GET only, like everything else here.
+ * its graph and its course (fixtures/api/landscapes/), then every paper on the map or quoted by
+ * the course (fixtures/api/papers/). GET only, like everything else here.
  */
 export function landscapeRecordings(slug: string): Record<string, string> {
   const at = `/api/landscapes/${encodeURIComponent(slug)}`;
@@ -111,6 +129,8 @@ async function recordLandscapes(base: URL, root: URL): Promise<void> {
       const recorded = await record(base, name, path);
       await save(new URL("landscapes/", root), recorded, "fixtures/api/landscapes/");
       if (name.startsWith("landscape-")) for (const id of paperIds(recorded.body)) papers.add(id);
+      if (name.startsWith("course-") && recorded.status === 200)
+        for (const id of coursePaperIds(recorded.body)) papers.add(id);
     }
   }
   for (const id of [...papers].sort()) {

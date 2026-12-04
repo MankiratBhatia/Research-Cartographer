@@ -46,6 +46,7 @@ import landscapeNotFound from "../../fixtures/api/landscape-not-found.json";
 import paperInvalidId from "../../fixtures/api/paper-invalid-id.json";
 import topics from "../../fixtures/api/topics.json";
 import courseNotFound from "../../fixtures/api/course-not-found.json";
+import courseUnavailable from "../../fixtures/api/course-unavailable.json";
 
 export interface Recorded {
   name: string;
@@ -69,6 +70,7 @@ export const recorded = {
   invalidVersion,
   paperInvalidId,
   courseNotFound,
+  courseUnavailable,
 } satisfies Record<string, Recorded>;
 
 /**

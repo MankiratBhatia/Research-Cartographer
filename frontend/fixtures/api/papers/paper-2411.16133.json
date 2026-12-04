@@ -1,0 +1,37 @@
+{
+  "name": "paper-2411.16133",
+  "recorded_at": "2026-12-04T14:34:10.141Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2411.16133"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2411.16133",
+      "title": "Context Awareness Gate For Retrieval Augmented Generation",
+      "abstract": "Retrieval Augmented Generation (RAG) has emerged as a widely adopted approach to mitigate the limitations of large language models (LLMs) in answering domain-specific questions. Previous research has predominantly focused on improving the accuracy and quality of retrieved data chunks to enhance the overall performance of the generation pipeline. However, despite ongoing advancements, the critical issue of retrieving irrelevant information -- which can impair the ability of the model to utilize its internal knowledge effectively -- has received minimal attention. In this work, we investigate the impact of retrieving irrelevant information in open-domain question answering, highlighting its significant detrimental effect on the quality of LLM outputs. To address this challenge, we propose the Context Awareness Gate (CAG) architecture, a novel mechanism that dynamically adjusts the LLMs' input prompt based on whether the user query necessitates external context retrieval. Additionally, we introduce the Vector Candidates method, a core mathematical component of CAG that is statistical, LLM-independent, and highly scalable. We further examine the distributions of relationships between contexts and questions, presenting a statistical analysis of these distributions. This analysis can be leveraged to enhance the context retrieval process in Retrieval Augmented Generation (RAG) systems.",
+      "authors": [
+        "Mohammad Hassan Heydari",
+        "Arshia Hemmat",
+        "Erfan Naman",
+        "Afsaneh Fatemi"
+      ],
+      "published_at": "2024-11-25T06:48:38Z",
+      "year": 2024,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2411.16133v2",
+      "pdf_url": "https://arxiv.org/pdf/2411.16133v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

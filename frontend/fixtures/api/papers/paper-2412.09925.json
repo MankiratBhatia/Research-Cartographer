@@ -1,0 +1,38 @@
+{
+  "name": "paper-2412.09925",
+  "recorded_at": "2026-12-04T14:34:10.149Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2412.09925"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2412.09925",
+      "title": "Simulating Hard Attention Using Soft Attention",
+      "abstract": "We study conditions under which transformers using soft attention can simulate hard attention, that is, effectively focus all attention on a subset of positions. First, we examine several subclasses of languages recognized by hard-attention transformers, which can be defined in variants of linear temporal logic. We demonstrate how soft-attention transformers can compute formulas of these logics using unbounded positional embeddings or temperature scaling. Second, we demonstrate how temperature scaling allows softmax transformers to simulate general hard-attention transformers, using a temperature that depends on the minimum gap between the maximum attention scores and other attention scores.",
+      "authors": [
+        "Andy Yang",
+        "Lena Strobl",
+        "David Chiang",
+        "Dana Angluin"
+      ],
+      "published_at": "2024-12-13T07:27:42Z",
+      "year": 2024,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CL",
+        "cs.FL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2412.09925v2",
+      "pdf_url": "https://arxiv.org/pdf/2412.09925v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

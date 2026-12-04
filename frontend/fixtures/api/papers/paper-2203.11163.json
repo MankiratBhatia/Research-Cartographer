@@ -1,0 +1,36 @@
+{
+  "name": "paper-2203.11163",
+  "recorded_at": "2026-12-04T14:34:09.707Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2203.11163"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2203.11163",
+      "title": "Evaluating Token-Level and Passage-Level Dense Retrieval Models for Math Information Retrieval",
+      "abstract": "With the recent success of dense retrieval methods based on bi-encoders, studies have applied this approach to various interesting downstream retrieval tasks with good efficiency and in-domain effectiveness. Recently, we have also seen the presence of dense retrieval models in Math Information Retrieval (MIR) tasks, but the most effective systems remain classic retrieval methods that consider hand-crafted structure features. In this work, we try to combine the best of both worlds:\\ a well-defined structure search method for effective formula search and efficient bi-encoder dense retrieval models to capture contextual similarities. Specifically, we have evaluated two representative bi-encoder models for token-level and passage-level dense retrieval on recent MIR tasks. Our results show that bi-encoder models are highly complementary to existing structure search methods, and we are able to advance the state-of-the-art on MIR datasets.",
+      "authors": [
+        "Wei Zhong",
+        "Jheng-Hong Yang",
+        "Yuqing Xie",
+        "Jimmy Lin"
+      ],
+      "published_at": "2022-03-21T17:41:54Z",
+      "year": 2022,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2203.11163v2",
+      "pdf_url": "https://arxiv.org/pdf/2203.11163v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

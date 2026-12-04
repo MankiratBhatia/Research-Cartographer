@@ -1,6 +1,6 @@
 /**
  * The workspace URL is the whole view state: `/l/:slug/:lens?` plus the search parameters
- * `v`, `paper`, `concept`, `theme`, `year`, `lesson`, `level` and `step`. Everything here is
+ * `v`, `paper`, `span`, `concept`, `theme`, `year`, `lesson`, `level` and `step`. Everything here is
  * pure. A parameter that does not validate is dropped (never echoed anywhere), so a hostile or
  * stale link degrades to the default view instead of reaching the page.
  *
@@ -49,6 +49,11 @@ export function isArxivId(value: string): boolean {
   return value.length <= 40 && ARXIV_ID.test(value);
 }
 
+/** The paper's arXiv page, built only from a valid id (never from an API-supplied URL). */
+export function arxivUrl(id: string): string | null {
+  return isArxivId(id) ? `https://arxiv.org/abs/${id}` : null;
+}
+
 const POSITIVE_INT = /^[1-9]\d{0,8}$/;
 const YEAR = /^[12]\d{3}$/;
 /** Primer lesson ids (`data/primers/*.yaml`): lowercase letters, digits and hyphens. */
@@ -58,6 +63,22 @@ export const LEVEL_VALUES = ["beginner", "intermediate", "technical"] as const;
 export type LevelParam = (typeof LEVEL_VALUES)[number];
 /** A tour has well under a hundred steps; anything larger is not a step. */
 const STEP = /^[1-9]\d?$/;
+/** Character offsets `start-end` into an abstract; abstracts are far shorter than 100,000. */
+const SPAN = /^(0|[1-9]\d{0,4})-([1-9]\d{0,4})$/;
+
+/** A sentence of a paper's abstract, by character offsets (`abstract.slice(start, end)`). */
+export interface Span {
+  start: number;
+  end: number;
+}
+
+function parseSpan(value: string | null): Span | null {
+  const match = value === null ? null : SPAN.exec(value);
+  if (match === null) return null;
+  const start = Number(match[1]);
+  const end = Number(match[2]);
+  return start < end ? { start, end } : null;
+}
 
 /** What the URL holds besides the lens. `null` means the parameter is absent. */
 export interface WorkspaceParams {
@@ -65,6 +86,8 @@ export interface WorkspaceParams {
   version: number | null;
   /** arXiv id of the selected paper. */
   paper: string | null;
+  /** The quoted sentence to highlight in the selected paper's abstract (only with `paper`). */
+  span: Span | null;
   /** Database id of the selected concept (`ThemeDTO.concept_ids`). */
   concept: number | null;
   /** The selected theme's `rank`: the stable identity (the database `id` is volatile). */
@@ -82,6 +105,7 @@ export interface WorkspaceParams {
 export const EMPTY_PARAMS: WorkspaceParams = {
   version: null,
   paper: null,
+  span: null,
   concept: null,
   theme: null,
   year: null,
@@ -107,6 +131,7 @@ export function parseParams(search: URLSearchParams | string): WorkspaceParams {
     selectionOf({
       ...EMPTY_PARAMS,
       paper: paper !== null && isArxivId(paper) ? paper : null,
+      span: parseSpan(q.get("span")),
       concept: positive(q.get("concept")),
       theme: positive(q.get("theme")),
     }),
@@ -128,6 +153,8 @@ export function buildSearch(params: WorkspaceParams): string {
   const q = new URLSearchParams();
   if (params.version !== null) q.set("v", String(params.version));
   if (params.paper !== null) q.set("paper", params.paper);
+  if (params.paper !== null && params.span !== null)
+    q.set("span", `${String(params.span.start)}-${String(params.span.end)}`);
   if (params.concept !== null) q.set("concept", String(params.concept));
   if (params.theme !== null) q.set("theme", String(params.theme));
   if (params.year !== null) q.set("year", String(params.year));
@@ -145,13 +172,13 @@ export function workspaceHref(slug: string, lens: Lens, params: WorkspaceParams)
 }
 
 export type Selection =
-  | { kind: "paper"; arxivId: string }
+  | { kind: "paper"; arxivId: string; span?: Span | null }
   | { kind: "concept"; id: number }
   | { kind: "theme"; rank: number };
 
 /** The Inspector's subject: paper, else concept, else theme (parsing keeps only one). */
 export function selectionOf(params: WorkspaceParams): Selection | null {
-  if (params.paper !== null) return { kind: "paper", arxivId: params.paper };
+  if (params.paper !== null) return { kind: "paper", arxivId: params.paper, span: params.span };
   if (params.concept !== null) return { kind: "concept", id: params.concept };
   if (params.theme !== null) return { kind: "theme", rank: params.theme };
   return null;
@@ -162,11 +189,11 @@ export function withSelection(
   params: WorkspaceParams,
   selection: Selection | null,
 ): WorkspaceParams {
-  const base = { ...params, paper: null, concept: null, theme: null };
+  const base = { ...params, paper: null, span: null, concept: null, theme: null };
   if (selection === null) return base;
   switch (selection.kind) {
     case "paper":
-      return { ...base, paper: selection.arxivId };
+      return { ...base, paper: selection.arxivId, span: selection.span ?? null };
     case "concept":
       return { ...base, concept: selection.id };
     case "theme":

@@ -177,7 +177,9 @@ describe("Inspector", () => {
     const inspector = await screen.findByRole("complementary", { name: "Inspector" });
     const title = ragDoc.papers.find((p) => p.paper_id === "2602.18734")?.title ?? "";
     expect(await within(inspector).findByRole("heading", { name: title })).toBeVisible();
-    expect(within(inspector).getByText("Paper · arXiv:2602.18734")).toBeVisible();
+    expect(
+      await within(inspector).findByText("Paper · arXiv:2602.18734 · on the map"),
+    ).toBeVisible();
   });
 
   it("names a concept and a theme from the document, and an unknown id by its number", async () => {

@@ -1,0 +1,41 @@
+{
+  "name": "paper-2209.07738",
+  "recorded_at": "2026-12-04T14:34:09.784Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2209.07738"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2209.07738",
+      "title": "DMFormer: Closing the Gap Between CNN and Vision Transformers",
+      "abstract": "Vision transformers have shown excellent performance in computer vision tasks. As the computation cost of their self-attention mechanism is expensive, recent works tried to replace the self-attention mechanism in vision transformers with convolutional operations, which is more efficient with built-in inductive bias. However, these efforts either ignore multi-level features or lack dynamic prosperity, leading to sub-optimal performance. In this paper, we propose a Dynamic Multi-level Attention mechanism (DMA), which captures different patterns of input images by multiple kernel sizes and enables input-adaptive weights with a gating mechanism. Based on DMA, we present an efficient backbone network named DMFormer. DMFormer adopts the overall architecture of vision transformers, while replacing the self-attention mechanism with our proposed DMA. Extensive experimental results on ImageNet-1K and ADE20K datasets demonstrated that DMFormer achieves state-of-the-art performance, which outperforms similar-sized vision transformers(ViTs) and convolutional neural networks (CNNs).",
+      "authors": [
+        "Zimian Wei",
+        "Hengyue Pan",
+        "Lujun Li",
+        "Menglong Lu",
+        "Xin Niu",
+        "Peijie Dong",
+        "Dongsheng Li"
+      ],
+      "published_at": "2022-09-16T06:45:01Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2209.07738v3",
+      "pdf_url": "https://arxiv.org/pdf/2209.07738v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

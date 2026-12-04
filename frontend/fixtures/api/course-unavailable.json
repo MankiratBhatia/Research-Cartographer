@@ -1,0 +1,19 @@
+{
+  "name": "course-unavailable",
+  "recorded_at": "2026-12-04T14:52:55.087414Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag/course"
+  },
+  "status": 410,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:course-unavailable",
+    "title": "Course unavailable",
+    "status": 410,
+    "detail": "This course was stored in an older format; it must be built again.",
+    "instance": "/api/landscapes/rag/course",
+    "code": "COURSE_UNAVAILABLE"
+  }
+}

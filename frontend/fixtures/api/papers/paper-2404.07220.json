@@ -1,0 +1,37 @@
+{
+  "name": "paper-2404.07220",
+  "recorded_at": "2026-12-04T14:34:10.015Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2404.07220"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2404.07220",
+      "title": "Blended RAG: Improving RAG (Retriever-Augmented Generation) Accuracy with Semantic Search and Hybrid Query-Based Retrievers",
+      "abstract": "Retrieval-Augmented Generation (RAG) is a prevalent approach to infuse a private knowledge base of documents with Large Language Models (LLM) to build Generative Q\\&A (Question-Answering) systems. However, RAG accuracy becomes increasingly challenging as the corpus of documents scales up, with Retrievers playing an outsized role in the overall RAG accuracy by extracting the most relevant document from the corpus to provide context to the LLM. In this paper, we propose the 'Blended RAG' method of leveraging semantic search techniques, such as Dense Vector indexes and Sparse Encoder indexes, blended with hybrid query strategies. Our study achieves better retrieval results and sets new benchmarks for IR (Information Retrieval) datasets like NQ and TREC-COVID datasets. We further extend such a 'Blended Retriever' to the RAG system to demonstrate far superior results on Generative Q\\&A datasets like SQUAD, even surpassing fine-tuning performance.",
+      "authors": [
+        "Kunal Sawarkar",
+        "Abhilasha Mangal",
+        "Shivam Raj Solanki"
+      ],
+      "published_at": "2024-03-22T17:13:46Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2404.07220v2",
+      "pdf_url": "https://arxiv.org/pdf/2404.07220v2",
+      "doi": "10.1109/MIPR62202.2024.00031"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

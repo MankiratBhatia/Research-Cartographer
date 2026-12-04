@@ -1,0 +1,40 @@
+{
+  "name": "paper-2206.02977",
+  "recorded_at": "2026-12-04T14:34:09.735Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2206.02977"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2206.02977",
+      "title": "DETR++: Taming Your Multi-Scale Detection Transformer",
+      "abstract": "Convolutional Neural Networks (CNN) have dominated the field of detection ever since the success of AlexNet in ImageNet classification [12]. With the sweeping reform of Transformers [27] in natural language processing, Carion et al. [2] introduce the Transformer-based detection method, i.e., DETR. However, due to the quadratic complexity in the self-attention mechanism in the Transformer, DETR is never able to incorporate multi-scale features as performed in existing CNN-based detectors, leading to inferior results in small object detection. To mitigate this issue and further improve performance of DETR, in this work, we investigate different methods to incorporate multi-scale features and find that a Bi-directional Feature Pyramid (BiFPN) works best with DETR in further raising the detection precision. With this discovery, we propose DETR++, a new architecture that improves detection results by 1.9% AP on MS COCO 2017, 11.5% AP on RICO icon detection, and 9.1% AP on RICO layout extraction over existing baselines.",
+      "authors": [
+        "Chi Zhang",
+        "Lijuan Liu",
+        "Xiaoxue Zang",
+        "Frederick Liu",
+        "Hao Zhang",
+        "Xinying Song",
+        "Jindong Chen"
+      ],
+      "published_at": "2022-06-07T02:38:31Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2206.02977v1",
+      "pdf_url": "https://arxiv.org/pdf/2206.02977v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

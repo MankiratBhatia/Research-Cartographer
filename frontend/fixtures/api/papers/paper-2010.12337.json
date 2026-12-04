@@ -1,0 +1,40 @@
+{
+  "name": "paper-2010.12337",
+  "recorded_at": "2026-12-04T14:34:09.604Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2010.12337"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2010.12337",
+      "title": "Fusion of Dual Spatial Information for Hyperspectral Image Classification",
+      "abstract": "The inclusion of spatial information into spectral classifiers for fine-resolution hyperspectral imagery has led to significant improvements in terms of classification performance. The task of spectral-spatial hyperspectral image classification has remained challenging because of high intraclass spectrum variability and low interclass spectral variability. This fact has made the extraction of spatial information highly active. In this work, a novel hyperspectral image classification framework using the fusion of dual spatial information is proposed, in which the dual spatial information is built by both exploiting pre-processing feature extraction and post-processing spatial optimization. In the feature extraction stage, an adaptive texture smoothing method is proposed to construct the structural profile (SP), which makes it possible to precisely extract discriminative features from hyperspectral images. The SP extraction method is used here for the first time in the remote sensing community. Then, the extracted SP is fed into a spectral classifier. In the spatial optimization stage, a pixel-level classifier is used to obtain the class probability followed by an extended random walker-based spatial optimization technique. Finally, a decision fusion rule is utilized to fuse the class probabilities obtained by the two different stages. Experiments performed on three data sets from different scenes illustrate that the proposed method can outperform other state-of-the-art classification techniques. In addition, the proposed feature extraction method, i.e., SP, can effectively improve the discrimination between different land covers.",
+      "authors": [
+        "Puhong Duan",
+        "Pedram Ghamisi",
+        "Xudong Kang",
+        "Behnood Rasti",
+        "Shutao Li",
+        "Richard Gloaguen"
+      ],
+      "published_at": "2020-10-23T12:20:18Z",
+      "year": 2020,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.IT",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2010.12337v1",
+      "pdf_url": "https://arxiv.org/pdf/2010.12337v1",
+      "doi": "10.1109/TGRS.2020.3031928"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

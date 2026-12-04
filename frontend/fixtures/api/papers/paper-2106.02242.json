@@ -1,0 +1,38 @@
+{
+  "name": "paper-2106.02242",
+  "recorded_at": "2026-12-04T14:34:09.647Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2106.02242"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2106.02242",
+      "title": "Scalable Transformers for Neural Machine Translation",
+      "abstract": "Transformer has been widely adopted in Neural Machine Translation (NMT) because of its large capacity and parallel training of sequence generation. However, the deployment of Transformer is challenging because different scenarios require models of different complexities and scales. Naively training multiple Transformers is redundant in terms of both computation and memory. In this paper, we propose a novel Scalable Transformers, which naturally contains sub-Transformers of different scales and have shared parameters. Each sub-Transformer can be easily obtained by cropping the parameters of the largest Transformer. A three-stage training scheme is proposed to tackle the difficulty of training the Scalable Transformers, which introduces additional supervisions from word-level and sequence-level self-distillation. Extensive experiments were conducted on WMT EN-De and En-Fr to validate our proposed Scalable Transformers.",
+      "authors": [
+        "Peng Gao",
+        "Shijie Geng",
+        "Yu Qiao",
+        "Xiaogang Wang",
+        "Jifeng Dai",
+        "Hongsheng Li"
+      ],
+      "published_at": "2021-06-04T04:04:10Z",
+      "year": 2021,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2106.02242v2",
+      "pdf_url": "https://arxiv.org/pdf/2106.02242v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

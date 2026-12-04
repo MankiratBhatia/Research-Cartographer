@@ -1,0 +1,38 @@
+{
+  "name": "paper-2511.20038",
+  "recorded_at": "2026-12-04T14:34:10.445Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2511.20038"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2511.20038",
+      "title": "Softmax Transformers are Turing-Complete",
+      "abstract": "Hard attention Chain-of-Thought (CoT) transformers are known to be Turing-complete. However, it is an open problem whether softmax attention Chain-of-Thought (CoT) transformers are Turing-complete. In this paper, we prove a stronger result that length-generalizable softmax CoT transformers are Turing-complete. More precisely, our Turing-completeness proof goes via the CoT extension of the Counting RASP (C-RASP), which correspond to softmax CoT transformers that admit length generalization. We prove Turing-completeness for CoT C-RASP with causal masking over a unary alphabet (more generally, for letter-bounded languages). While we show this is not Turing-complete for arbitrary languages, we prove that its extension with relative positional encoding is Turing-complete for arbitrary languages. We empirically validate our theory by training transformers for languages requiring complex (non-linear) arithmetic reasoning.",
+      "authors": [
+        "Hongjian Jiang",
+        "Michael Hahn",
+        "Georg Zetzsche",
+        "Anthony Widjaja Lin"
+      ],
+      "published_at": "2025-11-25T08:08:39Z",
+      "year": 2025,
+      "primary_category": "cs.FL",
+      "categories": [
+        "cs.FL",
+        "cs.LG",
+        "cs.LO"
+      ],
+      "abs_url": "https://arxiv.org/abs/2511.20038v1",
+      "pdf_url": "https://arxiv.org/pdf/2511.20038v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}
