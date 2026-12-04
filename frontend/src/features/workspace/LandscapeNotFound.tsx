@@ -14,7 +14,7 @@ export function LandscapeNotFound() {
           may be paused; the status page says whether they are.
         </p>
         <p className="flex gap-4">
-          <Link to="/">See the stored landscapes</Link>
+          <Link to="/">Open the Atlas</Link>
           <Link to="/status">Status</Link>
         </p>
       </section>

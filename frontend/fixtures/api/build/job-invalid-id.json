@@ -1,0 +1,20 @@
+{
+  "name": "job-invalid-id",
+  "recorded_at": "2026-12-02T16:55:50.792589Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "GET",
+    "path": "/api/jobs/not-a-job-id"
+  },
+  "status": 422,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:invalid-request",
+    "title": "Invalid request",
+    "status": 422,
+    "detail": "path.job_id: Input should be a valid UUID, invalid character: found `n` at 0",
+    "instance": "/api/jobs/not-a-job-id",
+    "code": "INVALID_REQUEST"
+  }
+}

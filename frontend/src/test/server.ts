@@ -4,10 +4,58 @@ import { recorded, type Recorded } from "./fixtures";
 
 /** A response exactly as recorded: status, content type, kept headers and body. */
 export function replay(r: Recorded): HttpResponse<string> {
-  return new HttpResponse(JSON.stringify(r.body), {
+  // A 204 carries no body (and no content type); everything else was recorded as JSON.
+  const headers =
+    r.content_type === "" ? r.headers : { "Content-Type": r.content_type, ...r.headers };
+  return new HttpResponse(r.body === null ? null : JSON.stringify(r.body), {
     status: r.status,
-    headers: { "Content-Type": r.content_type, ...r.headers },
+    headers,
   });
+}
+
+/** What a recorded-call handler saw: the request body and the cancel token header. */
+export interface Seen {
+  body: unknown;
+  cancelToken: string | null;
+}
+
+/**
+ * A handler for one recorded call, matched by method and path. A POST is answered only when its
+ * body equals the recorded request body (`matchBody: false` for a recording whose input the UI
+ * cannot produce, such as the blank topic the client refuses to send); otherwise it is left
+ * unhandled, which fails the test. Every request answered is appended to `seen`.
+ */
+export function recordedHandler(r: Recorded, options: { matchBody?: boolean; seen?: Seen[] } = {}) {
+  const { matchBody = true, seen } = options;
+  const method = r.request.method.toLowerCase() as "get" | "post" | "delete";
+  return http[method](`*${r.request.path}`, async ({ request }) => {
+    const text = await request.text();
+    const body: unknown = text === "" ? undefined : JSON.parse(text);
+    if (matchBody && r.request.body !== undefined) {
+      // The generated type makes `force_refresh` explicit; the recordings leave its default out.
+      const { force_refresh: refresh, ...rest } = (body ?? {}) as Record<string, unknown>;
+      if (refresh === true || JSON.stringify(rest) !== JSON.stringify(r.request.body)) {
+        return undefined;
+      }
+    }
+    seen?.push({ body, cancelToken: request.headers.get("X-Cancel-Token") });
+    return replay(r);
+  });
+}
+
+/**
+ * Answers GET `path` with the recordings in order, one per request, and repeats the last one
+ * after that. `count()` is the number of requests so far.
+ */
+export function sequenceHandler(path: string, steps: Recorded[]) {
+  let served = 0;
+  const handler = http.get(`*${path}`, () => {
+    const step = steps[Math.min(served, steps.length - 1)];
+    served += 1;
+    if (step === undefined) throw new Error("a sequence needs at least one recording");
+    return replay(step);
+  });
+  return { handler, count: () => served };
 }
 
 /** Default handlers: the happy path of the recorded API. Override per test with server.use. */

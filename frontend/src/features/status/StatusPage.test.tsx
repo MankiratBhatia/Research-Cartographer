@@ -35,6 +35,10 @@ describe("status page", () => {
     renderRoute("/status");
     const health = await screen.findByRole("region", { name: "Service health" });
     expect(within(health).getByText("Builds available")).toBeVisible();
+    expect(
+      within(health).getByText(/A request for a topic with no stored landscape starts a build/),
+    ).toBeVisible();
+    expect(within(health).queryByText(/would be queued/)).not.toBeInTheDocument();
     expect(within(health).queryByText(/Reason code/)).not.toBeInTheDocument();
     // The paused-builds explanation is only for states where builds are not available.
     expect(screen.queryByRole("heading", { name: "About paused builds" })).not.toBeInTheDocument();

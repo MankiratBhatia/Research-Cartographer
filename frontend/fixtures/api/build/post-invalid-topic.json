@@ -1,0 +1,23 @@
+{
+  "name": "post-invalid-topic",
+  "recorded_at": "2026-12-02T16:55:50.788703Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "POST",
+    "path": "/api/landscapes",
+    "body": {
+      "topic": "   "
+    }
+  },
+  "status": 422,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:invalid-topic",
+    "title": "Invalid topic",
+    "status": 422,
+    "detail": "The topic text is not usable; try another wording.",
+    "instance": "/api/landscapes",
+    "code": "INVALID_TOPIC"
+  }
+}

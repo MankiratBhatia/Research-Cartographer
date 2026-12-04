@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
+import { clearBlock } from "../features/atlas/rateLimit";
+import { forgetAllBuilds } from "../features/build/buildSessions";
 import { server, unhandled } from "./server";
 
 // jsdom lacks three browser features the shell uses. These stand-ins are for tests only; the
@@ -42,6 +44,8 @@ beforeAll(() =>
 );
 afterEach(() => {
   cleanup();
+  forgetAllBuilds();
+  clearBlock();
   server.resetHandlers();
   const seen = unhandled.splice(0, unhandled.length);
   expect(seen, "requests no MSW handler answered").toEqual([]);

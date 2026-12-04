@@ -9,7 +9,10 @@ import { fileURLToPath } from "node:url";
 type Schema = Record<string, unknown>;
 
 interface OpenApi {
-  paths: Record<string, Record<string, { responses: Record<string, Schema> }>>;
+  paths: Record<
+    string,
+    Record<string, { responses: Record<string, Schema>; requestBody?: Schema }>
+  >;
   components: { schemas: Record<string, Schema> };
 }
 
@@ -109,8 +112,7 @@ export function validate(schema: Schema, value: unknown, path = "$"): string[] {
   return problems;
 }
 
-/** The documented response schema for a recorded GET, or null when the contract has none. */
-export function responseSchema(path: string, status: number): Schema | null {
+function operation(method: string, path: string) {
   const pathname = path.split("?")[0] ?? path;
   for (const [template, ops] of Object.entries(contract.paths)) {
     const pattern = new RegExp(
@@ -120,10 +122,30 @@ export function responseSchema(path: string, status: number): Schema | null {
         ) +
         "$",
     );
-    if (!pattern.test(pathname)) continue;
-    const response = ops.get?.responses[String(status)];
-    const content = response?.content as Record<string, { schema?: Schema }> | undefined;
-    return content?.["application/json"]?.schema ?? null;
+    if (pattern.test(pathname)) return ops[method.toLowerCase()];
   }
-  return null;
+  return undefined;
+}
+
+/**
+ * What the contract documents for a recorded call, by method, path and status: `undefined` when
+ * it documents no such response, `{ schema: null }` when it documents a response without a JSON
+ * body (a 204), otherwise the body's schema.
+ */
+export function responseContract(
+  method: string,
+  path: string,
+  status: number,
+): { schema: Schema | null } | undefined {
+  const response = operation(method, path)?.responses[String(status)];
+  if (response === undefined) return undefined;
+  const content = response.content as Record<string, { schema?: Schema }> | undefined;
+  return { schema: content?.["application/json"]?.schema ?? null };
+}
+
+/** The documented JSON request body schema for a method and path, or null when there is none. */
+export function requestSchema(method: string, path: string): Schema | null {
+  const body = operation(method, path)?.requestBody as
+    { content?: Record<string, { schema?: Schema }> } | undefined;
+  return body?.content?.["application/json"]?.schema ?? null;
 }

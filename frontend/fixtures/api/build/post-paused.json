@@ -1,0 +1,23 @@
+{
+  "name": "post-paused",
+  "recorded_at": "2026-12-02T16:55:52.244622Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "POST",
+    "path": "/api/landscapes",
+    "body": {
+      "topic": "speculative decoding"
+    }
+  },
+  "status": 503,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:new-jobs-disabled",
+    "title": "New landscapes paused",
+    "status": 503,
+    "detail": "New landscapes are not being built right now; existing ones can still be read.",
+    "instance": "/api/landscapes",
+    "code": "NEW_JOBS_DISABLED"
+  }
+}

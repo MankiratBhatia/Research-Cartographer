@@ -1,0 +1,13 @@
+{
+  "name": "topics-empty",
+  "recorded_at": "2026-12-02T16:54:37.534828Z",
+  "source": "FIXTURE-ONLY: recorded by scripts/record_build_flow.py from a fixture-mode scratch server (recorded arXiv responses and model replies, internet blocked, zero spend)",
+  "request": {
+    "method": "GET",
+    "path": "/api/topics"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": []
+}

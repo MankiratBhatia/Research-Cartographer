@@ -3,7 +3,10 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 *.egg
-build/
+# Python packaging output only (anchored: an unanchored `build/` would hide source folders
+# such as frontend/src/features/build/ and frontend/fixtures/api/build/).
+/build/
+/backend/build/
 dist/
 .Python
 
