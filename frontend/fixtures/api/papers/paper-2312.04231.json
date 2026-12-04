@@ -1,0 +1,67 @@
+{
+  "name": "paper-2312.04231",
+  "recorded_at": "2026-12-04T13:28:24.219Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2312.04231"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2312.04231",
+      "title": "Adventures of Trustworthy Vision-Language Models: A Survey",
+      "abstract": "Recently, transformers have become incredibly popular in computer vision and vision-language tasks. This notable rise in their usage can be primarily attributed to the capabilities offered by attention mechanisms and the outstanding ability of transformers to adapt and apply themselves to a variety of tasks and domains. Their versatility and state-of-the-art performance have established them as indispensable tools for a wide array of applications. However, in the constantly changing landscape of machine learning, the assurance of the trustworthiness of transformers holds utmost importance. This paper conducts a thorough examination of vision-language transformers, employing three fundamental principles of responsible AI: Bias, Robustness, and Interpretability. The primary objective of this paper is to delve into the intricacies and complexities associated with the practical use of transformers, with the overarching goal of advancing our comprehension of how to enhance their reliability and accountability.",
+      "authors": [
+        "Mayank Vatsa",
+        "Anubhooti Jain",
+        "Richa Singh"
+      ],
+      "published_at": "2023-12-07T11:31:20Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2312.04231v1",
+      "pdf_url": "https://arxiv.org/pdf/2312.04231v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 94,
+      "status": "unusable",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:34.560162Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [],
+      "techniques": [],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": []
+    },
+    "evidence": [],
+    "insights": [
+      {
+        "id": 94,
+        "status": "unusable",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:34.560162Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "name": "paper-2110.08037",
+  "recorded_at": "2026-12-04T13:28:24.107Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2110.08037"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2110.08037",
+      "title": "Tensor-to-Image: Image-to-Image Translation with Vision Transformers",
+      "abstract": "Transformers gain huge attention since they are first introduced and have a wide range of applications. Transformers start to take over all areas of deep learning and the Vision transformers paper also proved that they can be used for computer vision tasks. In this paper, we utilized a vision transformer-based custom-designed model, tensor-to-image, for the image to image translation. With the help of self-attention, our model was able to generalize and apply to different problems without a single modification.",
+      "authors": [
+        "Yiğit Gündüç"
+      ],
+      "published_at": "2021-10-06T17:57:45Z",
+      "year": 2021,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2110.08037v1",
+      "pdf_url": "https://arxiv.org/pdf/2110.08037v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 116,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:48.700432Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "tensor-to-image",
+      "method_summary": "A vision transformer-based custom-designed model applied to image-to-image translation.",
+      "contributions": [],
+      "techniques": [
+        "self-attention"
+      ],
+      "tasks": [
+        "image to image translation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.5,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1083,
+        "field": "method_name",
+        "quote": "tensor-to-image",
+        "source": "abstract",
+        "char_start": 335,
+        "char_end": 350,
+        "match_score": 1
+      },
+      {
+        "id": 1084,
+        "field": "method_summary",
+        "quote": "we utilized a vision transformer-based custom-designed model, tensor-to-image, for the image to image translation",
+        "source": "abstract",
+        "char_start": 273,
+        "char_end": 386,
+        "match_score": 1
+      },
+      {
+        "id": 1086,
+        "field": "tasks[0]",
+        "quote": "we utilized a vision transformer-based custom-designed model, tensor-to-image, for the image to image translation",
+        "source": "abstract",
+        "char_start": 273,
+        "char_end": 386,
+        "match_score": 1
+      },
+      {
+        "id": 1085,
+        "field": "techniques[0]",
+        "quote": "With the help of self-attention, our model was able to generalize and apply to different problems without a single modification",
+        "source": "abstract",
+        "char_start": 388,
+        "char_end": 515,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 116,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:48.700432Z",
+        "stale": false
+      }
+    ]
+  }
+}

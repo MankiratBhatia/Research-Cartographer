@@ -1,0 +1,2179 @@
+{
+  "name": "graph-rag",
+  "recorded_at": "2026-12-04T13:28:23.867Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/rag/graph"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "nodes": [
+      {
+        "id": "paper:2602.18734",
+        "type": "paper",
+        "label": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2607.01852",
+        "type": "paper",
+        "label": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 26,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2410.11321",
+        "type": "paper",
+        "label": "Self-adaptive Multimodal Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 28,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2412.15404",
+        "type": "paper",
+        "label": "A Retrieval-Augmented Generation Framework for Academic Literature Navigation in Data Science",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 27,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.11863",
+        "type": "paper",
+        "label": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 26,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2509.21336",
+        "type": "paper",
+        "label": "HetaRAG: Hybrid Deep Retrieval-Augmented Generation across Heterogeneous Data Stores",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.19899",
+        "type": "paper",
+        "label": "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2412.14457",
+        "type": "paper",
+        "label": "VISA: Retrieval Augmented Generation with Visual Source Attribution",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 30,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2405.13002",
+        "type": "paper",
+        "label": "DuetRAG: Collaborative Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2605.18769",
+        "type": "paper",
+        "label": "ClusterRAG: Cluster-Based Collaborative Filtering for Personalized Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2603.05698",
+        "type": "paper",
+        "label": "Towards Robust Retrieval-Augmented Generation Based on Knowledge Graph: A Comparative Analysis",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2507.05714",
+        "type": "paper",
+        "label": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2403.15450",
+        "type": "paper",
+        "label": "Loops On Retrieval Augmented Generation (LoRAG)",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 27,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2510.01600",
+        "type": "paper",
+        "label": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.17212",
+        "type": "paper",
+        "label": "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2504.19754",
+        "type": "paper",
+        "label": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 26,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2508.14066",
+        "type": "paper",
+        "label": "Retrieval-Augmented Generation in Industry: An Interview Study on Use Cases, Requirements, Challenges, and Evaluation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 29,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2508.15253",
+        "type": "paper",
+        "label": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2510.24402",
+        "type": "paper",
+        "label": "Metadata-Driven Retrieval-Augmented Generation for Financial Question Answering",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 26,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2504.08748",
+        "type": "paper",
+        "label": "A Survey of Multimodal Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "survey",
+        "theme_id": 28,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.12138",
+        "type": "paper",
+        "label": "Retrieval-Augmented Generation Must Move Beyond Factual Grounding to Represent Diverse Opinions",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2505.13129",
+        "type": "paper",
+        "label": "Optimizing Retrieval Augmented Generation for Object Constraint Language",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 27,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.13744",
+        "type": "paper",
+        "label": "A Note on k-NN Gating in RAG",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2505.14381",
+        "type": "paper",
+        "label": "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 27,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2501.17397",
+        "type": "paper",
+        "label": "Leveraging In-Context Learning and Retrieval-Augmented Generation for Automatic Question Generation in Educational Domains",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2207.03030",
+        "type": "paper",
+        "label": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+        "kind": null,
+        "size": 1,
+        "year": 2022,
+        "role": "peripheral",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2605.24366",
+        "type": "paper",
+        "label": "Structure-Aware RAG: Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2502.11371",
+        "type": "paper",
+        "label": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "survey",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2406.13249",
+        "type": "paper",
+        "label": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.18509",
+        "type": "paper",
+        "label": "MASS-RAG: Multi-Agent Synthesis Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2406.04369",
+        "type": "paper",
+        "label": "RAG Does Not Work for Enterprises",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 29,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2411.08891",
+        "type": "paper",
+        "label": "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 25,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.11722",
+        "type": "paper",
+        "label": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2609.31660",
+        "type": "paper",
+        "label": "Parser, Chunking, and Embedding Interactions in Retrieval-Augmented Generation over Indian Government Regulatory Documents",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 26,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.16503",
+        "type": "paper",
+        "label": "MRAG: Benchmarking Retrieval-Augmented Generation for Bio-medicine",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 28,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2601.05264",
+        "type": "paper",
+        "label": "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "survey",
+        "theme_id": 29,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2602.07525",
+        "type": "paper",
+        "label": "IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2609.00513",
+        "type": "paper",
+        "label": "ISO-RAG: Isoperimetric Noise Control for Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2502.13847",
+        "type": "paper",
+        "label": "DH-RAG: A Dynamic Historical Context-Powered Retrieval-Augmented Generation Method for Multi-Turn Dialogue",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 24,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2606.28358",
+        "type": "paper",
+        "label": "How Do LLMs Cite? A Mechanistic Interpretation of Attribution in Retrieval-Augmented Generation",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 30,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "concept:1",
+        "type": "concept",
+        "label": "Cooperative Retrieval-Augmented Generation",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "cooperative retrieval augmented generation"
+        }
+      },
+      {
+        "id": "concept:2",
+        "type": "concept",
+        "label": "retrieval-augmented generation",
+        "kind": "technique",
+        "size": 3.332205,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 27,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 12,
+            "SURVEYS": 2,
+            "USES": 14
+          },
+          "global_mention_count": 27,
+          "label_norm": "retrieval augmented generation"
+        }
+      },
+      {
+        "id": "concept:4",
+        "type": "concept",
+        "label": "knowledge-intensive tasks",
+        "kind": "task",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "knowledge intensive task"
+        }
+      },
+      {
+        "id": "concept:5",
+        "type": "concept",
+        "label": "PopQA",
+        "kind": "dataset",
+        "size": 1.386294,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 3,
+        "meta": {
+          "roles": {
+            "EVALUATES_ON": 3
+          },
+          "global_mention_count": 3,
+          "label_norm": "popqa"
+        }
+      },
+      {
+        "id": "concept:9",
+        "type": "concept",
+        "label": "SAM-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "sam rag"
+        }
+      },
+      {
+        "id": "concept:22",
+        "type": "concept",
+        "label": "HetaRAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "hetarag"
+        }
+      },
+      {
+        "id": "concept:23",
+        "type": "concept",
+        "label": "MetaRAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "metarag"
+        }
+      },
+      {
+        "id": "concept:26",
+        "type": "concept",
+        "label": "multi-hop question answering",
+        "kind": "task",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "multi hop question answering"
+        }
+      },
+      {
+        "id": "concept:27",
+        "type": "concept",
+        "label": "VISA",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "visa"
+        }
+      },
+      {
+        "id": "concept:32",
+        "type": "concept",
+        "label": "ClusterRAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "clusterrag"
+        }
+      },
+      {
+        "id": "concept:37",
+        "type": "concept",
+        "label": "GraphRAG",
+        "kind": "technique",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "USES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "graphrag"
+        }
+      },
+      {
+        "id": "concept:40",
+        "type": "concept",
+        "label": "RGB",
+        "kind": "dataset",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "EVALUATES_ON": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "rgb"
+        }
+      },
+      {
+        "id": "concept:41",
+        "type": "concept",
+        "label": "HIRAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "hirag"
+        }
+      },
+      {
+        "id": "concept:44",
+        "type": "concept",
+        "label": "in-context learning",
+        "kind": "technique",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "USES": 2
+          },
+          "global_mention_count": 3,
+          "label_norm": "in context learning"
+        }
+      },
+      {
+        "id": "concept:46",
+        "type": "concept",
+        "label": "HotpotQA",
+        "kind": "dataset",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "EVALUATES_ON": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "hotpotqa"
+        }
+      },
+      {
+        "id": "concept:48",
+        "type": "concept",
+        "label": "Loops On Retrieval Augmented Generation",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "loops on retrieval augmented generation"
+        }
+      },
+      {
+        "id": "concept:54",
+        "type": "concept",
+        "label": "question answering",
+        "kind": "task",
+        "size": 1.791759,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 5,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 5
+          },
+          "global_mention_count": 5,
+          "label_norm": "question answering"
+        }
+      },
+      {
+        "id": "concept:55",
+        "type": "concept",
+        "label": "DF-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "df rag"
+        }
+      },
+      {
+        "id": "concept:62",
+        "type": "concept",
+        "label": "CARE",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "care"
+        }
+      },
+      {
+        "id": "concept:72",
+        "type": "concept",
+        "label": "Opinion-Aware RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "opinion aware rag"
+        }
+      },
+      {
+        "id": "concept:78",
+        "type": "concept",
+        "label": "BM25",
+        "kind": "technique",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "USES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "bm25"
+        }
+      },
+      {
+        "id": "concept:83",
+        "type": "concept",
+        "label": "SCAN",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "scan"
+        }
+      },
+      {
+        "id": "concept:88",
+        "type": "concept",
+        "label": "Hybrid Model",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "hybrid model"
+        }
+      },
+      {
+        "id": "concept:94",
+        "type": "concept",
+        "label": "SA-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "sa rag"
+        }
+      },
+      {
+        "id": "concept:98",
+        "type": "concept",
+        "label": "R^2AG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "r 2ag"
+        }
+      },
+      {
+        "id": "concept:100",
+        "type": "concept",
+        "label": "MASS-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "mass rag"
+        }
+      },
+      {
+        "id": "concept:104",
+        "type": "concept",
+        "label": "Calibrated Retrieval-Augmented Generation",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "calibrated retrieval augmented generation"
+        }
+      },
+      {
+        "id": "concept:106",
+        "type": "concept",
+        "label": "RAC",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "rac"
+        }
+      },
+      {
+        "id": "concept:113",
+        "type": "concept",
+        "label": "IGMiRAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "igmirag"
+        }
+      },
+      {
+        "id": "concept:118",
+        "type": "concept",
+        "label": "ISO-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "iso rag"
+        }
+      },
+      {
+        "id": "concept:121",
+        "type": "concept",
+        "label": "DH-RAG",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "dh rag"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "concept:2",
+        "target": "concept:5",
+        "relation": "RELATED_TO",
+        "weight": 0.143365,
+        "evidence_insight_id": null,
+        "derived": true,
+        "rule": "cooccurrence_v1",
+        "co_papers": 3,
+        "n_papers": 39,
+        "pmi": 0.367725,
+        "support": [
+          {
+            "paper_id": "2507.05714",
+            "source_insight_ids": [
+              11
+            ],
+            "target_insight_ids": [
+              11
+            ]
+          },
+          {
+            "paper_id": "2602.18734",
+            "source_insight_ids": [
+              2
+            ],
+            "target_insight_ids": [
+              2
+            ]
+          },
+          {
+            "paper_id": "2606.28358",
+            "source_insight_ids": [
+              39
+            ],
+            "target_insight_ids": [
+              39
+            ]
+          }
+        ]
+      },
+      {
+        "source": "paper:2207.03030",
+        "target": "concept:4",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 26,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2403.15450",
+        "target": "concept:48",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 9,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2406.04369",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 31,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2406.13249",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 30,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2406.13249",
+        "target": "concept:98",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 30,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2410.11321",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 5,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2410.11321",
+        "target": "concept:9",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 5,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2411.08891",
+        "target": "concept:104",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 32,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2411.08891",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 32,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2412.14457",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 8,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2412.14457",
+        "target": "concept:27",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 8,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 27,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:44",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 27,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2501.17397",
+        "target": "concept:88",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 27,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 28,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:37",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 28,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2502.11371",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 28,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2502.13847",
+        "target": "concept:121",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 38,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2502.13847",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 38,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2504.08748",
+        "target": "concept:2",
+        "relation": "SURVEYS",
+        "weight": 1,
+        "evidence_insight_id": 17,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2504.08748",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 17,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2504.19754",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 16,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.13129",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 23,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.13129",
+        "target": "concept:78",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 23,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.14381",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 24,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.14381",
+        "target": "concept:83",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 24,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:40",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:41",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:44",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:46",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.05714",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 11,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2508.14066",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 18,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2508.15253",
+        "target": "concept:62",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 20,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.21336",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 6,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.21336",
+        "target": "concept:22",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 6,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2510.01600",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 13,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.05264",
+        "target": "concept:2",
+        "relation": "SURVEYS",
+        "weight": 1,
+        "evidence_insight_id": 33,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.11722",
+        "target": "concept:106",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 34,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.11863",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 1,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.13744",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 22,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.16503",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 36,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.16503",
+        "target": "concept:54",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 36,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2601.17212",
+        "target": "concept:55",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 14,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.07525",
+        "target": "concept:113",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 37,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.07525",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 37,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:1",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 2,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 2,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:4",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 2,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.18734",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 2,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 10,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:37",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 10,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2603.05698",
+        "target": "concept:40",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 10,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.12138",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 21,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.12138",
+        "target": "concept:72",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 21,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:100",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 29,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 29,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.18509",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 29,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.19899",
+        "target": "concept:23",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 7,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.19899",
+        "target": "concept:26",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 7,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2605.18769",
+        "target": "concept:32",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 12,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2605.24366",
+        "target": "concept:2",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 25,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2605.24366",
+        "target": "concept:94",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 25,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 39,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:46",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 39,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2606.28358",
+        "target": "concept:5",
+        "relation": "EVALUATES_ON",
+        "weight": 1,
+        "evidence_insight_id": 39,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2607.01852",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 4,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2609.00513",
+        "target": "concept:118",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 40,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2609.00513",
+        "target": "concept:26",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 40,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2609.31660",
+        "target": "concept:2",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 35,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2609.31660",
+        "target": "concept:78",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 35,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      }
+    ],
+    "meta": {
+      "papers": 40,
+      "concepts_reached": 126,
+      "concepts_after_pruning": 31,
+      "concepts_shown": 31,
+      "concepts_pruned": 95,
+      "concepts_capped": 0,
+      "max_concept_nodes": 120,
+      "edges_by_relation": {
+        "ADDRESSES": 21,
+        "EVALUATES_ON": 7,
+        "INTRODUCES": 21,
+        "RELATED_TO": 1,
+        "SURVEYS": 2,
+        "USES": 20
+      },
+      "dropped_null_provenance_edges": 0,
+      "dropped_paper_edges_outside_topic": 0,
+      "dropped_dangling_concept_edges": 0,
+      "related_edges_before_cap": 1,
+      "related_edges": 1,
+      "max_related_edges": 200,
+      "related_rule": "cooccurrence_v1",
+      "paper_size_basis": {
+        "default": 40
+      },
+      "as_of": "2026-11-20T13:13:26.064842+00:00",
+      "topic": "rag",
+      "graph_job_id": "dac1c362-b797-4d32-baa7-0f2c5a4f19da",
+      "threshold": 0.98,
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9",
+      "filter": {
+        "max_nodes": 120,
+        "kinds": null,
+        "concepts_dropped": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "name": "paper-2601.11722",
+  "recorded_at": "2026-12-04T13:28:24.490Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.11722"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.11722",
+      "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+      "abstract": "Clarification questions help conversational search systems resolve ambiguous or underspecified user queries. While prior work has focused on fluency and alignment with user intent, especially through facet extraction, much less attention has been paid to grounding clarifications in the underlying corpus. Without such grounding, systems risk asking questions that cannot be answered from the available documents. We introduce RAC (Retrieval-Augmented Clarification), a framework for generating corpus-faithful clarification questions. After comparing several indexing strategies for retrieval, we fine-tune a large language model to make optimal use of research context and to encourage the generation of evidence-based question. We then apply contrastive preference optimization to favor questions supported by retrieved passages over ungrounded alternatives. Evaluated on four benchmarks, RAC demonstrate significant improvements over baselines. In addition to LLM-as-Judge assessments, we introduce novel metrics derived from NLI and data-to-text to assess how well questions are anchored in the context, and we demonstrate that our approach consistently enhances faithfulness.",
+      "authors": [
+        "Ahmed Rayane Kebir",
+        "Vincent Guigue",
+        "Lynda Said Lhadj",
+        "Laure Soulier"
+      ],
+      "published_at": "2026-01-16T19:16:38Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.11722v1",
+      "pdf_url": "https://arxiv.org/pdf/2601.11722v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 34,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:28.347401Z",
+      "stale": false,
+      "problem": "Clarification questions often lack grounding in the underlying corpus, so they may be unanswerable.",
+      "method_name": "RAC",
+      "method_summary": "Fine-tuned LLM with contrastive preference optimization to generate corpus-faithful clarification questions.",
+      "contributions": [
+        "A framework generating corpus-faithful clarification questions via retrieval augmentation.",
+        "Novel NLI and data-to-text metrics assessing how well questions are anchored in context."
+      ],
+      "techniques": [
+        "contrastive preference optimization"
+      ],
+      "tasks": [
+        "conversational search"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Introduces RAC with novel NLI and data-to-text faithfulness metrics for clarifications.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "techniques[1]",
+        "tasks[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 325,
+        "field": "contributions[0]",
+        "quote": "We introduce RAC (Retrieval-Augmented Clarification), a framework for generating corpus-faithful clarification questions",
+        "source": "abstract",
+        "char_start": 414,
+        "char_end": 534,
+        "match_score": 1
+      },
+      {
+        "id": 326,
+        "field": "contributions[1]",
+        "quote": "we introduce novel metrics derived from NLI and data-to-text to assess how well questions are anchored in the context",
+        "source": "abstract",
+        "char_start": 990,
+        "char_end": 1107,
+        "match_score": 1
+      },
+      {
+        "id": 322,
+        "field": "method_name",
+        "quote": "RAC",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 430,
+        "match_score": 1
+      },
+      {
+        "id": 323,
+        "field": "method_summary",
+        "quote": "we fine-tune a large language model to make optimal use of research context",
+        "source": "abstract",
+        "char_start": 595,
+        "char_end": 670,
+        "match_score": 1
+      },
+      {
+        "id": 324,
+        "field": "method_summary",
+        "quote": "We then apply contrastive preference optimization to favor questions supported by retrieved passages",
+        "source": "abstract",
+        "char_start": 731,
+        "char_end": 831,
+        "match_score": 1
+      },
+      {
+        "id": 329,
+        "field": "novelty_claim",
+        "quote": "we introduce novel metrics derived from NLI and data-to-text to assess how well questions are anchored in the context",
+        "source": "abstract",
+        "char_start": 990,
+        "char_end": 1107,
+        "match_score": 1
+      },
+      {
+        "id": 320,
+        "field": "problem",
+        "quote": "much less attention has been paid to grounding clarifications in the underlying corpus",
+        "source": "abstract",
+        "char_start": 218,
+        "char_end": 304,
+        "match_score": 1
+      },
+      {
+        "id": 321,
+        "field": "problem",
+        "quote": "Without such grounding, systems risk asking questions that cannot be answered from the available documents",
+        "source": "abstract",
+        "char_start": 306,
+        "char_end": 412,
+        "match_score": 1
+      },
+      {
+        "id": 328,
+        "field": "tasks[0]",
+        "quote": "Clarification questions help conversational search systems resolve ambiguous or underspecified user queries",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 107,
+        "match_score": 1
+      },
+      {
+        "id": 327,
+        "field": "techniques[0]",
+        "quote": "We then apply contrastive preference optimization to favor questions supported by retrieved passages",
+        "source": "abstract",
+        "char_start": 731,
+        "char_end": 831,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 34,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:28.347401Z",
+        "stale": false
+      }
+    ]
+  }
+}

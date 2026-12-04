@@ -1,0 +1,187 @@
+{
+  "name": "paper-2607.23136",
+  "recorded_at": "2026-12-04T13:28:24.613Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2607.23136"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2607.23136",
+      "title": "Optimized Embedded Implementation of Hyperspectral-Multispectral Image Fusion on Raspberry Pi",
+      "abstract": "Remote sensing optical images have become central to a wide range of applications. In particular, hyperspectral images, with their high spectral resolution, enable the extraction of rich information about the objects and materials present in the observed scene. Nevertheless, processing such data comes at the expense of a high computational load due to its large data volume, making real-time processing very difficult to achieve. Recently, we proposed an approach to investigate the feasibility of processing such data on a Raspberry Pi by implementing a hyperspectral super-resolution technique, namely HSB-SV. However, the implementation resulted in high computational time. To overcome this limitation, we apply computational optimization techniques based on migrating the most intensive operations to PyTorch and edge inference frameworks such as ONNX Runtime and ExecuTorch with the XNNPACK backend. The proposed optimized implementation is deployed on a Raspberry Pi 5 platform. Experimental results demonstrate a significant reduction in computational time, achieving a 1.48x overall speedup on the Raspberry Pi 5, the total execution time decreases significantly, from 527.1 ms to 356.7 ms corresponding to a 32.3% dminution, while fully preserving the fusion quality, making the approach more suitable for embedded and edge computing scenarios, particularly for UAV-based hyperspectral remote sensing applications.",
+      "authors": [
+        "Salah Eddine Brezini",
+        "Okba Bekhelifi",
+        "Oussama Mezouar",
+        "Chams Eddine Choucha",
+        "Sarra Boukhacheba",
+        "Fethi Abdelatif Dali"
+      ],
+      "published_at": "2026-07-25T10:36:14Z",
+      "year": 2026,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.PF"
+      ],
+      "abs_url": "https://arxiv.org/abs/2607.23136v1",
+      "pdf_url": "https://arxiv.org/pdf/2607.23136v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 69,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:35.204539Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Optimized embedded implementation of hyperspectral-multispectral fusion on Raspberry Pi 5.",
+        "Achieves 1.48x overall speedup while preserving fusion quality."
+      ],
+      "techniques": [
+        "ONNX Runtime",
+        "ExecuTorch",
+        "XNNPACK backend",
+        "PyTorch"
+      ],
+      "tasks": [
+        "Hyperspectral-multispectral image fusion",
+        "Hyperspectral super-resolution"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "speedup",
+          "value": "1.48x",
+          "dataset": null
+        },
+        {
+          "name": "total execution time",
+          "value": "356.7 ms",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "application",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "problem",
+        "method_summary",
+        "builds_on[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 674,
+        "field": "contributions[0]",
+        "quote": "The proposed optimized implementation is deployed on a Raspberry Pi 5 platform",
+        "source": "abstract",
+        "char_start": 907,
+        "char_end": 985,
+        "match_score": 1
+      },
+      {
+        "id": 675,
+        "field": "contributions[1]",
+        "quote": "achieving a 1.48x overall speedup on the Raspberry Pi 5, the total execution time decreases significantly, from 527.1 ms to 356.7 ms",
+        "source": "abstract",
+        "char_start": 1067,
+        "char_end": 1199,
+        "match_score": 1
+      },
+      {
+        "id": 682,
+        "field": "metrics[0]",
+        "quote": "achieving a 1.48x overall speedup on the Raspberry Pi 5",
+        "source": "abstract",
+        "char_start": 1067,
+        "char_end": 1122,
+        "match_score": 1
+      },
+      {
+        "id": 683,
+        "field": "metrics[1]",
+        "quote": "the total execution time decreases significantly, from 527.1 ms to 356.7 ms",
+        "source": "abstract",
+        "char_start": 1124,
+        "char_end": 1199,
+        "match_score": 1
+      },
+      {
+        "id": 680,
+        "field": "tasks[0]",
+        "quote": "Optimized Embedded Implementation of Hyperspectral-Multispectral Image Fusion on Raspberry Pi",
+        "source": "title",
+        "char_start": 0,
+        "char_end": 93,
+        "match_score": 1
+      },
+      {
+        "id": 681,
+        "field": "tasks[1]",
+        "quote": "by implementing a hyperspectral super-resolution technique, namely HSB-SV",
+        "source": "abstract",
+        "char_start": 539,
+        "char_end": 612,
+        "match_score": 1
+      },
+      {
+        "id": 676,
+        "field": "techniques[0]",
+        "quote": "edge inference frameworks such as ONNX Runtime and ExecuTorch with the XNNPACK backend",
+        "source": "abstract",
+        "char_start": 819,
+        "char_end": 905,
+        "match_score": 1
+      },
+      {
+        "id": 677,
+        "field": "techniques[1]",
+        "quote": "edge inference frameworks such as ONNX Runtime and ExecuTorch with the XNNPACK backend",
+        "source": "abstract",
+        "char_start": 819,
+        "char_end": 905,
+        "match_score": 1
+      },
+      {
+        "id": 678,
+        "field": "techniques[2]",
+        "quote": "edge inference frameworks such as ONNX Runtime and ExecuTorch with the XNNPACK backend",
+        "source": "abstract",
+        "char_start": 819,
+        "char_end": 905,
+        "match_score": 1
+      },
+      {
+        "id": 679,
+        "field": "techniques[3]",
+        "quote": "migrating the most intensive operations to PyTorch and edge inference frameworks",
+        "source": "abstract",
+        "char_start": 764,
+        "char_end": 844,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 69,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:35.204539Z",
+        "stale": false
+      }
+    ]
+  }
+}

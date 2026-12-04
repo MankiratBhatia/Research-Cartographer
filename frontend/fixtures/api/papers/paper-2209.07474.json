@@ -1,0 +1,159 @@
+{
+  "name": "paper-2209.07474",
+  "recorded_at": "2026-12-04T13:28:24.150Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2209.07474"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2209.07474",
+      "title": "On the Surprising Effectiveness of Transformers in Low-Labeled Video Recognition",
+      "abstract": "Recently vision transformers have been shown to be competitive with convolution-based methods (CNNs) broadly across multiple vision tasks. The less restrictive inductive bias of transformers endows greater representational capacity in comparison with CNNs. However, in the image classification setting this flexibility comes with a trade-off with respect to sample efficiency, where transformers require ImageNet-scale training. This notion has carried over to video where transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings. Our work empirically explores the low data regime for video classification and discovers that, surprisingly, transformers perform extremely well in the low-labeled video setting compared to CNNs. We specifically evaluate video vision transformers across two contrasting video datasets (Kinetics-400 and SomethingSomething-V2) and perform thorough analysis and ablation studies to explain this observation using the predominant features of video transformer architectures. We even show that using just the labeled data, transformers significantly outperform complex semi-supervised CNN methods that leverage large-scale unlabeled data as well. Our experiments inform our recommendation that semi-supervised learning video work should consider the use of video transformers in the future.",
+      "authors": [
+        "Farrukh Rahman",
+        "Ömer Mubarek",
+        "Zsolt Kira"
+      ],
+      "published_at": "2022-09-15T17:12:30Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2209.07474v3",
+      "pdf_url": "https://arxiv.org/pdf/2209.07474v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 122,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:52.152171Z",
+      "stale": false,
+      "problem": "Transformers' sample efficiency for video classification in low-labeled or semi-supervised settings is unexplored.",
+      "method_name": null,
+      "method_summary": "Empirically evaluates video vision transformers in low-data regimes on Kinetics-400 and Something-Something-V2.",
+      "contributions": [
+        "Shows video transformers perform extremely well in low-labeled video settings compared to CNNs.",
+        "Transformers with only labeled data outperform complex semi-supervised CNN methods."
+      ],
+      "techniques": [
+        "video vision transformers"
+      ],
+      "tasks": [
+        "video classification"
+      ],
+      "datasets": [
+        "Kinetics-400",
+        "SomethingSomething-V2"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": "First exploration of transformers for low-labeled and semi-supervised video classification.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1134,
+        "field": "contributions[0]",
+        "quote": "discovers that, surprisingly, transformers perform extremely well in the low-labeled video setting compared to CNNs",
+        "source": "abstract",
+        "char_start": 665,
+        "char_end": 780,
+        "match_score": 1
+      },
+      {
+        "id": 1135,
+        "field": "contributions[1]",
+        "quote": "even show that using just the labeled data, transformers significantly outperform complex semi-supervised CNN methods that leverage large-scale unlabeled data as well",
+        "source": "abstract",
+        "char_start": 1061,
+        "char_end": 1227,
+        "match_score": 0.9938650306748467
+      },
+      {
+        "id": 1138,
+        "field": "datasets[0]",
+        "quote": "We specifically evaluate video vision transformers across two contrasting video datasets (Kinetics-400 and SomethingSomething-V2",
+        "source": "abstract",
+        "char_start": 782,
+        "char_end": 910,
+        "match_score": 1
+      },
+      {
+        "id": 1139,
+        "field": "datasets[1]",
+        "quote": "We specifically evaluate video vision transformers across two contrasting video datasets (Kinetics-400 and SomethingSomething-V2",
+        "source": "abstract",
+        "char_start": 782,
+        "char_end": 910,
+        "match_score": 1
+      },
+      {
+        "id": 1133,
+        "field": "method_summary",
+        "quote": "We specifically evaluate video vision transformers across two contrasting video datasets (Kinetics-400 and SomethingSomething-V2",
+        "source": "abstract",
+        "char_start": 782,
+        "char_end": 910,
+        "match_score": 1
+      },
+      {
+        "id": 1140,
+        "field": "novelty_claim",
+        "quote": "transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings",
+        "source": "abstract",
+        "char_start": 473,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 1132,
+        "field": "problem",
+        "quote": "transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings",
+        "source": "abstract",
+        "char_start": 473,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 1137,
+        "field": "tasks[0]",
+        "quote": "transformers have not yet been explored for video classification in the low-labeled or semi-supervised settings",
+        "source": "abstract",
+        "char_start": 473,
+        "char_end": 584,
+        "match_score": 1
+      },
+      {
+        "id": 1136,
+        "field": "techniques[0]",
+        "quote": "We specifically evaluate video vision transformers across two contrasting video datasets",
+        "source": "abstract",
+        "char_start": 782,
+        "char_end": 870,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 122,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:52.152171Z",
+        "stale": false
+      }
+    ]
+  }
+}

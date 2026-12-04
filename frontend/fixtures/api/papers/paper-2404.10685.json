@@ -1,0 +1,168 @@
+{
+  "name": "paper-2404.10685",
+  "recorded_at": "2026-12-04T13:28:24.257Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2404.10685"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2404.10685",
+      "title": "Generating Human Interaction Motions in Scenes with Text Control",
+      "abstract": "We present TeSMo, a method for text-controlled scene-aware motion generation based on denoising diffusion models. Previous text-to-motion methods focus on characters in isolation without considering scenes due to the limited availability of datasets that include motion, text descriptions, and interactive scenes. Our approach begins with pre-training a scene-agnostic text-to-motion diffusion model, emphasizing goal-reaching constraints on large-scale motion-capture datasets. We then enhance this model with a scene-aware component, fine-tuned using data augmented with detailed scene information, including ground plane and object shapes. To facilitate training, we embed annotated navigation and interaction motions within scenes. The proposed method produces realistic and diverse human-object interactions, such as navigation and sitting, in different scenes with various object shapes, orientations, initial body positions, and poses. Extensive experiments demonstrate that our approach surpasses prior techniques in terms of the plausibility of human-scene interactions, as well as the realism and variety of the generated motions. Code will be released upon publication of this work at https://research.nvidia.com/labs/toronto-ai/tesmo.",
+      "authors": [
+        "Hongwei Yi",
+        "Justus Thies",
+        "Michael J. Black",
+        "Xue Bin Peng",
+        "Davis Rempe"
+      ],
+      "published_at": "2024-04-16T16:04:38Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.GR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2404.10685v1",
+      "pdf_url": "https://arxiv.org/pdf/2404.10685v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 85,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:03.541157Z",
+      "stale": false,
+      "problem": "Previous text-to-motion methods focus on characters in isolation without considering scenes.",
+      "method_name": "TeSMo",
+      "method_summary": "Text-controlled scene-aware motion generation with a pre-trained diffusion model and scene-aware component.",
+      "contributions": [
+        "Pre-trains a scene-agnostic text-to-motion diffusion model with goal-reaching constraints on motion-capture data.",
+        "Embeds annotated navigation and interaction motions within scenes to facilitate training."
+      ],
+      "techniques": [
+        "denoising diffusion models",
+        "goal-reaching constraints"
+      ],
+      "tasks": [
+        "text-controlled scene-aware motion generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Extends text-to-motion generation to scene-aware human-object interaction motions.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 863,
+        "field": "contributions[0]",
+        "quote": "Our approach begins with pre-training a scene-agnostic text-to-motion diffusion model, emphasizing goal-reaching constraints on large-scale motion-capture datasets",
+        "source": "abstract",
+        "char_start": 314,
+        "char_end": 477,
+        "match_score": 1
+      },
+      {
+        "id": 864,
+        "field": "contributions[1]",
+        "quote": "To facilitate training, we embed annotated navigation and interaction motions within scenes",
+        "source": "abstract",
+        "char_start": 643,
+        "char_end": 734,
+        "match_score": 1
+      },
+      {
+        "id": 860,
+        "field": "method_name",
+        "quote": "TeSMo",
+        "source": "abstract",
+        "char_start": 11,
+        "char_end": 16,
+        "match_score": 1
+      },
+      {
+        "id": 861,
+        "field": "method_summary",
+        "quote": "We present TeSMo, a method for text-controlled scene-aware motion generation based on denoising diffusion models",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 112,
+        "match_score": 1
+      },
+      {
+        "id": 862,
+        "field": "method_summary",
+        "quote": "We then enhance this model with a scene-aware component, fine-tuned using data augmented with detailed scene information",
+        "source": "abstract",
+        "char_start": 479,
+        "char_end": 599,
+        "match_score": 1
+      },
+      {
+        "id": 868,
+        "field": "novelty_claim",
+        "quote": "Previous text-to-motion methods focus on characters in isolation without considering scenes",
+        "source": "abstract",
+        "char_start": 114,
+        "char_end": 205,
+        "match_score": 1
+      },
+      {
+        "id": 859,
+        "field": "problem",
+        "quote": "Previous text-to-motion methods focus on characters in isolation without considering scenes due to the limited availability of datasets",
+        "source": "abstract",
+        "char_start": 114,
+        "char_end": 249,
+        "match_score": 1
+      },
+      {
+        "id": 867,
+        "field": "tasks[0]",
+        "quote": "We present TeSMo, a method for text-controlled scene-aware motion generation based on denoising diffusion models",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 112,
+        "match_score": 1
+      },
+      {
+        "id": 865,
+        "field": "techniques[0]",
+        "quote": "based on denoising diffusion models",
+        "source": "abstract",
+        "char_start": 77,
+        "char_end": 112,
+        "match_score": 1
+      },
+      {
+        "id": 866,
+        "field": "techniques[1]",
+        "quote": "emphasizing goal-reaching constraints on large-scale motion-capture datasets",
+        "source": "abstract",
+        "char_start": 401,
+        "char_end": 477,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 85,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:03.541157Z",
+        "stale": false
+      }
+    ]
+  }
+}

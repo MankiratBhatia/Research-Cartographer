@@ -26,7 +26,13 @@ const read = (dir: URL) =>
  * scratch server with zero spend). The build-flow ones are never served by default; a test asks
  * for them by name.
  */
-const all = [...read(DIR), ...read(BUILD_DIR)];
+const all = [
+  ...read(DIR),
+  ...read(BUILD_DIR),
+  // Every stored landscape's reading set (document, graph, course, paper details), GET only.
+  ...read(new URL("landscapes/", DIR)),
+  ...read(new URL("papers/", DIR)),
+];
 
 /**
  * Recorded responses keyed by "GET /api/path?query" (see scripts/record-fixtures.ts). The
@@ -176,8 +182,16 @@ export const test = base.extend<{ guard: Guard }>({
   },
 });
 
-/** WCAG 2.1 A/AA violations on the current page, as "rule: target" strings. */
+/**
+ * WCAG 2.1 A/AA violations on the current page, as "rule: target" strings. Waits first for any
+ * running transition or animation to end: after a theme switch a card's background fades while
+ * its text changes at once, and axe measuring mid-fade reports contrast the page never settles on.
+ */
 export async function a11yViolations(page: Page): Promise<string[]> {
+  await page.evaluate(async () => {
+    // getAnimations() flushes style first, so transitions the switch just started are included.
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+  });
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

@@ -1,0 +1,218 @@
+{
+  "name": "paper-2505.14381",
+  "recorded_at": "2026-12-04T13:28:24.395Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.14381"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.14381",
+      "title": "SCAN: Semantic Document Layout Analysis for Textual and Visual Retrieval-Augmented Generation",
+      "abstract": "With the increasing adoption of Large Language Models (LLMs) and Vision-Language Models (VLMs), rich document analysis technologies for applications like Retrieval-Augmented Generation (RAG) and visual RAG are gaining significant attention. Recent research indicates that using VLMs yields better RAG performance, but processing rich documents remains a challenge since a single page contains large amounts of information. In this paper, we present SCAN (SemantiC Document Layout ANalysis), a novel approach that enhances both textual and visual Retrieval-Augmented Generation (RAG) systems that work with visually rich documents. It is a VLM-friendly approach that identifies document components with appropriate semantic granularity, balancing context preservation with processing efficiency. SCAN uses a coarse-grained semantic approach that divides documents into coherent regions covering contiguous components. We trained the SCAN model by fine-tuning object detection models on an annotated dataset. Our experimental results across English and Japanese datasets demonstrate that applying SCAN improves end-to-end textual RAG performance by up to 9.4 points and visual RAG performance by up to 10.4 points, outperforming conventional approaches and even commercial document processing solutions.",
+      "authors": [
+        "Nobuhiro Ueda",
+        "Yuyang Dong",
+        "Krisztián Boros",
+        "Daiki Ito",
+        "Takuya Sera",
+        "Masafumi Oyamada"
+      ],
+      "published_at": "2025-05-20T14:03:24Z",
+      "year": 2025,
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.14381v3",
+      "pdf_url": "https://arxiv.org/pdf/2505.14381v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 24,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:17.122295Z",
+      "stale": false,
+      "problem": "Processing visually rich documents for RAG is challenging since a single page contains large amounts of information.",
+      "method_name": "SCAN",
+      "method_summary": "Coarse-grained semantic layout analysis dividing documents into coherent regions for VLM-friendly RAG.",
+      "contributions": [
+        "Proposes SCAN, a semantic document layout analysis approach for textual and visual RAG.",
+        "Fine-tunes object detection models on an annotated dataset to train SCAN."
+      ],
+      "techniques": [
+        "object detection",
+        "fine-tuning"
+      ],
+      "tasks": [
+        "Retrieval-Augmented Generation",
+        "document layout analysis"
+      ],
+      "datasets": [
+        "English and Japanese datasets"
+      ],
+      "metrics": [
+        {
+          "name": "end-to-end textual RAG performance improvement",
+          "value": "up to 9.4 points",
+          "dataset": null
+        },
+        {
+          "name": "visual RAG performance improvement",
+          "value": "up to 10.4 points",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel coarse-grained semantic layout analysis approach for textual and visual RAG.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 228,
+        "field": "contributions[0]",
+        "quote": "we present SCAN (SemantiC Document Layout ANalysis), a novel approach that enhances both textual and visual Retrieval-Augmented Generation (RAG) systems",
+        "source": "abstract",
+        "char_start": 438,
+        "char_end": 590,
+        "match_score": 1
+      },
+      {
+        "id": 229,
+        "field": "contributions[1]",
+        "quote": "We trained the SCAN model by fine-tuning object detection models on an annotated dataset",
+        "source": "abstract",
+        "char_start": 917,
+        "char_end": 1005,
+        "match_score": 1
+      },
+      {
+        "id": 234,
+        "field": "datasets[0]",
+        "quote": "Our experimental results across English and Japanese datasets demonstrate that applying SCAN improves end-to-end textual RAG performance",
+        "source": "abstract",
+        "char_start": 1007,
+        "char_end": 1143,
+        "match_score": 1
+      },
+      {
+        "id": 225,
+        "field": "method_name",
+        "quote": "SCAN",
+        "source": "abstract",
+        "char_start": 449,
+        "char_end": 453,
+        "match_score": 1
+      },
+      {
+        "id": 227,
+        "field": "method_summary",
+        "quote": "It is a VLM-friendly approach that identifies document components with appropriate semantic granularity",
+        "source": "abstract",
+        "char_start": 631,
+        "char_end": 734,
+        "match_score": 1
+      },
+      {
+        "id": 226,
+        "field": "method_summary",
+        "quote": "SCAN uses a coarse-grained semantic approach that divides documents into coherent regions covering contiguous components",
+        "source": "abstract",
+        "char_start": 795,
+        "char_end": 915,
+        "match_score": 1
+      },
+      {
+        "id": 235,
+        "field": "metrics[0]",
+        "quote": "applying SCAN improves end-to-end textual RAG performance by up to 9.4 points",
+        "source": "abstract",
+        "char_start": 1086,
+        "char_end": 1163,
+        "match_score": 1
+      },
+      {
+        "id": 236,
+        "field": "metrics[1]",
+        "quote": "visual RAG performance by up to 10.4 points, outperforming conventional approaches",
+        "source": "abstract",
+        "char_start": 1168,
+        "char_end": 1250,
+        "match_score": 1
+      },
+      {
+        "id": 237,
+        "field": "novelty_claim",
+        "quote": "we present SCAN (SemantiC Document Layout ANalysis), a novel approach that enhances both textual and visual Retrieval-Augmented Generation (RAG) systems",
+        "source": "abstract",
+        "char_start": 438,
+        "char_end": 590,
+        "match_score": 1
+      },
+      {
+        "id": 224,
+        "field": "problem",
+        "quote": "processing rich documents remains a challenge since a single page contains large amounts of information",
+        "source": "abstract",
+        "char_start": 318,
+        "char_end": 421,
+        "match_score": 1
+      },
+      {
+        "id": 232,
+        "field": "tasks[0]",
+        "quote": "rich document analysis technologies for applications like Retrieval-Augmented Generation (RAG) and visual RAG are gaining significant attention",
+        "source": "abstract",
+        "char_start": 96,
+        "char_end": 239,
+        "match_score": 1
+      },
+      {
+        "id": 233,
+        "field": "tasks[1]",
+        "quote": "SCAN (SemantiC Document Layout ANalysis",
+        "source": "abstract",
+        "char_start": 449,
+        "char_end": 488,
+        "match_score": 1
+      },
+      {
+        "id": 230,
+        "field": "techniques[0]",
+        "quote": "We trained the SCAN model by fine-tuning object detection models on an annotated dataset",
+        "source": "abstract",
+        "char_start": 917,
+        "char_end": 1005,
+        "match_score": 1
+      },
+      {
+        "id": 231,
+        "field": "techniques[1]",
+        "quote": "We trained the SCAN model by fine-tuning object detection models on an annotated dataset",
+        "source": "abstract",
+        "char_start": 917,
+        "char_end": 1005,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 24,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:17.122295Z",
+        "stale": false
+      }
+    ]
+  }
+}

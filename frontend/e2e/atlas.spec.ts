@@ -195,7 +195,7 @@ test.describe("Atlas, Development Mode", () => {
 
     const fonts = await page.evaluate(async () => {
       await document.fonts.ready;
-      return ["15px 'IBM Plex Sans'", "600 20px 'Space Grotesk'"].map((f) =>
+      return ["15px 'IBM Plex Sans'", "600 20px 'IBM Plex Sans'"].map((f) =>
         document.fonts.check(f),
       );
     });

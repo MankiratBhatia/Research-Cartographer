@@ -1,0 +1,211 @@
+{
+  "name": "paper-2507.06606",
+  "recorded_at": "2026-12-04T13:28:24.422Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2507.06606"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2507.06606",
+      "title": "Omni-Fusion of Spatial and Spectral for Hyperspectral Image Segmentation",
+      "abstract": "Medical Hyperspectral Imaging (MHSI) has emerged as a promising tool for enhanced disease diagnosis, particularly in computational pathology, offering rich spectral information that aids in identifying subtle biochemical properties of tissues. Despite these advantages, effectively fusing both spatial-dimensional and spectral-dimensional information from MHSIs remains challenging due to its high dimensionality and spectral redundancy inherent characteristics. To solve the above challenges, we propose a novel spatial-spectral omni-fusion network for hyperspectral image segmentation, named as Omni-Fuse. Here, we introduce abundant cross-dimensional feature fusion operations, including a cross-dimensional enhancement module that refines both spatial and spectral features through bidirectional attention mechanisms, a spectral-guided spatial query selection to select the most spectral-related spatial feature as the query, and a two-stage cross-dimensional decoder which dynamically guide the model to focus on the selected spatial query. Despite of numerous attention blocks, Omni-Fuse remains efficient in execution. Experiments on two microscopic hyperspectral image datasets show that our approach can significantly improve the segmentation performance compared with the state-of-the-art methods, with over 5.73 percent improvement in DSC. Code available at: https://github.com/DeepMed-Lab-ECNU/Omni-Fuse.",
+      "authors": [
+        "Qing Zhang",
+        "Guoquan Pei",
+        "Yan Wang"
+      ],
+      "published_at": "2025-07-09T07:25:18Z",
+      "year": 2025,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2507.06606v1",
+      "pdf_url": "https://arxiv.org/pdf/2507.06606v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 67,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:31.988648Z",
+      "stale": false,
+      "problem": "Effectively fusing spatial and spectral information from medical hyperspectral images is challenging.",
+      "method_name": "Omni-Fuse",
+      "method_summary": "Spatial-spectral omni-fusion network with cross-dimensional enhancement and spectral-guided query selection.",
+      "contributions": [
+        "Cross-dimensional enhancement module refining spatial and spectral features via bidirectional attention.",
+        "Two-stage cross-dimensional decoder guiding focus on the selected spatial query.",
+        "Reports over 5.73 percent DSC improvement over state-of-the-art methods."
+      ],
+      "techniques": [
+        "bidirectional attention",
+        "spectral-guided spatial query selection",
+        "two-stage cross-dimensional decoder"
+      ],
+      "tasks": [
+        "hyperspectral image segmentation"
+      ],
+      "datasets": [
+        "two microscopic hyperspectral image datasets"
+      ],
+      "metrics": [
+        {
+          "name": "DSC",
+          "value": "over 5.73 percent improvement",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes a novel spatial-spectral omni-fusion network for hyperspectral segmentation.",
+      "confidence": 0.8,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 653,
+        "field": "contributions[0]",
+        "quote": "a cross-dimensional enhancement module that refines both spatial and spectral features through bidirectional attention mechanisms",
+        "source": "abstract",
+        "char_start": 691,
+        "char_end": 820,
+        "match_score": 1
+      },
+      {
+        "id": 654,
+        "field": "contributions[1]",
+        "quote": "a two-stage cross-dimensional decoder which dynamically guide the model to focus on the selected spatial query",
+        "source": "abstract",
+        "char_start": 934,
+        "char_end": 1044,
+        "match_score": 1
+      },
+      {
+        "id": 655,
+        "field": "contributions[2]",
+        "quote": "with over 5.73 percent improvement in DSC",
+        "source": "abstract",
+        "char_start": 1308,
+        "char_end": 1349,
+        "match_score": 1
+      },
+      {
+        "id": 660,
+        "field": "datasets[0]",
+        "quote": "Experiments on two microscopic hyperspectral image datasets show that our approach",
+        "source": "abstract",
+        "char_start": 1126,
+        "char_end": 1208,
+        "match_score": 1
+      },
+      {
+        "id": 650,
+        "field": "method_name",
+        "quote": "Omni-Fuse",
+        "source": "abstract",
+        "char_start": 597,
+        "char_end": 606,
+        "match_score": 1
+      },
+      {
+        "id": 651,
+        "field": "method_summary",
+        "quote": "we propose a novel spatial-spectral omni-fusion network for hyperspectral image segmentation, named as Omni-Fuse",
+        "source": "abstract",
+        "char_start": 494,
+        "char_end": 606,
+        "match_score": 1
+      },
+      {
+        "id": 652,
+        "field": "method_summary",
+        "quote": "a spectral-guided spatial query selection to select the most spectral-related spatial feature as the query",
+        "source": "abstract",
+        "char_start": 822,
+        "char_end": 928,
+        "match_score": 1
+      },
+      {
+        "id": 661,
+        "field": "metrics[0]",
+        "quote": "with over 5.73 percent improvement in DSC",
+        "source": "abstract",
+        "char_start": 1308,
+        "char_end": 1349,
+        "match_score": 1
+      },
+      {
+        "id": 662,
+        "field": "novelty_claim",
+        "quote": "we propose a novel spatial-spectral omni-fusion network for hyperspectral image segmentation",
+        "source": "abstract",
+        "char_start": 494,
+        "char_end": 586,
+        "match_score": 1
+      },
+      {
+        "id": 649,
+        "field": "problem",
+        "quote": "effectively fusing both spatial-dimensional and spectral-dimensional information from MHSIs remains challenging",
+        "source": "abstract",
+        "char_start": 270,
+        "char_end": 381,
+        "match_score": 1
+      },
+      {
+        "id": 659,
+        "field": "tasks[0]",
+        "quote": "a novel spatial-spectral omni-fusion network for hyperspectral image segmentation",
+        "source": "abstract",
+        "char_start": 505,
+        "char_end": 586,
+        "match_score": 1
+      },
+      {
+        "id": 656,
+        "field": "techniques[0]",
+        "quote": "refines both spatial and spectral features through bidirectional attention mechanisms",
+        "source": "abstract",
+        "char_start": 735,
+        "char_end": 820,
+        "match_score": 1
+      },
+      {
+        "id": 657,
+        "field": "techniques[1]",
+        "quote": "a spectral-guided spatial query selection to select the most spectral-related spatial feature as the query",
+        "source": "abstract",
+        "char_start": 822,
+        "char_end": 928,
+        "match_score": 1
+      },
+      {
+        "id": 658,
+        "field": "techniques[2]",
+        "quote": "a two-stage cross-dimensional decoder which dynamically guide the model to focus on the selected spatial query",
+        "source": "abstract",
+        "char_start": 934,
+        "char_end": 1044,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 67,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:31.988648Z",
+        "stale": false
+      }
+    ]
+  }
+}

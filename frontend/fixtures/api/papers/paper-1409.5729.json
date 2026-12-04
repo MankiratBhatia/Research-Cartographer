@@ -1,0 +1,138 @@
+{
+  "name": "paper-1409.5729",
+  "recorded_at": "2026-12-04T13:28:24.012Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1409.5729"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1409.5729",
+      "title": "Hyperspectral and Multispectral Image Fusion based on a Sparse Representation",
+      "abstract": "This paper presents a variational based approach to fusing hyperspectral and multispectral images. The fusion process is formulated as an inverse problem whose solution is the target image assumed to live in a much lower dimensional subspace. A sparse regularization term is carefully designed, relying on a decomposition of the scene on a set of dictionaries. The dictionary atoms and the corresponding supports of active coding coefficients are learned from the observed images. Then, conditionally on these dictionaries and supports, the fusion problem is solved via alternating optimization with respect to the target image (using the alternating direction method of multipliers) and the coding coefficients. Simulation results demonstrate the efficiency of the proposed algorithm when compared with the state-of-the-art fusion methods.",
+      "authors": [
+        "Qi Wei",
+        "José Bioucas-Dias",
+        "Nicolas Dobigeon",
+        "Jean-Yves Tourneret"
+      ],
+      "published_at": "2014-09-19T17:07:53Z",
+      "year": 2014,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1409.5729v1",
+      "pdf_url": "https://arxiv.org/pdf/1409.5729v1",
+      "doi": "10.1109/TGRS.2014.2381272"
+    },
+    "insight": {
+      "id": 44,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:16.490575Z",
+      "stale": false,
+      "problem": "Fusing hyperspectral and multispectral images into a high-quality target image.",
+      "method_name": null,
+      "method_summary": "Variational fusion with sparse regularization on learned dictionaries, solved by alternating optimization.",
+      "contributions": [
+        "Variational approach formulating hyperspectral and multispectral fusion as an inverse problem."
+      ],
+      "techniques": [
+        "sparse regularization",
+        "alternating direction method of multipliers"
+      ],
+      "tasks": [
+        "hyperspectral and multispectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 430,
+        "field": "contributions[0]",
+        "quote": "The fusion process is formulated as an inverse problem whose solution is the target image assumed to live in a much lower dimensional subspace",
+        "source": "abstract",
+        "char_start": 99,
+        "char_end": 241,
+        "match_score": 1
+      },
+      {
+        "id": 428,
+        "field": "method_summary",
+        "quote": "A sparse regularization term is carefully designed, relying on a decomposition of the scene on a set of dictionaries",
+        "source": "abstract",
+        "char_start": 243,
+        "char_end": 359,
+        "match_score": 1
+      },
+      {
+        "id": 429,
+        "field": "method_summary",
+        "quote": "the fusion problem is solved via alternating optimization with respect to the target image (using the alternating direction method of multipliers) and the coding coefficients",
+        "source": "abstract",
+        "char_start": 537,
+        "char_end": 711,
+        "match_score": 1
+      },
+      {
+        "id": 427,
+        "field": "problem",
+        "quote": "This paper presents a variational based approach to fusing hyperspectral and multispectral images",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 97,
+        "match_score": 1
+      },
+      {
+        "id": 433,
+        "field": "tasks[0]",
+        "quote": "This paper presents a variational based approach to fusing hyperspectral and multispectral images",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 97,
+        "match_score": 1
+      },
+      {
+        "id": 431,
+        "field": "techniques[0]",
+        "quote": "A sparse regularization term is carefully designed, relying on a decomposition of the scene on a set of dictionaries",
+        "source": "abstract",
+        "char_start": 243,
+        "char_end": 359,
+        "match_score": 1
+      },
+      {
+        "id": 432,
+        "field": "techniques[1]",
+        "quote": "the fusion problem is solved via alternating optimization with respect to the target image (using the alternating direction method of multipliers) and the coding coefficients",
+        "source": "abstract",
+        "char_start": 537,
+        "char_end": 711,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 44,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:16.490575Z",
+        "stale": false
+      }
+    ]
+  }
+}

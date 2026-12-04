@@ -1,0 +1,144 @@
+{
+  "name": "paper-2605.30523",
+  "recorded_at": "2026-12-04T13:28:24.588Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2605.30523"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2605.30523",
+      "title": "Revisiting Padded Transformer Expressivity: Which Architectural Choices Matter and Which Don't",
+      "abstract": "Recent work describes what transformers can and cannot compute through connections to boolean circuits, but existing results lack exact characterizations and are sensitive to modeling choices. Padded transformers -- to whose input filler symbols such as ``...'' are appended -- emerge as a useful gadget for establishing equivalences to circuit classes by providing polynomial space for adaptive parallel computation. However, only a limited set of padded transformer idealizations has been studied, leaving open how robustly these equivalences hold under changes to attention type, model width, and uniformity. We find that, under practical assumptions, padded transformers are surprisingly robust to all of these, and identify numeric precision and model depth as the main factors affecting expressivity. Concretely, we prove that polynomially padded $\\text{L-uniform}$ constant-precision transformers are equivalent to $\\text{L-uniform AC}^0$, while growing-precision ones achieve $\\text{L-uniform TC}^0$ regardless of width. Furthermore, looping enables sequential processing analogous to circuits: $\\log^d N$-looped constant-precision transformers reach $\\text{FO-uniform AC}^d$, and growing-precision ones reach $\\text{FO-uniform TC}^d$. Interestingly, growing width or precision beyond logarithmic does not increase expressivity, and all our results hold for both softmax and average hard attention transformers.",
+      "authors": [
+        "Anej Svete",
+        "William Merrill",
+        "Ryan Cotterell",
+        "Ashish Sabharwal"
+      ],
+      "published_at": "2026-05-28T19:58:43Z",
+      "year": 2026,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CC",
+        "cs.CL",
+        "cs.FL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2605.30523v1",
+      "pdf_url": "https://arxiv.org/pdf/2605.30523v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 126,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:56.684068Z",
+      "stale": false,
+      "problem": "Existing transformer expressivity results lack exact characterizations and are sensitive to modeling choices.",
+      "method_name": null,
+      "method_summary": "Padded transformers with filler symbols are shown equivalent to circuit classes under varying precision and depth.",
+      "contributions": [
+        "Proves polynomially padded L-uniform constant-precision transformers are equivalent to L-uniform AC^0.",
+        "Shows growing-precision transformers achieve L-uniform TC^0 regardless of width.",
+        "Shows looping gives FO-uniform AC^d and TC^d equivalences for constant and growing precision."
+      ],
+      "techniques": [
+        "average hard attention",
+        "looping"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "techniques[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1164,
+        "field": "contributions[0]",
+        "quote": "we prove that polynomially padded $\\text{L-uniform}$ constant-precision transformers are equivalent to $\\text{L-uniform AC}^0$",
+        "source": "abstract",
+        "char_start": 819,
+        "char_end": 945,
+        "match_score": 1
+      },
+      {
+        "id": 1165,
+        "field": "contributions[1]",
+        "quote": "while growing-precision ones achieve $\\text{L-uniform TC}^0$ regardless of width",
+        "source": "abstract",
+        "char_start": 947,
+        "char_end": 1027,
+        "match_score": 1
+      },
+      {
+        "id": 1166,
+        "field": "contributions[2]",
+        "quote": "$\\log^d N$-looped constant-precision transformers reach $\\text{FO-uniform AC}^d$",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1183,
+        "match_score": 1
+      },
+      {
+        "id": 1163,
+        "field": "method_summary",
+        "quote": "Padded transformers -- to whose input filler symbols such as ``...'' are appended -- emerge as a useful gadget for establishing equivalences to circuit classes",
+        "source": "abstract",
+        "char_start": 193,
+        "char_end": 352,
+        "match_score": 1
+      },
+      {
+        "id": 1162,
+        "field": "problem",
+        "quote": "but existing results lack exact characterizations and are sensitive to modeling choices",
+        "source": "abstract",
+        "char_start": 104,
+        "char_end": 191,
+        "match_score": 1
+      },
+      {
+        "id": 1167,
+        "field": "techniques[0]",
+        "quote": "all our results hold for both softmax and average hard attention transformers",
+        "source": "abstract",
+        "char_start": 1341,
+        "char_end": 1418,
+        "match_score": 1
+      },
+      {
+        "id": 1168,
+        "field": "techniques[1]",
+        "quote": "looping enables sequential processing analogous to circuits",
+        "source": "abstract",
+        "char_start": 1042,
+        "char_end": 1101,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 126,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:56.684068Z",
+        "stale": false
+      }
+    ]
+  }
+}

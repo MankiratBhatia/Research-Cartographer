@@ -1,0 +1,171 @@
+{
+  "name": "paper-2601.17212",
+  "recorded_at": "2026-12-04T13:28:24.507Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2601.17212"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2601.17212",
+      "title": "DF-RAG: Query-Aware Diversity for Retrieval-Augmented Generation",
+      "abstract": "Retrieval-augmented generation (RAG) is a common technique for grounding language model outputs in domain-specific information. However, RAG is often challenged by reasoning-intensive question-answering (QA), since common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content, which can reduce information recall. To address this, we introduce Diversity-Focused Retrieval-Augmented Generation (DF-RAG), which systematically incorporates diversity into the retrieval step to improve performance on complex, reasoning-intensive QA benchmarks. DF-RAG builds upon the Maximal Marginal Relevance framework to select information chunks that are both relevant to the query and maximally dissimilar from each other. A key innovation of DF-RAG is its ability to optimize the level of diversity for each query dynamically at test time without requiring any additional fine-tuning or prior information. We show that DF-RAG improves F1 performance on reasoning-intensive QA benchmarks by 4-10 percent over vanilla RAG using cosine similarity and also outperforms other established baselines. Furthermore, we estimate an Oracle ceiling of up to 18 percent absolute F1 gains over vanilla RAG, of which DF-RAG captures up to 91.3 percent.",
+      "authors": [
+        "Saadat Hasan Khan",
+        "Spencer Hong",
+        "Jingyu Wu",
+        "Kevin Lybarger",
+        "Youbing Yin",
+        "Erin Babinsky",
+        "Daben Liu"
+      ],
+      "published_at": "2026-01-23T22:47:16Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2601.17212v1",
+      "pdf_url": "https://arxiv.org/pdf/2601.17212v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 14,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:09.131313Z",
+      "stale": false,
+      "problem": "Cosine similarity retrieval maximizes relevance but introduces redundant content, reducing information recall in RAG.",
+      "method_name": "DF-RAG",
+      "method_summary": null,
+      "contributions": [
+        "Incorporates diversity into the retrieval step to improve reasoning-intensive QA performance.",
+        "Optimizes diversity level per query dynamically at test time without fine-tuning."
+      ],
+      "techniques": [
+        "Maximal Marginal Relevance",
+        "cosine similarity"
+      ],
+      "tasks": [
+        "reasoning-intensive question-answering"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "F1 improvement over vanilla RAG",
+          "value": "4-10 percent",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [
+        "Maximal Marginal Relevance"
+      ],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "novelty_claim"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 149,
+        "field": "builds_on[0]",
+        "quote": "DF-RAG builds upon the Maximal Marginal Relevance framework to select information chunks",
+        "source": "abstract",
+        "char_start": 592,
+        "char_end": 680,
+        "match_score": 1
+      },
+      {
+        "id": 143,
+        "field": "contributions[0]",
+        "quote": "systematically incorporates diversity into the retrieval step to improve performance on complex, reasoning-intensive QA benchmarks",
+        "source": "abstract",
+        "char_start": 460,
+        "char_end": 590,
+        "match_score": 1
+      },
+      {
+        "id": 144,
+        "field": "contributions[1]",
+        "quote": "optimize the level of diversity for each query dynamically at test time without requiring any additional fine-tuning or prior information",
+        "source": "abstract",
+        "char_start": 804,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 142,
+        "field": "method_name",
+        "quote": "DF-RAG",
+        "source": "abstract",
+        "char_start": 445,
+        "char_end": 451,
+        "match_score": 1
+      },
+      {
+        "id": 148,
+        "field": "metrics[0]",
+        "quote": "DF-RAG improves F1 performance on reasoning-intensive QA benchmarks by 4-10 percent over vanilla RAG using cosine similarity",
+        "source": "abstract",
+        "char_start": 956,
+        "char_end": 1080,
+        "match_score": 1
+      },
+      {
+        "id": 141,
+        "field": "problem",
+        "quote": "common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content, which can reduce information recall",
+        "source": "abstract",
+        "char_start": 215,
+        "char_end": 363,
+        "match_score": 1
+      },
+      {
+        "id": 147,
+        "field": "tasks[0]",
+        "quote": "RAG is often challenged by reasoning-intensive question-answering (QA",
+        "source": "abstract",
+        "char_start": 137,
+        "char_end": 206,
+        "match_score": 1
+      },
+      {
+        "id": 145,
+        "field": "techniques[0]",
+        "quote": "DF-RAG builds upon the Maximal Marginal Relevance framework to select information chunks",
+        "source": "abstract",
+        "char_start": 592,
+        "char_end": 680,
+        "match_score": 1
+      },
+      {
+        "id": 146,
+        "field": "techniques[1]",
+        "quote": "common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content",
+        "source": "abstract",
+        "char_start": 215,
+        "char_end": 326,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 14,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:09.131313Z",
+        "stale": false
+      }
+    ]
+  }
+}

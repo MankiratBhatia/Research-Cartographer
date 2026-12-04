@@ -1,0 +1,198 @@
+{
+  "name": "paper-2604.19899",
+  "recorded_at": "2026-12-04T13:28:24.567Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.19899"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.19899",
+      "title": "A Reproducibility Study of Metacognitive Retrieval-Augmented Generation",
+      "abstract": "Recently, Retrieval Augmented Generation (RAG) has shifted focus to multi-retrieval approaches to tackle complex tasks such as multi-hop question answering. However, these systems struggle to decide when to stop searching once enough information has been gathered. To address this, \\citet{zhou2024metacognitive} introduced Metacognitive Retrieval Augmented Generation (MetaRAG), a framework inspired by metacognition that enables Large Language Models to critique and refine their reasoning. In this reproducibility paper, we reproduce MetaRAG following its original experimental setup and extend it in two directions: (i) by evaluating the effect of PointWise and ListWise rerankers, and (ii) by comparing with SIM-RAG, which employs a lightweight critic model to stop retrieval. Our results confirm MetaRAG's relative improvements over standard RAG and reasoning-based baselines, but also reveal lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details, and unreleased prompts. We show that MetaRAG is partially reproduced, gains substantially from reranking, and is more robust than SIM-RAG when extended with additional retrieval features.",
+      "authors": [
+        "Gabriel Iturra-Bocaz",
+        "Petra Galuscakova"
+      ],
+      "published_at": "2026-04-21T18:22:15Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.19899v1",
+      "pdf_url": "https://arxiv.org/pdf/2604.19899v1",
+      "doi": "10.1145/3805712.3808551"
+    },
+    "insight": {
+      "id": 7,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:01.726925Z",
+      "stale": false,
+      "problem": "Multi-retrieval RAG systems struggle to decide when to stop searching once enough information is gathered.",
+      "method_name": "MetaRAG",
+      "method_summary": "Framework where LLMs critique and refine their reasoning, inspired by metacognition, to decide retrieval stopping.",
+      "contributions": [
+        "Reproduces MetaRAG following its original experimental setup, finding partial reproduction.",
+        "Extends MetaRAG by evaluating PointWise and ListWise rerankers.",
+        "Compares MetaRAG with SIM-RAG, which uses a lightweight critic model to stop retrieval."
+      ],
+      "techniques": [
+        "ListWise rerankers",
+        "lightweight critic model"
+      ],
+      "tasks": [
+        "multi-hop question answering"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Lower absolute scores than reported, due to closed-source LLM updates and missing details."
+      ],
+      "builds_on": [
+        "MetaRAG"
+      ],
+      "paper_type": "position",
+      "novelty_claim": null,
+      "confidence": 0.5,
+      "verified": false,
+      "dropped_fields": [
+        "techniques[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 72,
+        "field": "builds_on[0]",
+        "quote": "introduced Metacognitive Retrieval Augmented Generation (MetaRAG",
+        "source": "abstract",
+        "char_start": 312,
+        "char_end": 376,
+        "match_score": 1
+      },
+      {
+        "id": 64,
+        "field": "contributions[0]",
+        "quote": "we reproduce MetaRAG following its original experimental setup",
+        "source": "abstract",
+        "char_start": 523,
+        "char_end": 585,
+        "match_score": 1
+      },
+      {
+        "id": 65,
+        "field": "contributions[0]",
+        "quote": "We show that MetaRAG is partially reproduced",
+        "source": "abstract",
+        "char_start": 1045,
+        "char_end": 1089,
+        "match_score": 1
+      },
+      {
+        "id": 66,
+        "field": "contributions[1]",
+        "quote": "by evaluating the effect of PointWise and ListWise rerankers",
+        "source": "abstract",
+        "char_start": 623,
+        "char_end": 683,
+        "match_score": 1
+      },
+      {
+        "id": 67,
+        "field": "contributions[2]",
+        "quote": "by comparing with SIM-RAG, which employs a lightweight critic model to stop retrieval",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 779,
+        "match_score": 1
+      },
+      {
+        "id": 71,
+        "field": "limitations[0]",
+        "quote": "reveal lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details, and unreleased prompts",
+        "source": "abstract",
+        "char_start": 891,
+        "char_end": 1043,
+        "match_score": 1
+      },
+      {
+        "id": 61,
+        "field": "method_name",
+        "quote": "MetaRAG",
+        "source": "abstract",
+        "char_start": 369,
+        "char_end": 376,
+        "match_score": 1
+      },
+      {
+        "id": 63,
+        "field": "method_summary",
+        "quote": "introduced Metacognitive Retrieval Augmented Generation (MetaRAG",
+        "source": "abstract",
+        "char_start": 312,
+        "char_end": 376,
+        "match_score": 1
+      },
+      {
+        "id": 62,
+        "field": "method_summary",
+        "quote": "a framework inspired by metacognition that enables Large Language Models to critique and refine their reasoning",
+        "source": "abstract",
+        "char_start": 379,
+        "char_end": 490,
+        "match_score": 1
+      },
+      {
+        "id": 60,
+        "field": "problem",
+        "quote": "these systems struggle to decide when to stop searching once enough information has been gathered",
+        "source": "abstract",
+        "char_start": 166,
+        "char_end": 263,
+        "match_score": 1
+      },
+      {
+        "id": 70,
+        "field": "tasks[0]",
+        "quote": "such as multi-hop question answering",
+        "source": "abstract",
+        "char_start": 119,
+        "char_end": 155,
+        "match_score": 1
+      },
+      {
+        "id": 68,
+        "field": "techniques[0]",
+        "quote": "by evaluating the effect of PointWise and ListWise rerankers",
+        "source": "abstract",
+        "char_start": 623,
+        "char_end": 683,
+        "match_score": 1
+      },
+      {
+        "id": 69,
+        "field": "techniques[1]",
+        "quote": "which employs a lightweight critic model to stop retrieval",
+        "source": "abstract",
+        "char_start": 721,
+        "char_end": 779,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 7,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:01.726925Z",
+        "stale": false
+      }
+    ]
+  }
+}

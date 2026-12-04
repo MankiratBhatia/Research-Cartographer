@@ -1,0 +1,127 @@
+{
+  "name": "paper-2603.19954",
+  "recorded_at": "2026-12-04T13:28:24.539Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2603.19954"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2603.19954",
+      "title": "On the Ability of Transformers to Verify Plans",
+      "abstract": "Transformers have shown inconsistent success in AI planning tasks, and theoretical understanding of when generalization should be expected has been limited. We take important steps towards addressing this gap by analyzing the ability of decoder-only models to verify whether a given plan correctly solves a given planning instance. To analyse the general setting where the number of objects -- and thus the effective input alphabet -- grows at test time, we introduce C*-RASP, an extension of C-RASP designed to establish length generalization guarantees for transformers under the simultaneous growth in sequence length and vocabulary size. Our results identify a large class of classical planning domains for which transformers can provably learn to verify long plans, and structural properties that significantly affects the learnability of length generalizable solutions. Empirical experiments corroborate our theory.",
+      "authors": [
+        "Yash Sarrof",
+        "Yupei Du",
+        "Katharina Stein",
+        "Alexander Koller",
+        "Sylvie Thiébaux",
+        "Michael Hahn"
+      ],
+      "published_at": "2026-03-20T13:55:29Z",
+      "year": 2026,
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2603.19954v2",
+      "pdf_url": "https://arxiv.org/pdf/2603.19954v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 117,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:49.014585Z",
+      "stale": false,
+      "problem": "Transformers show inconsistent success in AI planning tasks, with limited theory on generalization.",
+      "method_name": "C*-RASP",
+      "method_summary": null,
+      "contributions": [
+        "Identifies a large class of classical planning domains where transformers provably learn to verify long plans.",
+        "Identifies structural properties that significantly affect learnability of length generalizable solutions."
+      ],
+      "techniques": [
+        "decoder-only models"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "tasks[0]",
+        "builds_on[0]",
+        "novelty_claim"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1089,
+        "field": "contributions[0]",
+        "quote": "Our results identify a large class of classical planning domains for which transformers can provably learn to verify long plans",
+        "source": "abstract",
+        "char_start": 642,
+        "char_end": 769,
+        "match_score": 1
+      },
+      {
+        "id": 1090,
+        "field": "contributions[1]",
+        "quote": "and structural properties that significantly affects the learnability of length generalizable solutions",
+        "source": "abstract",
+        "char_start": 771,
+        "char_end": 874,
+        "match_score": 1
+      },
+      {
+        "id": 1088,
+        "field": "method_name",
+        "quote": "C*-RASP",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 475,
+        "match_score": 1
+      },
+      {
+        "id": 1087,
+        "field": "problem",
+        "quote": "Transformers have shown inconsistent success in AI planning tasks, and theoretical understanding of when generalization should be expected has been limited",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 155,
+        "match_score": 1
+      },
+      {
+        "id": 1091,
+        "field": "techniques[0]",
+        "quote": "analyzing the ability of decoder-only models to verify whether a given plan correctly solves a given planning instance",
+        "source": "abstract",
+        "char_start": 212,
+        "char_end": 330,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 117,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:49.014585Z",
+        "stale": false
+      }
+    ]
+  }
+}

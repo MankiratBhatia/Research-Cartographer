@@ -1,0 +1,176 @@
+{
+  "name": "paper-2111.05464",
+  "recorded_at": "2026-12-04T13:28:24.112Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2111.05464"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2111.05464",
+      "title": "Are Transformers More Robust Than CNNs?",
+      "abstract": "Transformer emerges as a powerful tool for visual recognition. In addition to demonstrating competitive performance on a broad range of visual benchmarks, recent works also argue that Transformers are much more robust than Convolutions Neural Networks (CNNs). Nonetheless, surprisingly, we find these conclusions are drawn from unfair experimental settings, where Transformers and CNNs are compared at different scales and are applied with distinct training frameworks. In this paper, we aim to provide the first fair & in-depth comparisons between Transformers and CNNs, focusing on robustness evaluations. With our unified training setup, we first challenge the previous belief that Transformers outshine CNNs when measuring adversarial robustness. More surprisingly, we find CNNs can easily be as robust as Transformers on defending against adversarial attacks, if they properly adopt Transformers' training recipes. While regarding generalization on out-of-distribution samples, we show pre-training on (external) large-scale datasets is not a fundamental request for enabling Transformers to achieve better performance than CNNs. Moreover, our ablations suggest such stronger generalization is largely benefited by the Transformer's self-attention-like architectures per se, rather than by other training setups. We hope this work can help the community better understand and benchmark the robustness of Transformers and CNNs. The code and models are publicly available at https://github.com/ytongbai/ViTs-vs-CNNs.",
+      "authors": [
+        "Yutong Bai",
+        "Jieru Mei",
+        "Alan Yuille",
+        "Cihang Xie"
+      ],
+      "published_at": "2021-11-10T00:18:59Z",
+      "year": 2021,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2111.05464v1",
+      "pdf_url": "https://arxiv.org/pdf/2111.05464v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 120,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:51.176794Z",
+      "stale": false,
+      "problem": "Prior conclusions that Transformers are more robust than CNNs may stem from unfair experimental settings.",
+      "method_name": null,
+      "method_summary": "Compares Transformers and CNNs under a unified training setup for robustness evaluation.",
+      "contributions": [
+        "Finds CNNs can be as adversarially robust as Transformers when adopting Transformers' training recipes.",
+        "Shows large-scale pre-training is not required for Transformers to beat CNNs on OOD generalization.",
+        "Ablations suggest stronger OOD generalization stems from self-attention-like architecture rather than training setups."
+      ],
+      "techniques": [
+        "self-attention-like architectures"
+      ],
+      "tasks": [
+        "visual recognition",
+        "adversarial robustness"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": "Claims to provide the first fair and in-depth Transformer versus CNN robustness comparison.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1115,
+        "field": "contributions[0]",
+        "quote": "we find CNNs can easily be as robust as Transformers on defending against adversarial attacks, if they properly adopt Transformers' training recipes",
+        "source": "abstract",
+        "char_start": 770,
+        "char_end": 918,
+        "match_score": 1
+      },
+      {
+        "id": 1116,
+        "field": "contributions[1]",
+        "quote": "we show pre-training on (external) large-scale datasets is not a fundamental request for enabling Transformers to achieve better performance than CNNs",
+        "source": "abstract",
+        "char_start": 983,
+        "char_end": 1133,
+        "match_score": 1
+      },
+      {
+        "id": 1117,
+        "field": "contributions[2]",
+        "quote": "our ablations suggest such stronger generalization is largely benefited by the Transformer's self-attention-like architectures per se, rather than by other training setups",
+        "source": "abstract",
+        "char_start": 1145,
+        "char_end": 1316,
+        "match_score": 1
+      },
+      {
+        "id": 1114,
+        "field": "method_summary",
+        "quote": "we aim to provide the first fair & in-depth comparisons between Transformers and CNNs, focusing on robustness evaluations",
+        "source": "abstract",
+        "char_start": 485,
+        "char_end": 606,
+        "match_score": 1
+      },
+      {
+        "id": 1113,
+        "field": "method_summary",
+        "quote": "With our unified training setup, we first challenge the previous belief that Transformers outshine CNNs when measuring adversarial robustness",
+        "source": "abstract",
+        "char_start": 608,
+        "char_end": 749,
+        "match_score": 1
+      },
+      {
+        "id": 1121,
+        "field": "novelty_claim",
+        "quote": "we aim to provide the first fair & in-depth comparisons between Transformers and CNNs, focusing on robustness evaluations",
+        "source": "abstract",
+        "char_start": 485,
+        "char_end": 606,
+        "match_score": 1
+      },
+      {
+        "id": 1111,
+        "field": "problem",
+        "quote": "recent works also argue that Transformers are much more robust than Convolutions Neural Networks (CNNs",
+        "source": "abstract",
+        "char_start": 155,
+        "char_end": 257,
+        "match_score": 1
+      },
+      {
+        "id": 1112,
+        "field": "problem",
+        "quote": "we find these conclusions are drawn from unfair experimental settings, where Transformers and CNNs are compared at different scales",
+        "source": "abstract",
+        "char_start": 287,
+        "char_end": 418,
+        "match_score": 1
+      },
+      {
+        "id": 1119,
+        "field": "tasks[0]",
+        "quote": "Transformer emerges as a powerful tool for visual recognition",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 61,
+        "match_score": 1
+      },
+      {
+        "id": 1120,
+        "field": "tasks[1]",
+        "quote": "we first challenge the previous belief that Transformers outshine CNNs when measuring adversarial robustness",
+        "source": "abstract",
+        "char_start": 641,
+        "char_end": 749,
+        "match_score": 1
+      },
+      {
+        "id": 1118,
+        "field": "techniques[0]",
+        "quote": "such stronger generalization is largely benefited by the Transformer's self-attention-like architectures per se",
+        "source": "abstract",
+        "char_start": 1167,
+        "char_end": 1278,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 120,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:51.176794Z",
+        "stale": false
+      }
+    ]
+  }
+}

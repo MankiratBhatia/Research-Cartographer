@@ -1,0 +1,173 @@
+{
+  "name": "paper-2312.11538",
+  "recorded_at": "2026-12-04T13:28:24.228Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2312.11538"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2312.11538",
+      "title": "Iterative Motion Editing with Natural Language",
+      "abstract": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls. In this paper, we present a method for using natural language to iteratively specify local edits to existing character animations, a task that is common in most computer animation workflows. Our key idea is to represent a space of motion edits using a set of kinematic motion editing operators (MEOs) whose effects on the source motion is well-aligned with user expectations. We provide an algorithm that leverages pre-existing language models to translate textual descriptions of motion edits into source code for programs that define and execute sequences of MEOs on a source animation. We execute MEOs by first translating them into keyframe constraints, and then use diffusion-based motion models to generate output motions that respect these constraints. Through a user study and quantitative evaluation, we demonstrate that our system can perform motion edits that respect the animator's editing intent, remain faithful to the original animation (it edits the original animation, but does not dramatically change it), and yield realistic character animation results.",
+      "authors": [
+        "Purvi Goel",
+        "Kuan-Chieh Wang",
+        "C. Karen Liu",
+        "Kayvon Fatahalian"
+      ],
+      "published_at": "2023-12-15T22:38:24Z",
+      "year": 2023,
+      "primary_category": "cs.GR",
+      "categories": [
+        "cs.GR",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2312.11538v2",
+      "pdf_url": "https://arxiv.org/pdf/2312.11538v2",
+      "doi": "10.1145/3641519.3657447"
+    },
+    "insight": {
+      "id": 86,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:08.898111Z",
+      "stale": false,
+      "problem": "Text-to-motion diffusion models do not support fine-grained motion editing controls.",
+      "method_name": null,
+      "method_summary": "Translates text motion edits into programs of editing operators, executed via keyframe constraints and diffusion.",
+      "contributions": [
+        "A set of kinematic motion editing operators (MEOs) for representing motion edits."
+      ],
+      "techniques": [
+        "kinematic motion editing operators",
+        "keyframe constraints",
+        "diffusion-based motion models",
+        "language models"
+      ],
+      "tasks": [
+        "motion editing"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Text-to-motion diffusion models lack fine-grained motion editing controls."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Uses language models to translate natural language motion edits into programs of editing operators.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[1]",
+        "tasks[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 871,
+        "field": "contributions[0]",
+        "quote": "Our key idea is to represent a space of motion edits using a set of kinematic motion editing operators (MEOs",
+        "source": "abstract",
+        "char_start": 333,
+        "char_end": 441,
+        "match_score": 1
+      },
+      {
+        "id": 877,
+        "field": "limitations[0]",
+        "quote": "but do not support fine-grained motion editing controls",
+        "source": "abstract",
+        "char_start": 85,
+        "char_end": 140,
+        "match_score": 1
+      },
+      {
+        "id": 870,
+        "field": "method_summary",
+        "quote": "We execute MEOs by first translating them into keyframe constraints, and then use diffusion-based motion models to generate output motions that respect these constraints",
+        "source": "abstract",
+        "char_start": 731,
+        "char_end": 900,
+        "match_score": 1
+      },
+      {
+        "id": 878,
+        "field": "novelty_claim",
+        "quote": "We provide an algorithm that leverages pre-existing language models to translate textual descriptions of motion edits into source code",
+        "source": "abstract",
+        "char_start": 518,
+        "char_end": 652,
+        "match_score": 1
+      },
+      {
+        "id": 869,
+        "field": "problem",
+        "quote": "Text-to-motion diffusion models can generate realistic animations from text prompts, but do not support fine-grained motion editing controls",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 140,
+        "match_score": 1
+      },
+      {
+        "id": 876,
+        "field": "tasks[0]",
+        "quote": "a method for using natural language to iteratively specify local edits to existing character animations",
+        "source": "abstract",
+        "char_start": 168,
+        "char_end": 271,
+        "match_score": 1
+      },
+      {
+        "id": 872,
+        "field": "techniques[0]",
+        "quote": "a set of kinematic motion editing operators (MEOs) whose effects on the source motion is well-aligned with user expectations",
+        "source": "abstract",
+        "char_start": 392,
+        "char_end": 516,
+        "match_score": 1
+      },
+      {
+        "id": 873,
+        "field": "techniques[1]",
+        "quote": "We execute MEOs by first translating them into keyframe constraints, and then use diffusion-based motion models",
+        "source": "abstract",
+        "char_start": 731,
+        "char_end": 842,
+        "match_score": 1
+      },
+      {
+        "id": 874,
+        "field": "techniques[2]",
+        "quote": "use diffusion-based motion models to generate output motions that respect these constraints",
+        "source": "abstract",
+        "char_start": 809,
+        "char_end": 900,
+        "match_score": 1
+      },
+      {
+        "id": 875,
+        "field": "techniques[3]",
+        "quote": "leverages pre-existing language models to translate textual descriptions of motion edits into source code",
+        "source": "abstract",
+        "char_start": 547,
+        "char_end": 652,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 86,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:08.898111Z",
+        "stale": false
+      }
+    ]
+  }
+}

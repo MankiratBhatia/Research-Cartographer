@@ -1,0 +1,133 @@
+{
+  "name": "paper-2506.16055",
+  "recorded_at": "2026-12-04T13:28:24.409Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2506.16055"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2506.16055",
+      "title": "Knee-Deep in C-RASP: A Transformer Depth Hierarchy",
+      "abstract": "It has been observed that transformers with greater depth (that is, more layers) have more capabilities, but can we establish formally which capabilities are gained? We answer this question with a theoretical proof followed by an empirical study. First, we consider transformers that round to fixed precision except inside attention. We show that this subclass of transformers is expressively equivalent to the programming language C-RASP and this equivalence preserves depth. Second, we prove that deeper C-RASP programs are more expressive than shallower C-RASP programs, implying that deeper transformers are more expressive than shallower transformers (within the subclass mentioned above). The same is also proven for transformers with positional encodings (like RoPE and ALiBi). These results are established by studying a temporal logic with counting operators equivalent to C-RASP. Finally, we provide empirical evidence that our theory predicts the depth required for transformers without positional encodings to length-generalize on a family of sequential dependency tasks.",
+      "authors": [
+        "Andy Yang",
+        "Michaël Cadilhac",
+        "David Chiang"
+      ],
+      "published_at": "2025-06-19T06:27:54Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.FL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2506.16055v3",
+      "pdf_url": "https://arxiv.org/pdf/2506.16055v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 101,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:39.082833Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Shows fixed-precision transformers (exact inside attention) are expressively equivalent to C-RASP, preserving depth.",
+        "Proves deeper C-RASP programs are more expressive than shallower ones, so deeper transformers are more expressive.",
+        "Extends the depth hierarchy result to transformers with positional encodings such as RoPE and ALiBi."
+      ],
+      "techniques": [
+        "C-RASP",
+        "temporal logic with counting operators"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Hierarchy result holds only within the subclass rounding to fixed precision except inside attention."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 969,
+        "field": "contributions[0]",
+        "quote": "We show that this subclass of transformers is expressively equivalent to the programming language C-RASP and this equivalence preserves depth",
+        "source": "abstract",
+        "char_start": 334,
+        "char_end": 475,
+        "match_score": 1
+      },
+      {
+        "id": 970,
+        "field": "contributions[1]",
+        "quote": "we prove that deeper C-RASP programs are more expressive than shallower C-RASP programs, implying that deeper transformers are more expressive than shallower transformers",
+        "source": "abstract",
+        "char_start": 485,
+        "char_end": 655,
+        "match_score": 1
+      },
+      {
+        "id": 971,
+        "field": "contributions[2]",
+        "quote": "The same is also proven for transformers with positional encodings (like RoPE and ALiBi",
+        "source": "abstract",
+        "char_start": 695,
+        "char_end": 782,
+        "match_score": 1
+      },
+      {
+        "id": 974,
+        "field": "limitations[0]",
+        "quote": "implying that deeper transformers are more expressive than shallower transformers (within the subclass mentioned above",
+        "source": "abstract",
+        "char_start": 574,
+        "char_end": 692,
+        "match_score": 1
+      },
+      {
+        "id": 972,
+        "field": "techniques[0]",
+        "quote": "We show that this subclass of transformers is expressively equivalent to the programming language C-RASP",
+        "source": "abstract",
+        "char_start": 334,
+        "char_end": 438,
+        "match_score": 1
+      },
+      {
+        "id": 973,
+        "field": "techniques[1]",
+        "quote": "These results are established by studying a temporal logic with counting operators equivalent to C-RASP",
+        "source": "abstract",
+        "char_start": 785,
+        "char_end": 888,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 101,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:39.082833Z",
+        "stale": false
+      }
+    ]
+  }
+}

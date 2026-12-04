@@ -1,0 +1,184 @@
+{
+  "name": "paper-2508.15253",
+  "recorded_at": "2026-12-04T13:28:24.445Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2508.15253"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2508.15253",
+      "title": "Conflict-Aware Soft Prompting for Retrieval-Augmented Generation",
+      "abstract": "Retrieval-augmented generation (RAG) enhances the capabilities of large language models (LLMs) by incorporating external knowledge into their input prompts. However, when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge, known as context-memory conflict. To tackle this problem, we introduce Conflict-Aware REtrieval-Augmented Generation (CARE), consisting of a context assessor and a base LLM. The context assessor encodes compact memory token embeddings from raw context tokens. Through grounded/adversarial soft prompting, the context assessor is trained to discern unreliable context and capture a guidance signal that directs reasoning toward the more reliable knowledge source. Extensive experiments show that CARE effectively mitigates context-memory conflicts, leading to an average performance gain of 5.0\\% on QA and fact-checking benchmarks, establishing a promising direction for trustworthy and adaptive RAG systems.",
+      "authors": [
+        "Eunseong Choi",
+        "June Park",
+        "Hyeri Lee",
+        "Jongwuk Lee"
+      ],
+      "published_at": "2025-08-21T05:36:29Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2508.15253v2",
+      "pdf_url": "https://arxiv.org/pdf/2508.15253v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 20,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:13.019355Z",
+      "stale": false,
+      "problem": "Retrieved context contradicting LLM parametric knowledge causes context-memory conflict that RAG fails to resolve.",
+      "method_name": "CARE",
+      "method_summary": "A context assessor encodes memory token embeddings that guide a base LLM toward reliable knowledge.",
+      "contributions": [
+        "Introduces CARE, a conflict-aware RAG framework with a context assessor and base LLM.",
+        "Uses grounded/adversarial soft prompting to train the context assessor."
+      ],
+      "techniques": [
+        "soft prompting",
+        "memory token embeddings"
+      ],
+      "tasks": [
+        "fact-checking"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "average performance gain",
+          "value": "5.0%",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "CARE mitigates context-memory conflicts via a guidance signal from a context assessor.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 187,
+        "field": "contributions[0]",
+        "quote": "we introduce Conflict-Aware REtrieval-Augmented Generation (CARE), consisting of a context assessor and a base LLM",
+        "source": "abstract",
+        "char_start": 403,
+        "char_end": 517,
+        "match_score": 1
+      },
+      {
+        "id": 188,
+        "field": "contributions[1]",
+        "quote": "Through grounded/adversarial soft prompting, the context assessor is trained to discern unreliable context",
+        "source": "abstract",
+        "char_start": 605,
+        "char_end": 711,
+        "match_score": 1
+      },
+      {
+        "id": 184,
+        "field": "method_name",
+        "quote": "CARE",
+        "source": "abstract",
+        "char_start": 463,
+        "char_end": 467,
+        "match_score": 1
+      },
+      {
+        "id": 185,
+        "field": "method_summary",
+        "quote": "The context assessor encodes compact memory token embeddings from raw context tokens",
+        "source": "abstract",
+        "char_start": 519,
+        "char_end": 603,
+        "match_score": 1
+      },
+      {
+        "id": 186,
+        "field": "method_summary",
+        "quote": "the context assessor is trained to discern unreliable context and capture a guidance signal that directs reasoning toward the more reliable knowledge source",
+        "source": "abstract",
+        "char_start": 650,
+        "char_end": 806,
+        "match_score": 1
+      },
+      {
+        "id": 192,
+        "field": "metrics[0]",
+        "quote": "leading to an average performance gain of 5.0\\% on QA and fact-checking benchmarks",
+        "source": "abstract",
+        "char_start": 893,
+        "char_end": 975,
+        "match_score": 1
+      },
+      {
+        "id": 193,
+        "field": "novelty_claim",
+        "quote": "Extensive experiments show that CARE effectively mitigates context-memory conflicts",
+        "source": "abstract",
+        "char_start": 808,
+        "char_end": 891,
+        "match_score": 1
+      },
+      {
+        "id": 183,
+        "field": "problem",
+        "quote": "when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge",
+        "source": "abstract",
+        "char_start": 166,
+        "char_end": 343,
+        "match_score": 1
+      },
+      {
+        "id": 191,
+        "field": "tasks[0]",
+        "quote": "leading to an average performance gain of 5.0\\% on QA and fact-checking benchmarks",
+        "source": "abstract",
+        "char_start": 893,
+        "char_end": 975,
+        "match_score": 1
+      },
+      {
+        "id": 189,
+        "field": "techniques[0]",
+        "quote": "Through grounded/adversarial soft prompting, the context assessor is trained to discern unreliable context",
+        "source": "abstract",
+        "char_start": 605,
+        "char_end": 711,
+        "match_score": 1
+      },
+      {
+        "id": 190,
+        "field": "techniques[1]",
+        "quote": "The context assessor encodes compact memory token embeddings from raw context tokens",
+        "source": "abstract",
+        "char_start": 519,
+        "char_end": 603,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 20,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:13.019355Z",
+        "stale": false
+      }
+    ]
+  }
+}

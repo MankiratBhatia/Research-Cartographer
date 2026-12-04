@@ -1,0 +1,139 @@
+{
+  "name": "paper-2011.04006",
+  "recorded_at": "2026-12-04T13:28:24.072Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2011.04006"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2011.04006",
+      "title": "Long Range Arena: A Benchmark for Efficient Transformers",
+      "abstract": "Transformers do not scale very well to long sequence lengths largely because of quadratic self-attention complexity. In the recent months, a wide spectrum of efficient, fast Transformers have been proposed to tackle this problem, more often than not claiming superior or comparable model quality to vanilla Transformer models. To this date, there is no well-established consensus on how to evaluate this class of models. Moreover, inconsistent benchmarking on a wide spectrum of tasks and datasets makes it difficult to assess relative model quality amongst many models. This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios. Our benchmark is a suite of tasks consisting of sequences ranging from $1K$ to $16K$ tokens, encompassing a wide range of data types and modalities such as text, natural, synthetic images, and mathematical expressions requiring similarity, structural, and visual-spatial reasoning. We systematically evaluate ten well-established long-range Transformer models (Reformers, Linformers, Linear Transformers, Sinkhorn Transformers, Performers, Synthesizers, Sparse Transformers, and Longformers) on our newly proposed benchmark suite. LRA paves the way towards better understanding this class of efficient Transformer models, facilitates more research in this direction, and presents new challenging tasks to tackle. Our benchmark code will be released at https://github.com/google-research/long-range-arena.",
+      "authors": [
+        "Yi Tay",
+        "Mostafa Dehghani",
+        "Samira Abnar",
+        "Yikang Shen",
+        "Dara Bahri",
+        "Philip Pham",
+        "Jinfeng Rao",
+        "Liu Yang",
+        "Sebastian Ruder",
+        "Donald Metzler"
+      ],
+      "published_at": "2020-11-08T15:53:56Z",
+      "year": 2020,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL",
+        "cs.CV",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2011.04006v1",
+      "pdf_url": "https://arxiv.org/pdf/2011.04006v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 105,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:41.818314Z",
+      "stale": false,
+      "problem": "Transformers do not scale well to long sequences due to quadratic self-attention complexity.",
+      "method_name": "LRA",
+      "method_summary": "A unified benchmark suite of long-sequence tasks for evaluating efficient Transformers.",
+      "contributions": [
+        "Proposes LRA, a unified benchmark for evaluating efficient Transformers on long contexts."
+      ],
+      "techniques": [
+        "Efficient Transformers"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "benchmark",
+      "novelty_claim": "Unified benchmark suite for evaluating efficient long-sequence Transformers.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[1]",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 998,
+        "field": "contributions[0]",
+        "quote": "This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios",
+        "source": "abstract",
+        "char_start": 571,
+        "char_end": 709,
+        "match_score": 1
+      },
+      {
+        "id": 996,
+        "field": "method_name",
+        "quote": "LRA",
+        "source": "abstract",
+        "char_start": 627,
+        "char_end": 630,
+        "match_score": 1
+      },
+      {
+        "id": 997,
+        "field": "method_summary",
+        "quote": "This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios",
+        "source": "abstract",
+        "char_start": 571,
+        "char_end": 709,
+        "match_score": 1
+      },
+      {
+        "id": 1000,
+        "field": "novelty_claim",
+        "quote": "This paper proposes a systematic and unified benchmark, LRA, specifically focused on evaluating model quality under long-context scenarios",
+        "source": "abstract",
+        "char_start": 571,
+        "char_end": 709,
+        "match_score": 1
+      },
+      {
+        "id": 995,
+        "field": "problem",
+        "quote": "Transformers do not scale very well to long sequence lengths largely because of quadratic self-attention complexity",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 115,
+        "match_score": 1
+      },
+      {
+        "id": 999,
+        "field": "techniques[0]",
+        "quote": "a wide spectrum of efficient, fast Transformers have been proposed to tackle this problem",
+        "source": "abstract",
+        "char_start": 139,
+        "char_end": 228,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 105,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:41.818314Z",
+        "stale": false
+      }
+    ]
+  }
+}

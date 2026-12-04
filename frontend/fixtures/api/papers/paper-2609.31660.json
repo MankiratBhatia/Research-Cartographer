@@ -1,0 +1,203 @@
+{
+  "name": "paper-2609.31660",
+  "recorded_at": "2026-12-04T13:28:24.632Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2609.31660"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2609.31660",
+      "title": "Parser, Chunking, and Embedding Interactions in Retrieval-Augmented Generation over Indian Government Regulatory Documents",
+      "abstract": "Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components -- a document parser, a chunking strategy, and an embedding model -- yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus. We present a controlled factorial study of 3 parsers, 3 chunking strategies, and 5 dense embedding models, together with a sparse BM25 baseline, evaluated against 800 question instances, each with one or more required evidence strings, with evidence strings automatically validated against source text and a 10% random sample manually reviewed, across four structurally distinct Indian central-government regulatory documents. We fit linear mixed-effects models with document-query-level random intercepts to the resulting 72,000-row result set, run Holm-corrected paired comparisons between matched dense and sparse configurations, and report clustered bootstrap confidence intervals for all 54 unique retriever configurations. We find that no single retriever family dominates across documents; parser and chunker choice interact significantly; MPNet-base is a consistent underperformer with a severe failure mode on table-derived questions; and the corpus exhibits a near-saturated evidence-preservation ceiling above 98%, indicating that retrieval differences are driven primarily by ranking quality rather than information loss during ingestion. We additionally report embedding-dimension and chunk-size/overlap ablations and an efficiency/quality Pareto analysis. We release our full evaluation harness, corpus manifest, and 800-question benchmark.",
+      "authors": [
+        "Shubham Kumar Singh"
+      ],
+      "published_at": "2026-09-15T07:32:06Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2609.31660v1",
+      "pdf_url": "https://arxiv.org/pdf/2609.31660v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 35,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:29.398576Z",
+      "stale": false,
+      "problem": "RAG components are rarely evaluated jointly, and joint evaluations use a single document or corpus.",
+      "method_name": null,
+      "method_summary": "Controlled factorial study of parsers, chunkers, and dense embedding models against a BM25 baseline.",
+      "contributions": [
+        "Factorial study of 3 parsers, 3 chunkers, and 5 dense embedding models with BM25 baseline.",
+        "Linear mixed-effects models with Holm-corrected paired comparisons on a 72,000-row result set.",
+        "Release of evaluation harness, corpus manifest, and 800-question benchmark."
+      ],
+      "techniques": [
+        "linear mixed-effects models",
+        "Holm-corrected paired comparisons",
+        "clustered bootstrap confidence intervals",
+        "BM25"
+      ],
+      "tasks": [
+        "retrieval-augmented generation"
+      ],
+      "datasets": [
+        "Indian central-government regulatory documents"
+      ],
+      "metrics": [
+        {
+          "name": "evidence-preservation ceiling",
+          "value": "above 98%",
+          "dataset": "Indian central-government regulatory documents"
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "benchmark",
+      "novelty_claim": "Joint factorial evaluation of parsers, chunkers and embeddings across multiple documents.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 332,
+        "field": "contributions[0]",
+        "quote": "We present a controlled factorial study of 3 parsers, 3 chunking strategies, and 5 dense embedding models, together with a sparse BM25 baseline",
+        "source": "abstract",
+        "char_start": 310,
+        "char_end": 453,
+        "match_score": 1
+      },
+      {
+        "id": 333,
+        "field": "contributions[1]",
+        "quote": "We fit linear mixed-effects models with document-query-level random intercepts to the resulting 72,000-row result set",
+        "source": "abstract",
+        "char_start": 737,
+        "char_end": 854,
+        "match_score": 1
+      },
+      {
+        "id": 334,
+        "field": "contributions[2]",
+        "quote": "We release our full evaluation harness, corpus manifest, and 800-question benchmark",
+        "source": "abstract",
+        "char_start": 1580,
+        "char_end": 1663,
+        "match_score": 1
+      },
+      {
+        "id": 340,
+        "field": "datasets[0]",
+        "quote": "across four structurally distinct Indian central-government regulatory documents",
+        "source": "abstract",
+        "char_start": 655,
+        "char_end": 735,
+        "match_score": 1
+      },
+      {
+        "id": 331,
+        "field": "method_summary",
+        "quote": "We present a controlled factorial study of 3 parsers, 3 chunking strategies, and 5 dense embedding models, together with a sparse BM25 baseline",
+        "source": "abstract",
+        "char_start": 310,
+        "char_end": 453,
+        "match_score": 1
+      },
+      {
+        "id": 341,
+        "field": "metrics[0]",
+        "quote": "the corpus exhibits a near-saturated evidence-preservation ceiling above 98",
+        "source": "abstract",
+        "char_start": 1258,
+        "char_end": 1333,
+        "match_score": 1
+      },
+      {
+        "id": 342,
+        "field": "novelty_claim",
+        "quote": "evaluations that do combine them are usually run on a single document or corpus",
+        "source": "abstract",
+        "char_start": 229,
+        "char_end": 308,
+        "match_score": 1
+      },
+      {
+        "id": 330,
+        "field": "problem",
+        "quote": "yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus",
+        "source": "abstract",
+        "char_start": 177,
+        "char_end": 308,
+        "match_score": 1
+      },
+      {
+        "id": 339,
+        "field": "tasks[0]",
+        "quote": "Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 107,
+        "match_score": 1
+      },
+      {
+        "id": 335,
+        "field": "techniques[0]",
+        "quote": "We fit linear mixed-effects models with document-query-level random intercepts",
+        "source": "abstract",
+        "char_start": 737,
+        "char_end": 815,
+        "match_score": 1
+      },
+      {
+        "id": 336,
+        "field": "techniques[1]",
+        "quote": "run Holm-corrected paired comparisons between matched dense and sparse configurations",
+        "source": "abstract",
+        "char_start": 856,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 337,
+        "field": "techniques[2]",
+        "quote": "report clustered bootstrap confidence intervals for all 54 unique retriever configurations",
+        "source": "abstract",
+        "char_start": 947,
+        "char_end": 1037,
+        "match_score": 1
+      },
+      {
+        "id": 338,
+        "field": "techniques[3]",
+        "quote": "together with a sparse BM25 baseline",
+        "source": "abstract",
+        "char_start": 417,
+        "char_end": 453,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 35,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:29.398576Z",
+        "stale": false
+      }
+    ]
+  }
+}

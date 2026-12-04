@@ -1,0 +1,229 @@
+{
+  "name": "paper-2604.12138",
+  "recorded_at": "2026-12-04T13:28:24.555Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2604.12138"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2604.12138",
+      "title": "Retrieval-Augmented Generation Must Move Beyond Factual Grounding to Represent Diverse Opinions",
+      "abstract": "Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption - that queries have correct answers and retrieval should converge toward them. This position paper argues that this creates a factual bias where RAG systems optimize for reducing epistemic uncertainty while ignoring the aleatoric uncertainty, inherent in opinion-rich content. The consequences go beyond technical limitations- due to risk of minority voice erasure and risk of opinion manipulation. To address this, we formalize opinion-aware retrieval through uncertainty quantification and derive a unified objective using the Wasserstein distance. As an existence proof, we present Opinion-Aware RAG (O-RAG), which enriches documents with LLM-extracted, entity-linked opinion metadata before indexing. Across e-commerce seller forums and public hotel reviews, O-RAG reduces Wasserstein distance to corpus-level sentiment distributions by 18-48%, and human evaluators preferred its responses 79.2% of the time. We close with a research agenda for opinion-aware RAG.",
+      "authors": [
+        "Aditya Agrawal",
+        "Alwarappan Nakkiran",
+        "Aman Singh Thakur",
+        "Alex Karlsson",
+        "Harsha Aduri"
+      ],
+      "published_at": "2026-04-13T23:39:39Z",
+      "year": 2026,
+      "primary_category": "cs.AI",
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2604.12138v5",
+      "pdf_url": "https://arxiv.org/pdf/2604.12138v5",
+      "doi": null
+    },
+    "insight": {
+      "id": 21,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:14.176080Z",
+      "stale": false,
+      "problem": "RAG systems assume queries have correct answers, ignoring aleatoric uncertainty in opinion-rich content.",
+      "method_name": "Opinion-Aware RAG (O-RAG)",
+      "method_summary": "Enriches documents with LLM-extracted, entity-linked opinion metadata before indexing.",
+      "contributions": [
+        "Formalizes opinion-aware retrieval via uncertainty quantification and a Wasserstein-distance objective.",
+        "Presents O-RAG as an existence proof of opinion-aware retrieval."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "Wasserstein distance",
+        "uncertainty quantification"
+      ],
+      "tasks": [
+        "opinion-aware retrieval"
+      ],
+      "datasets": [
+        "e-commerce seller forums",
+        "public hotel reviews"
+      ],
+      "metrics": [
+        {
+          "name": "reduction in Wasserstein distance to corpus-level sentiment distributions",
+          "value": "18-48%",
+          "dataset": null
+        },
+        {
+          "name": "human evaluator preference",
+          "value": "79.2%",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "position",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 199,
+        "field": "contributions[0]",
+        "quote": "we formalize opinion-aware retrieval through uncertainty quantification and derive a unified objective using the Wasserstein distance",
+        "source": "abstract",
+        "char_start": 499,
+        "char_end": 632,
+        "match_score": 1
+      },
+      {
+        "id": 200,
+        "field": "contributions[1]",
+        "quote": "As an existence proof, we present Opinion-Aware RAG (O-RAG",
+        "source": "abstract",
+        "char_start": 634,
+        "char_end": 692,
+        "match_score": 1
+      },
+      {
+        "id": 205,
+        "field": "datasets[0]",
+        "quote": "Across e-commerce seller forums and public hotel reviews",
+        "source": "abstract",
+        "char_start": 788,
+        "char_end": 844,
+        "match_score": 1
+      },
+      {
+        "id": 206,
+        "field": "datasets[1]",
+        "quote": "Across e-commerce seller forums and public hotel reviews",
+        "source": "abstract",
+        "char_start": 788,
+        "char_end": 844,
+        "match_score": 1
+      },
+      {
+        "id": 196,
+        "field": "method_name",
+        "quote": "Opinion-Aware RAG (O-RAG",
+        "source": "abstract",
+        "char_start": 668,
+        "char_end": 692,
+        "match_score": 1
+      },
+      {
+        "id": 198,
+        "field": "method_summary",
+        "quote": "we formalize opinion-aware retrieval through uncertainty quantification and derive a unified objective using the Wasserstein distance",
+        "source": "abstract",
+        "char_start": 499,
+        "char_end": 632,
+        "match_score": 1
+      },
+      {
+        "id": 197,
+        "field": "method_summary",
+        "quote": "Opinion-Aware RAG (O-RAG), which enriches documents with LLM-extracted, entity-linked opinion metadata before indexing",
+        "source": "abstract",
+        "char_start": 668,
+        "char_end": 786,
+        "match_score": 1
+      },
+      {
+        "id": 207,
+        "field": "metrics[0]",
+        "quote": "O-RAG reduces Wasserstein distance to corpus-level sentiment distributions by 18-48",
+        "source": "abstract",
+        "char_start": 846,
+        "char_end": 929,
+        "match_score": 1
+      },
+      {
+        "id": 208,
+        "field": "metrics[1]",
+        "quote": "human evaluators preferred its responses 79.2% of the time",
+        "source": "abstract",
+        "char_start": 936,
+        "char_end": 994,
+        "match_score": 1
+      },
+      {
+        "id": 194,
+        "field": "problem",
+        "quote": "Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption - that queries have correct answers and retrieval should converge toward them",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 160,
+        "match_score": 1
+      },
+      {
+        "id": 195,
+        "field": "problem",
+        "quote": "the aleatoric uncertainty, inherent in opinion-rich content",
+        "source": "abstract",
+        "char_start": 299,
+        "char_end": 358,
+        "match_score": 1
+      },
+      {
+        "id": 204,
+        "field": "tasks[0]",
+        "quote": "we formalize opinion-aware retrieval through uncertainty quantification",
+        "source": "abstract",
+        "char_start": 499,
+        "char_end": 570,
+        "match_score": 1
+      },
+      {
+        "id": 201,
+        "field": "techniques[0]",
+        "quote": "Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 82,
+        "match_score": 1
+      },
+      {
+        "id": 202,
+        "field": "techniques[1]",
+        "quote": "derive a unified objective using the Wasserstein distance",
+        "source": "abstract",
+        "char_start": 575,
+        "char_end": 632,
+        "match_score": 1
+      },
+      {
+        "id": 203,
+        "field": "techniques[2]",
+        "quote": "we formalize opinion-aware retrieval through uncertainty quantification and derive a unified objective using the Wasserstein distance",
+        "source": "abstract",
+        "char_start": 499,
+        "char_end": 632,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 21,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:14.176080Z",
+        "stale": false
+      }
+    ]
+  }
+}

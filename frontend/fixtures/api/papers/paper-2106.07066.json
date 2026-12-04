@@ -1,0 +1,161 @@
+{
+  "name": "paper-2106.07066",
+  "recorded_at": "2026-12-04T13:28:24.102Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2106.07066"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2106.07066",
+      "title": "Enhanced Hyperspectral Image Super-Resolution via RGB Fusion and TV-TV Minimization",
+      "abstract": "Hyperspectral (HS) images contain detailed spectral information that has proven crucial in applications like remote sensing, surveillance, and astronomy. However, because of hardware limitations of HS cameras, the captured images have low spatial resolution. To improve them, the low-resolution hyperspectral images are fused with conventional high-resolution RGB images via a technique known as fusion based HS image super-resolution. Currently, the best performance in this task is achieved by deep learning (DL) methods. Such methods, however, cannot guarantee that the input measurements are satisfied in the recovered image, since the learned parameters by the network are applied to every test image. Conversely, model-based algorithms can typically guarantee such measurement consistency. Inspired by these observations, we propose a framework that integrates learning and model based methods. Experimental results show that our method produces images of superior spatial and spectral resolution compared to the current leading methods, whether model- or DL-based.",
+      "authors": [
+        "Marija Vella",
+        "Bowen Zhang",
+        "Wei Chen",
+        "João F. C. Mota"
+      ],
+      "published_at": "2021-06-13T18:52:47Z",
+      "year": 2021,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.LG",
+        "eess.SP"
+      ],
+      "abs_url": "https://arxiv.org/abs/2106.07066v1",
+      "pdf_url": "https://arxiv.org/pdf/2106.07066v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 57,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:25.222798Z",
+      "stale": false,
+      "problem": "Low spatial resolution of hyperspectral images captured by HS cameras due to hardware limitations.",
+      "method_name": null,
+      "method_summary": "Framework integrating learning-based and model-based methods for fusion-based HS image super-resolution.",
+      "contributions": [
+        "Framework integrating learning and model-based methods for HS super-resolution.",
+        "Produces images of superior spatial and spectral resolution than current leading methods."
+      ],
+      "techniques": [
+        "deep learning (DL) methods",
+        "model-based algorithms"
+      ],
+      "tasks": [
+        "fusion based HS image super-resolution"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "DL methods cannot guarantee input measurements are satisfied in recovered image."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Integrates learning and model-based methods for fusion-based HS super-resolution.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 557,
+        "field": "contributions[0]",
+        "quote": "we propose a framework that integrates learning and model based methods",
+        "source": "abstract",
+        "char_start": 828,
+        "char_end": 899,
+        "match_score": 1
+      },
+      {
+        "id": 558,
+        "field": "contributions[1]",
+        "quote": "our method produces images of superior spatial and spectral resolution compared to the current leading methods",
+        "source": "abstract",
+        "char_start": 932,
+        "char_end": 1042,
+        "match_score": 1
+      },
+      {
+        "id": 562,
+        "field": "limitations[0]",
+        "quote": "Such methods, however, cannot guarantee that the input measurements are satisfied in the recovered image",
+        "source": "abstract",
+        "char_start": 524,
+        "char_end": 628,
+        "match_score": 1
+      },
+      {
+        "id": 556,
+        "field": "method_summary",
+        "quote": "we propose a framework that integrates learning and model based methods",
+        "source": "abstract",
+        "char_start": 828,
+        "char_end": 899,
+        "match_score": 1
+      },
+      {
+        "id": 563,
+        "field": "novelty_claim",
+        "quote": "we propose a framework that integrates learning and model based methods",
+        "source": "abstract",
+        "char_start": 828,
+        "char_end": 899,
+        "match_score": 1
+      },
+      {
+        "id": 555,
+        "field": "problem",
+        "quote": "because of hardware limitations of HS cameras, the captured images have low spatial resolution",
+        "source": "abstract",
+        "char_start": 163,
+        "char_end": 257,
+        "match_score": 1
+      },
+      {
+        "id": 561,
+        "field": "tasks[0]",
+        "quote": "via a technique known as fusion based HS image super-resolution",
+        "source": "abstract",
+        "char_start": 371,
+        "char_end": 434,
+        "match_score": 1
+      },
+      {
+        "id": 559,
+        "field": "techniques[0]",
+        "quote": "the best performance in this task is achieved by deep learning (DL) methods",
+        "source": "abstract",
+        "char_start": 447,
+        "char_end": 522,
+        "match_score": 1
+      },
+      {
+        "id": 560,
+        "field": "techniques[1]",
+        "quote": "model-based algorithms can typically guarantee such measurement consistency",
+        "source": "abstract",
+        "char_start": 719,
+        "char_end": 794,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 57,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:25.222798Z",
+        "stale": false
+      }
+    ]
+  }
+}

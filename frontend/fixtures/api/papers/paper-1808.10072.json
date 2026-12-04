@@ -1,0 +1,119 @@
+{
+  "name": "paper-1808.10072",
+  "recorded_at": "2026-12-04T13:28:24.027Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1808.10072"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1808.10072",
+      "title": "Super-Resolution for Hyperspectral and Multispectral Image Fusion Accounting for Seasonal Spectral Variability",
+      "abstract": "Image fusion combines data from different heterogeneous sources to obtain more precise information about an underlying scene. Hyperspectral-multispectral (HS-MS) image fusion is currently attracting great interest in remote sensing since it allows the generation of high spatial resolution HS images, circumventing the main limitation of this imaging modality. Existing HS-MS fusion algorithms, however, neglect the spectral variability often existing between images acquired at different time instants. This time difference causes variations in spectral signatures of the underlying constituent materials due to different acquisition and seasonal conditions. This paper introduces a novel HS-MS image fusion strategy that combines an unmixing-based formulation with an explicit parametric model for typical spectral variability between the two images. Simulations with synthetic and real data show that the proposed strategy leads to a significant performance improvement under spectral variability and state-of-the-art performance otherwise.",
+      "authors": [
+        "Ricardo Augusto Borsoi",
+        "Tales Imbiriba",
+        "José Carlos Moreira Bermudez"
+      ],
+      "published_at": "2018-08-30T00:32:37Z",
+      "year": 2018,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/1808.10072v2",
+      "pdf_url": "https://arxiv.org/pdf/1808.10072v2",
+      "doi": "10.1109/TIP.2019.2928895"
+    },
+    "insight": {
+      "id": 41,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:12.990096Z",
+      "stale": false,
+      "problem": "Existing HS-MS fusion algorithms neglect spectral variability between images acquired at different times.",
+      "method_name": null,
+      "method_summary": "Unmixing-based HS-MS fusion with an explicit parametric model of spectral variability between images.",
+      "contributions": [
+        "Novel HS-MS fusion strategy accounting for spectral variability between images at different times."
+      ],
+      "techniques": [
+        "unmixing-based formulation"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel HS-MS fusion strategy explicitly modeling seasonal spectral variability between acquisitions.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "techniques[1]",
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 403,
+        "field": "contributions[0]",
+        "quote": "This paper introduces a novel HS-MS image fusion strategy that combines an unmixing-based formulation with an explicit parametric model",
+        "source": "abstract",
+        "char_start": 660,
+        "char_end": 795,
+        "match_score": 1
+      },
+      {
+        "id": 402,
+        "field": "method_summary",
+        "quote": "combines an unmixing-based formulation with an explicit parametric model for typical spectral variability between the two images",
+        "source": "abstract",
+        "char_start": 723,
+        "char_end": 851,
+        "match_score": 1
+      },
+      {
+        "id": 405,
+        "field": "novelty_claim",
+        "quote": "This paper introduces a novel HS-MS image fusion strategy that combines an unmixing-based formulation",
+        "source": "abstract",
+        "char_start": 660,
+        "char_end": 761,
+        "match_score": 1
+      },
+      {
+        "id": 401,
+        "field": "problem",
+        "quote": "Existing HS-MS fusion algorithms, however, neglect the spectral variability often existing between images acquired at different time instants",
+        "source": "abstract",
+        "char_start": 361,
+        "char_end": 502,
+        "match_score": 1
+      },
+      {
+        "id": 404,
+        "field": "techniques[0]",
+        "quote": "combines an unmixing-based formulation with an explicit parametric model for typical spectral variability",
+        "source": "abstract",
+        "char_start": 723,
+        "char_end": 828,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 41,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:12.990096Z",
+        "stale": false
+      }
+    ]
+  }
+}

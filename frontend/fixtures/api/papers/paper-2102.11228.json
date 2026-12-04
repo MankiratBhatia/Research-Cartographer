@@ -1,0 +1,162 @@
+{
+  "name": "paper-2102.11228",
+  "recorded_at": "2026-12-04T13:28:24.082Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2102.11228"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2102.11228",
+      "title": "Subspace-Based Feature Fusion From Hyperspectral And Multispectral Image For Land Cover Classification",
+      "abstract": "In remote sensing, hyperspectral (HS) and multispectral (MS) image fusion have emerged as a synthesis tool to improve the data set resolution. However, conventional image fusion methods typically degrade the performance of the land cover classification. In this paper, a feature fusion method from HS and MS images for pixel-based classification is proposed. More precisely, the proposed method first extracts spatial features from the MS image using morphological profiles. Then, the feature fusion model assumes that both the extracted morphological profiles and the HS image can be described as a feature matrix lying in different subspaces. An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem. Finally, extensive simulations were run to evaluate the performance of the proposed feature fusion approach for two data sets. In general, the proposed approach exhibits a competitive performance compared to other feature extraction methods.",
+      "authors": [
+        "Juan Ramírez",
+        "Héctor Vargas",
+        "José Ignacio Martínez",
+        "Henry Arguello"
+      ],
+      "published_at": "2021-02-22T17:59:18Z",
+      "year": 2021,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2102.11228v2",
+      "pdf_url": "https://arxiv.org/pdf/2102.11228v2",
+      "doi": "10.1109/IGARSS47720.2021.9554465"
+    },
+    "insight": {
+      "id": 72,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:38.252031Z",
+      "stale": false,
+      "problem": "Conventional HS and MS image fusion methods typically degrade land cover classification performance.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Feature fusion method from HS and MS images for pixel-based classification.",
+        "Algorithm combining alternating optimization and ADMM to solve the feature fusion problem."
+      ],
+      "techniques": [
+        "morphological profiles",
+        "alternating optimization (AO)",
+        "alternating direction method of multipliers (ADMM)"
+      ],
+      "tasks": [
+        "land cover classification",
+        "pixel-based classification"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes a feature fusion method from HS and MS images for pixel-based classification.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 706,
+        "field": "contributions[0]",
+        "quote": "a feature fusion method from HS and MS images for pixel-based classification is proposed",
+        "source": "abstract",
+        "char_start": 269,
+        "char_end": 357,
+        "match_score": 1
+      },
+      {
+        "id": 707,
+        "field": "contributions[1]",
+        "quote": "An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem",
+        "source": "abstract",
+        "char_start": 645,
+        "char_end": 826,
+        "match_score": 1
+      },
+      {
+        "id": 713,
+        "field": "novelty_claim",
+        "quote": "a feature fusion method from HS and MS images for pixel-based classification is proposed",
+        "source": "abstract",
+        "char_start": 269,
+        "char_end": 357,
+        "match_score": 1
+      },
+      {
+        "id": 705,
+        "field": "problem",
+        "quote": "However, conventional image fusion methods typically degrade the performance of the land cover classification",
+        "source": "abstract",
+        "char_start": 143,
+        "char_end": 252,
+        "match_score": 1
+      },
+      {
+        "id": 711,
+        "field": "tasks[0]",
+        "quote": "conventional image fusion methods typically degrade the performance of the land cover classification",
+        "source": "abstract",
+        "char_start": 152,
+        "char_end": 252,
+        "match_score": 1
+      },
+      {
+        "id": 712,
+        "field": "tasks[1]",
+        "quote": "a feature fusion method from HS and MS images for pixel-based classification is proposed",
+        "source": "abstract",
+        "char_start": 269,
+        "char_end": 357,
+        "match_score": 1
+      },
+      {
+        "id": 708,
+        "field": "techniques[0]",
+        "quote": "the proposed method first extracts spatial features from the MS image using morphological profiles",
+        "source": "abstract",
+        "char_start": 375,
+        "char_end": 473,
+        "match_score": 1
+      },
+      {
+        "id": 709,
+        "field": "techniques[1]",
+        "quote": "An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem",
+        "source": "abstract",
+        "char_start": 645,
+        "char_end": 826,
+        "match_score": 1
+      },
+      {
+        "id": 710,
+        "field": "techniques[2]",
+        "quote": "An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem",
+        "source": "abstract",
+        "char_start": 645,
+        "char_end": 826,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 72,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:38.252031Z",
+        "stale": false
+      }
+    ]
+  }
+}

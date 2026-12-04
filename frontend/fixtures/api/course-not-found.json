@@ -1,0 +1,19 @@
+{
+  "name": "course-not-found",
+  "recorded_at": "2026-12-04T13:28:41.767Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/no-such-topic-recorded/course"
+  },
+  "status": 404,
+  "content_type": "application/problem+json",
+  "headers": {},
+  "body": {
+    "type": "urn:research-cartographer:problem:course-not-found",
+    "title": "Course not found",
+    "status": 404,
+    "detail": "No concept course has been built for this topic.",
+    "instance": "/api/landscapes/no-such-topic-recorded/course",
+    "code": "COURSE_NOT_FOUND"
+  }
+}

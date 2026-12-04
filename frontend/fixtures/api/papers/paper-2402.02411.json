@@ -1,0 +1,201 @@
+{
+  "name": "paper-2402.02411",
+  "recorded_at": "2026-12-04T13:28:24.233Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2402.02411"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2402.02411",
+      "title": "Physics-Inspired Degradation Models for Hyperspectral Image Fusion",
+      "abstract": "The fusion of a low-spatial-resolution hyperspectral image (LR-HSI) with a high-spatial-resolution multispectral image (HR-MSI) has garnered increasing research interest. However, most fusion methods solely focus on the fusion algorithm itself and overlook the degradation models, which results in unsatisfactory performance in practical scenarios. To fill this gap, we propose physics-inspired degradation models (PIDM) to model the degradation of LR-HSI and HR-MSI, which comprises a spatial degradation network (SpaDN) and a spectral degradation network (SpeDN). SpaDN and SpeDN are designed based on two insights. First, we employ spatial warping and spectral modulation operations to simulate lens aberrations, thereby introducing non-uniformity into the spatial and spectral degradation processes. Second, we utilize asymmetric downsampling and parallel downsampling operations to separately reduce the spatial and spectral resolutions of the images, thus ensuring the matching of spatial and spectral degradation processes with specific physical characteristics. Once SpaDN and SpeDN are established, we adopt a self-supervised training strategy to optimize the network parameters and provide a plug-and-play solution for fusion methods. Comprehensive experiments demonstrate that our proposed PIDM can boost the fusion performance of existing fusion methods in practical scenarios.",
+      "authors": [
+        "Jie Lian",
+        "Lizhi Wang",
+        "Lin Zhu",
+        "Renwei Dian",
+        "Zhiwei Xiong",
+        "Hua Huang"
+      ],
+      "published_at": "2024-02-04T09:07:28Z",
+      "year": 2024,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2402.02411v1",
+      "pdf_url": "https://arxiv.org/pdf/2402.02411v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 63,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:28.744563Z",
+      "stale": false,
+      "problem": "Fusion methods overlook degradation models, leading to unsatisfactory performance in practical scenarios.",
+      "method_name": "PIDM",
+      "method_summary": "Physics-inspired networks model LR-HSI and HR-MSI degradation for self-supervised plug-and-play fusion.",
+      "contributions": [
+        "Introduces spatial warping and spectral modulation to simulate lens aberrations.",
+        "Uses a self-supervised strategy enabling plug-and-play boosting of existing fusion methods."
+      ],
+      "techniques": [
+        "spatial warping",
+        "spectral modulation",
+        "asymmetric downsampling",
+        "parallel downsampling",
+        "self-supervised training"
+      ],
+      "tasks": [
+        "hyperspectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Models degradation with physics-inspired lens aberration and downsampling operations for fusion.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 614,
+        "field": "contributions[0]",
+        "quote": "we employ spatial warping and spectral modulation operations to simulate lens aberrations",
+        "source": "abstract",
+        "char_start": 625,
+        "char_end": 714,
+        "match_score": 1
+      },
+      {
+        "id": 615,
+        "field": "contributions[1]",
+        "quote": "we adopt a self-supervised training strategy to optimize the network parameters and provide a plug-and-play solution for fusion methods",
+        "source": "abstract",
+        "char_start": 1108,
+        "char_end": 1243,
+        "match_score": 1
+      },
+      {
+        "id": 611,
+        "field": "method_name",
+        "quote": "PIDM",
+        "source": "abstract",
+        "char_start": 415,
+        "char_end": 419,
+        "match_score": 1
+      },
+      {
+        "id": 612,
+        "field": "method_summary",
+        "quote": "we propose physics-inspired degradation models (PIDM) to model the degradation of LR-HSI and HR-MSI",
+        "source": "abstract",
+        "char_start": 367,
+        "char_end": 466,
+        "match_score": 1
+      },
+      {
+        "id": 613,
+        "field": "method_summary",
+        "quote": "we adopt a self-supervised training strategy to optimize the network parameters and provide a plug-and-play solution for fusion methods",
+        "source": "abstract",
+        "char_start": 1108,
+        "char_end": 1243,
+        "match_score": 1
+      },
+      {
+        "id": 622,
+        "field": "novelty_claim",
+        "quote": "we employ spatial warping and spectral modulation operations to simulate lens aberrations, thereby introducing non-uniformity",
+        "source": "abstract",
+        "char_start": 625,
+        "char_end": 750,
+        "match_score": 1
+      },
+      {
+        "id": 610,
+        "field": "problem",
+        "quote": "most fusion methods solely focus on the fusion algorithm itself and overlook the degradation models",
+        "source": "abstract",
+        "char_start": 180,
+        "char_end": 279,
+        "match_score": 1
+      },
+      {
+        "id": 621,
+        "field": "tasks[0]",
+        "quote": "The fusion of a low-spatial-resolution hyperspectral image (LR-HSI) with a high-spatial-resolution multispectral image (HR-MSI",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 126,
+        "match_score": 1
+      },
+      {
+        "id": 616,
+        "field": "techniques[0]",
+        "quote": "we employ spatial warping and spectral modulation operations to simulate lens aberrations",
+        "source": "abstract",
+        "char_start": 625,
+        "char_end": 714,
+        "match_score": 1
+      },
+      {
+        "id": 617,
+        "field": "techniques[1]",
+        "quote": "we employ spatial warping and spectral modulation operations to simulate lens aberrations",
+        "source": "abstract",
+        "char_start": 625,
+        "char_end": 714,
+        "match_score": 1
+      },
+      {
+        "id": 618,
+        "field": "techniques[2]",
+        "quote": "we utilize asymmetric downsampling and parallel downsampling operations to separately reduce the spatial and spectral resolutions",
+        "source": "abstract",
+        "char_start": 812,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 619,
+        "field": "techniques[3]",
+        "quote": "we utilize asymmetric downsampling and parallel downsampling operations to separately reduce the spatial and spectral resolutions",
+        "source": "abstract",
+        "char_start": 812,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 620,
+        "field": "techniques[4]",
+        "quote": "we adopt a self-supervised training strategy to optimize the network parameters",
+        "source": "abstract",
+        "char_start": 1108,
+        "char_end": 1187,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 63,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:28.744563Z",
+        "stale": false
+      }
+    ]
+  }
+}

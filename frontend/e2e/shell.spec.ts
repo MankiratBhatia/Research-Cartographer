@@ -36,12 +36,15 @@ test.describe("app shell", () => {
     await expect(page.getByRole("heading", { level: 1, name: rag?.topic ?? "" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Builds paused" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Lenses" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Learn" })).toBeVisible();
     if (phone) {
-      await expect(page.getByRole("complementary", { name: "Legend" })).toBeHidden();
-      await expect(page.getByRole("button", { name: "Legend" })).toBeVisible();
+      await expect(page.getByRole("complementary", { name: "Workspace rail" })).toBeHidden();
+      await expect(page.getByRole("button", { name: "Themes and filters" })).toBeVisible();
     } else {
-      await expect(page.getByRole("complementary", { name: "Legend" })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Legend" })).toBeHidden();
+      const rail = page.getByRole("complementary", { name: "Workspace rail" });
+      await expect(rail).toBeVisible();
+      await expect(rail.getByRole("region", { name: "Themes" }).getByRole("button")).toHaveCount(7);
+      await expect(page.getByRole("button", { name: "Themes and filters" })).toBeHidden();
     }
     // Nothing scrolls sideways at this width.
     const overflow = await page.evaluate(
@@ -51,12 +54,15 @@ test.describe("app shell", () => {
     expect(guard.errors).toEqual([]);
   });
 
-  test("the legend opens as a sheet on a phone, under the CSP", async ({ page, guard }, info) => {
+  test("themes and filters open as a sheet on a phone, under the CSP", async ({
+    page,
+    guard,
+  }, info) => {
     test.skip(info.project.name !== "phone", "the rail is a sheet only on narrow screens");
     await page.goto("/l/rag?year=2024");
-    const opener = page.getByRole("button", { name: "Legend" });
+    const opener = page.getByRole("button", { name: "Themes and filters" });
     await opener.click();
-    const sheet = page.getByRole("dialog", { name: "Legend" });
+    const sheet = page.getByRole("dialog", { name: "Themes and filters" });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText("Year 2024")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -74,13 +80,27 @@ test.describe("app shell", () => {
     const close = page.getByRole("button", { name: "Close inspector" });
     // Opening from a link puts focus in the Inspector.
     await expect(close).toBeFocused();
+    if (phone) {
+      // On a phone the Inspector is a modal sheet: the page behind it is inert, so Tab never
+      // lands on page content (it stays in the sheet or leaves for the browser's own controls).
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press("Tab");
+        const inPage = await page.evaluate(() => {
+          const el = document.activeElement;
+          return el !== null && el !== document.body && el.closest("dialog") === null;
+        });
+        expect(inPage).toBe(false);
+      }
+      await page.keyboard.press("Escape");
+      await expect(close).toBeHidden();
+    }
 
     // Start from the top of the page and Tab through it.
     await page.evaluate(() => {
       (document.activeElement as HTMLElement | null)?.blur();
       window.scrollTo(0, 0);
     });
-    const seen = new Set(await tabThrough(page, 45));
+    const seen = new Set(await tabThrough(page, 60));
     const expected = [
       "Skip to content",
       "NOVARA home",
@@ -89,6 +109,8 @@ test.describe("app shell", () => {
       "Light theme",
       "Dark theme",
       "Match system theme",
+      "Learn",
+      "Tour",
       "Overview",
       "Map",
       "Themes",
@@ -97,8 +119,9 @@ test.describe("app shell", () => {
       "Papers",
       "Open problems",
       "Coverage",
-      ...(phone ? ["Legend"] : ["Year 2024, clear filter"]),
-      "Close inspector",
+      ...(phone
+        ? ["Themes and filters"]
+        : ["GraphRAG, 12 papers", "Year 2024, clear filter", "Close inspector"]),
     ];
     for (const name of expected) {
       // The "Jump to" button's name also carries its shortcut hint.
@@ -113,10 +136,11 @@ test.describe("app shell", () => {
   test("Escape closes the Inspector and a lens link carries the selection", async ({
     page,
     guard,
-  }) => {
+  }, info) => {
+    test.skip(info.project.name === "phone", "on a phone the sheet is modal: the page is inert");
     await page.goto(`/l/rag/map?paper=${PAPER}`);
     const inspector = page.getByRole("complementary", { name: "Inspector" });
-    await expect(inspector.getByRole("heading", { name: `arXiv:${PAPER}` })).toBeVisible();
+    await expect(inspector.getByText(`Paper · arXiv:${PAPER}`)).toBeVisible();
     await page.getByRole("link", { name: "Papers" }).click();
     await expect(page).toHaveURL(new RegExp(`/l/rag/papers\\?paper=${PAPER}$`));
     await expect(inspector).toBeVisible();
@@ -130,7 +154,8 @@ test.describe("app shell", () => {
     page,
     guard,
   }, info) => {
-    const inspector = page.getByRole("complementary", { name: "Inspector" });
+    const phone = info.project.name === "phone";
+    const inspector = page.getByRole(phone ? "dialog" : "complementary", { name: "Inspector" });
     const box = async () => {
       const b = await inspector.boundingBox();
       if (b === null) throw new Error("Inspector has no box");
@@ -139,7 +164,7 @@ test.describe("app shell", () => {
     const viewport = page.viewportSize();
     if (viewport === null) throw new Error("no viewport");
 
-    if (info.project.name === "phone") {
+    if (phone) {
       await page.goto(`/l/rag?theme=2`);
       await expect(inspector).toBeVisible();
       const b = await box();
@@ -265,7 +290,7 @@ test.describe("theme", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(background).toBe("rgb(12, 20, 25)");
+    expect(background).toBe("rgb(8, 14, 28)");
     expect(guard.errors.filter((e) => !e.includes("ERR_BLOCKED_BY_CLIENT"))).toEqual([]);
   });
 
@@ -279,7 +304,7 @@ test.describe("theme", () => {
     await page.getByRole("button", { name: "Light theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      "rgb(241, 244, 245)",
+      "rgb(236, 239, 243)",
     );
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -326,7 +351,7 @@ test.describe("accessibility of the workspace", () => {
     test(`passes axe in ${scheme} mode, Inspector open`, async ({ page, guard }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(`/l/rag/themes?paper=${PAPER}&year=2024`);
-      await expect(page.getByRole("complementary", { name: "Inspector" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Close inspector" })).toBeVisible();
       expect(await a11yViolations(page)).toEqual([]);
       expect(guard.errors).toEqual([]);
     });

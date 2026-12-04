@@ -1,0 +1,157 @@
+{
+  "name": "paper-2509.02477",
+  "recorded_at": "2026-12-04T13:28:24.450Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2509.02477"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2509.02477",
+      "title": "HyDeFuse: Provably Convergent Denoiser-Driven Hyperspectral Fusion",
+      "abstract": "Hyperspectral (HS) images provide fine spectral resolution but have limited spatial resolution, whereas multispectral (MS) images capture finer spatial details but have fewer bands. HS-MS fusion aims to integrate HS and MS images to generate a single image with improved spatial and spectral resolution. This is commonly formulated as an inverse problem with a linear forward model. However, reconstructing high-quality images using the forward model alone is challenging, necessitating the use of regularization techniques. In this work, we investigate the paradigm of denoiser-driven regularization, where a powerful off-the-shelf denoiser is used for implicit regularization within an iterative algorithm. This has shown much promise but remains relatively underexplored in hyperspectral imaging. The technical challenge lies in designing hyperspectral denoisers that can guarantee convergence while strong denoisers can produce high-quality reconstructions, they may also cause instability or divergence. Specifically, we consider a denoiser-driven fusion algorithm, HyDeFuse, which leverages a class of pseudo-linear denoisers for implicit regularization. We demonstrate how the contraction mapping theorem can be applied to establish global linear convergence of HyDeFUse. Finally, we validate our theoretical findings and present fusion results on publicly available datasets to demonstrate the performance of HyDeFuse.",
+      "authors": [
+        "Sagar Kumar",
+        "Unni V S",
+        "Kunal Narayan Chaudhury"
+      ],
+      "published_at": "2025-09-02T16:27:59Z",
+      "year": 2025,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2509.02477v2",
+      "pdf_url": "https://arxiv.org/pdf/2509.02477v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 59,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:26.765359Z",
+      "stale": false,
+      "problem": "Strong denoisers can cause instability or divergence in denoiser-driven hyperspectral fusion.",
+      "method_name": "HyDeFuse",
+      "method_summary": "Denoiser-driven fusion algorithm using pseudo-linear denoisers for implicit regularization with provable convergence.",
+      "contributions": [
+        "Establishes global linear convergence of HyDeFuse via the contraction mapping theorem.",
+        "Validates theoretical findings and presents fusion results on publicly available datasets."
+      ],
+      "techniques": [
+        "denoiser-driven regularization",
+        "pseudo-linear denoisers",
+        "contraction mapping theorem"
+      ],
+      "tasks": [
+        "HS-MS fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 575,
+        "field": "contributions[0]",
+        "quote": "We demonstrate how the contraction mapping theorem can be applied to establish global linear convergence of HyDeFUse",
+        "source": "abstract",
+        "char_start": 1161,
+        "char_end": 1277,
+        "match_score": 1
+      },
+      {
+        "id": 576,
+        "field": "contributions[1]",
+        "quote": "Finally, we validate our theoretical findings and present fusion results on publicly available datasets",
+        "source": "abstract",
+        "char_start": 1279,
+        "char_end": 1382,
+        "match_score": 1
+      },
+      {
+        "id": 573,
+        "field": "method_name",
+        "quote": "HyDeFuse",
+        "source": "abstract",
+        "char_start": 1071,
+        "char_end": 1079,
+        "match_score": 1
+      },
+      {
+        "id": 574,
+        "field": "method_summary",
+        "quote": "we consider a denoiser-driven fusion algorithm, HyDeFuse, which leverages a class of pseudo-linear denoisers for implicit regularization",
+        "source": "abstract",
+        "char_start": 1023,
+        "char_end": 1159,
+        "match_score": 1
+      },
+      {
+        "id": 572,
+        "field": "problem",
+        "quote": "while strong denoisers can produce high-quality reconstructions, they may also cause instability or divergence",
+        "source": "abstract",
+        "char_start": 897,
+        "char_end": 1007,
+        "match_score": 1
+      },
+      {
+        "id": 580,
+        "field": "tasks[0]",
+        "quote": "HS-MS fusion aims to integrate HS and MS images to generate a single image with improved spatial and spectral resolution",
+        "source": "abstract",
+        "char_start": 182,
+        "char_end": 302,
+        "match_score": 1
+      },
+      {
+        "id": 577,
+        "field": "techniques[0]",
+        "quote": "we investigate the paradigm of denoiser-driven regularization, where a powerful off-the-shelf denoiser is used for implicit regularization within an iterative algorithm",
+        "source": "abstract",
+        "char_start": 539,
+        "char_end": 707,
+        "match_score": 1
+      },
+      {
+        "id": 578,
+        "field": "techniques[1]",
+        "quote": "leverages a class of pseudo-linear denoisers for implicit regularization",
+        "source": "abstract",
+        "char_start": 1087,
+        "char_end": 1159,
+        "match_score": 1
+      },
+      {
+        "id": 579,
+        "field": "techniques[2]",
+        "quote": "We demonstrate how the contraction mapping theorem can be applied to establish global linear convergence of HyDeFUse",
+        "source": "abstract",
+        "char_start": 1161,
+        "char_end": 1277,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 59,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:26.765359Z",
+        "stale": false
+      }
+    ]
+  }
+}

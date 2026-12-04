@@ -13,6 +13,9 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-raised: var(--raised);
+  --color-tone: var(--tone);
+  --color-tone-2: var(--tone-2);
   --color-sunk: var(--sunk);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -23,6 +26,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-nova: var(--nova);
+  --color-nova-ink: var(--nova-ink);
+  --color-nova-soft: var(--nova-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
@@ -42,6 +47,7 @@
   --color-edge: var(--edge);
   --color-canvas: var(--canvas);
   --color-dot: var(--dot);
+  --color-graticule: var(--graticule);
   --color-t1: var(--t1);
   --color-t2: var(--t2);
   --color-t3: var(--t3);
@@ -50,6 +56,11 @@
   --color-t6: var(--t6);
   --color-t7: var(--t7);
   --color-t8: var(--t8);
+  --color-lab-research: var(--lab-research);
+  --color-lab-general: var(--lab-general);
+  --color-lab-example: var(--lab-example);
+  --color-lab-app: var(--lab-app);
+  --color-lab-gap: var(--lab-gap);
 
   --font-display: var(--display);
   --font-body: var(--body);
@@ -57,6 +68,7 @@
 
   --radius-card: var(--r);
   --radius-control: var(--r-sm);
+  --radius-mark: var(--r-mark);
   --shadow-raised: var(--shadow);
 }
 
@@ -74,11 +86,13 @@
   h3,
   h4 {
     font-family: var(--display);
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
   a {
     color: var(--accent);
+    text-underline-offset: 3px;
   }
   :focus-visible {
     outline: 2px solid var(--accent);

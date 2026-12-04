@@ -1,0 +1,166 @@
+{
+  "name": "paper-2505.03431",
+  "recorded_at": "2026-12-04T13:28:24.379Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.03431"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.03431",
+      "title": "A Fusion-Guided Inception Network for Hyperspectral Image Super-Resolution",
+      "abstract": "The fusion of low-spatial-resolution hyperspectral images (HSIs) with high-spatial-resolution conventional images (e.g., panchromatic or RGB) has played a significant role in recent advancements in HSI super-resolution. However, this fusion process relies on the availability of precise alignment between image pairs, which is often challenging in real-world scenarios. To mitigate this limitation, we propose a single-image super-resolution model called the Fusion-Guided Inception Network (FGIN). Specifically, we first employ a spectral-spatial fusion module to effectively integrate spectral and spatial information at an early stage. Next, an Inception-like hierarchical feature extraction strategy is used to capture multiscale spatial dependencies, followed by a dedicated multi-scale fusion block. To further enhance reconstruction quality, we incorporate an optimized upsampling module that combines bilinear interpolation with depthwise separable convolutions. Experimental evaluations on two publicly available hyperspectral datasets demonstrate the competitive performance of our method.",
+      "authors": [
+        "Usman Muhammad",
+        "Jorma Laaksonen"
+      ],
+      "published_at": "2025-05-06T11:15:59Z",
+      "year": 2025,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.03431v1",
+      "pdf_url": "https://arxiv.org/pdf/2505.03431v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 53,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:23.178983Z",
+      "stale": false,
+      "problem": "Fusing HSIs with conventional images relies on precise image alignment, often challenging in practice",
+      "method_name": "Fusion-Guided Inception Network (FGIN)",
+      "method_summary": "Single-image super-resolution model with early spectral-spatial fusion and Inception-like multiscale feature extraction",
+      "contributions": [
+        "Spectral-spatial fusion module integrates spectral and spatial information at an early stage"
+      ],
+      "techniques": [
+        "spectral-spatial fusion module",
+        "Inception-like hierarchical feature extraction",
+        "multi-scale fusion block",
+        "bilinear interpolation",
+        "depthwise separable convolutions"
+      ],
+      "tasks": [
+        "hyperspectral image super-resolution"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 520,
+        "field": "contributions[0]",
+        "quote": "we first employ a spectral-spatial fusion module to effectively integrate spectral and spatial information at an early stage",
+        "source": "abstract",
+        "char_start": 513,
+        "char_end": 637,
+        "match_score": 1
+      },
+      {
+        "id": 518,
+        "field": "method_name",
+        "quote": "Fusion-Guided Inception Network (FGIN",
+        "source": "abstract",
+        "char_start": 459,
+        "char_end": 496,
+        "match_score": 1
+      },
+      {
+        "id": 519,
+        "field": "method_summary",
+        "quote": "we propose a single-image super-resolution model called the Fusion-Guided Inception Network (FGIN",
+        "source": "abstract",
+        "char_start": 399,
+        "char_end": 496,
+        "match_score": 1
+      },
+      {
+        "id": 517,
+        "field": "problem",
+        "quote": "this fusion process relies on the availability of precise alignment between image pairs",
+        "source": "abstract",
+        "char_start": 229,
+        "char_end": 316,
+        "match_score": 1
+      },
+      {
+        "id": 526,
+        "field": "tasks[0]",
+        "quote": "recent advancements in HSI super-resolution",
+        "source": "abstract",
+        "char_start": 175,
+        "char_end": 218,
+        "match_score": 1
+      },
+      {
+        "id": 521,
+        "field": "techniques[0]",
+        "quote": "we first employ a spectral-spatial fusion module to effectively integrate spectral and spatial information at an early stage",
+        "source": "abstract",
+        "char_start": 513,
+        "char_end": 637,
+        "match_score": 1
+      },
+      {
+        "id": 522,
+        "field": "techniques[1]",
+        "quote": "an Inception-like hierarchical feature extraction strategy is used to capture multiscale spatial dependencies",
+        "source": "abstract",
+        "char_start": 645,
+        "char_end": 754,
+        "match_score": 1
+      },
+      {
+        "id": 523,
+        "field": "techniques[2]",
+        "quote": "followed by a dedicated multi-scale fusion block",
+        "source": "abstract",
+        "char_start": 756,
+        "char_end": 804,
+        "match_score": 1
+      },
+      {
+        "id": 524,
+        "field": "techniques[3]",
+        "quote": "combines bilinear interpolation with depthwise separable convolutions",
+        "source": "abstract",
+        "char_start": 900,
+        "char_end": 969,
+        "match_score": 1
+      },
+      {
+        "id": 525,
+        "field": "techniques[4]",
+        "quote": "combines bilinear interpolation with depthwise separable convolutions",
+        "source": "abstract",
+        "char_start": 900,
+        "char_end": 969,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 53,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:23.178983Z",
+        "stale": false
+      }
+    ]
+  }
+}

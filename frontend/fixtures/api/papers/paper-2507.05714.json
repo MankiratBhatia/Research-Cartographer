@@ -1,0 +1,232 @@
+{
+  "name": "paper-2507.05714",
+  "recorded_at": "2026-12-04T13:28:24.418Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2507.05714"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2507.05714",
+      "title": "HIRAG: Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation",
+      "abstract": "Retrieval-augmented generation (RAG) has become a fundamental paradigm for addressing the challenges faced by large language models in handling real-time information and domain-specific problems. Traditional RAG systems primarily rely on the in-context learning (ICL) capabilities of the large language model itself. Still, in-depth research on the specific capabilities needed by the RAG generation model is lacking, leading to challenges with inconsistent document quality and retrieval system imperfections. Even the limited studies that fine-tune RAG generative models often \\textit{lack a granular focus on RAG task} or \\textit{a deeper utilization of chain-of-thought processes}. To address this, we propose that RAG models should possess three progressively hierarchical abilities (1) Filtering: the ability to select relevant information; (2) Combination: the ability to combine semantic information across paragraphs; and (3) RAG-specific reasoning: the ability to further process external knowledge using internal knowledge. Thus, we introduce our new RAG instruction fine-tuning method, Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation (HIRAG) incorporates a \"think before answering\" strategy. This method enhances the model's open-book examination capability by utilizing multi-level progressive chain-of-thought. Experiments show that the HIRAG training strategy significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA.",
+      "authors": [
+        "YiHan Jiao",
+        "ZheHao Tan",
+        "Dan Yang",
+        "DuoLin Sun",
+        "Jie Feng",
+        "Yue Shen",
+        "Jian Wang",
+        "Peng Wei"
+      ],
+      "published_at": "2025-07-08T06:53:28Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2507.05714v3",
+      "pdf_url": "https://arxiv.org/pdf/2507.05714v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 11,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:06.460692Z",
+      "stale": false,
+      "problem": "Inconsistent document quality and retrieval system imperfections challenge RAG generation models.",
+      "method_name": "HIRAG",
+      "method_summary": "Instruction fine-tuning RAG models with multi-level progressive chain-of-thought, thinking before answering.",
+      "contributions": [
+        "Proposes three progressively hierarchical abilities RAG models should possess.",
+        "Introduces the HIRAG RAG instruction fine-tuning method."
+      ],
+      "techniques": [
+        "instruction fine-tuning",
+        "chain-of-thought",
+        "in-context learning"
+      ],
+      "tasks": [
+        "retrieval-augmented generation"
+      ],
+      "datasets": [
+        "RGB",
+        "PopQA",
+        "MuSiQue",
+        "HotpotQA",
+        "PubmedQA"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes a hierarchical-thought instruction-tuning approach specifically targeting RAG capabilities.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 112,
+        "field": "contributions[0]",
+        "quote": "we propose that RAG models should possess three progressively hierarchical abilities",
+        "source": "abstract",
+        "char_start": 703,
+        "char_end": 787,
+        "match_score": 1
+      },
+      {
+        "id": 113,
+        "field": "contributions[1]",
+        "quote": "we introduce our new RAG instruction fine-tuning method, Hierarchical-Thought Instruction-Tuning Retrieval-Augmented Generation (HIRAG",
+        "source": "abstract",
+        "char_start": 1041,
+        "char_end": 1175,
+        "match_score": 1
+      },
+      {
+        "id": 118,
+        "field": "datasets[0]",
+        "quote": "significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA",
+        "source": "abstract",
+        "char_start": 1398,
+        "char_end": 1508,
+        "match_score": 1
+      },
+      {
+        "id": 119,
+        "field": "datasets[1]",
+        "quote": "significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA",
+        "source": "abstract",
+        "char_start": 1398,
+        "char_end": 1508,
+        "match_score": 1
+      },
+      {
+        "id": 120,
+        "field": "datasets[2]",
+        "quote": "significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA",
+        "source": "abstract",
+        "char_start": 1398,
+        "char_end": 1508,
+        "match_score": 1
+      },
+      {
+        "id": 121,
+        "field": "datasets[3]",
+        "quote": "significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA",
+        "source": "abstract",
+        "char_start": 1398,
+        "char_end": 1508,
+        "match_score": 1
+      },
+      {
+        "id": 122,
+        "field": "datasets[4]",
+        "quote": "significantly improves the model's performance on datasets such as RGB, PopQA, MuSiQue, HotpotQA, and PubmedQA",
+        "source": "abstract",
+        "char_start": 1398,
+        "char_end": 1508,
+        "match_score": 1
+      },
+      {
+        "id": 109,
+        "field": "method_name",
+        "quote": "HIRAG",
+        "source": "abstract",
+        "char_start": 1170,
+        "char_end": 1175,
+        "match_score": 1
+      },
+      {
+        "id": 110,
+        "field": "method_summary",
+        "quote": "incorporates a \"think before answering\" strategy",
+        "source": "abstract",
+        "char_start": 1177,
+        "char_end": 1225,
+        "match_score": 1
+      },
+      {
+        "id": 111,
+        "field": "method_summary",
+        "quote": "utilizing multi-level progressive chain-of-thought",
+        "source": "abstract",
+        "char_start": 1296,
+        "char_end": 1346,
+        "match_score": 1
+      },
+      {
+        "id": 123,
+        "field": "novelty_claim",
+        "quote": "Even the limited studies that fine-tune RAG generative models often \\textit{lack a granular focus on RAG task",
+        "source": "abstract",
+        "char_start": 511,
+        "char_end": 620,
+        "match_score": 1
+      },
+      {
+        "id": 108,
+        "field": "problem",
+        "quote": "leading to challenges with inconsistent document quality and retrieval system imperfections",
+        "source": "abstract",
+        "char_start": 418,
+        "char_end": 509,
+        "match_score": 1
+      },
+      {
+        "id": 117,
+        "field": "tasks[0]",
+        "quote": "Retrieval-augmented generation (RAG) has become a fundamental paradigm",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 70,
+        "match_score": 1
+      },
+      {
+        "id": 114,
+        "field": "techniques[0]",
+        "quote": "we introduce our new RAG instruction fine-tuning method",
+        "source": "abstract",
+        "char_start": 1041,
+        "char_end": 1096,
+        "match_score": 1
+      },
+      {
+        "id": 115,
+        "field": "techniques[1]",
+        "quote": "utilizing multi-level progressive chain-of-thought",
+        "source": "abstract",
+        "char_start": 1296,
+        "char_end": 1346,
+        "match_score": 1
+      },
+      {
+        "id": 116,
+        "field": "techniques[2]",
+        "quote": "rely on the in-context learning (ICL) capabilities of the large language model itself",
+        "source": "abstract",
+        "char_start": 230,
+        "char_end": 315,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 11,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:06.460692Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,1488 @@
+{
+  "name": "course-hyperspectral-image-fusion",
+  "recorded_at": "2026-12-04T13:28:23.985Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/hyperspectral-image-fusion/course"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "slug": "hyperspectral-image-fusion",
+    "topic": "hyperspectral image fusion",
+    "title": "Hyperspectral image fusion, the basic ideas",
+    "version": 1,
+    "built_at": "2026-12-04T11:56:50.611803Z",
+    "landscape_version": 1,
+    "primer": {
+      "version": 1,
+      "sha256": "3c2ce7fdb43afc617e30800a23aa43abae52ebd87500372404414884890dc86b",
+      "reviewed": false,
+      "ai_drafted": true
+    },
+    "index_version": "split_v1/roles_v1",
+    "notice": "Evidence sentences are quoted verbatim from 52 stored abstracts and chosen by fixed rules; no model wrote, shortened or paraphrased them. Background, examples and check questions come from a curated primer drafted with an AI assistant, not reviewed yet; they are not research evidence.",
+    "lessons": [
+      {
+        "id": "spectra",
+        "title": "Before you start: what a hyperspectral image is",
+        "short": "Many colours per pixel",
+        "needs": [],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "An ordinary photo records three colours per pixel, red, green and blue. A hyperspectral image records light in many narrow bands, often a hundred or more, so each pixel carries a detailed spectrum that can reveal what a material is made of."
+              },
+              {
+                "kind": "example",
+                "text": "Two leaves can look the same green to the eye, yet their spectra differ if one plant is stressed. Satellites and drones use this to monitor crops, minerals and water."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2201.11318",
+                "title": "Unmixing based PAN guided fusion network for hyperspectral imagery",
+                "year": 2022,
+                "on_map": true,
+                "text": "The hyperspectral image (HSI) has been widely used in many applications due to its fruitful spectral information.",
+                "char_start": 0,
+                "char_end": 113,
+                "role": "motivation",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2307.07288",
+                "title": "Implicit Neural Feature Fusion Function for Multispectral and Hyperspectral Image Fusion",
+                "year": 2023,
+                "on_map": true,
+                "text": "Multispectral and Hyperspectral Image Fusion (MHIF) is a practical task that aims to fuse a high-resolution multispectral image (HR-MSI) and a low-resolution hyperspectral image (LR-HSI) of the same scene to obtain a high-resolution hyperspectral image (HR-HSI).",
+                "char_start": 0,
+                "char_end": 262,
+                "role": "definition",
+                "terms": [
+                  "hyperspectral image"
+                ]
+              },
+              {
+                "paper_id": "2405.17818",
+                "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+                "year": 2024,
+                "on_map": true,
+                "text": "The fusion of a low-resolution hyperspectral image (LR-HSI) with a high-resolution multispectral image (HR-MSI) has emerged as an effective technique for achieving HSI super-resolution (SR).",
+                "char_start": 0,
+                "char_end": 190,
+                "role": "motivation",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2503.14892",
+                "title": "Degradation Alchemy: Self-Supervised Unknown-to-Known Transformation for Blind Hyperspectral Image Fusion",
+                "year": 2025,
+                "on_map": true,
+                "text": "Hyperspectral image (HSI) fusion is an efficient technique that combines low-resolution HSI (LR-HSI) and high-resolution multispectral images (HR-MSI) to generate high-resolution HSI (HR-HSI).",
+                "char_start": 0,
+                "char_end": 192,
+                "role": "definition",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2505.11800",
+                "title": "Self-Learning Hyperspectral and Multispectral Image Fusion via Adaptive Residual Guided Subspace Diffusion Model",
+                "year": 2025,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral image (HSI-MSI) fusion involves combining a low-resolution hyperspectral image (LR-HSI) with a high-resolution multispectral image (HR-MSI) to generate a high-resolution hyperspectral image (HR-HSI).",
+                "char_start": 0,
+                "char_end": 231,
+                "role": "mechanism",
+                "terms": [
+                  "hyperspectral image"
+                ]
+              },
+              {
+                "paper_id": "2201.11318",
+                "title": "Unmixing based PAN guided fusion network for hyperspectral imagery",
+                "year": 2022,
+                "on_map": true,
+                "text": "Moreover, the ill-posedness of restoring detail information in HSI with hundreds of bands from PAN image with only one band has not been solved effectively, especially under large fusion ratios.",
+                "char_start": 567,
+                "char_end": 761,
+                "role": "mechanism",
+                "terms": [
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2407.02387",
+                "title": "Real HSI-MSI-PAN image dataset for the hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+                "year": 2024,
+                "on_map": true,
+                "text": "Therefore, we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion.",
+                "char_start": 608,
+                "char_end": 733,
+                "role": "mechanism",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2603.11530",
+                "title": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+                "year": 2026,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral images fusion aims at integrating a low-resolution hyperspectral image (LR-HSI) and a high-resolution multispectral image (HR-MSI) to construct a high-resolution hyperspectral image (HR-HSI).",
+                "char_start": 0,
+                "char_end": 223,
+                "role": "mechanism",
+                "terms": [
+                  "hyperspectral image"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2602.01681",
+                "title": "Hyperspectral Image Fusion with Spectral-Band and Fusion-Scale Agnosticism",
+                "year": 2026,
+                "on_map": true,
+                "text": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion) are typically designed for fixed spectral bands and spatial scales, which limits their transferability across diverse sensors.",
+                "char_start": 0,
+                "char_end": 219,
+                "role": "limitation",
+                "terms": [
+                  "hyperspectral image",
+                  "spectral bands"
+                ]
+              },
+              {
+                "paper_id": "2008.03426",
+                "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+                "year": 2020,
+                "on_map": true,
+                "text": "Hyperspectral image (HSI) with high spectral resolution often suffers from low spatial resolution owing to the limitations of imaging sensors.",
+                "char_start": 0,
+                "char_end": 142,
+                "role": "limitation",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2404.03883",
+                "title": "LiDAR-Guided Cross-Attention Fusion for Hyperspectral Band Selection and Image Classification",
+                "year": 2024,
+                "on_map": false,
+                "text": "Existing fusion methods have ignored the high-dimensionality and redundancy challenges in hyperspectral images, despite that band selection methods have been intensively studied for hyperspectral image (HSI) processing.",
+                "char_start": 78,
+                "char_end": 297,
+                "role": "limitation",
+                "terms": [
+                  "hyperspectral image",
+                  "hsi"
+                ]
+              },
+              {
+                "paper_id": "2010.12337",
+                "title": "Fusion of Dual Spatial Information for Hyperspectral Image Classification",
+                "year": 2020,
+                "on_map": false,
+                "text": "The task of spectral-spatial hyperspectral image classification has remained challenging because of high intraclass spectrum variability and low interclass spectral variability.",
+                "char_start": 181,
+                "char_end": 358,
+                "role": "limitation",
+                "terms": [
+                  "hyperspectral image"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What does each pixel of a hyperspectral image hold?",
+          "options": [
+            "A single brightness value",
+            "Light measured in many narrow bands",
+            "Exactly three colours"
+          ],
+          "answer": 1,
+          "why": "General background: a hyperspectral pixel holds a spectrum of many narrow bands."
+        }
+      },
+      {
+        "id": "tradeoff",
+        "title": "Why fuse images at all",
+        "short": "Sharp images or detailed spectra, rarely both",
+        "needs": [
+          "spectra"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [
+              {
+                "kind": "general",
+                "text": "A sensor collects a limited amount of light. Splitting it into many bands leaves less light per band, so hyperspectral images are usually blurry. Cameras with few bands, such as multispectral or panchromatic ones, give sharp images with little colour detail."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2307.03423",
+                "title": "Hyperspectral and Multispectral Image Fusion Using the Conditional Denoising Diffusion Probabilistic Model",
+                "year": 2023,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral image fusion is a technique for acquiring ideal images that have both high spatial and high spectral resolution cost-effectively.",
+                "char_start": 331,
+                "char_end": 492,
+                "role": "definition",
+                "terms": [
+                  "multispectral",
+                  "spectral resolution"
+                ]
+              },
+              {
+                "paper_id": "2008.03426",
+                "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+                "year": 2020,
+                "on_map": true,
+                "text": "Image fusion is an effective and economical way to enhance the spatial resolution of HSI, which combines HSI with higher spatial resolution multispectral image (MSI) of the same scenario.",
+                "char_start": 143,
+                "char_end": 330,
+                "role": "definition",
+                "terms": [
+                  "multispectral",
+                  "spatial resolution"
+                ]
+              },
+              {
+                "paper_id": "2507.13339",
+                "title": "SpectraLift: Physics-Guided Spectral-Inversion Network for Self-Supervised Hyperspectral Image Super-Resolution",
+                "year": 2025,
+                "on_map": false,
+                "text": "Fusing high-spatial-resolution multispectral images (HR-MSI) with low-spatial-resolution hyperspectral images (LR-HSI) is a promising route to recover fine spatial structures without sacrificing spectral fidelity.",
+                "char_start": 197,
+                "char_end": 410,
+                "role": "motivation",
+                "terms": [
+                  "multispectral"
+                ]
+              },
+              {
+                "paper_id": "2409.09670",
+                "title": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+                "year": 2024,
+                "on_map": true,
+                "text": "To overcome these issues, in this article, an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed.",
+                "char_start": 433,
+                "char_end": 645,
+                "role": "motivation",
+                "terms": [
+                  "multispectral"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Fusion combines a low-resolution hyperspectral image with a high-resolution multispectral or panchromatic image of the same scene, aiming for one image that is both sharp and spectrally detailed. When the sharp image is panchromatic, this is often called pansharpening."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2307.03413",
+                "title": "Unsupervised Hyperspectral and Multispectral Images Fusion Based on the Cycle Consistency",
+                "year": 2023,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral image fusion can be cost-effective and efficient for acquiring both high spatial resolution and high spectral resolution images.",
+                "char_start": 281,
+                "char_end": 441,
+                "role": "mechanism",
+                "terms": [
+                  "multispectral",
+                  "spatial resolution",
+                  "spectral resolution"
+                ]
+              },
+              {
+                "paper_id": "2103.00940",
+                "title": "LADMM-Net: An Unrolled Deep Network For Spectral Image Fusion From Compressive Data",
+                "year": 2021,
+                "on_map": true,
+                "text": "Image fusion aims at estimating a high-resolution spectral image from a low-spatial-resolution hyperspectral image and a low-spectral-resolution multispectral image.",
+                "char_start": 0,
+                "char_end": 165,
+                "role": "mechanism",
+                "terms": [
+                  "multispectral"
+                ]
+              },
+              {
+                "paper_id": "2505.03431",
+                "title": "A Fusion-Guided Inception Network for Hyperspectral Image Super-Resolution",
+                "year": 2025,
+                "on_map": true,
+                "text": "The fusion of low-spatial-resolution hyperspectral images (HSIs) with high-spatial-resolution conventional images (e.g., panchromatic or RGB) has played a significant role in recent advancements in HSI super-resolution.",
+                "char_start": 0,
+                "char_end": 219,
+                "role": "mechanism",
+                "terms": [
+                  "panchromatic"
+                ]
+              },
+              {
+                "paper_id": "2409.09670",
+                "title": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+                "year": 2024,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral image fusion aims to generate high spectral and spatial resolution hyperspectral images (HR-HSI) by fusing high-resolution multispectral images (HR-MSI) and low-resolution hyperspectral images (LR-HSI).",
+                "char_start": 0,
+                "char_end": 234,
+                "role": "mechanism",
+                "terms": [
+                  "multispectral",
+                  "spatial resolution"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2509.02477",
+                "title": "HyDeFuse: Provably Convergent Denoiser-Driven Hyperspectral Fusion",
+                "year": 2025,
+                "on_map": true,
+                "text": "Hyperspectral (HS) images provide fine spectral resolution but have limited spatial resolution, whereas multispectral (MS) images capture finer spatial details but have fewer bands.",
+                "char_start": 0,
+                "char_end": 181,
+                "role": "limitation",
+                "terms": [
+                  "multispectral",
+                  "spatial resolution",
+                  "spectral resolution"
+                ]
+              },
+              {
+                "paper_id": "2208.11376",
+                "title": "Deep Hyperspectral and Multispectral Image Fusion with Inter-image Variability",
+                "year": 2022,
+                "on_map": true,
+                "text": "Hyperspectral and multispectral image fusion allows us to overcome the hardware limitations of hyperspectral imaging systems inherent to their lower spatial resolution.",
+                "char_start": 0,
+                "char_end": 168,
+                "role": "limitation",
+                "terms": [
+                  "multispectral",
+                  "spatial resolution"
+                ]
+              },
+              {
+                "paper_id": "2008.03426",
+                "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+                "year": 2020,
+                "on_map": true,
+                "text": "Hyperspectral image (HSI) with high spectral resolution often suffers from low spatial resolution owing to the limitations of imaging sensors.",
+                "char_start": 0,
+                "char_end": 142,
+                "role": "limitation",
+                "terms": [
+                  "spatial resolution",
+                  "spectral resolution"
+                ]
+              },
+              {
+                "paper_id": "2003.06944",
+                "title": "Hyperspectral-Multispectral Image Fusion with Weighted LASSO",
+                "year": 2020,
+                "on_map": true,
+                "text": "However, acquisition times require balancing spectral and spatial resolution with signal-to-noise.",
+                "char_start": 119,
+                "char_end": 217,
+                "role": "limitation",
+                "terms": [
+                  "spatial resolution"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "What does hyperspectral image fusion try to produce?",
+          "options": [
+            "An image with fewer bands than either input",
+            "A black and white image",
+            "An image that is both sharp and spectrally detailed"
+          ],
+          "answer": 2,
+          "why": "General background: fusion combines the sharpness of one image with the spectral detail of the other."
+        }
+      },
+      {
+        "id": "methods",
+        "title": "How fusion is done",
+        "short": "From models of the sensor to deep networks",
+        "needs": [
+          "tradeoff"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2405.17818",
+                "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+                "year": 2024,
+                "on_map": true,
+                "text": "This approach enables us to harness both the low rankness from the matrix factorization and the continuity from neural representation in a self-supervised manner.Theoretically, we prove the low-rank property and Lipschitz continuity in the proposed continuous low-rank factorization.",
+                "char_start": 1001,
+                "char_end": 1284,
+                "role": "motivation",
+                "terms": [
+                  "matrix factorization"
+                ]
+              },
+              {
+                "paper_id": "2409.09670",
+                "title": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+                "year": 2024,
+                "on_map": true,
+                "text": "To overcome these issues, in this article, an unsupervised blind fusion method for hyperspectral and multispectral images based on Tucker decomposition and spatial spectral manifold learning (DTDNML) is proposed.",
+                "char_start": 433,
+                "char_end": 645,
+                "role": "motivation",
+                "terms": [
+                  "unsupervised"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Classic methods describe how each sensor degrades the true scene, by blurring, downsampling or merging bands, and solve for the scene that best explains both inputs, often assuming each pixel is a mix of a few pure materials. Deep learning methods instead learn the mapping from examples."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2008.03426",
+                "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+                "year": 2020,
+                "on_map": true,
+                "text": "According to the characteristics of HSI-MSI fusion methods, they are categorized as four categories, including pan-sharpening based approaches, matrix factorization based approaches, tensor representation based approaches, and deep convolution neural network based approaches.",
+                "char_start": 624,
+                "char_end": 900,
+                "role": "mechanism",
+                "terms": [
+                  "matrix factorization",
+                  "tensor"
+                ]
+              },
+              {
+                "paper_id": "1901.03281",
+                "title": "Multispectral and Hyperspectral Image Fusion by MS/HS Fusion Net",
+                "year": 2019,
+                "on_map": true,
+                "text": "And then, by unfolding the designed algorithm, we construct a deep network, called MS/HS Fusion Net, with learning the proximal operators and model parameters by convolutional neural networks.",
+                "char_start": 745,
+                "char_end": 937,
+                "role": "mechanism",
+                "terms": [
+                  "convolutional"
+                ]
+              },
+              {
+                "paper_id": "2405.17818",
+                "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+                "year": 2024,
+                "on_map": true,
+                "text": "Low rankness stands out for preserving latent HSI characteristics through matrix factorization among the various priors.",
+                "char_start": 461,
+                "char_end": 581,
+                "role": "mechanism",
+                "terms": [
+                  "matrix factorization"
+                ]
+              },
+              {
+                "paper_id": "2502.18748",
+                "title": "Spectral-Enhanced Transformers: Leveraging Large-Scale Pretrained Models for Hyperspectral Object Tracking",
+                "year": 2025,
+                "on_map": false,
+                "text": "Using transformers, which have consistently outperformed convolutional neural networks (CNNs) in learning better feature representations, would be expected to be effective for Hyperspectral object tracking.",
+                "char_start": 216,
+                "char_end": 422,
+                "role": "mechanism",
+                "terms": [
+                  "convolutional"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [
+              {
+                "kind": "general",
+                "text": "Model-based approaches write the observations as degraded versions of the unknown image, with a spatial blur and downsampling for one input and a spectral response for the other, and add priors such as low rank or sparsity. Unsupervised networks avoid the need for ground-truth high-resolution images, which are rarely available."
+              }
+            ],
+            "evidence": [
+              {
+                "paper_id": "2405.17818",
+                "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+                "year": 2024,
+                "on_map": true,
+                "text": "To overcome this limitation, we propose a novel continuous low-rank factorization (CLoRF) by integrating two neural representations into the matrix factorization, capturing spatial and spectral information, respectively.",
+                "char_start": 780,
+                "char_end": 1000,
+                "role": "limitation",
+                "terms": [
+                  "matrix factorization"
+                ]
+              },
+              {
+                "paper_id": "2602.01681",
+                "title": "Hyperspectral Image Fusion with Spectral-Band and Fusion-Scale Agnosticism",
+                "year": 2026,
+                "on_map": true,
+                "text": "Current deep learning models for Multispectral and Hyperspectral Image Fusion (MS/HS fusion) are typically designed for fixed spectral bands and spatial scales, which limits their transferability across diverse sensors.",
+                "char_start": 0,
+                "char_end": 219,
+                "role": "limitation",
+                "terms": [
+                  "deep learning"
+                ]
+              },
+              {
+                "paper_id": "2606.04710",
+                "title": "Data Efficient Complex Feature Fusion Network For Hyperspectral Image Classification",
+                "year": 2026,
+                "on_map": false,
+                "text": "Additionally, both the RVNN and CVNN streams are structurally modified by successively halving the number of filters in the 3D convolutional layers to reduce complexity.",
+                "char_start": 653,
+                "char_end": 822,
+                "role": "result",
+                "terms": [
+                  "convolutional"
+                ]
+              },
+              {
+                "paper_id": "2603.11530",
+                "title": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+                "year": 2026,
+                "on_map": true,
+                "text": "To overcome this limitation, this paper formulates blind fusion as a coupled inverse problem, integrating blind deconvolution in the spatial domain with blind unmixing in the spectral domain.",
+                "char_start": 393,
+                "char_end": 584,
+                "role": "limitation",
+                "terms": [
+                  "unmixing"
+                ]
+              }
+            ],
+            "gap": false
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Why are unsupervised fusion methods attractive?",
+          "options": [
+            "Ground-truth sharp hyperspectral images are rarely available",
+            "They need no input images",
+            "They always run faster than any other method"
+          ],
+          "answer": 0,
+          "why": "General background: true high-resolution hyperspectral images are hard to obtain, so methods that do not need them are useful."
+        }
+      },
+      {
+        "id": "limits",
+        "title": "Open difficulties",
+        "short": "What the stored papers say is hard",
+        "needs": [
+          "methods"
+        ],
+        "stages": [],
+        "searched": true,
+        "levels": [
+          {
+            "level": "beginner",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "2604.05742",
+                "title": "ASSR-Net: Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion",
+                "year": 2026,
+                "on_map": true,
+                "text": "Despite recent progress, existing methods still face two critical challenges: (1) inadequate reconstruction of anisotropic spatial structures, resulting in blurred details and compromised spatial quality; and (2) spectral distortion during fusion, which hinders fine-grained spectral representation.",
+                "char_start": 168,
+                "char_end": 467,
+                "role": "limitation",
+                "terms": [
+                  "spectral distortion"
+                ]
+              },
+              {
+                "paper_id": "2405.17818",
+                "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+                "year": 2024,
+                "on_map": true,
+                "text": "However, the primary limitation in previous studies lies in the generalization of a fusion model with fixed resolution scales, which necessitates retraining whenever output resolutions are changed.",
+                "char_start": 582,
+                "char_end": 779,
+                "role": "limitation",
+                "terms": [
+                  "generalization"
+                ]
+              },
+              {
+                "paper_id": "2304.09373",
+                "title": "Multi-scale Adaptive Fusion Network for Hyperspectral Image Denoising",
+                "year": 2023,
+                "on_map": true,
+                "text": "Removing the noise and improving the visual quality of hyperspectral images (HSIs) is challenging in academia and industry.",
+                "char_start": 0,
+                "char_end": 123,
+                "role": "limitation",
+                "terms": [
+                  "noise"
+                ]
+              },
+              {
+                "paper_id": "2503.14892",
+                "title": "Degradation Alchemy: Self-Supervised Unknown-to-Known Transformation for Blind Hyperspectral Image Fusion",
+                "year": 2025,
+                "on_map": true,
+                "text": "To unleash the potential and generalization ability of SLMs, we propose a novel self-supervised unknown-to-known degradation transformation framework (U2K) for blind HSI fusion, which adaptively transforms unknown degradation into the same type of degradation as those handled by pre-trained SLMs.",
+                "char_start": 385,
+                "char_end": 682,
+                "role": "limitation",
+                "terms": [
+                  "generalization"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "intermediate",
+            "background": [],
+            "evidence": [
+              {
+                "paper_id": "1901.01370",
+                "title": "Stereoscopic Dark Flash for Low-light Photography",
+                "year": 2019,
+                "on_map": false,
+                "text": "We then present a technique for fusing these stereo pairs, first by performing registration and warping, and then by using recent advances in hyperspectral image fusion and deep learning to produce a final image.",
+                "char_start": 799,
+                "char_end": 1011,
+                "role": "mechanism",
+                "terms": [
+                  "registration"
+                ]
+              },
+              {
+                "paper_id": "1706.05249",
+                "title": "Multispectral and Hyperspectral Image Fusion Using a 3-D-Convolutional Neural Network",
+                "year": 2017,
+                "on_map": true,
+                "text": "Dimensionality reduction of the hyperspectral image is performed prior to fusion in order to significantly reduce the computational time and make the method more robust to noise.",
+                "char_start": 215,
+                "char_end": 393,
+                "role": "mechanism",
+                "terms": [
+                  "noise"
+                ]
+              },
+              {
+                "paper_id": "2307.03423",
+                "title": "Hyperspectral and Multispectral Image Fusion Using the Conditional Denoising Diffusion Probabilistic Model",
+                "year": 2023,
+                "on_map": true,
+                "text": "Specifically, the DDPM-Fus contains the forward diffusion process which gradually adds Gaussian noise to the high spatial resolution HSI (HrHSI) and another reverse denoising process which learns to predict the desired HrHSI from its noisy version conditioning on the corresponding high spatial resolution MSI (HrMSI) and low spatial resolution HSI (LrHSI).",
+                "char_start": 752,
+                "char_end": 1109,
+                "role": "mechanism",
+                "terms": [
+                  "noise"
+                ]
+              }
+            ],
+            "gap": false
+          },
+          {
+            "level": "technical",
+            "background": [],
+            "evidence": [],
+            "gap": true
+          }
+        ],
+        "gap_note": null,
+        "check": {
+          "question": "Which of these is a practical difficulty in fusing two images?",
+          "options": [
+            "The images may not line up exactly",
+            "Hyperspectral images have no bands",
+            "Fusion needs no input images"
+          ],
+          "answer": 0,
+          "why": "General background: images from two sensors are often slightly misaligned, and errors in alignment show up in the fused result."
+        }
+      }
+    ],
+    "concepts": [
+      {
+        "concept_id": 250,
+        "label": "image fusion",
+        "kind": "task",
+        "papers": 20,
+        "evidence": [
+          {
+            "paper_id": "2103.00940",
+            "title": "LADMM-Net: An Unrolled Deep Network For Spectral Image Fusion From Compressive Data",
+            "year": 2021,
+            "on_map": true,
+            "text": "Image fusion aims at estimating a high-resolution spectral image from a low-spatial-resolution hyperspectral image and a low-spectral-resolution multispectral image.",
+            "char_start": 0,
+            "char_end": 165,
+            "role": "mechanism",
+            "terms": [
+              "image fusion"
+            ]
+          },
+          {
+            "paper_id": "2008.00498",
+            "title": "HyperFaceNet: A Hyperspectral Face Recognition Method Based on Deep Fusion",
+            "year": 2020,
+            "on_map": false,
+            "text": "Moreover, our fusion model is shown to be superior to other general-purposed image fusion methods including state-of-the-arts, in terms of both image quality and recognition performance.",
+            "char_start": 961,
+            "char_end": 1147,
+            "role": "mechanism",
+            "terms": [
+              "image fusion"
+            ]
+          },
+          {
+            "paper_id": "2407.02387",
+            "title": "Real HSI-MSI-PAN image dataset for the hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+            "year": 2024,
+            "on_map": true,
+            "text": "Therefore, we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion.",
+            "char_start": 608,
+            "char_end": 733,
+            "role": "mechanism",
+            "terms": [
+              "image fusion"
+            ]
+          },
+          {
+            "paper_id": "2404.09293",
+            "title": "A Novel State Space Model with Local Enhancement and State Sharing for Image Fusion",
+            "year": 2024,
+            "on_map": false,
+            "text": "In image fusion tasks, images from different sources possess distinct characteristics.",
+            "char_start": 0,
+            "char_end": 86,
+            "role": "mechanism",
+            "terms": [
+              "image fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 142,
+        "label": "Hyperspectral image fusion",
+        "kind": "task",
+        "papers": 11,
+        "evidence": [
+          {
+            "paper_id": "2407.02387",
+            "title": "Real HSI-MSI-PAN image dataset for the hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+            "year": 2024,
+            "on_map": true,
+            "text": "Therefore, we release a real HSI/MSI/PAN image dataset to promote the development of the field of hyperspectral image fusion.",
+            "char_start": 608,
+            "char_end": 733,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral image fusion"
+            ]
+          },
+          {
+            "paper_id": "2307.07288",
+            "title": "Implicit Neural Feature Fusion Function for Multispectral and Hyperspectral Image Fusion",
+            "year": 2023,
+            "on_map": true,
+            "text": "Multispectral and Hyperspectral Image Fusion (MHIF) is a practical task that aims to fuse a high-resolution multispectral image (HR-MSI) and a low-resolution hyperspectral image (LR-HSI) of the same scene to obtain a high-resolution hyperspectral image (HR-HSI).",
+            "char_start": 0,
+            "char_end": 262,
+            "role": "definition",
+            "terms": [
+              "hyperspectral image fusion"
+            ]
+          },
+          {
+            "paper_id": "2607.25338",
+            "title": "Dual-Domain Manifold Modeling for Hyperspectral Image Fusion",
+            "year": 2026,
+            "on_map": true,
+            "text": "However, existing hyperspectral image fusion methods struggle to effectively model geometric constraints.",
+            "char_start": 134,
+            "char_end": 239,
+            "role": "limitation",
+            "terms": [
+              "hyperspectral image fusion"
+            ]
+          },
+          {
+            "paper_id": "1901.01370",
+            "title": "Stereoscopic Dark Flash for Low-light Photography",
+            "year": 2019,
+            "on_map": false,
+            "text": "We then present a technique for fusing these stereo pairs, first by performing registration and warping, and then by using recent advances in hyperspectral image fusion and deep learning to produce a final image.",
+            "char_start": 799,
+            "char_end": 1011,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral image fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 130,
+        "label": "Multispectral and Hyperspectral Image Fusion",
+        "kind": "task",
+        "papers": 11,
+        "evidence": [
+          {
+            "paper_id": "2604.10584",
+            "title": "CoFusion: Multispectral and Hyperspectral Image Fusion via Spectral Coordinate Attention",
+            "year": 2026,
+            "on_map": true,
+            "text": "Multispectral and Hyperspectral Image Fusion (MHIF) aims to reconstruct high-resolution images by integrating low-resolution hyperspectral images (LRHSI) and high-resolution multispectral images (HRMSI).",
+            "char_start": 0,
+            "char_end": 203,
+            "role": "mechanism",
+            "terms": [
+              "multispectral and hyperspectral image fusion"
+            ]
+          },
+          {
+            "paper_id": "2409.09670",
+            "title": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+            "year": 2024,
+            "on_map": true,
+            "text": "Hyperspectral and multispectral image fusion aims to generate high spectral and spatial resolution hyperspectral images (HR-HSI) by fusing high-resolution multispectral images (HR-MSI) and low-resolution hyperspectral images (LR-HSI).",
+            "char_start": 0,
+            "char_end": 234,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral and multispectral image fusion"
+            ]
+          },
+          {
+            "paper_id": "2603.11530",
+            "title": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+            "year": 2026,
+            "on_map": true,
+            "text": "Hyperspectral and multispectral images fusion aims at integrating a low-resolution hyperspectral image (LR-HSI) and a high-resolution multispectral image (HR-MSI) to construct a high-resolution hyperspectral image (HR-HSI).",
+            "char_start": 0,
+            "char_end": 223,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral and multispectral images fusion"
+            ]
+          },
+          {
+            "paper_id": "2307.03413",
+            "title": "Unsupervised Hyperspectral and Multispectral Images Fusion Based on the Cycle Consistency",
+            "year": 2023,
+            "on_map": true,
+            "text": "Hyperspectral and multispectral image fusion can be cost-effective and efficient for acquiring both high spatial resolution and high spectral resolution images.",
+            "char_start": 281,
+            "char_end": 441,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral and multispectral image fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 135,
+        "label": "alternating direction method of multipliers",
+        "kind": "technique",
+        "papers": 6,
+        "evidence": [
+          {
+            "paper_id": "2102.11228",
+            "title": "Subspace-Based Feature Fusion From Hyperspectral And Multispectral Image For Land Cover Classification",
+            "year": 2021,
+            "on_map": true,
+            "text": "An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem.",
+            "char_start": 645,
+            "char_end": 827,
+            "role": "motivation",
+            "terms": [
+              "alternating direction method of multipliers",
+              "alternating direction method of multiplier",
+              "admm"
+            ]
+          },
+          {
+            "paper_id": "1403.8098",
+            "title": "Hyperspectral image superresolution: An edge-preserving convex formulation",
+            "year": 2014,
+            "on_map": false,
+            "text": "We tackle these difficulties by tailoring the Split Augmented Lagrangian Shrinkage Algorithm (SALSA)---an instance of the Alternating Direction Method of Multipliers (ADMM)---to this optimization problem.",
+            "char_start": 1018,
+            "char_end": 1222,
+            "role": "mechanism",
+            "terms": [
+              "alternating direction method of multipliers",
+              "alternating direction method of multiplier",
+              "admm"
+            ]
+          },
+          {
+            "paper_id": "2003.06944",
+            "title": "Hyperspectral-Multispectral Image Fusion with Weighted LASSO",
+            "year": 2020,
+            "on_map": true,
+            "text": "Computational time is reduced by applying the alternating direction method of multipliers (ADMM), as well as initializing the fusion image by estimating it using maximum a posteriori (MAP) based on Hardie's method.",
+            "char_start": 615,
+            "char_end": 829,
+            "role": "mechanism",
+            "terms": [
+              "alternating direction method of multipliers",
+              "alternating direction method of multiplier",
+              "admm"
+            ]
+          },
+          {
+            "paper_id": "2603.11530",
+            "title": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+            "year": 2026,
+            "on_map": true,
+            "text": "To solve this model, we devise a partially linearized alternating direction method of multipliers (ADMM) algorithm with Moreau envelope smoothing, accompanied by the rigorous convergence analysis.",
+            "char_start": 899,
+            "char_end": 1095,
+            "role": "motivation",
+            "terms": [
+              "alternating direction method of multipliers",
+              "alternating direction method of multiplier",
+              "admm"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 156,
+        "label": "HSI-MSI fusion",
+        "kind": "task",
+        "papers": 5,
+        "evidence": [
+          {
+            "paper_id": "2008.03426",
+            "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+            "year": 2020,
+            "on_map": true,
+            "text": "Additionally, the existing challenges and possible future directions for the HSI-MSI fusion are presented.",
+            "char_start": 1003,
+            "char_end": 1109,
+            "role": "limitation",
+            "terms": [
+              "hsi-msi fusion"
+            ]
+          },
+          {
+            "paper_id": "2505.11800",
+            "title": "Self-Learning Hyperspectral and Multispectral Image Fusion via Adaptive Residual Guided Subspace Diffusion Model",
+            "year": 2025,
+            "on_map": true,
+            "text": "Most deep learning-based methods for HSI-MSI fusion rely on large amounts of hyperspectral data for supervised training, which is often scarce in practical applications.",
+            "char_start": 232,
+            "char_end": 401,
+            "role": "mechanism",
+            "terms": [
+              "hsi-msi fusion"
+            ]
+          },
+          {
+            "paper_id": "2507.13339",
+            "title": "SpectraLift: Physics-Guided Spectral-Inversion Network for Self-Supervised Hyperspectral Image Super-Resolution",
+            "year": 2025,
+            "on_map": false,
+            "text": "Most state-of-the-art methods for HSI-MSI fusion demand point spread function (PSF) calibration or ground truth high resolution HSI (HR-HSI), both of which are impractical to obtain in real world settings.",
+            "char_start": 411,
+            "char_end": 616,
+            "role": "mechanism",
+            "terms": [
+              "hsi-msi fusion"
+            ]
+          },
+          {
+            "paper_id": "2307.03413",
+            "title": "Unsupervised Hyperspectral and Multispectral Images Fusion Based on the Cycle Consistency",
+            "year": 2023,
+            "on_map": true,
+            "text": "In this paper, we propose an unsupervised HSI and MSI fusion model based on the cycle consistency, called CycFusion.",
+            "char_start": 903,
+            "char_end": 1019,
+            "role": "mechanism",
+            "terms": [
+              "hsi and msi fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 184,
+        "label": "convolutional neural network",
+        "kind": "technique",
+        "papers": 4,
+        "evidence": [
+          {
+            "paper_id": "1706.05249",
+            "title": "Multispectral and Hyperspectral Image Fusion Using a 3-D-Convolutional Neural Network",
+            "year": 2017,
+            "on_map": true,
+            "text": "In this paper, we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image.",
+            "char_start": 0,
+            "char_end": 214,
+            "role": "mechanism",
+            "terms": [
+              "convolutional neural network"
+            ]
+          },
+          {
+            "paper_id": "1901.03281",
+            "title": "Multispectral and Hyperspectral Image Fusion by MS/HS Fusion Net",
+            "year": 2019,
+            "on_map": true,
+            "text": "And then, by unfolding the designed algorithm, we construct a deep network, called MS/HS Fusion Net, with learning the proximal operators and model parameters by convolutional neural networks.",
+            "char_start": 745,
+            "char_end": 937,
+            "role": "mechanism",
+            "terms": [
+              "convolutional neural network"
+            ]
+          },
+          {
+            "paper_id": "2502.18748",
+            "title": "Spectral-Enhanced Transformers: Leveraging Large-Scale Pretrained Models for Hyperspectral Object Tracking",
+            "year": 2025,
+            "on_map": false,
+            "text": "Using transformers, which have consistently outperformed convolutional neural networks (CNNs) in learning better feature representations, would be expected to be effective for Hyperspectral object tracking.",
+            "char_start": 216,
+            "char_end": 422,
+            "role": "mechanism",
+            "terms": [
+              "convolutional neural network",
+              "cnn"
+            ]
+          },
+          {
+            "paper_id": "2008.03426",
+            "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+            "year": 2020,
+            "on_map": true,
+            "text": "According to the characteristics of HSI-MSI fusion methods, they are categorized as four categories, including pan-sharpening based approaches, matrix factorization based approaches, tensor representation based approaches, and deep convolution neural network based approaches.",
+            "char_start": 624,
+            "char_end": 900,
+            "role": "mechanism",
+            "terms": [
+              "convolution neural network"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 129,
+        "label": "Implicit Neural Representation",
+        "kind": "technique",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2602.01681",
+            "title": "Hyperspectral Image Fusion with Spectral-Band and Fusion-Scale Agnosticism",
+            "year": 2026,
+            "on_map": true,
+            "text": "Meanwhile, we build SSA upon an Implicit Neural Representation (INR) backbone that models the HS signal as a continuous function, enabling reconstruction at arbitrary spatial resolutions.",
+            "char_start": 489,
+            "char_end": 676,
+            "role": "motivation",
+            "terms": [
+              "implicit neural representation"
+            ]
+          },
+          {
+            "paper_id": "2307.07288",
+            "title": "Implicit Neural Feature Fusion Function for Multispectral and Hyperspectral Image Fusion",
+            "year": 2023,
+            "on_map": true,
+            "text": "Recently, Implicit Neural Representation (INR) has achieved good performance and interpretability in 2D tasks due to its ability to locally interpolate samples and utilize multimodal content such as pixels and coordinates.",
+            "char_start": 493,
+            "char_end": 715,
+            "role": "result",
+            "terms": [
+              "implicit neural representation"
+            ]
+          },
+          {
+            "paper_id": "2404.15174",
+            "title": "Fourier-enhanced Implicit Neural Fusion Network for Multispectral and Hyperspectral Image Fusion",
+            "year": 2024,
+            "on_map": true,
+            "text": "Recently, implicit neural representations (INR) have made significant strides in various vision-related domains, providing a novel solution for Multispectral and Hyperspectral Image Fusion (MHIF) tasks.",
+            "char_start": 0,
+            "char_end": 202,
+            "role": "mechanism",
+            "terms": [
+              "implicit neural representation"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 195,
+        "label": "data fusion",
+        "kind": "task",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "1912.11868",
+            "title": "Hyperspectral and multispectral image fusion under spectrally varying spatial blurs -- Application to high dimensional infrared astronomical imaging",
+            "year": 2019,
+            "on_map": true,
+            "text": "To enhance scientific interpretation of the data, we propose a data fusion method which combines the benefits of each image to recover a high spatio-spectral resolution datacube.",
+            "char_start": 332,
+            "char_end": 510,
+            "role": "motivation",
+            "terms": [
+              "data fusion"
+            ]
+          },
+          {
+            "paper_id": "1403.8098",
+            "title": "Hyperspectral image superresolution: An edge-preserving convex formulation",
+            "year": 2014,
+            "on_map": false,
+            "text": "In this paper, we formulate this data fusion problem as the minimization of a convex objective function containing two data-fitting terms and an edge-preserving regularizer.",
+            "char_start": 386,
+            "char_end": 559,
+            "role": "mechanism",
+            "terms": [
+              "data fusion"
+            ]
+          },
+          {
+            "paper_id": "1310.5965",
+            "title": "Fusion of Hyperspectral and Panchromatic Images using Spectral Uumixing Results",
+            "year": 2013,
+            "on_map": true,
+            "text": "In this paper we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion.",
+            "char_start": 583,
+            "char_end": 723,
+            "role": "mechanism",
+            "terms": [
+              "data fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 267,
+        "label": "alternating optimization",
+        "kind": "technique",
+        "papers": 3,
+        "evidence": [
+          {
+            "paper_id": "2102.11228",
+            "title": "Subspace-Based Feature Fusion From Hyperspectral And Multispectral Image For Land Cover Classification",
+            "year": 2021,
+            "on_map": true,
+            "text": "An algorithm based on combining alternating optimization (AO) and the alternating direction method of multipliers (ADMM) is developed to solve efficiently the feature fusion problem.",
+            "char_start": 645,
+            "char_end": 827,
+            "role": "motivation",
+            "terms": [
+              "alternating optimization"
+            ]
+          },
+          {
+            "paper_id": "1409.5729",
+            "title": "Hyperspectral and Multispectral Image Fusion based on a Sparse Representation",
+            "year": 2014,
+            "on_map": true,
+            "text": "Then, conditionally on these dictionaries and supports, the fusion problem is solved via alternating optimization with respect to the target image (using the alternating direction method of multipliers) and the coding coefficients.",
+            "char_start": 481,
+            "char_end": 712,
+            "role": "mechanism",
+            "terms": [
+              "alternating optimization"
+            ]
+          },
+          {
+            "paper_id": "2503.14892",
+            "title": "Degradation Alchemy: Self-Supervised Unknown-to-Known Transformation for Blind Hyperspectral Image Fusion",
+            "year": 2025,
+            "on_map": true,
+            "text": "We train the U2K framework in a self-supervised manner using consistency loss and greedy alternating optimization, significantly improving the flexibility of blind HSI fusion.",
+            "char_start": 1087,
+            "char_end": 1262,
+            "role": "result",
+            "terms": [
+              "alternating optimization"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 194,
+        "label": "segmentation",
+        "kind": "technique",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "1310.5965",
+            "title": "Fusion of Hyperspectral and Panchromatic Images using Spectral Uumixing Results",
+            "year": 2013,
+            "on_map": true,
+            "text": "In this paper we have used spectral unmixing results of hyperspectral images and segmentation results of panchromatic image for data fusion.",
+            "char_start": 583,
+            "char_end": 723,
+            "role": "mechanism",
+            "terms": [
+              "segmentation"
+            ]
+          },
+          {
+            "paper_id": "2507.06606",
+            "title": "Omni-Fusion of Spatial and Spectral for Hyperspectral Image Segmentation",
+            "year": 2025,
+            "on_map": true,
+            "text": "To solve the above challenges, we propose a novel spatial-spectral omni-fusion network for hyperspectral image segmentation, named as Omni-Fuse.",
+            "char_start": 463,
+            "char_end": 607,
+            "role": "limitation",
+            "terms": [
+              "segmentation"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 256,
+        "label": "HR-MSI/LR-HSI fusion",
+        "kind": "task",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "2406.19666",
+            "title": "CSAKD: Knowledge Distillation with Cross Self-Attention for Hyperspectral and Multispectral Image Fusion",
+            "year": 2024,
+            "on_map": true,
+            "text": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI.",
+            "char_start": 694,
+            "char_end": 811,
+            "role": "mechanism",
+            "terms": [
+              "hr-msi/lr-hsi fusion"
+            ]
+          },
+          {
+            "paper_id": "2501.04665",
+            "title": "HyFusion: Enhanced Reception Field Transformer for Hyperspectral Image Fusion",
+            "year": 2025,
+            "on_map": true,
+            "text": "Extensive experiments demonstrate that HyFusion achieves state-of-the-art performance in HR-MSI/LR-HSI fusion, significantly improving reconstruction quality while maintaining a compact model size and computational efficiency.",
+            "char_start": 1267,
+            "char_end": 1493,
+            "role": "mechanism",
+            "terms": [
+              "hr-msi/lr-hsi fusion"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 284,
+        "label": "cross-attention",
+        "kind": "technique",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "2404.03883",
+            "title": "LiDAR-Guided Cross-Attention Fusion for Hyperspectral Band Selection and Image Classification",
+            "year": 2024,
+            "on_map": false,
+            "text": "This paper addresses this significant gap by introducing a cross-attention mechanism from the transformer architecture for the selection of HSI bands guided by LiDAR data.",
+            "char_start": 298,
+            "char_end": 469,
+            "role": "mechanism",
+            "terms": [
+              "cross-attention"
+            ]
+          },
+          {
+            "paper_id": "2304.00495",
+            "title": "Multimodal Hyperspectral Image Classification via Interconnected Fusion",
+            "year": 2023,
+            "on_map": true,
+            "text": "Then, nine different perspectives in the fusion matrix are generated by calculating self-attention and cross-attention among the replicated center patch, HSI input, and corresponding LiDAR input.",
+            "char_start": 778,
+            "char_end": 973,
+            "role": "mechanism",
+            "terms": [
+              "cross-attention"
+            ]
+          }
+        ]
+      },
+      {
+        "concept_id": 286,
+        "label": "Hyperspectral Image classification",
+        "kind": "task",
+        "papers": 2,
+        "evidence": [
+          {
+            "paper_id": "2010.12337",
+            "title": "Fusion of Dual Spatial Information for Hyperspectral Image Classification",
+            "year": 2020,
+            "on_map": false,
+            "text": "The task of spectral-spatial hyperspectral image classification has remained challenging because of high intraclass spectrum variability and low interclass spectral variability.",
+            "char_start": 181,
+            "char_end": 358,
+            "role": "limitation",
+            "terms": [
+              "hyperspectral image classification"
+            ]
+          },
+          {
+            "paper_id": "2606.04710",
+            "title": "Data Efficient Complex Feature Fusion Network For Hyperspectral Image Classification",
+            "year": 2026,
+            "on_map": false,
+            "text": "This work presents a data-efficient variant of the Attention-Based Dual-Branch Complex Feature Fusion Network (CFFN) for hyperspectral image classification.",
+            "char_start": 0,
+            "char_end": 156,
+            "role": "mechanism",
+            "terms": [
+              "hyperspectral image classification"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "scope_topics": [
+        "hyperspectral-image-fusion"
+      ],
+      "missing_topics": [],
+      "papers_in_scope": 52,
+      "papers_with_abstract": 52,
+      "sentences": 430,
+      "gaps": [
+        {
+          "lesson": "limits",
+          "level": "technical"
+        }
+      ],
+      "concepts_considered": 53,
+      "concepts_shown": 13,
+      "concepts_without_evidence": [
+        "cosine similarity",
+        "ASSR-Net",
+        "directional perception fusion module",
+        "3-D convolutional neural network",
+        "dimensionality reduction",
+        "Data set simulated using a real hyperspectral image",
+        "CoFusion",
+        "ARGS-Diff",
+        "Adaptive Residual Guided Module",
+        "bilinear interpolation",
+        "hyperspectral image super-resolution",
+        "denoiser-driven regularization",
+        "contraction mapping theorem",
+        "AVRIS Indian Pines",
+        "frequency domain",
+        "low-dimensional subspace",
+        "realistic synthetic dataset of simulated observation of the upcoming James Webb Space Telescope",
+        "asymmetric downsampling",
+        "LASSO",
+        "maximum a posteriori estimation",
+        "DDMM",
+        "discrete cosine transform",
+        "3D Swin Transformer",
+        "bidirectional attention",
+        "hyperspectral image segmentation",
+        "fully-connected network",
+        "angular loss",
+        "Implicit Neural Feature Fusion Function",
+        "CNN-based methods",
+        "CAVE",
+        "Harvard",
+        "algorithm unrolling",
+        "co-attention fusion module",
+        "coarse-fusion network",
+        "FeINFN",
+        "Gabor wavelet activation function",
+        "Spatial-Frequency Interactive Decoder",
+        "Interconnected Fusion",
+        "fusion matrix",
+        "Houston"
+      ]
+    }
+  }
+}

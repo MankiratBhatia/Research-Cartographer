@@ -1,0 +1,168 @@
+{
+  "name": "paper-2201.11318",
+  "recorded_at": "2026-12-04T13:28:24.122Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2201.11318"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2201.11318",
+      "title": "Unmixing based PAN guided fusion network for hyperspectral imagery",
+      "abstract": "The hyperspectral image (HSI) has been widely used in many applications due to its fruitful spectral information. However, the limitation of imaging sensors has reduced its spatial resolution that causes detail loss. One solution is to fuse the low spatial resolution hyperspectral image (LR-HSI) and the panchromatic image (PAN) with inverse features to get the high-resolution hyperspectral image (HR-HSI). Most of the existing fusion methods just focus on small fusion ratios like 4 or 6, which might be impractical for some large ratios' HSI and PAN image pairs. Moreover, the ill-posedness of restoring detail information in HSI with hundreds of bands from PAN image with only one band has not been solved effectively, especially under large fusion ratios. Therefore, a lightweight unmixing-based pan-guided fusion network (Pgnet) is proposed to mitigate this ill-posedness and improve the fusion performance significantly. Note that the fusion process of the proposed network is under the projected low-dimensional abundance subspace with an extremely large fusion ratio of 16. Furthermore, based on the linear and nonlinear relationships between the PAN intensity and abundance, an interpretable PAN detail inject network (PDIN) is designed to inject the PAN details into the abundance feature efficiently. Comprehensive experiments on simulated and real datasets demonstrate the superiority and generality of our method over several state-of-the-art (SOTA) methods qualitatively and quantitatively (The codes in pytorch and paddle versions and dataset could be available at https://github.com/rs-lsl/Pgnet). (This is a improved version compared with the publication in Tgrs with the modification in the deduction of the PDIN block.)",
+      "authors": [
+        "Shuangliang Li",
+        "Yugang Tian",
+        "Hao Xia",
+        "Qingwei Liu"
+      ],
+      "published_at": "2022-01-27T04:37:23Z",
+      "year": 2022,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2201.11318v1",
+      "pdf_url": "https://arxiv.org/pdf/2201.11318v1",
+      "doi": "10.1109/TGRS.2022.3141765"
+    },
+    "insight": {
+      "id": 64,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:29.769757Z",
+      "stale": false,
+      "problem": "Restoring detail in hundreds-band HSI from one-band PAN is ill-posed, especially at large fusion ratios.",
+      "method_name": "Pgnet",
+      "method_summary": "Unmixing-based PAN-guided fusion network fusing in projected low-dimensional abundance subspace.",
+      "contributions": [
+        "Fusion performed in low-dimensional abundance subspace at an extremely large ratio of 16.",
+        "Interpretable PDIN block injects PAN details into abundance features."
+      ],
+      "techniques": [
+        "unmixing",
+        "PAN detail inject network (PDIN)"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Existing methods focus on small fusion ratios like 4 or 6."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Unmixing-based PAN-guided network enabling extremely large fusion ratio of 16.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 627,
+        "field": "contributions[0]",
+        "quote": "under the projected low-dimensional abundance subspace with an extremely large fusion ratio of 16",
+        "source": "abstract",
+        "char_start": 985,
+        "char_end": 1082,
+        "match_score": 1
+      },
+      {
+        "id": 628,
+        "field": "contributions[1]",
+        "quote": "an interpretable PAN detail inject network (PDIN) is designed to inject the PAN details into the abundance feature efficiently",
+        "source": "abstract",
+        "char_start": 1186,
+        "char_end": 1312,
+        "match_score": 1
+      },
+      {
+        "id": 631,
+        "field": "limitations[0]",
+        "quote": "Most of the existing fusion methods just focus on small fusion ratios like 4 or 6",
+        "source": "abstract",
+        "char_start": 409,
+        "char_end": 490,
+        "match_score": 1
+      },
+      {
+        "id": 624,
+        "field": "method_name",
+        "quote": "Pgnet",
+        "source": "abstract",
+        "char_start": 829,
+        "char_end": 834,
+        "match_score": 1
+      },
+      {
+        "id": 625,
+        "field": "method_summary",
+        "quote": "a lightweight unmixing-based pan-guided fusion network (Pgnet) is proposed",
+        "source": "abstract",
+        "char_start": 773,
+        "char_end": 847,
+        "match_score": 1
+      },
+      {
+        "id": 626,
+        "field": "method_summary",
+        "quote": "the fusion process of the proposed network is under the projected low-dimensional abundance subspace",
+        "source": "abstract",
+        "char_start": 939,
+        "char_end": 1039,
+        "match_score": 1
+      },
+      {
+        "id": 632,
+        "field": "novelty_claim",
+        "quote": "with an extremely large fusion ratio of 16",
+        "source": "abstract",
+        "char_start": 1040,
+        "char_end": 1082,
+        "match_score": 1
+      },
+      {
+        "id": 623,
+        "field": "problem",
+        "quote": "the ill-posedness of restoring detail information in HSI with hundreds of bands from PAN image with only one band has not been solved effectively",
+        "source": "abstract",
+        "char_start": 577,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 629,
+        "field": "techniques[0]",
+        "quote": "unmixing-based pan-guided fusion network",
+        "source": "abstract",
+        "char_start": 787,
+        "char_end": 827,
+        "match_score": 1
+      },
+      {
+        "id": 630,
+        "field": "techniques[1]",
+        "quote": "an interpretable PAN detail inject network (PDIN) is designed to inject the PAN details into the abundance feature efficiently",
+        "source": "abstract",
+        "char_start": 1186,
+        "char_end": 1312,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 64,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:29.769757Z",
+        "stale": false
+      }
+    ]
+  }
+}

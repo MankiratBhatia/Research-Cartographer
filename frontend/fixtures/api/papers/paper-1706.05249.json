@@ -1,0 +1,159 @@
+{
+  "name": "paper-1706.05249",
+  "recorded_at": "2026-12-04T13:28:24.019Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/1706.05249"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "1706.05249",
+      "title": "Multispectral and Hyperspectral Image Fusion Using a 3-D-Convolutional Neural Network",
+      "abstract": "In this paper, we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image. Dimensionality reduction of the hyperspectral image is performed prior to fusion in order to significantly reduce the computational time and make the method more robust to noise. Experiments are performed on a data set simulated using a real hyperspectral image. The results obtained show that the proposed approach is very promising when compared to conventional methods. This is especially true when the hyperspectral image is corrupted by additive noise.",
+      "authors": [
+        "Frosti Palsson",
+        "Johannes R. Sveinsson",
+        "Magnus O. Ulfarsson"
+      ],
+      "published_at": "2017-06-16T12:38:44Z",
+      "year": 2017,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "stat.ML"
+      ],
+      "abs_url": "https://arxiv.org/abs/1706.05249v1",
+      "pdf_url": "https://arxiv.org/pdf/1706.05249v1",
+      "doi": "10.1109/LGRS.2017.2668299"
+    },
+    "insight": {
+      "id": 46,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:16.567371Z",
+      "stale": false,
+      "problem": "Fusing multispectral and hyperspectral images to obtain a high resolution hyperspectral image.",
+      "method_name": null,
+      "method_summary": "A 3-D convolutional neural network fuses MS and HS images after hyperspectral dimensionality reduction.",
+      "contributions": [
+        "Proposes a 3-D-CNN method for fusing MS and HS images.",
+        "Applies dimensionality reduction to HS image before fusion to cut computation and add robustness."
+      ],
+      "techniques": [
+        "3-D convolutional neural network",
+        "Dimensionality reduction"
+      ],
+      "tasks": [
+        "Multispectral and hyperspectral image fusion"
+      ],
+      "datasets": [
+        "Data set simulated using a real hyperspectral image"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 448,
+        "field": "contributions[0]",
+        "quote": "we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images",
+        "source": "abstract",
+        "char_start": 15,
+        "char_end": 165,
+        "match_score": 1
+      },
+      {
+        "id": 449,
+        "field": "contributions[1]",
+        "quote": "Dimensionality reduction of the hyperspectral image is performed prior to fusion in order to significantly reduce the computational time",
+        "source": "abstract",
+        "char_start": 215,
+        "char_end": 351,
+        "match_score": 1
+      },
+      {
+        "id": 453,
+        "field": "datasets[0]",
+        "quote": "Experiments are performed on a data set simulated using a real hyperspectral image",
+        "source": "abstract",
+        "char_start": 394,
+        "char_end": 476,
+        "match_score": 1
+      },
+      {
+        "id": 446,
+        "field": "method_summary",
+        "quote": "we propose a method using a three dimensional convolutional neural network (3-D-CNN) to fuse together multispectral (MS) and hyperspectral (HS) images",
+        "source": "abstract",
+        "char_start": 15,
+        "char_end": 165,
+        "match_score": 1
+      },
+      {
+        "id": 447,
+        "field": "method_summary",
+        "quote": "Dimensionality reduction of the hyperspectral image is performed prior to fusion",
+        "source": "abstract",
+        "char_start": 215,
+        "char_end": 295,
+        "match_score": 1
+      },
+      {
+        "id": 445,
+        "field": "problem",
+        "quote": "fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image",
+        "source": "abstract",
+        "char_start": 103,
+        "char_end": 213,
+        "match_score": 1
+      },
+      {
+        "id": 452,
+        "field": "tasks[0]",
+        "quote": "fuse together multispectral (MS) and hyperspectral (HS) images to obtain a high resolution hyperspectral image",
+        "source": "abstract",
+        "char_start": 103,
+        "char_end": 213,
+        "match_score": 1
+      },
+      {
+        "id": 450,
+        "field": "techniques[0]",
+        "quote": "a three dimensional convolutional neural network (3-D-CNN) to fuse together",
+        "source": "abstract",
+        "char_start": 41,
+        "char_end": 116,
+        "match_score": 1
+      },
+      {
+        "id": 451,
+        "field": "techniques[1]",
+        "quote": "Dimensionality reduction of the hyperspectral image is performed prior to fusion",
+        "source": "abstract",
+        "char_start": 215,
+        "char_end": 295,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 46,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:16.567371Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "name": "paper-2403.06925",
+  "recorded_at": "2026-12-04T13:28:24.242Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2403.06925"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2403.06925",
+      "title": "Transformers Learn Low Sensitivity Functions: Investigations and Implications",
+      "abstract": "Transformers achieve state-of-the-art accuracy and robustness across many tasks, but an understanding of their inductive biases and how those biases differ from other neural network architectures remains elusive. In this work, we identify the sensitivity of the model to token-wise random perturbations in the input as a unified metric which explains the inductive bias of transformers across different data modalities and distinguishes them from other architectures. We show that transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs, across both vision and language tasks. We also show that this low-sensitivity bias has important implications: i) lower sensitivity correlates with improved robustness; it can also be used as an efficient intervention to further improve the robustness of transformers; ii) it corresponds to flatter minima in the loss landscape; and iii) it can serve as a progress measure for grokking. We support these findings with theoretical results showing (weak) spectral bias of transformers in the NTK regime, and improved robustness due to the lower sensitivity. The code is available at https://github.com/estija/sensitivity.",
+      "authors": [
+        "Bhavya Vasudeva",
+        "Deqing Fu",
+        "Tianyi Zhou",
+        "Elliott Kau",
+        "Youqi Huang",
+        "Vatsal Sharan"
+      ],
+      "published_at": "2024-03-11T17:12:09Z",
+      "year": 2024,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CL",
+        "stat.ML"
+      ],
+      "abs_url": "https://arxiv.org/abs/2403.06925v2",
+      "pdf_url": "https://arxiv.org/pdf/2403.06925v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 112,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:46.153486Z",
+      "stale": false,
+      "problem": "Understanding the inductive biases of transformers and how they differ from other architectures remains elusive.",
+      "method_name": null,
+      "method_summary": "Uses sensitivity to token-wise random perturbations as a unified metric of transformer inductive bias.",
+      "contributions": [
+        "Shows transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs.",
+        "Shows lower sensitivity correlates with improved robustness and can be used as an intervention.",
+        "Links low sensitivity to flatter minima and to a progress measure for grokking."
+      ],
+      "techniques": [
+        "token-wise random perturbations"
+      ],
+      "tasks": [
+        "grokking"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "sensitivity",
+          "value": "lower",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1055,
+        "field": "contributions[0]",
+        "quote": "We show that transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs, across both vision and language tasks",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 593,
+        "match_score": 1
+      },
+      {
+        "id": 1056,
+        "field": "contributions[1]",
+        "quote": "lower sensitivity correlates with improved robustness; it can also be used as an efficient intervention to further improve the robustness of transformers",
+        "source": "abstract",
+        "char_start": 670,
+        "char_end": 823,
+        "match_score": 1
+      },
+      {
+        "id": 1057,
+        "field": "contributions[2]",
+        "quote": "it corresponds to flatter minima in the loss landscape; and iii) it can serve as a progress measure for grokking",
+        "source": "abstract",
+        "char_start": 829,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 1054,
+        "field": "method_summary",
+        "quote": "we identify the sensitivity of the model to token-wise random perturbations in the input as a unified metric",
+        "source": "abstract",
+        "char_start": 227,
+        "char_end": 335,
+        "match_score": 1
+      },
+      {
+        "id": 1060,
+        "field": "metrics[0]",
+        "quote": "We show that transformers have lower sensitivity than MLPs, CNNs, ConvMixers and LSTMs, across both vision and language tasks",
+        "source": "abstract",
+        "char_start": 468,
+        "char_end": 593,
+        "match_score": 1
+      },
+      {
+        "id": 1053,
+        "field": "problem",
+        "quote": "an understanding of their inductive biases and how those biases differ from other neural network architectures remains elusive",
+        "source": "abstract",
+        "char_start": 85,
+        "char_end": 211,
+        "match_score": 1
+      },
+      {
+        "id": 1059,
+        "field": "tasks[0]",
+        "quote": "it can serve as a progress measure for grokking",
+        "source": "abstract",
+        "char_start": 894,
+        "char_end": 941,
+        "match_score": 1
+      },
+      {
+        "id": 1058,
+        "field": "techniques[0]",
+        "quote": "sensitivity of the model to token-wise random perturbations in the input",
+        "source": "abstract",
+        "char_start": 243,
+        "char_end": 315,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 112,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:46.153486Z",
+        "stale": false
+      }
+    ]
+  }
+}

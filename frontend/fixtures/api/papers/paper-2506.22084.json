@@ -1,0 +1,116 @@
+{
+  "name": "paper-2506.22084",
+  "recorded_at": "2026-12-04T13:28:24.413Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2506.22084"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2506.22084",
+      "title": "Transformers are Graph Neural Networks",
+      "abstract": "We establish connections between the Transformer architecture, originally introduced for natural language processing, and Graph Neural Networks (GNNs) for representation learning on graphs. We show how Transformers can be viewed as message passing GNNs operating on fully connected graphs of tokens, where the self-attention mechanism capture the relative importance of all tokens w.r.t. each-other, and positional encodings provide hints about sequential ordering or structure. Thus, Transformers are expressive set processing networks that learn relationships among input elements without being constrained by apriori graphs. Despite this mathematical connection to GNNs, Transformers are implemented via dense matrix operations that are significantly more efficient on modern hardware than sparse message passing. This leads to the perspective that Transformers are GNNs currently winning the hardware lottery.",
+      "authors": [
+        "Chaitanya K. Joshi"
+      ],
+      "published_at": "2025-06-27T10:15:33Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2506.22084v1",
+      "pdf_url": "https://arxiv.org/pdf/2506.22084v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 100,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:39.042151Z",
+      "stale": false,
+      "problem": "Connections between Transformers and GNNs for representation learning on graphs are unclear",
+      "method_name": null,
+      "method_summary": "Transformers are viewed as message passing GNNs on fully connected graphs of tokens",
+      "contributions": [
+        "Perspective that Transformers are GNNs currently winning the hardware lottery"
+      ],
+      "techniques": [
+        "self-attention",
+        "positional encodings"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "position",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 966,
+        "field": "contributions[0]",
+        "quote": "This leads to the perspective that Transformers are GNNs currently winning the hardware lottery",
+        "source": "abstract",
+        "char_start": 817,
+        "char_end": 912,
+        "match_score": 1
+      },
+      {
+        "id": 965,
+        "field": "method_summary",
+        "quote": "We show how Transformers can be viewed as message passing GNNs operating on fully connected graphs of tokens",
+        "source": "abstract",
+        "char_start": 190,
+        "char_end": 298,
+        "match_score": 1
+      },
+      {
+        "id": 964,
+        "field": "problem",
+        "quote": "We establish connections between the Transformer architecture, originally introduced for natural language processing",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 116,
+        "match_score": 1
+      },
+      {
+        "id": 967,
+        "field": "techniques[0]",
+        "quote": "the self-attention mechanism capture the relative importance of all tokens",
+        "source": "abstract",
+        "char_start": 306,
+        "char_end": 380,
+        "match_score": 1
+      },
+      {
+        "id": 968,
+        "field": "techniques[1]",
+        "quote": "positional encodings provide hints about sequential ordering or structure",
+        "source": "abstract",
+        "char_start": 404,
+        "char_end": 477,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 100,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:39.042151Z",
+        "stale": false
+      }
+    ]
+  }
+}

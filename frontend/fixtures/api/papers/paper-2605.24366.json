@@ -1,0 +1,173 @@
+{
+  "name": "paper-2605.24366",
+  "recorded_at": "2026-12-04T13:28:24.583Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2605.24366"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2605.24366",
+      "title": "Structure-Aware RAG: Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+      "abstract": "Large Language Models (LLMs) have been widely adopted in conversational applications. However, their reliance on parametric knowledge limits reliability in real-world scenarios that require dynamic or domain-specific information. Retrieval-Augmented Generation (RAG) addresses this limitation by incorporating external knowledge during generation, but existing text-based and graph-based RAG methods often struggle with noisy or irrelevant contexts. In this work, we propose Structure-aware Retrieval Augmented Generation (SA-RAG), which uses tables as an intermediate structured representation to provide a compact and controllable interface that reduces noise while preserving essential information. We introduce a quality-aware table metadata generation framework that models metadata normalization and effectiveness, improving metadata quality and downstream performance. Furthermore, we explore both training-free and training-based table generation methods. Generation validation and direct preference optimization further improve table quality while maintaining semantic and structural consistency. Experiments on two noisy real-world datasets show that SA-RAG significantly outperforms existing RAG baselines. Our code is publicly available at a public repository.",
+      "authors": [
+        "Kaiqiao Han",
+        "LuAn Tang",
+        "Renliang Sun",
+        "Peng Yuan",
+        "Wei Cheng",
+        "Haoyu Wang",
+        "Wei Wang",
+        "Yizhou Sun",
+        "Haifeng Chen"
+      ],
+      "published_at": "2026-05-23T03:07:33Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2605.24366v1",
+      "pdf_url": "https://arxiv.org/pdf/2605.24366v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 25,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:18.141377Z",
+      "stale": false,
+      "problem": "Existing text-based and graph-based RAG methods struggle with noisy or irrelevant contexts.",
+      "method_name": "SA-RAG",
+      "method_summary": "Uses tables as an intermediate structured representation to reduce noise in RAG.",
+      "contributions": [
+        "Quality-aware table metadata generation framework modeling metadata normalization and effectiveness.",
+        "Training-free and training-based table generation methods explored.",
+        "Direct preference optimization further improves table quality."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "direct preference optimization"
+      ],
+      "tasks": [
+        "conversational agents"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Uses tables as an intermediate structured representation for RAG over noisy data.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 241,
+        "field": "contributions[0]",
+        "quote": "We introduce a quality-aware table metadata generation framework that models metadata normalization and effectiveness",
+        "source": "abstract",
+        "char_start": 702,
+        "char_end": 819,
+        "match_score": 1
+      },
+      {
+        "id": 242,
+        "field": "contributions[1]",
+        "quote": "we explore both training-free and training-based table generation methods",
+        "source": "abstract",
+        "char_start": 889,
+        "char_end": 962,
+        "match_score": 1
+      },
+      {
+        "id": 243,
+        "field": "contributions[2]",
+        "quote": "Generation validation and direct preference optimization further improve table quality",
+        "source": "abstract",
+        "char_start": 964,
+        "char_end": 1050,
+        "match_score": 1
+      },
+      {
+        "id": 239,
+        "field": "method_name",
+        "quote": "SA-RAG",
+        "source": "abstract",
+        "char_start": 523,
+        "char_end": 529,
+        "match_score": 1
+      },
+      {
+        "id": 240,
+        "field": "method_summary",
+        "quote": "uses tables as an intermediate structured representation to provide a compact and controllable interface that reduces noise while preserving essential information",
+        "source": "abstract",
+        "char_start": 538,
+        "char_end": 700,
+        "match_score": 1
+      },
+      {
+        "id": 247,
+        "field": "novelty_claim",
+        "quote": "which uses tables as an intermediate structured representation to provide a compact and controllable interface",
+        "source": "abstract",
+        "char_start": 532,
+        "char_end": 642,
+        "match_score": 1
+      },
+      {
+        "id": 238,
+        "field": "problem",
+        "quote": "existing text-based and graph-based RAG methods often struggle with noisy or irrelevant contexts",
+        "source": "abstract",
+        "char_start": 352,
+        "char_end": 448,
+        "match_score": 1
+      },
+      {
+        "id": 246,
+        "field": "tasks[0]",
+        "quote": "Structured Retrieval Augmented Generation from Noisy Data for Conversational Agents",
+        "source": "title",
+        "char_start": 21,
+        "char_end": 104,
+        "match_score": 1
+      },
+      {
+        "id": 244,
+        "field": "techniques[0]",
+        "quote": "Retrieval-Augmented Generation (RAG) addresses this limitation by incorporating external knowledge during generation",
+        "source": "abstract",
+        "char_start": 230,
+        "char_end": 346,
+        "match_score": 1
+      },
+      {
+        "id": 245,
+        "field": "techniques[1]",
+        "quote": "Generation validation and direct preference optimization further improve table quality",
+        "source": "abstract",
+        "char_start": 964,
+        "char_end": 1050,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 25,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:18.141377Z",
+        "stale": false
+      }
+    ]
+  }
+}

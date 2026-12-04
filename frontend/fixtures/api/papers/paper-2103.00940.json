@@ -1,0 +1,171 @@
+{
+  "name": "paper-2103.00940",
+  "recorded_at": "2026-12-04T13:28:24.088Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2103.00940"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2103.00940",
+      "title": "LADMM-Net: An Unrolled Deep Network For Spectral Image Fusion From Compressive Data",
+      "abstract": "Image fusion aims at estimating a high-resolution spectral image from a low-spatial-resolution hyperspectral image and a low-spectral-resolution multispectral image. In this regard, compressive spectral imaging (CSI) has emerged as an acquisition framework that captures the relevant information of spectral images using a reduced number of measurements. Recently, various image fusion methods from CSI measurements have been proposed. However, these methods exhibit high running times and face the challenging task of choosing sparsity-inducing bases. In this paper, a deep network under the algorithm unrolling approach is proposed for fusing spectral images from compressive measurements. This architecture, dubbed LADMM-Net, casts each iteration of a linearized version of the alternating direction method of multipliers into a processing layer whose concatenation deploys a deep network. The linearized approach enables obtaining fusion estimates without resorting to costly matrix inversions. Furthermore, this approach exploits the benefits of learnable transforms to estimate the image details included in both the auxiliary variable and the Lagrange multiplier. Finally, the performance of the proposed technique is evaluated on two spectral image databases and one dataset captured at the laboratory. Extensive simulations show that the proposed method outperforms the state-of-the-art approaches that fuse spectral images from compressive measurements.",
+      "authors": [
+        "Juan Marcos Ramírez",
+        "José Ignacio Martínez Torre",
+        "Henry Arguello Fuentes"
+      ],
+      "published_at": "2021-03-01T12:04:42Z",
+      "year": 2021,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2103.00940v2",
+      "pdf_url": "https://arxiv.org/pdf/2103.00940v2",
+      "doi": "10.1016/j.sigpro.2021.108239"
+    },
+    "insight": {
+      "id": 71,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:35.466396Z",
+      "stale": false,
+      "problem": "Existing CSI-based fusion methods have high running times and require choosing sparsity-inducing bases.",
+      "method_name": "LADMM-Net",
+      "method_summary": null,
+      "contributions": [
+        "Deep network under the algorithm unrolling approach for fusing spectral images from compressive measurements.",
+        "Linearized approach avoids costly matrix inversions when obtaining fusion estimates.",
+        "Uses learnable transforms to estimate image details in auxiliary variable and Lagrange multiplier."
+      ],
+      "techniques": [
+        "algorithm unrolling",
+        "learnable transforms"
+      ],
+      "tasks": [
+        "image fusion",
+        "spectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes LADMM-Net, outperforming state-of-the-art compressive spectral image fusion approaches.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "techniques[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 697,
+        "field": "contributions[0]",
+        "quote": "In this paper, a deep network under the algorithm unrolling approach is proposed for fusing spectral images from compressive measurements",
+        "source": "abstract",
+        "char_start": 553,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 698,
+        "field": "contributions[1]",
+        "quote": "The linearized approach enables obtaining fusion estimates without resorting to costly matrix inversions",
+        "source": "abstract",
+        "char_start": 893,
+        "char_end": 997,
+        "match_score": 1
+      },
+      {
+        "id": 699,
+        "field": "contributions[2]",
+        "quote": "Furthermore, this approach exploits the benefits of learnable transforms to estimate the image details included in both the auxiliary variable and the Lagrange multiplier",
+        "source": "abstract",
+        "char_start": 999,
+        "char_end": 1169,
+        "match_score": 1
+      },
+      {
+        "id": 696,
+        "field": "method_name",
+        "quote": "LADMM-Net",
+        "source": "abstract",
+        "char_start": 718,
+        "char_end": 727,
+        "match_score": 1
+      },
+      {
+        "id": 704,
+        "field": "novelty_claim",
+        "quote": "Extensive simulations show that the proposed method outperforms the state-of-the-art approaches that fuse spectral images from compressive measurements",
+        "source": "abstract",
+        "char_start": 1311,
+        "char_end": 1462,
+        "match_score": 1
+      },
+      {
+        "id": 695,
+        "field": "problem",
+        "quote": "However, these methods exhibit high running times and face the challenging task of choosing sparsity-inducing bases",
+        "source": "abstract",
+        "char_start": 436,
+        "char_end": 551,
+        "match_score": 1
+      },
+      {
+        "id": 702,
+        "field": "tasks[0]",
+        "quote": "Image fusion aims at estimating a high-resolution spectral image from a low-spatial-resolution hyperspectral image and a low-spectral-resolution multispectral image",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 164,
+        "match_score": 1
+      },
+      {
+        "id": 703,
+        "field": "tasks[1]",
+        "quote": "fusing spectral images from compressive measurements",
+        "source": "abstract",
+        "char_start": 638,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 700,
+        "field": "techniques[0]",
+        "quote": "a deep network under the algorithm unrolling approach is proposed for fusing spectral images from compressive measurements",
+        "source": "abstract",
+        "char_start": 568,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 701,
+        "field": "techniques[1]",
+        "quote": "this approach exploits the benefits of learnable transforms to estimate the image details",
+        "source": "abstract",
+        "char_start": 1012,
+        "char_end": 1101,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 71,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:35.466396Z",
+        "stale": false
+      }
+    ]
+  }
+}

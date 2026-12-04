@@ -1,0 +1,178 @@
+{
+  "name": "paper-2307.03413",
+  "recorded_at": "2026-12-04T13:28:24.185Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2307.03413"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2307.03413",
+      "title": "Unsupervised Hyperspectral and Multispectral Images Fusion Based on the Cycle Consistency",
+      "abstract": "Hyperspectral images (HSI) with abundant spectral information reflected materials property usually perform low spatial resolution due to the hardware limits. Meanwhile, multispectral images (MSI), e.g., RGB images, have a high spatial resolution but deficient spectral signatures. Hyperspectral and multispectral image fusion can be cost-effective and efficient for acquiring both high spatial resolution and high spectral resolution images. Many of the conventional HSI and MSI fusion algorithms rely on known spatial degradation parameters, i.e., point spread function, spectral degradation parameters, spectral response function, or both of them. Another class of deep learning-based models relies on the ground truth of high spatial resolution HSI and needs large amounts of paired training images when working in a supervised manner. Both of these models are limited in practical fusion scenarios. In this paper, we propose an unsupervised HSI and MSI fusion model based on the cycle consistency, called CycFusion. The CycFusion learns the domain transformation between low spatial resolution HSI (LrHSI) and high spatial resolution MSI (HrMSI), and the desired high spatial resolution HSI (HrHSI) are considered to be intermediate feature maps in the transformation networks. The CycFusion can be trained with the objective functions of marginal matching in single transform and cycle consistency in double transforms. Moreover, the estimated PSF and SRF are embedded in the model as the pre-training weights, which further enhances the practicality of our proposed model. Experiments conducted on several datasets show that our proposed model outperforms all compared unsupervised fusion methods. The codes of this paper will be available at this address: https: //github.com/shuaikaishi/CycFusion for reproducibility.",
+      "authors": [
+        "Shuaikai Shi",
+        "Lijun Zhang",
+        "Yoann Altmann",
+        "Jie Chen"
+      ],
+      "published_at": "2023-07-07T06:47:15Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2307.03413v1",
+      "pdf_url": "https://arxiv.org/pdf/2307.03413v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 75,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:41.091191Z",
+      "stale": false,
+      "problem": "Fusing low spatial resolution HSI with high spatial resolution MSI without paired ground truth or known degradation.",
+      "method_name": "CycFusion",
+      "method_summary": "Unsupervised fusion learning domain transformation between LrHSI and HrMSI with cycle consistency.",
+      "contributions": [
+        "Unsupervised HSI and MSI fusion model based on cycle consistency.",
+        "Estimated PSF and SRF embedded as pre-training weights."
+      ],
+      "techniques": [
+        "cycle consistency",
+        "marginal matching"
+      ],
+      "tasks": [
+        "HSI and MSI fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Conventional methods rely on known degradation parameters, limiting practicality."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Proposes unsupervised fusion using cycle consistency rather than paired supervision or known degradation.",
+      "confidence": 0.75,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 747,
+        "field": "contributions[0]",
+        "quote": "we propose an unsupervised HSI and MSI fusion model based on the cycle consistency, called CycFusion",
+        "source": "abstract",
+        "char_start": 918,
+        "char_end": 1018,
+        "match_score": 1
+      },
+      {
+        "id": 748,
+        "field": "contributions[1]",
+        "quote": "the estimated PSF and SRF are embedded in the model as the pre-training weights",
+        "source": "abstract",
+        "char_start": 1435,
+        "char_end": 1514,
+        "match_score": 1
+      },
+      {
+        "id": 752,
+        "field": "limitations[0]",
+        "quote": "Both of these models are limited in practical fusion scenarios",
+        "source": "abstract",
+        "char_start": 839,
+        "char_end": 901,
+        "match_score": 1
+      },
+      {
+        "id": 744,
+        "field": "method_name",
+        "quote": "CycFusion",
+        "source": "abstract",
+        "char_start": 1009,
+        "char_end": 1018,
+        "match_score": 1
+      },
+      {
+        "id": 745,
+        "field": "method_summary",
+        "quote": "The CycFusion learns the domain transformation between low spatial resolution HSI (LrHSI) and high spatial resolution MSI (HrMSI",
+        "source": "abstract",
+        "char_start": 1020,
+        "char_end": 1148,
+        "match_score": 1
+      },
+      {
+        "id": 746,
+        "field": "method_summary",
+        "quote": "can be trained with the objective functions of marginal matching in single transform and cycle consistency in double transforms",
+        "source": "abstract",
+        "char_start": 1296,
+        "char_end": 1423,
+        "match_score": 1
+      },
+      {
+        "id": 753,
+        "field": "novelty_claim",
+        "quote": "we propose an unsupervised HSI and MSI fusion model based on the cycle consistency, called CycFusion",
+        "source": "abstract",
+        "char_start": 918,
+        "char_end": 1018,
+        "match_score": 1
+      },
+      {
+        "id": 743,
+        "field": "problem",
+        "quote": "Many of the conventional HSI and MSI fusion algorithms rely on known spatial degradation parameters",
+        "source": "abstract",
+        "char_start": 442,
+        "char_end": 541,
+        "match_score": 1
+      },
+      {
+        "id": 751,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral image fusion can be cost-effective and efficient for acquiring both high spatial resolution and high spectral resolution images",
+        "source": "abstract",
+        "char_start": 281,
+        "char_end": 440,
+        "match_score": 1
+      },
+      {
+        "id": 749,
+        "field": "techniques[0]",
+        "quote": "an unsupervised HSI and MSI fusion model based on the cycle consistency",
+        "source": "abstract",
+        "char_start": 929,
+        "char_end": 1000,
+        "match_score": 1
+      },
+      {
+        "id": 750,
+        "field": "techniques[1]",
+        "quote": "can be trained with the objective functions of marginal matching in single transform and cycle consistency in double transforms",
+        "source": "abstract",
+        "char_start": 1296,
+        "char_end": 1423,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 75,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:41.091191Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "name": "paper-2507.17501",
+  "recorded_at": "2026-12-04T13:28:24.429Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2507.17501"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2507.17501",
+      "title": "DNT: a Deeply Normalized Transformer that can be trained by Momentum SGD",
+      "abstract": "Transformers have become the de facto backbone of modern deep learning, yet their training typically demands an advanced optimizer with adaptive learning rate like AdamW, rather than a momentum SGDW (mSGDW). Previous works show that it is mainly due to a heavy-tailed distribution of the gradients. In this paper, we introduce a Deeply Normalized Transformer (DNT), which is meticulously engineered to overcome this limitation enabling seamless training with vanilla mSGDW while yielding comparable performance to the Transformers trained via AdamW. To be specific, in DNT, we strategically integrate normalization techniques at proper positions in the Transformers to effectively modulate the Jacobian matrices of each layer, balance the influence of weights, activations, and their interactions, and thus enable the distributions of gradients concentrated. We provide both theoretical justifications of the normalization technique used in our DNT and extensive empirical evaluation on two popular Transformer architectures to validate that: a) DNT outperforms its counterparts (\\ie, ViT and GPT), and b) DNT can be effectively trained with vanilla mSGDW.",
+      "authors": [
+        "Xianbiao Qi",
+        "Marco Chen",
+        "Wenjie Xiao",
+        "Jiaquan Ye",
+        "Yelin He",
+        "Chun-Guang Li",
+        "Zhouchen Lin"
+      ],
+      "published_at": "2025-07-23T13:37:23Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CL",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2507.17501v1",
+      "pdf_url": "https://arxiv.org/pdf/2507.17501v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 113,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:46.327194Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "Deeply Normalized Transformer",
+      "method_summary": "Integrates normalization at proper positions to modulate Jacobians so vanilla mSGDW can train Transformers.",
+      "contributions": [
+        "Introduces a Deeply Normalized Transformer (DNT) trainable with vanilla mSGDW.",
+        "Provides theoretical justifications of the normalization technique used in DNT."
+      ],
+      "techniques": [
+        "normalization techniques",
+        "momentum SGDW"
+      ],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "DNT can be effectively trained with vanilla mSGDW, unlike standard Transformers needing AdamW.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "problem"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1063,
+        "field": "contributions[0]",
+        "quote": "we introduce a Deeply Normalized Transformer (DNT), which is meticulously engineered to overcome this limitation enabling seamless training with vanilla mSGDW",
+        "source": "abstract",
+        "char_start": 314,
+        "char_end": 472,
+        "match_score": 1
+      },
+      {
+        "id": 1064,
+        "field": "contributions[1]",
+        "quote": "We provide both theoretical justifications of the normalization technique used in our DNT",
+        "source": "abstract",
+        "char_start": 859,
+        "char_end": 948,
+        "match_score": 1
+      },
+      {
+        "id": 1061,
+        "field": "method_name",
+        "quote": "Deeply Normalized Transformer",
+        "source": "abstract",
+        "char_start": 329,
+        "char_end": 358,
+        "match_score": 1
+      },
+      {
+        "id": 1062,
+        "field": "method_summary",
+        "quote": "we strategically integrate normalization techniques at proper positions in the Transformers to effectively modulate the Jacobian matrices of each layer",
+        "source": "abstract",
+        "char_start": 574,
+        "char_end": 725,
+        "match_score": 1
+      },
+      {
+        "id": 1067,
+        "field": "novelty_claim",
+        "quote": "b) DNT can be effectively trained with vanilla mSGDW",
+        "source": "abstract",
+        "char_start": 1103,
+        "char_end": 1155,
+        "match_score": 1
+      },
+      {
+        "id": 1065,
+        "field": "techniques[0]",
+        "quote": "we strategically integrate normalization techniques at proper positions in the Transformers",
+        "source": "abstract",
+        "char_start": 574,
+        "char_end": 665,
+        "match_score": 1
+      },
+      {
+        "id": 1066,
+        "field": "techniques[1]",
+        "quote": "enabling seamless training with vanilla mSGDW while yielding comparable performance",
+        "source": "abstract",
+        "char_start": 427,
+        "char_end": 510,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 113,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:46.327194Z",
+        "stale": false
+      }
+    ]
+  }
+}

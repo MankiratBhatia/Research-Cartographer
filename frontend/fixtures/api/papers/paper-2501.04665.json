@@ -1,0 +1,178 @@
+{
+  "name": "paper-2501.04665",
+  "recorded_at": "2026-12-04T13:28:24.331Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2501.04665"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2501.04665",
+      "title": "HyFusion: Enhanced Reception Field Transformer for Hyperspectral Image Fusion",
+      "abstract": "Hyperspectral image (HSI) fusion addresses the challenge of reconstructing High-Resolution HSIs (HR-HSIs) from High-Resolution Multispectral images (HR-MSIs) and Low-Resolution HSIs (LR-HSIs), a critical task given the high costs and hardware limitations associated with acquiring high-quality HSIs. While existing methods leverage spatial and spectral relationships, they often suffer from limited receptive fields and insufficient feature utilization, leading to suboptimal performance. Furthermore, the scarcity of high-quality HSI data highlights the importance of efficient data utilization to maximize reconstruction quality. To address these issues, we propose HyFusion, a novel Dual-Coupled Network (DCN) framework designed to enhance cross-domain feature extraction and enable effective feature map reusing. The framework first processes HR-MSI and LR-HSI inputs through specialized subnetworks that mutually enhance each other during feature extraction, preserving complementary spatial and spectral details. At its core, HyFusion utilizes an Enhanced Reception Field Block (ERFB), which combines shifting-window attention and dense connections to expand the receptive field, effectively capturing long-range dependencies while minimizing information loss. Extensive experiments demonstrate that HyFusion achieves state-of-the-art performance in HR-MSI/LR-HSI fusion, significantly improving reconstruction quality while maintaining a compact model size and computational efficiency. By integrating enhanced receptive fields and feature map reusing into a coupled network architecture, HyFusion provides a practical and effective solution for HSI fusion in resource-constrained scenarios, setting a new benchmark in hyperspectral imaging. Our code will be publicly available.",
+      "authors": [
+        "Chia-Ming Lee",
+        "Yu-Fan Lin",
+        "Yu-Hao Ho",
+        "Li-Wei Kang",
+        "Chih-Chung Hsu"
+      ],
+      "published_at": "2025-01-08T18:22:44Z",
+      "year": 2025,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2501.04665v3",
+      "pdf_url": "https://arxiv.org/pdf/2501.04665v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 70,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:35.250533Z",
+      "stale": false,
+      "problem": "Reconstructing high-resolution HSIs from HR-MSIs and LR-HSIs is costly and hardware-limited.",
+      "method_name": "HyFusion",
+      "method_summary": "A Dual-Coupled Network with Enhanced Reception Field Blocks for HSI fusion.",
+      "contributions": [
+        "Dual-Coupled Network framework for cross-domain feature extraction and feature map reusing.",
+        "Enhanced Reception Field Block combining shifting-window attention and dense connections."
+      ],
+      "techniques": [
+        "shifting-window attention",
+        "dense connections",
+        "Enhanced Reception Field Block"
+      ],
+      "tasks": [
+        "HR-MSI/LR-HSI fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel dual-coupled network integrating enhanced receptive fields and feature map reusing.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 688,
+        "field": "contributions[0]",
+        "quote": "we propose HyFusion, a novel Dual-Coupled Network (DCN) framework designed to enhance cross-domain feature extraction and enable effective feature map reusing",
+        "source": "abstract",
+        "char_start": 657,
+        "char_end": 815,
+        "match_score": 1
+      },
+      {
+        "id": 689,
+        "field": "contributions[1]",
+        "quote": "HyFusion utilizes an Enhanced Reception Field Block (ERFB), which combines shifting-window attention and dense connections to expand the receptive field",
+        "source": "abstract",
+        "char_start": 1032,
+        "char_end": 1184,
+        "match_score": 1
+      },
+      {
+        "id": 685,
+        "field": "method_name",
+        "quote": "HyFusion",
+        "source": "abstract",
+        "char_start": 668,
+        "char_end": 676,
+        "match_score": 1
+      },
+      {
+        "id": 686,
+        "field": "method_summary",
+        "quote": "we propose HyFusion, a novel Dual-Coupled Network (DCN) framework designed to enhance cross-domain feature extraction",
+        "source": "abstract",
+        "char_start": 657,
+        "char_end": 774,
+        "match_score": 1
+      },
+      {
+        "id": 687,
+        "field": "method_summary",
+        "quote": "At its core, HyFusion utilizes an Enhanced Reception Field Block (ERFB), which combines shifting-window attention and dense connections to expand the receptive field",
+        "source": "abstract",
+        "char_start": 1019,
+        "char_end": 1184,
+        "match_score": 1
+      },
+      {
+        "id": 694,
+        "field": "novelty_claim",
+        "quote": "we propose HyFusion, a novel Dual-Coupled Network (DCN) framework",
+        "source": "abstract",
+        "char_start": 657,
+        "char_end": 722,
+        "match_score": 1
+      },
+      {
+        "id": 684,
+        "field": "problem",
+        "quote": "reconstructing High-Resolution HSIs (HR-HSIs) from High-Resolution Multispectral images (HR-MSIs) and Low-Resolution HSIs (LR-HSIs",
+        "source": "abstract",
+        "char_start": 60,
+        "char_end": 190,
+        "match_score": 1
+      },
+      {
+        "id": 693,
+        "field": "tasks[0]",
+        "quote": "HyFusion achieves state-of-the-art performance in HR-MSI/LR-HSI fusion",
+        "source": "abstract",
+        "char_start": 1306,
+        "char_end": 1376,
+        "match_score": 1
+      },
+      {
+        "id": 690,
+        "field": "techniques[0]",
+        "quote": "combines shifting-window attention and dense connections to expand the receptive field",
+        "source": "abstract",
+        "char_start": 1098,
+        "char_end": 1184,
+        "match_score": 1
+      },
+      {
+        "id": 691,
+        "field": "techniques[1]",
+        "quote": "combines shifting-window attention and dense connections to expand the receptive field",
+        "source": "abstract",
+        "char_start": 1098,
+        "char_end": 1184,
+        "match_score": 1
+      },
+      {
+        "id": 692,
+        "field": "techniques[2]",
+        "quote": "utilizes an Enhanced Reception Field Block (ERFB), which combines shifting-window attention and dense connections",
+        "source": "abstract",
+        "char_start": 1041,
+        "char_end": 1154,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 70,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:35.250533Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "name": "paper-2202.07125",
+  "recorded_at": "2026-12-04T13:28:24.127Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2202.07125"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2202.07125",
+      "title": "Transformers in Time Series: A Survey",
+      "abstract": "Transformers have achieved superior performances in many tasks in natural language processing and computer vision, which also triggered great interest in the time series community. Among multiple advantages of Transformers, the ability to capture long-range dependencies and interactions is especially attractive for time series modeling, leading to exciting progress in various time series applications. In this paper, we systematically review Transformer schemes for time series modeling by highlighting their strengths as well as limitations. In particular, we examine the development of time series Transformers in two perspectives. From the perspective of network structure, we summarize the adaptations and modifications that have been made to Transformers in order to accommodate the challenges in time series analysis. From the perspective of applications, we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification. Empirically, we perform robust analysis, model size analysis, and seasonal-trend decomposition analysis to study how Transformers perform in time series. Finally, we discuss and suggest future directions to provide useful research guidance. To the best of our knowledge, this paper is the first work to comprehensively and systematically summarize the recent advances of Transformers for modeling time series data. We hope this survey will ignite further research interests in time series Transformers.",
+      "authors": [
+        "Qingsong Wen",
+        "Tian Zhou",
+        "Chaoli Zhang",
+        "Weiqi Chen",
+        "Ziqing Ma",
+        "Junchi Yan",
+        "Liang Sun"
+      ],
+      "published_at": "2022-02-15T01:43:27Z",
+      "year": 2022,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "eess.SP",
+        "stat.ML"
+      ],
+      "abs_url": "https://arxiv.org/abs/2202.07125v5",
+      "pdf_url": "https://arxiv.org/pdf/2202.07125v5",
+      "doi": null
+    },
+    "insight": {
+      "id": 106,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:42.150677Z",
+      "stale": false,
+      "problem": "Transformer schemes for time series modeling have not been systematically reviewed.",
+      "method_name": null,
+      "method_summary": "Systematic review of Transformer adaptations for time series, organized by network structure and application.",
+      "contributions": [
+        "Reviews time series Transformers by network structure and by application tasks.",
+        "Performs robust analysis, model size analysis, and seasonal-trend decomposition analysis empirically.",
+        "Suggests future research directions for time series Transformers."
+      ],
+      "techniques": [],
+      "tasks": [
+        "forecasting",
+        "anomaly detection",
+        "classification"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.85,
+      "verified": false,
+      "dropped_fields": [
+        "novelty_claim"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1003,
+        "field": "contributions[0]",
+        "quote": "we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification",
+        "source": "abstract",
+        "char_start": 865,
+        "char_end": 986,
+        "match_score": 1
+      },
+      {
+        "id": 1004,
+        "field": "contributions[1]",
+        "quote": "Empirically, we perform robust analysis, model size analysis, and seasonal-trend decomposition analysis to study how Transformers perform in time series",
+        "source": "abstract",
+        "char_start": 988,
+        "char_end": 1140,
+        "match_score": 1
+      },
+      {
+        "id": 1005,
+        "field": "contributions[2]",
+        "quote": "Finally, we discuss and suggest future directions to provide useful research guidance",
+        "source": "abstract",
+        "char_start": 1142,
+        "char_end": 1227,
+        "match_score": 1
+      },
+      {
+        "id": 1002,
+        "field": "method_summary",
+        "quote": "we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification",
+        "source": "abstract",
+        "char_start": 865,
+        "char_end": 986,
+        "match_score": 1
+      },
+      {
+        "id": 1001,
+        "field": "problem",
+        "quote": "we systematically review Transformer schemes for time series modeling by highlighting their strengths as well as limitations",
+        "source": "abstract",
+        "char_start": 420,
+        "char_end": 544,
+        "match_score": 1
+      },
+      {
+        "id": 1006,
+        "field": "tasks[0]",
+        "quote": "we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification",
+        "source": "abstract",
+        "char_start": 865,
+        "char_end": 986,
+        "match_score": 1
+      },
+      {
+        "id": 1007,
+        "field": "tasks[1]",
+        "quote": "we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification",
+        "source": "abstract",
+        "char_start": 865,
+        "char_end": 986,
+        "match_score": 1
+      },
+      {
+        "id": 1008,
+        "field": "tasks[2]",
+        "quote": "we categorize time series Transformers based on common tasks including forecasting, anomaly detection, and classification",
+        "source": "abstract",
+        "char_start": 865,
+        "char_end": 986,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 106,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:42.150677Z",
+        "stale": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,2034 @@
+{
+  "name": "graph-hyperspectral-image-fusion",
+  "recorded_at": "2026-12-04T13:28:23.979Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/landscapes/hyperspectral-image-fusion/graph"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "nodes": [
+      {
+        "id": "paper:2602.01681",
+        "type": "paper",
+        "label": "Hyperspectral Image Fusion with Spectral-Band and Fusion-Scale Agnosticism",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2208.11376",
+        "type": "paper",
+        "label": "Deep Hyperspectral and Multispectral Image Fusion with Inter-image Variability",
+        "kind": null,
+        "size": 1,
+        "year": 2022,
+        "role": "core",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2603.11530",
+        "type": "paper",
+        "label": "Blind Hyperspectral and Multispectral Images Fusion: A Unified Tensor Fusion Framework from Coupled Inverse Problem Perspective",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.05742",
+        "type": "paper",
+        "label": "ASSR-Net: Anisotropic Structure-Aware and Spectrally Recalibrated Network for Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1808.10072",
+        "type": "paper",
+        "label": "Super-Resolution for Hyperspectral and Multispectral Image Fusion Accounting for Seasonal Spectral Variability",
+        "kind": null,
+        "size": 1,
+        "year": 2018,
+        "role": "core",
+        "theme_id": 11,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1706.05249",
+        "type": "paper",
+        "label": "Multispectral and Hyperspectral Image Fusion Using a 3-D-Convolutional Neural Network",
+        "kind": null,
+        "size": 1,
+        "year": 2017,
+        "role": "core",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2604.10584",
+        "type": "paper",
+        "label": "CoFusion: Multispectral and Hyperspectral Image Fusion via Spectral Coordinate Attention",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1409.5729",
+        "type": "paper",
+        "label": "Hyperspectral and Multispectral Image Fusion based on a Sparse Representation",
+        "kind": null,
+        "size": 1,
+        "year": 2014,
+        "role": "core",
+        "theme_id": 11,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2505.11800",
+        "type": "paper",
+        "label": "Self-Learning Hyperspectral and Multispectral Image Fusion via Adaptive Residual Guided Subspace Diffusion Model",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2505.03431",
+        "type": "paper",
+        "label": "A Fusion-Guided Inception Network for Hyperspectral Image Super-Resolution",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2405.17818",
+        "type": "paper",
+        "label": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2508.00453",
+        "type": "paper",
+        "label": "PIF-Net: Ill-Posed Prior Guided Multispectral and Hyperspectral Image Fusion via Invertible Mamba and Fusion-Aware LoRA",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2409.09670",
+        "type": "paper",
+        "label": "Unsupervised Hyperspectral and Multispectral Image Blind Fusion Based on Deep Tucker Decomposition Network with Spatial-Spectral Manifold Learning",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2407.02387",
+        "type": "paper",
+        "label": "Real HSI-MSI-PAN image dataset for the hyperspectral/multi-spectral/panchromatic image fusion and super-resolution fields",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2307.03423",
+        "type": "paper",
+        "label": "Hyperspectral and Multispectral Image Fusion Using the Conditional Denoising Diffusion Probabilistic Model",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1901.03281",
+        "type": "paper",
+        "label": "Multispectral and Hyperspectral Image Fusion by MS/HS Fusion Net",
+        "kind": null,
+        "size": 1,
+        "year": 2019,
+        "role": "core",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2106.07066",
+        "type": "paper",
+        "label": "Enhanced Hyperspectral Image Super-Resolution via RGB Fusion and TV-TV Minimization",
+        "kind": null,
+        "size": 1,
+        "year": 2021,
+        "role": "core",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2509.02477",
+        "type": "paper",
+        "label": "HyDeFuse: Provably Convergent Denoiser-Driven Hyperspectral Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "core",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1310.5965",
+        "type": "paper",
+        "label": "Fusion of Hyperspectral and Panchromatic Images using Spectral Uumixing Results",
+        "kind": null,
+        "size": 1,
+        "year": 2013,
+        "role": "core",
+        "theme_id": 11,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:1912.11868",
+        "type": "paper",
+        "label": "Hyperspectral and multispectral image fusion under spectrally varying spatial blurs -- Application to high dimensional infrared astronomical imaging",
+        "kind": null,
+        "size": 1,
+        "year": 2019,
+        "role": "core",
+        "theme_id": 11,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2402.02411",
+        "type": "paper",
+        "label": "Physics-Inspired Degradation Models for Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2003.06944",
+        "type": "paper",
+        "label": "Hyperspectral-Multispectral Image Fusion with Weighted LASSO",
+        "kind": null,
+        "size": 1,
+        "year": 2020,
+        "role": "peripheral",
+        "theme_id": 11,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2607.25338",
+        "type": "paper",
+        "label": "Dual-Domain Manifold Modeling for Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2201.11318",
+        "type": "paper",
+        "label": "Unmixing based PAN guided fusion network for hyperspectral imagery",
+        "kind": null,
+        "size": 1,
+        "year": 2022,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2008.03426",
+        "type": "paper",
+        "label": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2020,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2405.01095",
+        "type": "paper",
+        "label": "Transformers Fusion across Disjoint Samples for Hyperspectral Image Classification",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 12,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2507.06606",
+        "type": "paper",
+        "label": "Omni-Fusion of Spatial and Spectral for Hyperspectral Image Segmentation",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 12,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2503.14892",
+        "type": "paper",
+        "label": "Degradation Alchemy: Self-Supervised Unknown-to-Known Transformation for Blind Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2103.16806",
+        "type": "paper",
+        "label": "Self-Regression Learning for Blind Hyperspectral Image Fusion Without Label",
+        "kind": null,
+        "size": 1,
+        "year": 2021,
+        "role": "peripheral",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2307.07288",
+        "type": "paper",
+        "label": "Implicit Neural Feature Fusion Function for Multispectral and Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "peripheral",
+        "theme_id": 13,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2607.23136",
+        "type": "paper",
+        "label": "Optimized Embedded Implementation of Hyperspectral-Multispectral Image Fusion on Raspberry Pi",
+        "kind": null,
+        "size": 1,
+        "year": 2026,
+        "role": "recent",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2103.00940",
+        "type": "paper",
+        "label": "LADMM-Net: An Unrolled Deep Network For Spectral Image Fusion From Compressive Data",
+        "kind": null,
+        "size": 1,
+        "year": 2021,
+        "role": "peripheral",
+        "theme_id": 9,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2501.04665",
+        "type": "paper",
+        "label": "HyFusion: Enhanced Reception Field Transformer for Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2025,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2304.09373",
+        "type": "paper",
+        "label": "Multi-scale Adaptive Fusion Network for Hyperspectral Image Denoising",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "peripheral",
+        "theme_id": 10,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2307.03413",
+        "type": "paper",
+        "label": "Unsupervised Hyperspectral and Multispectral Images Fusion Based on the Cycle Consistency",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2102.11228",
+        "type": "paper",
+        "label": "Subspace-Based Feature Fusion From Hyperspectral And Multispectral Image For Land Cover Classification",
+        "kind": null,
+        "size": 1,
+        "year": 2021,
+        "role": "peripheral",
+        "theme_id": 12,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2310.10044",
+        "type": "paper",
+        "label": "Hyperspectral Image Fusion via Logarithmic Low-rank Tensor Ring Decomposition",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2406.19666",
+        "type": "paper",
+        "label": "CSAKD: Knowledge Distillation with Cross Self-Attention for Hyperspectral and Multispectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 8,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2404.15174",
+        "type": "paper",
+        "label": "Fourier-enhanced Implicit Neural Fusion Network for Multispectral and Hyperspectral Image Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2024,
+        "role": "peripheral",
+        "theme_id": 13,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "paper:2304.00495",
+        "type": "paper",
+        "label": "Multimodal Hyperspectral Image Classification via Interconnected Fusion",
+        "kind": null,
+        "size": 1,
+        "year": 2023,
+        "role": "peripheral",
+        "theme_id": 12,
+        "mention_count": null,
+        "meta": {
+          "size_basis": "default",
+          "citation_count": null
+        }
+      },
+      {
+        "id": "concept:127",
+        "type": "concept",
+        "label": "SSA",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "ssa"
+        }
+      },
+      {
+        "id": "concept:129",
+        "type": "concept",
+        "label": "Implicit Neural Representation",
+        "kind": "technique",
+        "size": 1.386294,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 3,
+        "meta": {
+          "roles": {
+            "USES": 3
+          },
+          "global_mention_count": 3,
+          "label_norm": "implicit neural representation"
+        }
+      },
+      {
+        "id": "concept:130",
+        "type": "concept",
+        "label": "Multispectral and Hyperspectral Image Fusion",
+        "kind": "task",
+        "size": 2.772589,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 15,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 15
+          },
+          "global_mention_count": 15,
+          "label_norm": "multispectral and hyperspectral image fusion"
+        }
+      },
+      {
+        "id": "concept:135",
+        "type": "concept",
+        "label": "alternating direction method of multipliers",
+        "kind": "technique",
+        "size": 1.609438,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 4,
+        "meta": {
+          "roles": {
+            "USES": 4
+          },
+          "global_mention_count": 4,
+          "label_norm": "alternating direction method of multiplier"
+        }
+      },
+      {
+        "id": "concept:139",
+        "type": "concept",
+        "label": "ASSR-Net",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "assr net"
+        }
+      },
+      {
+        "id": "concept:142",
+        "type": "concept",
+        "label": "Hyperspectral image fusion",
+        "kind": "task",
+        "size": 1.609438,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 4,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 4
+          },
+          "global_mention_count": 4,
+          "label_norm": "hyperspectral image fusion"
+        }
+      },
+      {
+        "id": "concept:147",
+        "type": "concept",
+        "label": "CoFusion",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "cofusion"
+        }
+      },
+      {
+        "id": "concept:153",
+        "type": "concept",
+        "label": "ARGS-Diff",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "args diff"
+        }
+      },
+      {
+        "id": "concept:156",
+        "type": "concept",
+        "label": "HSI-MSI fusion",
+        "kind": "task",
+        "size": 1.386294,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 3,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 3
+          },
+          "global_mention_count": 3,
+          "label_norm": "hsi msi fusion"
+        }
+      },
+      {
+        "id": "concept:157",
+        "type": "concept",
+        "label": "Fusion-Guided Inception Network",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "fusion guided inception network"
+        }
+      },
+      {
+        "id": "concept:163",
+        "type": "concept",
+        "label": "hyperspectral image super-resolution",
+        "kind": "task",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "hyperspectral image super resolution"
+        }
+      },
+      {
+        "id": "concept:164",
+        "type": "concept",
+        "label": "CLoRF",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "clorf"
+        }
+      },
+      {
+        "id": "concept:168",
+        "type": "concept",
+        "label": "PIF-Net",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "pif net"
+        }
+      },
+      {
+        "id": "concept:171",
+        "type": "concept",
+        "label": "DTDNML",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "dtdnml"
+        }
+      },
+      {
+        "id": "concept:177",
+        "type": "concept",
+        "label": "DDPM-Fus",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "ddpm fus"
+        }
+      },
+      {
+        "id": "concept:182",
+        "type": "concept",
+        "label": "MS/HS Fusion Net",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "ms hs fusion net"
+        }
+      },
+      {
+        "id": "concept:188",
+        "type": "concept",
+        "label": "HyDeFuse",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "hydefuse"
+        }
+      },
+      {
+        "id": "concept:200",
+        "type": "concept",
+        "label": "PIDM",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "pidm"
+        }
+      },
+      {
+        "id": "concept:208",
+        "type": "concept",
+        "label": "DDMM",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "ddmm"
+        }
+      },
+      {
+        "id": "concept:212",
+        "type": "concept",
+        "label": "Pgnet",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "pgnet"
+        }
+      },
+      {
+        "id": "concept:221",
+        "type": "concept",
+        "label": "Omni-Fuse",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "omni fuse"
+        }
+      },
+      {
+        "id": "concept:227",
+        "type": "concept",
+        "label": "U2K",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "u2k"
+        }
+      },
+      {
+        "id": "concept:239",
+        "type": "concept",
+        "label": "Implicit Neural Feature Fusion Function",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "implicit neural feature fusion function"
+        }
+      },
+      {
+        "id": "concept:247",
+        "type": "concept",
+        "label": "LADMM-Net",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "ladmm net"
+        }
+      },
+      {
+        "id": "concept:252",
+        "type": "concept",
+        "label": "HyFusion",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "hyfusion"
+        }
+      },
+      {
+        "id": "concept:256",
+        "type": "concept",
+        "label": "HR-MSI/LR-HSI fusion",
+        "kind": "task",
+        "size": 1.098612,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 2,
+        "meta": {
+          "roles": {
+            "ADDRESSES": 2
+          },
+          "global_mention_count": 2,
+          "label_norm": "hr msi lr hsi fusion"
+        }
+      },
+      {
+        "id": "concept:257",
+        "type": "concept",
+        "label": "MAFNet",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "mafnet"
+        }
+      },
+      {
+        "id": "concept:263",
+        "type": "concept",
+        "label": "CycFusion",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "cycfusion"
+        }
+      },
+      {
+        "id": "concept:274",
+        "type": "concept",
+        "label": "CSAKD",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "csakd"
+        }
+      },
+      {
+        "id": "concept:278",
+        "type": "concept",
+        "label": "FeINFN",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "feinfn"
+        }
+      },
+      {
+        "id": "concept:282",
+        "type": "concept",
+        "label": "Interconnected Fusion",
+        "kind": "method",
+        "size": 0.693147,
+        "year": null,
+        "role": null,
+        "theme_id": null,
+        "mention_count": 1,
+        "meta": {
+          "roles": {
+            "INTRODUCES": 1
+          },
+          "global_mention_count": 1,
+          "label_norm": "interconnected fusion"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "concept:129",
+        "target": "concept:130",
+        "relation": "RELATED_TO",
+        "weight": 0.378659,
+        "evidence_insight_id": null,
+        "derived": true,
+        "rule": "cooccurrence_v1",
+        "co_papers": 3,
+        "n_papers": 40,
+        "pmi": 0.980829,
+        "support": [
+          {
+            "paper_id": "2307.07288",
+            "source_insight_ids": [
+              77
+            ],
+            "target_insight_ids": [
+              77
+            ]
+          },
+          {
+            "paper_id": "2404.15174",
+            "source_insight_ids": [
+              76
+            ],
+            "target_insight_ids": [
+              76
+            ]
+          },
+          {
+            "paper_id": "2602.01681",
+            "source_insight_ids": [
+              42
+            ],
+            "target_insight_ids": [
+              42
+            ]
+          }
+        ]
+      },
+      {
+        "source": "concept:130",
+        "target": "concept:135",
+        "relation": "RELATED_TO",
+        "weight": 0.267597,
+        "evidence_insight_id": null,
+        "derived": true,
+        "rule": "cooccurrence_v1",
+        "co_papers": 3,
+        "n_papers": 40,
+        "pmi": 0.693147,
+        "support": [
+          {
+            "paper_id": "1409.5729",
+            "source_insight_ids": [
+              44
+            ],
+            "target_insight_ids": [
+              44
+            ]
+          },
+          {
+            "paper_id": "2003.06944",
+            "source_insight_ids": [
+              62
+            ],
+            "target_insight_ids": [
+              62
+            ]
+          },
+          {
+            "paper_id": "2603.11530",
+            "source_insight_ids": [
+              48
+            ],
+            "target_insight_ids": [
+              48
+            ]
+          }
+        ]
+      },
+      {
+        "source": "paper:1409.5729",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 44,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:1409.5729",
+        "target": "concept:135",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 44,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:1706.05249",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 46,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:1901.03281",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 55,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:1901.03281",
+        "target": "concept:182",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 55,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:1912.11868",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 60,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2003.06944",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 62,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2003.06944",
+        "target": "concept:135",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 62,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2008.03426",
+        "target": "concept:156",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 65,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2102.11228",
+        "target": "concept:135",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 72,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2103.00940",
+        "target": "concept:247",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 71,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2103.16806",
+        "target": "concept:142",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 74,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2201.11318",
+        "target": "concept:212",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 64,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2208.11376",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 45,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2304.00495",
+        "target": "concept:282",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 79,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2304.09373",
+        "target": "concept:257",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 73,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.03413",
+        "target": "concept:156",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 75,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.03413",
+        "target": "concept:263",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 75,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.03423",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 54,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.03423",
+        "target": "concept:177",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 54,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.07288",
+        "target": "concept:129",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 77,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.07288",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 77,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2307.07288",
+        "target": "concept:239",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 77,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2402.02411",
+        "target": "concept:142",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 63,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2402.02411",
+        "target": "concept:200",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 63,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2404.15174",
+        "target": "concept:129",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 76,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2404.15174",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 76,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2404.15174",
+        "target": "concept:278",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 76,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2405.17818",
+        "target": "concept:164",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 49,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2406.19666",
+        "target": "concept:256",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 80,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2406.19666",
+        "target": "concept:274",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 80,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2407.02387",
+        "target": "concept:142",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 52,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2409.09670",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 56,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2409.09670",
+        "target": "concept:171",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 56,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2501.04665",
+        "target": "concept:252",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 70,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2501.04665",
+        "target": "concept:256",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 70,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2503.14892",
+        "target": "concept:227",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 68,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.03431",
+        "target": "concept:157",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 53,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.03431",
+        "target": "concept:163",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 53,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.11800",
+        "target": "concept:153",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 50,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2505.11800",
+        "target": "concept:156",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 50,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2507.06606",
+        "target": "concept:221",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 67,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2508.00453",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 51,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2508.00453",
+        "target": "concept:168",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 51,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2509.02477",
+        "target": "concept:188",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 59,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.01681",
+        "target": "concept:127",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 42,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.01681",
+        "target": "concept:129",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 42,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2602.01681",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 42,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2603.11530",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 48,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2603.11530",
+        "target": "concept:135",
+        "relation": "USES",
+        "weight": 1,
+        "evidence_insight_id": 48,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.05742",
+        "target": "concept:139",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 43,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.05742",
+        "target": "concept:142",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 43,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.10584",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 47,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2604.10584",
+        "target": "concept:147",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 47,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2607.23136",
+        "target": "concept:130",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 69,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2607.23136",
+        "target": "concept:163",
+        "relation": "ADDRESSES",
+        "weight": 1,
+        "evidence_insight_id": 69,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      },
+      {
+        "source": "paper:2607.25338",
+        "target": "concept:208",
+        "relation": "INTRODUCES",
+        "weight": 1,
+        "evidence_insight_id": 61,
+        "derived": false,
+        "rule": null,
+        "co_papers": null,
+        "n_papers": null,
+        "pmi": null,
+        "support": null
+      }
+    ],
+    "meta": {
+      "papers": 40,
+      "concepts_reached": 164,
+      "concepts_after_pruning": 31,
+      "concepts_shown": 31,
+      "concepts_pruned": 133,
+      "concepts_capped": 0,
+      "max_concept_nodes": 120,
+      "edges_by_relation": {
+        "ADDRESSES": 26,
+        "INTRODUCES": 24,
+        "RELATED_TO": 2,
+        "USES": 7
+      },
+      "dropped_null_provenance_edges": 0,
+      "dropped_paper_edges_outside_topic": 0,
+      "dropped_dangling_concept_edges": 0,
+      "related_edges_before_cap": 2,
+      "related_edges": 2,
+      "max_related_edges": 200,
+      "related_rule": "cooccurrence_v1",
+      "paper_size_basis": {
+        "default": 40
+      },
+      "as_of": "2026-11-23T06:31:28.417739+00:00",
+      "topic": "hyperspectral-image-fusion",
+      "graph_job_id": "07bc55b7-fba3-49cc-9d33-4da6c49eb358",
+      "threshold": 0.98,
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "alias_file_sha256": "6e0fde0eb4fd992968b5a73e024be228bf00bbd8f540a9b6920a37584e5466a9",
+      "filter": {
+        "max_nodes": 120,
+        "kinds": null,
+        "concepts_dropped": 0
+      }
+    }
+  }
+}

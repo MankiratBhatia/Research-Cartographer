@@ -1,0 +1,151 @@
+{
+  "name": "paper-2411.08891",
+  "recorded_at": "2026-12-04T13:28:24.318Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2411.08891"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2411.08891",
+      "title": "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation",
+      "abstract": "Recently, Large Language Models (LLMs) have been increasingly used to support various decision-making tasks, assisting humans in making informed decisions. However, when LLMs confidently provide incorrect information, it can lead humans to make suboptimal decisions. To prevent LLMs from generating incorrect information on topics they are unsure of and to improve the accuracy of generated content, prior works have proposed Retrieval Augmented Generation (RAG), where external documents are referenced to generate responses. However, previous RAG methods focus only on retrieving documents most relevant to the input query, without specifically aiming to ensure that the human user's decisions are well-calibrated. To address this limitation, we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG), which ensures that decisions informed by RAG are well-calibrated. Then we empirically validate that CalibRAG improves calibration performance as well as accuracy, compared to other baselines across various datasets.",
+      "authors": [
+        "Chaeyun Jang",
+        "Deukhwan Cho",
+        "Seanie Lee",
+        "Hyungi Lee",
+        "Juho Lee"
+      ],
+      "published_at": "2024-10-28T06:41:05Z",
+      "year": 2024,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2411.08891v4",
+      "pdf_url": "https://arxiv.org/pdf/2411.08891v4",
+      "doi": null
+    },
+    "insight": {
+      "id": 32,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:22.685016Z",
+      "stale": false,
+      "problem": "LLMs confidently providing incorrect information can lead humans to suboptimal decisions.",
+      "method_name": "Calibrated Retrieval-Augmented Generation",
+      "method_summary": "A retrieval method ensuring RAG-informed decisions are well-calibrated.",
+      "contributions": [
+        "Proposes CalibRAG, a retrieval method for well-calibrated RAG-informed decisions.",
+        "Empirically shows CalibRAG improves calibration and accuracy over baselines across datasets."
+      ],
+      "techniques": [
+        "Retrieval Augmented Generation"
+      ],
+      "tasks": [
+        "decision making"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel retrieval method that ensures RAG-informed decisions are well-calibrated.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "metrics[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 310,
+        "field": "contributions[0]",
+        "quote": "we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG",
+        "source": "abstract",
+        "char_start": 745,
+        "char_end": 839,
+        "match_score": 1
+      },
+      {
+        "id": 311,
+        "field": "contributions[1]",
+        "quote": "we empirically validate that CalibRAG improves calibration performance as well as accuracy, compared to other baselines across various datasets",
+        "source": "abstract",
+        "char_start": 913,
+        "char_end": 1056,
+        "match_score": 1
+      },
+      {
+        "id": 308,
+        "field": "method_name",
+        "quote": "Calibrated Retrieval-Augmented Generation",
+        "source": "abstract",
+        "char_start": 788,
+        "char_end": 829,
+        "match_score": 1
+      },
+      {
+        "id": 309,
+        "field": "method_summary",
+        "quote": "we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG), which ensures that decisions informed by RAG are well-calibrated",
+        "source": "abstract",
+        "char_start": 745,
+        "char_end": 906,
+        "match_score": 1
+      },
+      {
+        "id": 314,
+        "field": "novelty_claim",
+        "quote": "we propose a novel retrieval method called Calibrated Retrieval-Augmented Generation (CalibRAG",
+        "source": "abstract",
+        "char_start": 745,
+        "char_end": 839,
+        "match_score": 1
+      },
+      {
+        "id": 307,
+        "field": "problem",
+        "quote": "when LLMs confidently provide incorrect information, it can lead humans to make suboptimal decisions",
+        "source": "abstract",
+        "char_start": 165,
+        "char_end": 265,
+        "match_score": 1
+      },
+      {
+        "id": 313,
+        "field": "tasks[0]",
+        "quote": "LLMs) have been increasingly used to support various decision-making tasks",
+        "source": "abstract",
+        "char_start": 33,
+        "char_end": 107,
+        "match_score": 1
+      },
+      {
+        "id": 312,
+        "field": "techniques[0]",
+        "quote": "prior works have proposed Retrieval Augmented Generation (RAG), where external documents are referenced to generate responses",
+        "source": "abstract",
+        "char_start": 400,
+        "char_end": 525,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 32,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:22.685016Z",
+        "stale": false
+      }
+    ]
+  }
+}

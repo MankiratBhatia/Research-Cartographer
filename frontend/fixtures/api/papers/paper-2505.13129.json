@@ -1,0 +1,158 @@
+{
+  "name": "paper-2505.13129",
+  "recorded_at": "2026-12-04T13:28:24.390Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.13129"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.13129",
+      "title": "Optimizing Retrieval Augmented Generation for Object Constraint Language",
+      "abstract": "The Object Constraint Language (OCL) is essential for defining precise constraints within Model-Based Systems Engineering (MBSE). However, manually writing OCL rules is complex and time-consuming. This study explores the optimization of Retrieval-Augmented Generation (RAG) for automating OCL rule generation, focusing on the impact of different retrieval strategies. We evaluate three retrieval approaches $\\unicode{x2013}$ BM25 (lexical-based), BERT-based (semantic retrieval), and SPLADE (sparse-vector retrieval) $\\unicode{x2013}$ analyzing their effectiveness in providing relevant context for a large language model. To further assess our approach, we compare and benchmark our retrieval-optimized generation results against PathOCL, a state-of-the-art graph-based method. We directly compare BM25, BERT, and SPLADE retrieval methods with PathOCL to understand how different retrieval methods perform for a unified evaluation framework. Our experimental results, focusing on retrieval-augmented generation, indicate that while retrieval can enhance generation accuracy, its effectiveness depends on the retrieval method and the number of retrieved chunks (k). BM25 underperforms the baseline, whereas semantic approaches (BERT and SPLADE) achieve better results, with SPLADE performing best at lower k values. However, excessive retrieval with high k parameter can lead to retrieving irrelevant chunks which degrades model performance. Our findings highlight the importance of optimizing retrieval configurations to balance context relevance and output consistency. This research provides insights into improving OCL rule generation using RAG and underscores the need for tailoring retrieval.",
+      "authors": [
+        "Kevin Chenhao Li",
+        "Vahid Zolfaghari",
+        "Nenad Petrovic",
+        "Fengjunjie Pan",
+        "Alois Knoll"
+      ],
+      "published_at": "2025-05-19T14:00:10Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.SE"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.13129v1",
+      "pdf_url": "https://arxiv.org/pdf/2505.13129v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 23,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:15.734398Z",
+      "stale": false,
+      "problem": "Manually writing OCL rules is complex and time-consuming.",
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Benchmarks retrieval-augmented generation against PathOCL, a graph-based method."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "BM25",
+        "SPLADE"
+      ],
+      "tasks": [
+        "OCL rule generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Excessive retrieval with high k can retrieve irrelevant chunks and degrade performance."
+      ],
+      "builds_on": [
+        "PathOCL"
+      ],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "method_summary",
+        "contributions[0]",
+        "techniques[3]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 223,
+        "field": "builds_on[0]",
+        "quote": "we compare and benchmark our retrieval-optimized generation results against PathOCL, a state-of-the-art graph-based method",
+        "source": "abstract",
+        "char_start": 655,
+        "char_end": 777,
+        "match_score": 1
+      },
+      {
+        "id": 217,
+        "field": "contributions[0]",
+        "quote": "we compare and benchmark our retrieval-optimized generation results against PathOCL, a state-of-the-art graph-based method",
+        "source": "abstract",
+        "char_start": 655,
+        "char_end": 777,
+        "match_score": 1
+      },
+      {
+        "id": 222,
+        "field": "limitations[0]",
+        "quote": "excessive retrieval with high k parameter can lead to retrieving irrelevant chunks which degrades model performance",
+        "source": "abstract",
+        "char_start": 1325,
+        "char_end": 1440,
+        "match_score": 1
+      },
+      {
+        "id": 216,
+        "field": "problem",
+        "quote": "However, manually writing OCL rules is complex and time-consuming",
+        "source": "abstract",
+        "char_start": 130,
+        "char_end": 195,
+        "match_score": 1
+      },
+      {
+        "id": 221,
+        "field": "tasks[0]",
+        "quote": "This research provides insights into improving OCL rule generation using RAG",
+        "source": "abstract",
+        "char_start": 1572,
+        "char_end": 1648,
+        "match_score": 1
+      },
+      {
+        "id": 218,
+        "field": "techniques[0]",
+        "quote": "This study explores the optimization of Retrieval-Augmented Generation (RAG) for automating OCL rule generation",
+        "source": "abstract",
+        "char_start": 197,
+        "char_end": 308,
+        "match_score": 1
+      },
+      {
+        "id": 219,
+        "field": "techniques[1]",
+        "quote": "BM25 underperforms the baseline, whereas semantic approaches (BERT and SPLADE) achieve better results",
+        "source": "abstract",
+        "char_start": 1166,
+        "char_end": 1267,
+        "match_score": 1
+      },
+      {
+        "id": 220,
+        "field": "techniques[2]",
+        "quote": "SPLADE performing best at lower k values",
+        "source": "abstract",
+        "char_start": 1274,
+        "char_end": 1314,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 23,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:15.734398Z",
+        "stale": false
+      }
+    ]
+  }
+}

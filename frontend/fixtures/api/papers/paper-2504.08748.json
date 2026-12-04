@@ -1,0 +1,126 @@
+{
+  "name": "paper-2504.08748",
+  "recorded_at": "2026-12-04T13:28:24.370Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2504.08748"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2504.08748",
+      "title": "A Survey of Multimodal Retrieval-Augmented Generation",
+      "abstract": "Multimodal Retrieval-Augmented Generation (MRAG) enhances large language models (LLMs) by integrating multimodal data (text, images, videos) into retrieval and generation processes, overcoming the limitations of text-only Retrieval-Augmented Generation (RAG). While RAG improves response accuracy by incorporating external textual knowledge, MRAG extends this framework to include multimodal retrieval and generation, leveraging contextual information from diverse data types. This approach reduces hallucinations and enhances question-answering systems by grounding responses in factual, multimodal knowledge. Recent studies show MRAG outperforms traditional RAG, especially in scenarios requiring both visual and textual understanding. This survey reviews MRAG's essential components, datasets, evaluation methods, and limitations, providing insights into its construction and improvement. It also identifies challenges and future research directions, highlighting MRAG's potential to revolutionize multimodal information retrieval and generation. By offering a comprehensive perspective, this work encourages further exploration into this promising paradigm.",
+      "authors": [
+        "Lang Mei",
+        "Siyu Mo",
+        "Zhihan Yang",
+        "Chong Chen"
+      ],
+      "published_at": "2025-03-26T02:43:09Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI",
+        "cs.CL",
+        "cs.ET",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2504.08748v1",
+      "pdf_url": "https://arxiv.org/pdf/2504.08748v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 17,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:11.434078Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": null,
+      "contributions": [
+        "Reviews MRAG's essential components, datasets, evaluation methods, and limitations",
+        "Identifies challenges and future research directions for MRAG"
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation"
+      ],
+      "tasks": [
+        "question-answering"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [
+        "text-only Retrieval-Augmented Generation (RAG)"
+      ],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 162,
+        "field": "builds_on[0]",
+        "quote": "overcoming the limitations of text-only Retrieval-Augmented Generation (RAG",
+        "source": "abstract",
+        "char_start": 182,
+        "char_end": 257,
+        "match_score": 1
+      },
+      {
+        "id": 158,
+        "field": "contributions[0]",
+        "quote": "This survey reviews MRAG's essential components, datasets, evaluation methods, and limitations",
+        "source": "abstract",
+        "char_start": 738,
+        "char_end": 832,
+        "match_score": 1
+      },
+      {
+        "id": 159,
+        "field": "contributions[1]",
+        "quote": "It also identifies challenges and future research directions",
+        "source": "abstract",
+        "char_start": 892,
+        "char_end": 952,
+        "match_score": 1
+      },
+      {
+        "id": 161,
+        "field": "tasks[0]",
+        "quote": "enhances question-answering systems by grounding responses in factual, multimodal knowledge",
+        "source": "abstract",
+        "char_start": 518,
+        "char_end": 609,
+        "match_score": 1
+      },
+      {
+        "id": 160,
+        "field": "techniques[0]",
+        "quote": "Multimodal Retrieval-Augmented Generation (MRAG) enhances large language models (LLMs) by integrating multimodal data",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 117,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 17,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:11.434078Z",
+        "stale": false
+      }
+    ]
+  }
+}

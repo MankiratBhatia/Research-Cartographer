@@ -20,11 +20,15 @@ const FULL: WorkspaceParams = {
   concept: null,
   theme: null,
   year: 2024,
+  lesson: null,
+  level: null,
+  step: null,
 };
 
 describe("lens", () => {
-  it("defaults to overview and accepts every known lens", () => {
-    expect(parseLens(undefined)).toBe("overview");
+  it("defaults to Learn and accepts every known lens", () => {
+    expect(parseLens(undefined)).toBe("learn");
+    expect(LENSES.slice(0, 3)).toEqual(["learn", "tour", "overview"]);
     for (const lens of LENSES) expect(parseLens(lens)).toBe(lens);
   });
 
@@ -38,6 +42,29 @@ describe("lens", () => {
 describe("parseParams", () => {
   it("reads every parameter", () => {
     expect(parseParams("?v=3&paper=2602.18734&year=2024")).toEqual(FULL);
+  });
+
+  it("reads the learning parameters and drops what does not validate", () => {
+    expect(parseParams("lesson=vectorsearch&level=technical&step=12")).toEqual({
+      ...EMPTY_PARAMS,
+      lesson: "vectorsearch",
+      level: "technical",
+      step: 12,
+    });
+    for (const bad of [
+      "lesson=Vector&level=expert&step=0",
+      "lesson=-x&level=BEGINNER&step=100",
+      "lesson=a/b&level=&step=1.5",
+      `lesson=${"a".repeat(65)}&step=-1`,
+    ]) {
+      expect(parseParams(bad)).toEqual(EMPTY_PARAMS);
+    }
+  });
+
+  it("writes the learning parameters back in canonical order", () => {
+    const params = { ...EMPTY_PARAMS, step: 3, level: "intermediate" as const, lesson: "what" };
+    expect(buildSearch(params)).toBe("?lesson=what&level=intermediate&step=3");
+    expect(parseParams(buildSearch(params))).toEqual(params);
   });
 
   it("returns empty params for an empty query", () => {
@@ -103,7 +130,7 @@ describe("round trip", () => {
     for (const version of versions)
       for (const selection of selections)
         for (const year of years) {
-          const state: WorkspaceParams = { version, ...selection, year };
+          const state: WorkspaceParams = { ...EMPTY_PARAMS, version, ...selection, year };
           expect(parseParams(buildSearch(state))).toEqual(state);
           count++;
         }
@@ -117,7 +144,8 @@ describe("round trip", () => {
       expect(url.pathname).toBe(lens === DEFAULT_LENS ? "/l/rag" : `/l/rag/${lens}`);
       expect(parseParams(url.search)).toEqual(FULL);
     }
-    expect(workspaceHref("rag", "overview", EMPTY_PARAMS)).toBe("/l/rag");
+    expect(workspaceHref("rag", "learn", EMPTY_PARAMS)).toBe("/l/rag");
+    expect(workspaceHref("rag", "overview", EMPTY_PARAMS)).toBe("/l/rag/overview");
     expect(buildSearch(FULL)).toBe("?v=3&paper=2602.18734&year=2024");
   });
 
@@ -143,7 +171,7 @@ describe("selection", () => {
 
   it("sets exactly one selection and keeps the filters", () => {
     const next = withSelection(FULL, { kind: "theme", rank: 5 });
-    expect(next).toEqual({ version: 3, paper: null, concept: null, theme: 5, year: 2024 });
+    expect(next).toEqual({ ...FULL, paper: null, concept: null, theme: 5 });
     expect(withSelection(FULL, null)).toEqual({ ...FULL, paper: null, concept: null, theme: null });
   });
 });

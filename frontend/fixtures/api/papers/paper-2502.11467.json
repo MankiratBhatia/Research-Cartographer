@@ -1,0 +1,116 @@
+{
+  "name": "paper-2502.11467",
+  "recorded_at": "2026-12-04T13:28:24.350Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2502.11467"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2502.11467",
+      "title": "Approximation of Permutation Invariant Polynomials by Transformers: Efficient Construction in Column-Size",
+      "abstract": "Transformers are a type of neural network that have demonstrated remarkable performance across various domains, particularly in natural language processing tasks. Motivated by this success, research on the theoretical understanding of transformers has garnered significant attention. A notable example is the mathematical analysis of their approximation power, which validates the empirical expressive capability of transformers. In this study, we investigate the ability of transformers to approximate column-symmetric polynomials, an extension of symmetric polynomials that take matrices as input. Consequently, we establish an explicit relationship between the size of the transformer network and its approximation capability, leveraging the parameter efficiency of transformers and their compatibility with symmetry by focusing on the algebraic properties of symmetric polynomials.",
+      "authors": [
+        "Naoki Takeshita",
+        "Masaaki Imaizumi"
+      ],
+      "published_at": "2025-02-17T05:56:11Z",
+      "year": 2025,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "math.FA"
+      ],
+      "abs_url": "https://arxiv.org/abs/2502.11467v1",
+      "pdf_url": "https://arxiv.org/pdf/2502.11467v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 114,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:47.170819Z",
+      "stale": false,
+      "problem": "Approximating column-symmetric polynomials with transformers is not well understood.",
+      "method_name": null,
+      "method_summary": "Analyzes transformer size needed to approximate column-symmetric polynomials using symmetric polynomial algebra.",
+      "contributions": [
+        "Establishes an explicit relation between transformer size and approximation capability for column-symmetric polynomials."
+      ],
+      "techniques": [],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": "Extends symmetric polynomial approximation analysis to column-symmetric polynomials taking matrices as input.",
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1071,
+        "field": "contributions[0]",
+        "quote": "we establish an explicit relationship between the size of the transformer network and its approximation capability",
+        "source": "abstract",
+        "char_start": 614,
+        "char_end": 728,
+        "match_score": 1
+      },
+      {
+        "id": 1069,
+        "field": "method_summary",
+        "quote": "we establish an explicit relationship between the size of the transformer network and its approximation capability",
+        "source": "abstract",
+        "char_start": 614,
+        "char_end": 728,
+        "match_score": 1
+      },
+      {
+        "id": 1070,
+        "field": "method_summary",
+        "quote": "focusing on the algebraic properties of symmetric polynomials",
+        "source": "abstract",
+        "char_start": 823,
+        "char_end": 884,
+        "match_score": 1
+      },
+      {
+        "id": 1072,
+        "field": "novelty_claim",
+        "quote": "an extension of symmetric polynomials that take matrices as input",
+        "source": "abstract",
+        "char_start": 533,
+        "char_end": 598,
+        "match_score": 1
+      },
+      {
+        "id": 1068,
+        "field": "problem",
+        "quote": "the ability of transformers to approximate column-symmetric polynomials",
+        "source": "abstract",
+        "char_start": 460,
+        "char_end": 531,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 114,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:47.170819Z",
+        "stale": false
+      }
+    ]
+  }
+}

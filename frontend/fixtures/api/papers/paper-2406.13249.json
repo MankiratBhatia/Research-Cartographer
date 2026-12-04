@@ -1,0 +1,169 @@
+{
+  "name": "paper-2406.13249",
+  "recorded_at": "2026-12-04T13:28:24.284Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2406.13249"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2406.13249",
+      "title": "R^2AG: Incorporating Retrieval Information into Retrieval Augmented Generation",
+      "abstract": "Retrieval augmented generation (RAG) has been applied in many scenarios to augment large language models (LLMs) with external documents provided by retrievers. However, a semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures. This misalignment forces LLMs to passively accept the documents provided by the retrievers, leading to incomprehension in the generation process, where the LLMs are burdened with the task of distinguishing these documents using their inherent knowledge. This paper proposes R$^2$AG, a novel enhanced RAG framework to fill this gap by incorporating Retrieval information into Retrieval Augmented Generation. Specifically, R$^2$AG utilizes the nuanced features from the retrievers and employs a R$^2$-Former to capture retrieval information. Then, a retrieval-aware prompting strategy is designed to integrate retrieval information into LLMs' generation. Notably, R$^2$AG suits low-source scenarios where LLMs and retrievers are frozen. Extensive experiments across five datasets validate the effectiveness, robustness, and efficiency of R$^2$AG. Our analysis reveals that retrieval information serves as an anchor to aid LLMs in the generation process, thereby filling the semantic gap.",
+      "authors": [
+        "Fuda Ye",
+        "Shuangyin Li",
+        "Yongqi Zhang",
+        "Lei Chen"
+      ],
+      "published_at": "2024-06-19T06:19:48Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2406.13249v2",
+      "pdf_url": "https://arxiv.org/pdf/2406.13249v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 30,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:21.163715Z",
+      "stale": false,
+      "problem": "Semantic gap between LLMs and retrievers forces LLMs to passively accept retrieved documents.",
+      "method_name": "R^2AG",
+      "method_summary": "Incorporates retrieval information into LLM generation via an R^2-Former and retrieval-aware prompting.",
+      "contributions": [
+        "Proposes R^2AG, an enhanced RAG framework incorporating retrieval information.",
+        "Suits low-source scenarios where LLMs and retrievers are frozen."
+      ],
+      "techniques": [
+        "retrieval-aware prompting"
+      ],
+      "tasks": [
+        "retrieval augmented generation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel RAG framework incorporating retrieval information into generation.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "techniques[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 294,
+        "field": "contributions[0]",
+        "quote": "This paper proposes R$^2$AG, a novel enhanced RAG framework to fill this gap by incorporating Retrieval information into Retrieval Augmented Generation",
+        "source": "abstract",
+        "char_start": 540,
+        "char_end": 691,
+        "match_score": 1
+      },
+      {
+        "id": 295,
+        "field": "contributions[1]",
+        "quote": "Notably, R$^2$AG suits low-source scenarios where LLMs and retrievers are frozen",
+        "source": "abstract",
+        "char_start": 939,
+        "char_end": 1019,
+        "match_score": 1
+      },
+      {
+        "id": 291,
+        "field": "method_name",
+        "quote": "R^2AG",
+        "source": "title",
+        "char_start": 0,
+        "char_end": 5,
+        "match_score": 1
+      },
+      {
+        "id": 292,
+        "field": "method_summary",
+        "quote": "employs a R$^2$-Former to capture retrieval information",
+        "source": "abstract",
+        "char_start": 769,
+        "char_end": 824,
+        "match_score": 1
+      },
+      {
+        "id": 293,
+        "field": "method_summary",
+        "quote": "a retrieval-aware prompting strategy is designed to integrate retrieval information into LLMs' generation",
+        "source": "abstract",
+        "char_start": 832,
+        "char_end": 937,
+        "match_score": 1
+      },
+      {
+        "id": 298,
+        "field": "novelty_claim",
+        "quote": "a novel enhanced RAG framework to fill this gap by incorporating Retrieval information into Retrieval Augmented Generation",
+        "source": "abstract",
+        "char_start": 569,
+        "char_end": 691,
+        "match_score": 1
+      },
+      {
+        "id": 289,
+        "field": "problem",
+        "quote": "a semantic gap exists between LLMs and retrievers due to differences in their training objectives and architectures",
+        "source": "abstract",
+        "char_start": 169,
+        "char_end": 284,
+        "match_score": 1
+      },
+      {
+        "id": 290,
+        "field": "problem",
+        "quote": "This misalignment forces LLMs to passively accept the documents provided by the retrievers",
+        "source": "abstract",
+        "char_start": 286,
+        "char_end": 376,
+        "match_score": 1
+      },
+      {
+        "id": 297,
+        "field": "tasks[0]",
+        "quote": "Retrieval augmented generation (RAG) has been applied in many scenarios to augment large language models (LLMs) with external documents provided by retrievers",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 158,
+        "match_score": 1
+      },
+      {
+        "id": 296,
+        "field": "techniques[0]",
+        "quote": "a retrieval-aware prompting strategy is designed to integrate retrieval information into LLMs' generation",
+        "source": "abstract",
+        "char_start": 832,
+        "char_end": 937,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 30,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:21.163715Z",
+        "stale": false
+      }
+    ]
+  }
+}

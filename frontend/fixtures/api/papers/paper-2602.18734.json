@@ -1,0 +1,177 @@
+{
+  "name": "paper-2602.18734",
+  "recorded_at": "2026-12-04T13:28:24.523Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2602.18734"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2602.18734",
+      "title": "Rethinking Retrieval-Augmented Generation as a Cooperative Decision-Making Problem",
+      "abstract": "Retrieval-Augmented Generation (RAG) has demonstrated strong effectiveness in knowledge-intensive tasks by grounding language generation in external evidence. Despite its success, many existing RAG systems are built based on a ranking-centric, asymmetric dependency paradigm, where the generation quality of the generator is highly dependent on reranking results of the reranker. To overcome this limitation, we propose Cooperative Retrieval-Augmented Generation (CoRAG), a framework that treats the reranker and the generator as peer decision-makers rather than being connected through an asymmetric dependency pipeline. By jointly optimizing their behaviors toward a shared task objective, the reranker and generator are encouraged to cooperate, ensuring that document reranking and generation work in concert to improve the final response. Experimental results demonstrate good generalization and improved generation stability of CoRAG, even when the model is trained on only around 10K PopQA samples. Our model released in https://github.com/CoderrrSong/CoRAG.",
+      "authors": [
+        "Lichang Song",
+        "Ting Long",
+        "Yi Chang"
+      ],
+      "published_at": "2026-02-21T06:32:36Z",
+      "year": 2026,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2602.18734v2",
+      "pdf_url": "https://arxiv.org/pdf/2602.18734v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 2,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:44:57.449169Z",
+      "stale": false,
+      "problem": "Many RAG systems depend asymmetrically on reranking results, limiting generation quality.",
+      "method_name": "Cooperative Retrieval-Augmented Generation",
+      "method_summary": "Treats reranker and generator as peer decision-makers jointly optimized toward a shared objective.",
+      "contributions": [
+        "Proposes CoRAG, treating reranker and generator as cooperating peer decision-makers.",
+        "Shows good generalization and improved generation stability when trained on about 10K PopQA samples."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "reranking"
+      ],
+      "tasks": [
+        "knowledge-intensive tasks"
+      ],
+      "datasets": [
+        "PopQA"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Frames reranker and generator as peers rather than an asymmetric dependency pipeline.",
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 16,
+        "field": "contributions[0]",
+        "quote": "we propose Cooperative Retrieval-Augmented Generation (CoRAG), a framework that treats the reranker and the generator as peer decision-makers",
+        "source": "abstract",
+        "char_start": 409,
+        "char_end": 550,
+        "match_score": 1
+      },
+      {
+        "id": 17,
+        "field": "contributions[1]",
+        "quote": "Experimental results demonstrate good generalization and improved generation stability of CoRAG, even when the model is trained on only around 10K PopQA samples",
+        "source": "abstract",
+        "char_start": 843,
+        "char_end": 1003,
+        "match_score": 1
+      },
+      {
+        "id": 21,
+        "field": "datasets[0]",
+        "quote": "even when the model is trained on only around 10K PopQA samples",
+        "source": "abstract",
+        "char_start": 940,
+        "char_end": 1003,
+        "match_score": 1
+      },
+      {
+        "id": 13,
+        "field": "method_name",
+        "quote": "Cooperative Retrieval-Augmented Generation",
+        "source": "abstract",
+        "char_start": 420,
+        "char_end": 462,
+        "match_score": 1
+      },
+      {
+        "id": 14,
+        "field": "method_summary",
+        "quote": "treats the reranker and the generator as peer decision-makers rather than being connected through an asymmetric dependency pipeline",
+        "source": "abstract",
+        "char_start": 489,
+        "char_end": 620,
+        "match_score": 1
+      },
+      {
+        "id": 15,
+        "field": "method_summary",
+        "quote": "By jointly optimizing their behaviors toward a shared task objective",
+        "source": "abstract",
+        "char_start": 622,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 22,
+        "field": "novelty_claim",
+        "quote": "rather than being connected through an asymmetric dependency pipeline",
+        "source": "abstract",
+        "char_start": 551,
+        "char_end": 620,
+        "match_score": 1
+      },
+      {
+        "id": 12,
+        "field": "problem",
+        "quote": "many existing RAG systems are built based on a ranking-centric, asymmetric dependency paradigm",
+        "source": "abstract",
+        "char_start": 180,
+        "char_end": 274,
+        "match_score": 1
+      },
+      {
+        "id": 20,
+        "field": "tasks[0]",
+        "quote": "has demonstrated strong effectiveness in knowledge-intensive tasks by grounding language generation in external evidence",
+        "source": "abstract",
+        "char_start": 37,
+        "char_end": 157,
+        "match_score": 1
+      },
+      {
+        "id": 18,
+        "field": "techniques[0]",
+        "quote": "Retrieval-Augmented Generation (RAG) has demonstrated strong effectiveness in knowledge-intensive tasks",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 103,
+        "match_score": 1
+      },
+      {
+        "id": 19,
+        "field": "techniques[1]",
+        "quote": "the generation quality of the generator is highly dependent on reranking results of the reranker",
+        "source": "abstract",
+        "char_start": 282,
+        "char_end": 378,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 2,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:44:57.449169Z",
+        "stale": false
+      }
+    ]
+  }
+}

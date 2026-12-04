@@ -1,0 +1,162 @@
+{
+  "name": "paper-2008.03426",
+  "recorded_at": "2026-12-04T13:28:24.063Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2008.03426"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2008.03426",
+      "title": "Recent Advances and New Guidelines on Hyperspectral and Multispectral Image Fusion",
+      "abstract": "Hyperspectral image (HSI) with high spectral resolution often suffers from low spatial resolution owing to the limitations of imaging sensors. Image fusion is an effective and economical way to enhance the spatial resolution of HSI, which combines HSI with higher spatial resolution multispectral image (MSI) of the same scenario. In the past years, many HSI and MSI fusion algorithms are introduced to obtain high-resolution HSI. However, it lacks a full-scale review for the newly proposed HSI and MSI fusion approaches. To tackle this problem,this work gives a comprehensive review and new guidelines for HSI-MSI fusion. According to the characteristics of HSI-MSI fusion methods, they are categorized as four categories, including pan-sharpening based approaches, matrix factorization based approaches, tensor representation based approaches, and deep convolution neural network based approaches. We make a detailed introduction, discussions, and comparison for the fusion methods in each category. Additionally, the existing challenges and possible future directions for the HSI-MSI fusion are presented.",
+      "authors": [
+        "Renwei Dian",
+        "Shutao Li",
+        "Bin Sun",
+        "Anjing Guo"
+      ],
+      "published_at": "2020-08-08T03:05:46Z",
+      "year": 2020,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2008.03426v1",
+      "pdf_url": "https://arxiv.org/pdf/2008.03426v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 65,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:31.061561Z",
+      "stale": false,
+      "problem": "HSI has high spectral but low spatial resolution due to sensor limitations.",
+      "method_name": null,
+      "method_summary": "Comprehensive review and new guidelines for HSI-MSI fusion methods across four categories.",
+      "contributions": [
+        "Presents existing challenges and possible future directions for HSI-MSI fusion."
+      ],
+      "techniques": [
+        "pan-sharpening based approaches",
+        "matrix factorization based approaches",
+        "tensor representation based approaches",
+        "deep convolution neural network based approaches"
+      ],
+      "tasks": [
+        "HSI-MSI fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": "Provides a full-scale review of newly proposed HSI and MSI fusion approaches.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[0]",
+        "tasks[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 635,
+        "field": "contributions[0]",
+        "quote": "Additionally, the existing challenges and possible future directions for the HSI-MSI fusion are presented",
+        "source": "abstract",
+        "char_start": 1003,
+        "char_end": 1108,
+        "match_score": 1
+      },
+      {
+        "id": 634,
+        "field": "method_summary",
+        "quote": "this work gives a comprehensive review and new guidelines for HSI-MSI fusion",
+        "source": "abstract",
+        "char_start": 546,
+        "char_end": 622,
+        "match_score": 1
+      },
+      {
+        "id": 641,
+        "field": "novelty_claim",
+        "quote": "it lacks a full-scale review for the newly proposed HSI and MSI fusion approaches",
+        "source": "abstract",
+        "char_start": 440,
+        "char_end": 521,
+        "match_score": 1
+      },
+      {
+        "id": 633,
+        "field": "problem",
+        "quote": "Hyperspectral image (HSI) with high spectral resolution often suffers from low spatial resolution owing to the limitations of imaging sensors",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 141,
+        "match_score": 1
+      },
+      {
+        "id": 640,
+        "field": "tasks[0]",
+        "quote": "this work gives a comprehensive review and new guidelines for HSI-MSI fusion",
+        "source": "abstract",
+        "char_start": 546,
+        "char_end": 622,
+        "match_score": 1
+      },
+      {
+        "id": 636,
+        "field": "techniques[0]",
+        "quote": "pan-sharpening based approaches, matrix factorization based approaches, tensor representation based approaches",
+        "source": "abstract",
+        "char_start": 735,
+        "char_end": 845,
+        "match_score": 1
+      },
+      {
+        "id": 637,
+        "field": "techniques[1]",
+        "quote": "matrix factorization based approaches, tensor representation based approaches",
+        "source": "abstract",
+        "char_start": 768,
+        "char_end": 845,
+        "match_score": 1
+      },
+      {
+        "id": 638,
+        "field": "techniques[2]",
+        "quote": "tensor representation based approaches, and deep convolution neural network based approaches",
+        "source": "abstract",
+        "char_start": 807,
+        "char_end": 899,
+        "match_score": 1
+      },
+      {
+        "id": 639,
+        "field": "techniques[3]",
+        "quote": "deep convolution neural network based approaches. We make a detailed introduction",
+        "source": "abstract",
+        "char_start": 851,
+        "char_end": 932,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 65,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:31.061561Z",
+        "stale": false
+      }
+    ]
+  }
+}

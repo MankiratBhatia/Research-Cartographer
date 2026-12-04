@@ -1,0 +1,220 @@
+{
+  "name": "paper-2307.07288",
+  "recorded_at": "2026-12-04T13:28:24.200Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2307.07288"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2307.07288",
+      "title": "Implicit Neural Feature Fusion Function for Multispectral and Hyperspectral Image Fusion",
+      "abstract": "Multispectral and Hyperspectral Image Fusion (MHIF) is a practical task that aims to fuse a high-resolution multispectral image (HR-MSI) and a low-resolution hyperspectral image (LR-HSI) of the same scene to obtain a high-resolution hyperspectral image (HR-HSI). Benefiting from powerful inductive bias capability, CNN-based methods have achieved great success in the MHIF task. However, they lack certain interpretability and require convolution structures be stacked to enhance performance. Recently, Implicit Neural Representation (INR) has achieved good performance and interpretability in 2D tasks due to its ability to locally interpolate samples and utilize multimodal content such as pixels and coordinates. Although INR-based approaches show promise, they require extra construction of high-frequency information (\\emph{e.g.,} positional encoding). In this paper, inspired by previous work of MHIF task, we realize that HR-MSI could serve as a high-frequency detail auxiliary input, leading us to propose a novel INR-based hyperspectral fusion function named Implicit Neural Feature Fusion Function (INF). As an elaborate structure, it solves the MHIF task and addresses deficiencies in the INR-based approaches. Specifically, our INF designs a Dual High-Frequency Fusion (DHFF) structure that obtains high-frequency information twice from HR-MSI and LR-HSI, then subtly fuses them with coordinate information. Moreover, the proposed INF incorporates a parameter-free method named INR with cosine similarity (INR-CS) that uses cosine similarity to generate local weights through feature vectors. Based on INF, we construct an Implicit Neural Fusion Network (INFN) that achieves state-of-the-art performance for MHIF tasks of two public datasets, \\emph{i.e.,} CAVE and Harvard. The code will soon be made available on GitHub.",
+      "authors": [
+        "ShangQi Deng",
+        "RuoCheng Wu",
+        "Liang-Jian Deng",
+        "Ran Ran",
+        "Gemine Vivone"
+      ],
+      "published_at": "2023-07-14T11:59:47Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2307.07288v2",
+      "pdf_url": "https://arxiv.org/pdf/2307.07288v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 77,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:42.788232Z",
+      "stale": false,
+      "problem": "Fusing HR-MSI and LR-HSI to obtain high-resolution hyperspectral images",
+      "method_name": "Implicit Neural Feature Fusion Function (INF)",
+      "method_summary": "INR-based hyperspectral fusion function using HR-MSI as high-frequency auxiliary input",
+      "contributions": [
+        "Dual High-Frequency Fusion structure obtaining high-frequency information twice from both inputs",
+        "Parameter-free INR with cosine similarity generating local weights from feature vectors",
+        "INFN achieves state-of-the-art performance on two public MHIF datasets"
+      ],
+      "techniques": [
+        "Implicit Neural Representation",
+        "cosine similarity",
+        "CNN-based methods"
+      ],
+      "tasks": [
+        "Multispectral and Hyperspectral Image Fusion"
+      ],
+      "datasets": [
+        "CAVE",
+        "Harvard"
+      ],
+      "metrics": [],
+      "limitations": [
+        "CNN methods lack interpretability and require stacked convolution structures",
+        "INR approaches require extra construction of high-frequency information"
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel INR-based hyperspectral fusion function with DHFF and INR-CS components",
+      "confidence": 0.8,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 769,
+        "field": "contributions[0]",
+        "quote": "Dual High-Frequency Fusion (DHFF) structure that obtains high-frequency information twice from HR-MSI and LR-HSI",
+        "source": "abstract",
+        "char_start": 1254,
+        "char_end": 1366,
+        "match_score": 1
+      },
+      {
+        "id": 770,
+        "field": "contributions[1]",
+        "quote": "a parameter-free method named INR with cosine similarity (INR-CS) that uses cosine similarity to generate local weights through feature vectors",
+        "source": "abstract",
+        "char_start": 1460,
+        "char_end": 1603,
+        "match_score": 1
+      },
+      {
+        "id": 771,
+        "field": "contributions[2]",
+        "quote": "achieves state-of-the-art performance for MHIF tasks of two public datasets",
+        "source": "abstract",
+        "char_start": 1678,
+        "char_end": 1753,
+        "match_score": 1
+      },
+      {
+        "id": 776,
+        "field": "datasets[0]",
+        "quote": "two public datasets, \\emph{i.e.,} CAVE and Harvard",
+        "source": "abstract",
+        "char_start": 1734,
+        "char_end": 1784,
+        "match_score": 1
+      },
+      {
+        "id": 777,
+        "field": "datasets[1]",
+        "quote": "two public datasets, \\emph{i.e.,} CAVE and Harvard",
+        "source": "abstract",
+        "char_start": 1734,
+        "char_end": 1784,
+        "match_score": 1
+      },
+      {
+        "id": 778,
+        "field": "limitations[0]",
+        "quote": "they lack certain interpretability and require convolution structures be stacked to enhance performance",
+        "source": "abstract",
+        "char_start": 388,
+        "char_end": 491,
+        "match_score": 1
+      },
+      {
+        "id": 779,
+        "field": "limitations[1]",
+        "quote": "they require extra construction of high-frequency information",
+        "source": "abstract",
+        "char_start": 760,
+        "char_end": 821,
+        "match_score": 1
+      },
+      {
+        "id": 767,
+        "field": "method_name",
+        "quote": "Implicit Neural Feature Fusion Function (INF",
+        "source": "abstract",
+        "char_start": 1068,
+        "char_end": 1112,
+        "match_score": 1
+      },
+      {
+        "id": 768,
+        "field": "method_summary",
+        "quote": "we realize that HR-MSI could serve as a high-frequency detail auxiliary input",
+        "source": "abstract",
+        "char_start": 913,
+        "char_end": 990,
+        "match_score": 1
+      },
+      {
+        "id": 780,
+        "field": "novelty_claim",
+        "quote": "propose a novel INR-based hyperspectral fusion function named Implicit Neural Feature Fusion Function",
+        "source": "abstract",
+        "char_start": 1006,
+        "char_end": 1107,
+        "match_score": 1
+      },
+      {
+        "id": 766,
+        "field": "problem",
+        "quote": "aims to fuse a high-resolution multispectral image (HR-MSI) and a low-resolution hyperspectral image (LR-HSI",
+        "source": "abstract",
+        "char_start": 77,
+        "char_end": 185,
+        "match_score": 1
+      },
+      {
+        "id": 775,
+        "field": "tasks[0]",
+        "quote": "Multispectral and Hyperspectral Image Fusion (MHIF) is a practical task that aims to fuse",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 89,
+        "match_score": 1
+      },
+      {
+        "id": 772,
+        "field": "techniques[0]",
+        "quote": "Implicit Neural Representation (INR) has achieved good performance and interpretability in 2D tasks",
+        "source": "abstract",
+        "char_start": 503,
+        "char_end": 602,
+        "match_score": 1
+      },
+      {
+        "id": 773,
+        "field": "techniques[1]",
+        "quote": "uses cosine similarity to generate local weights through feature vectors",
+        "source": "abstract",
+        "char_start": 1531,
+        "char_end": 1603,
+        "match_score": 1
+      },
+      {
+        "id": 774,
+        "field": "techniques[2]",
+        "quote": "CNN-based methods have achieved great success in the MHIF task",
+        "source": "abstract",
+        "char_start": 315,
+        "char_end": 377,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 77,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:42.788232Z",
+        "stale": false
+      }
+    ]
+  }
+}

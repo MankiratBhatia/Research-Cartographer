@@ -1,0 +1,199 @@
+{
+  "name": "paper-2205.07417",
+  "recorded_at": "2026-12-04T13:28:24.131Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2205.07417"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2205.07417",
+      "title": "Transformers in 3D Point Clouds: A Survey",
+      "abstract": "Transformers have been at the heart of the Natural Language Processing (NLP) and Computer Vision (CV) revolutions. The significant success in NLP and CV inspired exploring the use of Transformers in point cloud processing. However, how do Transformers cope with the irregularity and unordered nature of point clouds? How suitable are Transformers for different 3D representations (e.g., point- or voxel-based)? How competent are Transformers for various 3D processing tasks? As of now, there is still no systematic survey of the research on these issues. For the first time, we provided a comprehensive overview of increasingly popular Transformers for 3D point cloud analysis. We start by introducing the theory of the Transformer architecture and reviewing its applications in 2D/3D fields. Then, we present three different taxonomies (i.e., implementation-, data representation-, and task-based), which can classify current Transformer-based methods from multiple perspectives. Furthermore, we present the results of an investigation of the variants and improvements of the self-attention mechanism in 3D. To demonstrate the superiority of Transformers in point cloud analysis, we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection. Finally, we suggest three potential research directions, providing benefit references for the development of 3D Transformers.",
+      "authors": [
+        "Dening Lu",
+        "Qian Xie",
+        "Mingqiang Wei",
+        "Kyle Gao",
+        "Linlin Xu",
+        "Jonathan Li"
+      ],
+      "published_at": "2022-05-16T01:32:18Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2205.07417v2",
+      "pdf_url": "https://arxiv.org/pdf/2205.07417v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 118,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:49.515303Z",
+      "stale": false,
+      "problem": "No systematic survey exists on how Transformers handle 3D point cloud analysis.",
+      "method_name": null,
+      "method_summary": "Surveys Transformer-based 3D point cloud methods using three taxonomies and compares them across tasks.",
+      "contributions": [
+        "Provides a comprehensive overview of Transformers for 3D point cloud analysis.",
+        "Presents three taxonomies classifying Transformer-based methods from multiple perspectives.",
+        "Investigates variants and improvements of self-attention mechanism in 3D."
+      ],
+      "techniques": [
+        "Transformer",
+        "self-attention mechanism"
+      ],
+      "tasks": [
+        "classification",
+        "segmentation",
+        "object detection",
+        "3D point cloud analysis"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": "First systematic survey of Transformers for 3D point cloud analysis.",
+      "confidence": 0.8,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1095,
+        "field": "contributions[0]",
+        "quote": "For the first time, we provided a comprehensive overview of increasingly popular Transformers for 3D point cloud analysis",
+        "source": "abstract",
+        "char_start": 555,
+        "char_end": 676,
+        "match_score": 1
+      },
+      {
+        "id": 1096,
+        "field": "contributions[1]",
+        "quote": "we present three different taxonomies (i.e., implementation-, data representation-, and task-based",
+        "source": "abstract",
+        "char_start": 799,
+        "char_end": 897,
+        "match_score": 1
+      },
+      {
+        "id": 1097,
+        "field": "contributions[2]",
+        "quote": "we present the results of an investigation of the variants and improvements of the self-attention mechanism in 3D",
+        "source": "abstract",
+        "char_start": 994,
+        "char_end": 1107,
+        "match_score": 1
+      },
+      {
+        "id": 1093,
+        "field": "method_summary",
+        "quote": "we present three different taxonomies (i.e., implementation-, data representation-, and task-based), which can classify current Transformer-based methods from multiple perspectives",
+        "source": "abstract",
+        "char_start": 799,
+        "char_end": 979,
+        "match_score": 1
+      },
+      {
+        "id": 1094,
+        "field": "method_summary",
+        "quote": "we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection",
+        "source": "abstract",
+        "char_start": 1181,
+        "char_end": 1309,
+        "match_score": 1
+      },
+      {
+        "id": 1104,
+        "field": "novelty_claim",
+        "quote": "For the first time, we provided a comprehensive overview of increasingly popular Transformers for 3D point cloud analysis",
+        "source": "abstract",
+        "char_start": 555,
+        "char_end": 676,
+        "match_score": 1
+      },
+      {
+        "id": 1092,
+        "field": "problem",
+        "quote": "As of now, there is still no systematic survey of the research on these issues",
+        "source": "abstract",
+        "char_start": 475,
+        "char_end": 553,
+        "match_score": 1
+      },
+      {
+        "id": 1100,
+        "field": "tasks[0]",
+        "quote": "we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection",
+        "source": "abstract",
+        "char_start": 1181,
+        "char_end": 1309,
+        "match_score": 1
+      },
+      {
+        "id": 1101,
+        "field": "tasks[1]",
+        "quote": "we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection",
+        "source": "abstract",
+        "char_start": 1181,
+        "char_end": 1309,
+        "match_score": 1
+      },
+      {
+        "id": 1102,
+        "field": "tasks[2]",
+        "quote": "we present comprehensive comparisons of various Transformer-based methods for classification, segmentation, and object detection",
+        "source": "abstract",
+        "char_start": 1181,
+        "char_end": 1309,
+        "match_score": 1
+      },
+      {
+        "id": 1103,
+        "field": "tasks[3]",
+        "quote": "we provided a comprehensive overview of increasingly popular Transformers for 3D point cloud analysis",
+        "source": "abstract",
+        "char_start": 575,
+        "char_end": 676,
+        "match_score": 1
+      },
+      {
+        "id": 1098,
+        "field": "techniques[0]",
+        "quote": "We start by introducing the theory of the Transformer architecture and reviewing its applications in 2D/3D fields",
+        "source": "abstract",
+        "char_start": 678,
+        "char_end": 791,
+        "match_score": 1
+      },
+      {
+        "id": 1099,
+        "field": "techniques[1]",
+        "quote": "we present the results of an investigation of the variants and improvements of the self-attention mechanism in 3D",
+        "source": "abstract",
+        "char_start": 994,
+        "char_end": 1107,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 118,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:49.515303Z",
+        "stale": false
+      }
+    ]
+  }
+}

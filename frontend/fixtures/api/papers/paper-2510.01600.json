@@ -1,0 +1,163 @@
+{
+  "name": "paper-2510.01600",
+  "recorded_at": "2026-12-04T13:28:24.470Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2510.01600"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2510.01600",
+      "title": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation",
+      "abstract": "A Comparison of Independent and Joint Fine-tuning Strategies for Retrieval-Augmented Generation Download PDF Neal Gregory Lawton, Alfy Samuel, Anoop Kumar, Daben Liu Published: 20 Aug 2025, Retrieval augmented generation (RAG) is a popular framework for question answering that is powered by two large language models (LLMs): an embedding model that retrieves context documents from a database that are relevant to a given question, and a generator model that uses the retrieved context to generate an answer to the question. Both the embedding and generator models can be fine-tuned to increase performance of a RAG pipeline on a new task, but multiple fine-tuning strategies exist with different costs and benefits. In this paper, we evaluate and compare several RAG fine-tuning strategies, including independent, joint, and two-phase fine-tuning. In our experiments, we observe that all of these strategies achieve about equal improvement in EM and F1 generation quality metrics, although they have significantly different computational costs. We conclude the optimal fine-tuning strategy to use depends on whether the training dataset includes context labels and whether a grid search over the learning rates for the embedding and generator models is required.",
+      "authors": [
+        "Neal Gregory Lawton",
+        "Alfy Samuel",
+        "Anoop Kumar",
+        "Daben Liu"
+      ],
+      "published_at": "2025-10-02T02:30:28Z",
+      "year": 2025,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2510.01600v2",
+      "pdf_url": "https://arxiv.org/pdf/2510.01600v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 13,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:08.985604Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": "Evaluates and compares independent, joint, and two-phase fine-tuning strategies for RAG.",
+      "contributions": [
+        "Comparison of independent, joint, and two-phase RAG fine-tuning strategies.",
+        "Finds strategies achieve about equal EM and F1 gains despite different computational costs."
+      ],
+      "techniques": [
+        "joint fine-tuning",
+        "two-phase fine-tuning"
+      ],
+      "tasks": [
+        "question answering"
+      ],
+      "datasets": [],
+      "metrics": [
+        {
+          "name": "EM",
+          "value": "about equal improvement",
+          "dataset": null
+        },
+        {
+          "name": "F1",
+          "value": "about equal improvement",
+          "dataset": null
+        }
+      ],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "problem",
+        "techniques[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 134,
+        "field": "contributions[0]",
+        "quote": "we evaluate and compare several RAG fine-tuning strategies, including independent, joint, and two-phase fine-tuning",
+        "source": "abstract",
+        "char_start": 733,
+        "char_end": 848,
+        "match_score": 1
+      },
+      {
+        "id": 135,
+        "field": "contributions[1]",
+        "quote": "all of these strategies achieve about equal improvement in EM and F1 generation quality metrics, although they have significantly different computational costs",
+        "source": "abstract",
+        "char_start": 886,
+        "char_end": 1045,
+        "match_score": 1
+      },
+      {
+        "id": 133,
+        "field": "method_summary",
+        "quote": "In this paper, we evaluate and compare several RAG fine-tuning strategies, including independent, joint, and two-phase fine-tuning",
+        "source": "abstract",
+        "char_start": 718,
+        "char_end": 848,
+        "match_score": 1
+      },
+      {
+        "id": 139,
+        "field": "metrics[0]",
+        "quote": "we observe that all of these strategies achieve about equal improvement in EM and F1 generation quality metrics",
+        "source": "abstract",
+        "char_start": 870,
+        "char_end": 981,
+        "match_score": 1
+      },
+      {
+        "id": 140,
+        "field": "metrics[1]",
+        "quote": "all of these strategies achieve about equal improvement in EM and F1 generation quality metrics",
+        "source": "abstract",
+        "char_start": 886,
+        "char_end": 981,
+        "match_score": 1
+      },
+      {
+        "id": 138,
+        "field": "tasks[0]",
+        "quote": "Retrieval augmented generation (RAG) is a popular framework for question answering that is powered by two large language models (LLMs",
+        "source": "abstract",
+        "char_start": 190,
+        "char_end": 323,
+        "match_score": 1
+      },
+      {
+        "id": 136,
+        "field": "techniques[0]",
+        "quote": "including independent, joint, and two-phase fine-tuning",
+        "source": "abstract",
+        "char_start": 793,
+        "char_end": 848,
+        "match_score": 1
+      },
+      {
+        "id": 137,
+        "field": "techniques[1]",
+        "quote": "including independent, joint, and two-phase fine-tuning",
+        "source": "abstract",
+        "char_start": 793,
+        "char_end": 848,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 13,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:08.985604Z",
+        "stale": false
+      }
+    ]
+  }
+}

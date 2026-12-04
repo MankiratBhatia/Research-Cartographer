@@ -1,0 +1,158 @@
+{
+  "name": "paper-2508.00453",
+  "recorded_at": "2026-12-04T13:28:24.434Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2508.00453"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2508.00453",
+      "title": "PIF-Net: Ill-Posed Prior Guided Multispectral and Hyperspectral Image Fusion via Invertible Mamba and Fusion-Aware LoRA",
+      "abstract": "The goal of multispectral and hyperspectral image fusion (MHIF) is to generate high-quality images that simultaneously possess rich spectral information and fine spatial details. However, due to the inherent trade-off between spectral and spatial information and the limited availability of observations, this task is fundamentally ill-posed. Previous studies have not effectively addressed the ill-posed nature caused by data misalignment. To tackle this challenge, we propose a fusion framework named PIF-Net, which explicitly incorporates ill-posed priors to effectively fuse multispectral images and hyperspectral images. To balance global spectral modeling with computational efficiency, we design a method based on an invertible Mamba architecture that maintains information consistency during feature transformation and fusion, ensuring stable gradient flow and process reversibility. Furthermore, we introduce a novel fusion module called the Fusion-Aware Low-Rank Adaptation module, which dynamically calibrates spectral and spatial features while keeping the model lightweight. Extensive experiments on multiple benchmark datasets demonstrate that PIF-Net achieves significantly better image restoration performance than current state-of-the-art methods while maintaining model efficiency.",
+      "authors": [
+        "Baisong Li",
+        "Xingwang Wang",
+        "Haixiao Xu"
+      ],
+      "published_at": "2025-08-01T09:17:17Z",
+      "year": 2025,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2508.00453v2",
+      "pdf_url": "https://arxiv.org/pdf/2508.00453v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 51,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:20.187433Z",
+      "stale": false,
+      "problem": "Previous studies have not effectively addressed the ill-posed nature caused by data misalignment.",
+      "method_name": "PIF-Net",
+      "method_summary": "Fuses multispectral and hyperspectral images using ill-posed priors, invertible Mamba, and fusion-aware LoRA.",
+      "contributions": [
+        "Explicitly incorporates ill-posed priors into multispectral and hyperspectral fusion.",
+        "Invertible Mamba architecture maintaining information consistency during feature transformation and fusion."
+      ],
+      "techniques": [
+        "invertible Mamba",
+        "Fusion-Aware Low-Rank Adaptation"
+      ],
+      "tasks": [
+        "multispectral and hyperspectral image fusion"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Introduces a novel fusion module called Fusion-Aware Low-Rank Adaptation.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[2]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 502,
+        "field": "contributions[0]",
+        "quote": "we propose a fusion framework named PIF-Net, which explicitly incorporates ill-posed priors to effectively fuse multispectral images and hyperspectral images",
+        "source": "abstract",
+        "char_start": 467,
+        "char_end": 624,
+        "match_score": 1
+      },
+      {
+        "id": 503,
+        "field": "contributions[1]",
+        "quote": "we design a method based on an invertible Mamba architecture that maintains information consistency during feature transformation and fusion",
+        "source": "abstract",
+        "char_start": 693,
+        "char_end": 833,
+        "match_score": 1
+      },
+      {
+        "id": 500,
+        "field": "method_name",
+        "quote": "PIF-Net",
+        "source": "abstract",
+        "char_start": 503,
+        "char_end": 510,
+        "match_score": 1
+      },
+      {
+        "id": 501,
+        "field": "method_summary",
+        "quote": "we propose a fusion framework named PIF-Net, which explicitly incorporates ill-posed priors to effectively fuse multispectral images and hyperspectral images",
+        "source": "abstract",
+        "char_start": 467,
+        "char_end": 624,
+        "match_score": 1
+      },
+      {
+        "id": 507,
+        "field": "novelty_claim",
+        "quote": "we introduce a novel fusion module called the Fusion-Aware Low-Rank Adaptation module",
+        "source": "abstract",
+        "char_start": 905,
+        "char_end": 990,
+        "match_score": 1
+      },
+      {
+        "id": 499,
+        "field": "problem",
+        "quote": "Previous studies have not effectively addressed the ill-posed nature caused by data misalignment",
+        "source": "abstract",
+        "char_start": 343,
+        "char_end": 439,
+        "match_score": 1
+      },
+      {
+        "id": 506,
+        "field": "tasks[0]",
+        "quote": "The goal of multispectral and hyperspectral image fusion (MHIF) is to generate high-quality images that simultaneously possess rich spectral information and fine spatial details",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 177,
+        "match_score": 1
+      },
+      {
+        "id": 504,
+        "field": "techniques[0]",
+        "quote": "we design a method based on an invertible Mamba architecture that maintains information consistency during feature transformation and fusion",
+        "source": "abstract",
+        "char_start": 693,
+        "char_end": 833,
+        "match_score": 1
+      },
+      {
+        "id": 505,
+        "field": "techniques[1]",
+        "quote": "we introduce a novel fusion module called the Fusion-Aware Low-Rank Adaptation module",
+        "source": "abstract",
+        "char_start": 905,
+        "char_end": 990,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 51,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:20.187433Z",
+        "stale": false
+      }
+    ]
+  }
+}

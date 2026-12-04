@@ -1,0 +1,180 @@
+{
+  "name": "paper-2307.03423",
+  "recorded_at": "2026-12-04T13:28:24.190Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2307.03423"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2307.03423",
+      "title": "Hyperspectral and Multispectral Image Fusion Using the Conditional Denoising Diffusion Probabilistic Model",
+      "abstract": "Hyperspectral images (HSI) have a large amount of spectral information reflecting the characteristics of matter, while their spatial resolution is low due to the limitations of imaging technology. Complementary to this are multispectral images (MSI), e.g., RGB images, with high spatial resolution but insufficient spectral bands. Hyperspectral and multispectral image fusion is a technique for acquiring ideal images that have both high spatial and high spectral resolution cost-effectively. Many existing HSI and MSI fusion algorithms rely on known imaging degradation models, which are often not available in practice. In this paper, we propose a deep fusion method based on the conditional denoising diffusion probabilistic model, called DDPM-Fus. Specifically, the DDPM-Fus contains the forward diffusion process which gradually adds Gaussian noise to the high spatial resolution HSI (HrHSI) and another reverse denoising process which learns to predict the desired HrHSI from its noisy version conditioning on the corresponding high spatial resolution MSI (HrMSI) and low spatial resolution HSI (LrHSI). Once the training is completes, the proposed DDPM-Fus implements the reverse process on the test HrMSI and LrHSI to generate the fused HrHSI. Experiments conducted on one indoor and two remote sensing datasets show the superiority of the proposed model when compared with other advanced deep learningbased fusion methods. The codes of this work will be opensourced at this address: https://github.com/shuaikaishi/DDPMFus for reproducibility.",
+      "authors": [
+        "Shuaikai Shi",
+        "Lijun Zhang",
+        "Jie Chen"
+      ],
+      "published_at": "2023-07-07T07:08:52Z",
+      "year": 2023,
+      "primary_category": "eess.IV",
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2307.03423v1",
+      "pdf_url": "https://arxiv.org/pdf/2307.03423v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 54,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:23.277668Z",
+      "stale": false,
+      "problem": "Many HSI and MSI fusion algorithms rely on known imaging degradation models, often unavailable in practice.",
+      "method_name": "DDPM-Fus",
+      "method_summary": "Conditional diffusion model fusing HrMSI and LrHSI to predict high-resolution HSI from noise.",
+      "contributions": [
+        "Proposes a deep fusion method based on the conditional denoising diffusion probabilistic model."
+      ],
+      "techniques": [
+        "conditional denoising diffusion probabilistic model",
+        "forward diffusion process",
+        "reverse denoising process"
+      ],
+      "tasks": [
+        "Hyperspectral and multispectral image fusion"
+      ],
+      "datasets": [
+        "one indoor and two remote sensing datasets"
+      ],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Deep fusion method based on conditional diffusion model without known degradation models.",
+      "confidence": 0.8,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[1]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 531,
+        "field": "contributions[0]",
+        "quote": "we propose a deep fusion method based on the conditional denoising diffusion probabilistic model, called DDPM-Fus",
+        "source": "abstract",
+        "char_start": 637,
+        "char_end": 750,
+        "match_score": 1
+      },
+      {
+        "id": 536,
+        "field": "datasets[0]",
+        "quote": "Experiments conducted on one indoor and two remote sensing datasets show the superiority",
+        "source": "abstract",
+        "char_start": 1252,
+        "char_end": 1340,
+        "match_score": 1
+      },
+      {
+        "id": 528,
+        "field": "method_name",
+        "quote": "DDPM-Fus",
+        "source": "abstract",
+        "char_start": 742,
+        "char_end": 750,
+        "match_score": 1
+      },
+      {
+        "id": 529,
+        "field": "method_summary",
+        "quote": "the DDPM-Fus contains the forward diffusion process which gradually adds Gaussian noise to the high spatial resolution HSI (HrHSI",
+        "source": "abstract",
+        "char_start": 766,
+        "char_end": 895,
+        "match_score": 1
+      },
+      {
+        "id": 530,
+        "field": "method_summary",
+        "quote": "learns to predict the desired HrHSI from its noisy version conditioning on the corresponding high spatial resolution MSI (HrMSI) and low spatial resolution HSI (LrHSI",
+        "source": "abstract",
+        "char_start": 941,
+        "char_end": 1107,
+        "match_score": 1
+      },
+      {
+        "id": 537,
+        "field": "novelty_claim",
+        "quote": "we propose a deep fusion method based on the conditional denoising diffusion probabilistic model, called DDPM-Fus",
+        "source": "abstract",
+        "char_start": 637,
+        "char_end": 750,
+        "match_score": 1
+      },
+      {
+        "id": 527,
+        "field": "problem",
+        "quote": "Many existing HSI and MSI fusion algorithms rely on known imaging degradation models, which are often not available in practice",
+        "source": "abstract",
+        "char_start": 493,
+        "char_end": 620,
+        "match_score": 1
+      },
+      {
+        "id": 535,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral and multispectral image fusion is a technique for acquiring ideal images",
+        "source": "abstract",
+        "char_start": 331,
+        "char_end": 417,
+        "match_score": 1
+      },
+      {
+        "id": 532,
+        "field": "techniques[0]",
+        "quote": "based on the conditional denoising diffusion probabilistic model, called DDPM-Fus",
+        "source": "abstract",
+        "char_start": 669,
+        "char_end": 750,
+        "match_score": 1
+      },
+      {
+        "id": 533,
+        "field": "techniques[1]",
+        "quote": "the DDPM-Fus contains the forward diffusion process which gradually adds Gaussian noise",
+        "source": "abstract",
+        "char_start": 766,
+        "char_end": 853,
+        "match_score": 1
+      },
+      {
+        "id": 534,
+        "field": "techniques[2]",
+        "quote": "another reverse denoising process which learns to predict the desired HrHSI from its noisy version",
+        "source": "abstract",
+        "char_start": 901,
+        "char_end": 999,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 54,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:23.277668Z",
+        "stale": false
+      }
+    ]
+  }
+}

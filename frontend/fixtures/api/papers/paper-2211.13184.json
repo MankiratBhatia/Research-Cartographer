@@ -1,0 +1,135 @@
+{
+  "name": "paper-2211.13184",
+  "recorded_at": "2026-12-04T13:28:24.162Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2211.13184"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2211.13184",
+      "title": "TorchScale: Transformers at Scale",
+      "abstract": "Large Transformers have achieved state-of-the-art performance across many tasks. Most open-source libraries on scaling Transformers focus on improving training or inference with better parallelization. In this work, we present TorchScale, an open-source toolkit that allows researchers and developers to scale up Transformers efficiently and effectively. TorchScale has the implementation of several modeling techniques, which can improve modeling generality and capability, as well as training stability and efficiency. Experimental results on language modeling and neural machine translation demonstrate that TorchScale can successfully scale Transformers to different sizes without tears. The library is available at https://aka.ms/torchscale.",
+      "authors": [
+        "Shuming Ma",
+        "Hongyu Wang",
+        "Shaohan Huang",
+        "Wenhui Wang",
+        "Zewen Chi",
+        "Li Dong",
+        "Alon Benhaim",
+        "Barun Patra",
+        "Vishrav Chaudhary",
+        "Xia Song",
+        "Furu Wei"
+      ],
+      "published_at": "2022-11-23T17:58:51Z",
+      "year": 2022,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2211.13184v1",
+      "pdf_url": "https://arxiv.org/pdf/2211.13184v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 92,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:34.242864Z",
+      "stale": false,
+      "problem": "Most open-source libraries on scaling Transformers focus on improving training or inference with better parallelization.",
+      "method_name": "TorchScale",
+      "method_summary": "An open-source toolkit implementing modeling techniques to scale Transformers efficiently and effectively.",
+      "contributions": [
+        "Open-source toolkit for scaling Transformers with several modeling techniques."
+      ],
+      "techniques": [],
+      "tasks": [
+        "language modeling",
+        "neural machine translation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 915,
+        "field": "contributions[0]",
+        "quote": "TorchScale has the implementation of several modeling techniques, which can improve modeling generality and capability, as well as training stability and efficiency",
+        "source": "abstract",
+        "char_start": 355,
+        "char_end": 519,
+        "match_score": 1
+      },
+      {
+        "id": 913,
+        "field": "method_name",
+        "quote": "TorchScale",
+        "source": "abstract",
+        "char_start": 227,
+        "char_end": 237,
+        "match_score": 1
+      },
+      {
+        "id": 914,
+        "field": "method_summary",
+        "quote": "we present TorchScale, an open-source toolkit that allows researchers and developers to scale up Transformers efficiently and effectively",
+        "source": "abstract",
+        "char_start": 216,
+        "char_end": 353,
+        "match_score": 1
+      },
+      {
+        "id": 912,
+        "field": "problem",
+        "quote": "Most open-source libraries on scaling Transformers focus on improving training or inference with better parallelization",
+        "source": "abstract",
+        "char_start": 81,
+        "char_end": 200,
+        "match_score": 1
+      },
+      {
+        "id": 916,
+        "field": "tasks[0]",
+        "quote": "Experimental results on language modeling and neural machine translation demonstrate that TorchScale can successfully scale Transformers to different sizes without tears",
+        "source": "abstract",
+        "char_start": 521,
+        "char_end": 690,
+        "match_score": 1
+      },
+      {
+        "id": 917,
+        "field": "tasks[1]",
+        "quote": "Experimental results on language modeling and neural machine translation demonstrate that TorchScale can successfully scale Transformers to different sizes without tears",
+        "source": "abstract",
+        "char_start": 521,
+        "char_end": 690,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 92,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:34.242864Z",
+        "stale": false
+      }
+    ]
+  }
+}

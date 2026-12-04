@@ -1,0 +1,194 @@
+{
+  "name": "paper-2101.01169",
+  "recorded_at": "2026-12-04T13:28:24.078Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2101.01169"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2101.01169",
+      "title": "Transformers in Vision: A Survey",
+      "abstract": "Astounding results from Transformer models on natural language tasks have intrigued the vision community to study their application to computer vision problems. Among their salient benefits, Transformers enable modeling long dependencies between input sequence elements and support parallel processing of sequence as compared to recurrent networks e.g., Long short-term memory (LSTM). Different from convolutional networks, Transformers require minimal inductive biases for their design and are naturally suited as set-functions. Furthermore, the straightforward design of Transformers allows processing multiple modalities (e.g., images, videos, text and speech) using similar processing blocks and demonstrates excellent scalability to very large capacity networks and huge datasets. These strengths have led to exciting progress on a number of vision tasks using Transformer networks. This survey aims to provide a comprehensive overview of the Transformer models in the computer vision discipline. We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding. We then cover extensive applications of transformers in vision including popular recognition tasks (e.g., image classification, object detection, action recognition, and segmentation), generative modeling, multi-modal tasks (e.g., visual-question answering, visual reasoning, and visual grounding), video processing (e.g., activity recognition, video forecasting), low-level vision (e.g., image super-resolution, image enhancement, and colorization) and 3D analysis (e.g., point cloud classification and segmentation). We compare the respective advantages and limitations of popular techniques both in terms of architectural design and their experimental value. Finally, we provide an analysis on open research directions and possible future works.",
+      "authors": [
+        "Salman Khan",
+        "Muzammal Naseer",
+        "Munawar Hayat",
+        "Syed Waqas Zamir",
+        "Fahad Shahbaz khan",
+        "Mubarak Shah"
+      ],
+      "published_at": "2021-01-04T18:57:24Z",
+      "year": 2021,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2101.01169v5",
+      "pdf_url": "https://arxiv.org/pdf/2101.01169v5",
+      "doi": "10.1145/3505244"
+    },
+    "insight": {
+      "id": 111,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:45.079699Z",
+      "stale": false,
+      "problem": null,
+      "method_name": null,
+      "method_summary": "Survey of Transformer models and their applications across computer vision tasks.",
+      "contributions": [
+        "Comprehensive overview of Transformer models in the computer vision discipline.",
+        "Compares advantages and limitations of popular techniques in architecture and experiments.",
+        "Analyzes open research directions and possible future works."
+      ],
+      "techniques": [
+        "self-attention",
+        "large-scale pre-training",
+        "bidirectional encoding"
+      ],
+      "tasks": [
+        "image classification",
+        "object detection",
+        "visual-question answering",
+        "image super-resolution",
+        "point cloud classification and segmentation"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "survey",
+      "novelty_claim": null,
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 1042,
+        "field": "contributions[0]",
+        "quote": "This survey aims to provide a comprehensive overview of the Transformer models in the computer vision discipline",
+        "source": "abstract",
+        "char_start": 888,
+        "char_end": 1000,
+        "match_score": 1
+      },
+      {
+        "id": 1043,
+        "field": "contributions[1]",
+        "quote": "We compare the respective advantages and limitations of popular techniques both in terms of architectural design and their experimental value",
+        "source": "abstract",
+        "char_start": 1686,
+        "char_end": 1827,
+        "match_score": 1
+      },
+      {
+        "id": 1044,
+        "field": "contributions[2]",
+        "quote": "Finally, we provide an analysis on open research directions and possible future works",
+        "source": "abstract",
+        "char_start": 1829,
+        "char_end": 1914,
+        "match_score": 1
+      },
+      {
+        "id": 1041,
+        "field": "method_summary",
+        "quote": "This survey aims to provide a comprehensive overview of the Transformer models in the computer vision discipline",
+        "source": "abstract",
+        "char_start": 888,
+        "char_end": 1000,
+        "match_score": 1
+      },
+      {
+        "id": 1048,
+        "field": "tasks[0]",
+        "quote": "popular recognition tasks (e.g., image classification, object detection, action recognition, and segmentation",
+        "source": "abstract",
+        "char_start": 1240,
+        "char_end": 1349,
+        "match_score": 1
+      },
+      {
+        "id": 1049,
+        "field": "tasks[1]",
+        "quote": "popular recognition tasks (e.g., image classification, object detection, action recognition, and segmentation",
+        "source": "abstract",
+        "char_start": 1240,
+        "char_end": 1349,
+        "match_score": 1
+      },
+      {
+        "id": 1050,
+        "field": "tasks[2]",
+        "quote": "multi-modal tasks (e.g., visual-question answering, visual reasoning, and visual grounding",
+        "source": "abstract",
+        "char_start": 1373,
+        "char_end": 1463,
+        "match_score": 1
+      },
+      {
+        "id": 1051,
+        "field": "tasks[3]",
+        "quote": "low-level vision (e.g., image super-resolution, image enhancement, and colorization",
+        "source": "abstract",
+        "char_start": 1532,
+        "char_end": 1615,
+        "match_score": 1
+      },
+      {
+        "id": 1052,
+        "field": "tasks[4]",
+        "quote": "3D analysis (e.g., point cloud classification and segmentation",
+        "source": "abstract",
+        "char_start": 1621,
+        "char_end": 1683,
+        "match_score": 1
+      },
+      {
+        "id": 1045,
+        "field": "techniques[0]",
+        "quote": "We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding",
+        "source": "abstract",
+        "char_start": 1002,
+        "char_end": 1165,
+        "match_score": 1
+      },
+      {
+        "id": 1046,
+        "field": "techniques[1]",
+        "quote": "We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding",
+        "source": "abstract",
+        "char_start": 1002,
+        "char_end": 1165,
+        "match_score": 1
+      },
+      {
+        "id": 1047,
+        "field": "techniques[2]",
+        "quote": "We start with an introduction to fundamental concepts behind the success of Transformers i.e., self-attention, large-scale pre-training, and bidirectional encoding",
+        "source": "abstract",
+        "char_start": 1002,
+        "char_end": 1165,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 111,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:45.079699Z",
+        "stale": false
+      }
+    ]
+  }
+}

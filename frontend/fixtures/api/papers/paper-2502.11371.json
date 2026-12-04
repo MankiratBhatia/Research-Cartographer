@@ -1,0 +1,186 @@
+{
+  "name": "paper-2502.11371",
+  "recorded_at": "2026-12-04T13:28:24.344Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2502.11371"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2502.11371",
+      "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+      "abstract": "Retrieval-Augmented Generation (RAG) improves large language models (LLMs) by retrieving relevant information from external sources and has been widely adopted for text-based tasks. For structured data, such as knowledge graphs, Graph Retrieval-Augmented Generation (GraphRAG) retrieves and aggregates information along graph structures. More recently, GraphRAG has been extended to general text settings by organizing unstructured text into graph representations, showing promise for reasoning and grounding. Despite these advances, existing GraphRAG systems for text data are often tailored to specific tasks, datasets, and system designs, resulting in heterogeneous evaluation protocols. Consequently, a systematic understanding of the relative strengths, limitations, and trade-offs between RAG and GraphRAG on widely used text benchmarks remains limited. In this paper, we present a comprehensive benchmark study comparing RAG and GraphRAG on established text-based tasks, including question answering and query-based summarization. We introduce a unified evaluation protocol that standardizes data preprocessing, retrieval configurations, and generation settings, enabling fair and reproducible comparisons. Our results highlight the distinct strengths of RAG and GraphRAG across different tasks and evaluation perspectives. Building on these findings, we explore selection and integration strategies that combine the strengths of both paradigms, leading to consistent performance improvements. We further analyze failure modes, efficiency trade-offs, and evaluation biases, and highlight key considerations for designing and evaluating retrieval-augmented generation systems.",
+      "authors": [
+        "Haoyu Han",
+        "Li Ma",
+        "Yu Wang",
+        "Harry Shomer",
+        "Yongjia Lei",
+        "Zhisheng Qi",
+        "Kai Guo",
+        "Zhigang Hua",
+        "Bo Long",
+        "Hui Liu",
+        "Charu C. Aggarwal",
+        "Jiliang Tang"
+      ],
+      "published_at": "2025-02-17T02:36:30Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2502.11371v3",
+      "pdf_url": "https://arxiv.org/pdf/2502.11371v3",
+      "doi": null
+    },
+    "insight": {
+      "id": 28,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-14T07:45:19.673790Z",
+      "stale": false,
+      "problem": "Heterogeneous evaluation protocols make GraphRAG and RAG relative strengths and trade-offs unclear on text benchmarks.",
+      "method_name": null,
+      "method_summary": "Unified evaluation protocol comparing RAG and GraphRAG on text question answering and query-based summarization.",
+      "contributions": [
+        "Unified evaluation protocol standardizing preprocessing, retrieval, and generation for fair RAG vs GraphRAG comparison.",
+        "Selection and integration strategies combining RAG and GraphRAG strengths, yielding consistent improvements."
+      ],
+      "techniques": [
+        "Retrieval-Augmented Generation",
+        "GraphRAG"
+      ],
+      "tasks": [
+        "question answering",
+        "query-based summarization"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [
+        "Existing GraphRAG systems for text are tailored to specific tasks, datasets, and designs."
+      ],
+      "builds_on": [],
+      "paper_type": "benchmark",
+      "novelty_claim": "Unified protocol enables fair, reproducible RAG versus GraphRAG comparison on text benchmarks.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 274,
+        "field": "contributions[0]",
+        "quote": "We introduce a unified evaluation protocol that standardizes data preprocessing, retrieval configurations, and generation settings, enabling fair and reproducible comparisons",
+        "source": "abstract",
+        "char_start": 1038,
+        "char_end": 1212,
+        "match_score": 1
+      },
+      {
+        "id": 275,
+        "field": "contributions[1]",
+        "quote": "we explore selection and integration strategies that combine the strengths of both paradigms, leading to consistent performance improvements",
+        "source": "abstract",
+        "char_start": 1359,
+        "char_end": 1499,
+        "match_score": 1
+      },
+      {
+        "id": 280,
+        "field": "limitations[0]",
+        "quote": "existing GraphRAG systems for text data are often tailored to specific tasks, datasets, and system designs",
+        "source": "abstract",
+        "char_start": 534,
+        "char_end": 640,
+        "match_score": 1
+      },
+      {
+        "id": 273,
+        "field": "method_summary",
+        "quote": "comprehensive benchmark study comparing RAG and GraphRAG on established text-based tasks, including question answering and query-based summarization",
+        "source": "abstract",
+        "char_start": 888,
+        "char_end": 1036,
+        "match_score": 1
+      },
+      {
+        "id": 272,
+        "field": "method_summary",
+        "quote": "We introduce a unified evaluation protocol that standardizes data preprocessing, retrieval configurations, and generation settings",
+        "source": "abstract",
+        "char_start": 1038,
+        "char_end": 1168,
+        "match_score": 1
+      },
+      {
+        "id": 281,
+        "field": "novelty_claim",
+        "quote": "enabling fair and reproducible comparisons",
+        "source": "abstract",
+        "char_start": 1170,
+        "char_end": 1212,
+        "match_score": 1
+      },
+      {
+        "id": 271,
+        "field": "problem",
+        "quote": "existing GraphRAG systems for text data are often tailored to specific tasks, datasets, and system designs, resulting in heterogeneous evaluation protocols",
+        "source": "abstract",
+        "char_start": 534,
+        "char_end": 689,
+        "match_score": 1
+      },
+      {
+        "id": 278,
+        "field": "tasks[0]",
+        "quote": "comprehensive benchmark study comparing RAG and GraphRAG on established text-based tasks, including question answering and query-based summarization",
+        "source": "abstract",
+        "char_start": 888,
+        "char_end": 1036,
+        "match_score": 1
+      },
+      {
+        "id": 279,
+        "field": "tasks[1]",
+        "quote": "comprehensive benchmark study comparing RAG and GraphRAG on established text-based tasks, including question answering and query-based summarization",
+        "source": "abstract",
+        "char_start": 888,
+        "char_end": 1036,
+        "match_score": 1
+      },
+      {
+        "id": 276,
+        "field": "techniques[0]",
+        "quote": "Retrieval-Augmented Generation (RAG) improves large language models (LLMs) by retrieving relevant information from external sources",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 131,
+        "match_score": 1
+      },
+      {
+        "id": 277,
+        "field": "techniques[1]",
+        "quote": "Graph Retrieval-Augmented Generation (GraphRAG) retrieves and aggregates information along graph structures",
+        "source": "abstract",
+        "char_start": 229,
+        "char_end": 336,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 28,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-14T07:45:19.673790Z",
+        "stale": false
+      }
+    ]
+  }
+}

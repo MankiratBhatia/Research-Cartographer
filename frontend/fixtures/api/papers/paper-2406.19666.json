@@ -1,0 +1,190 @@
+{
+  "name": "paper-2406.19666",
+  "recorded_at": "2026-12-04T13:28:24.289Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2406.19666"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2406.19666",
+      "title": "CSAKD: Knowledge Distillation with Cross Self-Attention for Hyperspectral and Multispectral Image Fusion",
+      "abstract": "Hyperspectral imaging, capturing detailed spectral information for each pixel, is pivotal in diverse scientific and industrial applications. Yet, the acquisition of high-resolution (HR) hyperspectral images (HSIs) often needs to be addressed due to the hardware limitations of existing imaging systems. A prevalent workaround involves capturing both a high-resolution multispectral image (HR-MSI) and a low-resolution (LR) HSI, subsequently fusing them to yield the desired HR-HSI. Although deep learning-based methods have shown promising in HR-MSI/LR-HSI fusion and LR-HSI super-resolution (SR), their substantial model complexities hinder deployment on resource-constrained imaging devices. This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI. Our KD framework integrates the proposed Cross-Layer Residual Aggregation (CLRA) block to enhance efficiency for constructing Dual Two-Streamed (DTS) network structure, designed to extract joint and distinct features from LR-HSI and HR-MSI simultaneously. To fully exploit the spatial and spectral feature representations of LR-HSI and HR-MSI, we propose a novel Cross Self-Attention (CSA) fusion module to adaptively fuse those features to improve the spatial and spectral quality of the reconstructed HR-HSI. Finally, the proposed KD-based joint loss function is employed to co-train the teacher and student networks. Our experimental results demonstrate that the student model not only achieves comparable or superior LR-HSI SR performance but also significantly reduces the model-size and computational requirements. This marks a substantial advancement over existing state-of-the-art methods. The source code is available at https://github.com/ming053l/CSAKD.",
+      "authors": [
+        "Chih-Chung Hsu",
+        "Chih-Chien Ni",
+        "Chia-Ming Lee",
+        "Li-Wei Kang"
+      ],
+      "published_at": "2024-06-28T05:25:57Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2406.19666v1",
+      "pdf_url": "https://arxiv.org/pdf/2406.19666v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 80,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:48.245410Z",
+      "stale": false,
+      "problem": "Acquiring high-resolution hyperspectral images is hindered by hardware limitations of imaging systems.",
+      "method_name": "CSAKD",
+      "method_summary": "Knowledge distillation framework with dual two-streamed network and cross self-attention fusion.",
+      "contributions": [
+        "Proposes a knowledge distillation framework for HR-MSI/LR-HSI fusion and LR-HSI super-resolution.",
+        "Introduces Cross-Layer Residual Aggregation block to build a Dual Two-Streamed network structure."
+      ],
+      "techniques": [
+        "knowledge distillation",
+        "KD-based joint loss function"
+      ],
+      "tasks": [
+        "HR-MSI/LR-HSI fusion",
+        "LR-HSI super-resolution"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel knowledge distillation framework with CLRA block and CSA fusion module.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "contributions[2]",
+        "techniques[1]",
+        "techniques[2]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 806,
+        "field": "contributions[0]",
+        "quote": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 807,
+        "field": "contributions[1]",
+        "quote": "Our KD framework integrates the proposed Cross-Layer Residual Aggregation (CLRA) block to enhance efficiency for constructing Dual Two-Streamed (DTS) network structure",
+        "source": "abstract",
+        "char_start": 812,
+        "char_end": 979,
+        "match_score": 1
+      },
+      {
+        "id": 803,
+        "field": "method_name",
+        "quote": "CSAKD",
+        "source": "abstract",
+        "char_start": 1770,
+        "char_end": 1775,
+        "match_score": 1
+      },
+      {
+        "id": 804,
+        "field": "method_summary",
+        "quote": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 805,
+        "field": "method_summary",
+        "quote": "we propose a novel Cross Self-Attention (CSA) fusion module to adaptively fuse those features",
+        "source": "abstract",
+        "char_start": 1156,
+        "char_end": 1249,
+        "match_score": 1
+      },
+      {
+        "id": 812,
+        "field": "novelty_claim",
+        "quote": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 813,
+        "field": "novelty_claim",
+        "quote": "we propose a novel Cross Self-Attention (CSA) fusion module",
+        "source": "abstract",
+        "char_start": 1156,
+        "char_end": 1215,
+        "match_score": 1
+      },
+      {
+        "id": 802,
+        "field": "problem",
+        "quote": "the acquisition of high-resolution (HR) hyperspectral images (HSIs) often needs to be addressed due to the hardware limitations of existing imaging systems",
+        "source": "abstract",
+        "char_start": 146,
+        "char_end": 301,
+        "match_score": 1
+      },
+      {
+        "id": 810,
+        "field": "tasks[0]",
+        "quote": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 811,
+        "field": "tasks[1]",
+        "quote": "Our experimental results demonstrate that the student model not only achieves comparable or superior LR-HSI SR performance",
+        "source": "abstract",
+        "char_start": 1432,
+        "char_end": 1554,
+        "match_score": 1
+      },
+      {
+        "id": 808,
+        "field": "techniques[0]",
+        "quote": "This paper introduces a novel knowledge distillation (KD) framework for HR-MSI/LR-HSI fusion to achieve SR of LR-HSI",
+        "source": "abstract",
+        "char_start": 694,
+        "char_end": 810,
+        "match_score": 1
+      },
+      {
+        "id": 809,
+        "field": "techniques[1]",
+        "quote": "the proposed KD-based joint loss function is employed to co-train the teacher and student networks",
+        "source": "abstract",
+        "char_start": 1332,
+        "char_end": 1430,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 80,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:48.245410Z",
+        "stale": false
+      }
+    ]
+  }
+}

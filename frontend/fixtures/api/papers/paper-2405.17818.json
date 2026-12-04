@@ -1,0 +1,163 @@
+{
+  "name": "paper-2405.17818",
+  "recorded_at": "2026-12-04T13:28:24.276Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2405.17818"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2405.17818",
+      "title": "Hyperspectral and multispectral image fusion with arbitrary resolution through self-supervised representations",
+      "abstract": "The fusion of a low-resolution hyperspectral image (LR-HSI) with a high-resolution multispectral image (HR-MSI) has emerged as an effective technique for achieving HSI super-resolution (SR). Previous studies have mainly concentrated on estimating the posterior distribution of the latent high-resolution hyperspectral image (HR-HSI), leveraging an appropriate image prior and likelihood computed from the discrepancy between the latent HSI and observed images. Low rankness stands out for preserving latent HSI characteristics through matrix factorization among the various priors. However, the primary limitation in previous studies lies in the generalization of a fusion model with fixed resolution scales, which necessitates retraining whenever output resolutions are changed. To overcome this limitation, we propose a novel continuous low-rank factorization (CLoRF) by integrating two neural representations into the matrix factorization, capturing spatial and spectral information, respectively. This approach enables us to harness both the low rankness from the matrix factorization and the continuity from neural representation in a self-supervised manner.Theoretically, we prove the low-rank property and Lipschitz continuity in the proposed continuous low-rank factorization. Experimentally, our method significantly surpasses existing techniques and achieves user-desired resolutions without the need for neural network retraining. Code is available at https://github.com/wangting1907/CLoRF-Fusion.",
+      "authors": [
+        "Ting Wang",
+        "Zipei Yan",
+        "Jizhou Li",
+        "Xile Zhao",
+        "Chao Wang",
+        "Michael Ng"
+      ],
+      "published_at": "2024-05-28T04:29:23Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2405.17818v2",
+      "pdf_url": "https://arxiv.org/pdf/2405.17818v2",
+      "doi": null
+    },
+    "insight": {
+      "id": 49,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:19.712972Z",
+      "stale": false,
+      "problem": null,
+      "method_name": "CLoRF",
+      "method_summary": "Integrates two neural representations into matrix factorization to capture spatial and spectral information.",
+      "contributions": [
+        "Proposes continuous low-rank factorization combining low rankness with neural continuity, self-supervised.",
+        "Proves low-rank property and Lipschitz continuity of the proposed factorization.",
+        "Achieves user-desired resolutions without neural network retraining."
+      ],
+      "techniques": [
+        "matrix factorization",
+        "neural representations"
+      ],
+      "tasks": [
+        "HSI super-resolution"
+      ],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Novel continuous low-rank factorization enabling arbitrary-resolution fusion without retraining.",
+      "confidence": 0.7,
+      "verified": false,
+      "dropped_fields": [
+        "problem"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 482,
+        "field": "contributions[0]",
+        "quote": "This approach enables us to harness both the low rankness from the matrix factorization and the continuity from neural representation in a self-supervised manner",
+        "source": "abstract",
+        "char_start": 1001,
+        "char_end": 1162,
+        "match_score": 1
+      },
+      {
+        "id": 483,
+        "field": "contributions[1]",
+        "quote": "Theoretically, we prove the low-rank property and Lipschitz continuity in the proposed continuous low-rank factorization",
+        "source": "abstract",
+        "char_start": 1163,
+        "char_end": 1283,
+        "match_score": 1
+      },
+      {
+        "id": 484,
+        "field": "contributions[2]",
+        "quote": "achieves user-desired resolutions without the need for neural network retraining",
+        "source": "abstract",
+        "char_start": 1360,
+        "char_end": 1440,
+        "match_score": 1
+      },
+      {
+        "id": 480,
+        "field": "method_name",
+        "quote": "CLoRF",
+        "source": "abstract",
+        "char_start": 863,
+        "char_end": 868,
+        "match_score": 1
+      },
+      {
+        "id": 481,
+        "field": "method_summary",
+        "quote": "we propose a novel continuous low-rank factorization (CLoRF) by integrating two neural representations into the matrix factorization, capturing spatial and spectral information, respectively",
+        "source": "abstract",
+        "char_start": 809,
+        "char_end": 999,
+        "match_score": 1
+      },
+      {
+        "id": 488,
+        "field": "novelty_claim",
+        "quote": "we propose a novel continuous low-rank factorization (CLoRF",
+        "source": "abstract",
+        "char_start": 809,
+        "char_end": 868,
+        "match_score": 1
+      },
+      {
+        "id": 487,
+        "field": "tasks[0]",
+        "quote": "has emerged as an effective technique for achieving HSI super-resolution (SR",
+        "source": "abstract",
+        "char_start": 112,
+        "char_end": 188,
+        "match_score": 1
+      },
+      {
+        "id": 485,
+        "field": "techniques[0]",
+        "quote": "Low rankness stands out for preserving latent HSI characteristics through matrix factorization among the various priors",
+        "source": "abstract",
+        "char_start": 461,
+        "char_end": 580,
+        "match_score": 1
+      },
+      {
+        "id": 486,
+        "field": "techniques[1]",
+        "quote": "by integrating two neural representations into the matrix factorization, capturing spatial and spectral information, respectively",
+        "source": "abstract",
+        "char_start": 870,
+        "char_end": 999,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 49,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:19.712972Z",
+        "stale": false
+      }
+    ]
+  }
+}

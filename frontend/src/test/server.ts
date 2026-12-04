@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { recorded, type Recorded } from "./fixtures";
+import { reading, recorded, type Recorded } from "./fixtures";
 
 /** A response exactly as recorded: status, content type, kept headers and body. */
 export function replay(r: Recorded): HttpResponse<string> {
@@ -58,10 +58,16 @@ export function sequenceHandler(path: string, steps: Recorded[]) {
   return { handler, count: () => served };
 }
 
-/** Default handlers: the happy path of the recorded API. Override per test with server.use. */
+/**
+ * Default handlers: the happy path of the recorded API, including every stored landscape's
+ * reading set (document, graph, course, paper details). Override per test with server.use.
+ */
 export const handlers = [
   http.get("*/api/health", () => replay(recorded.health)),
   http.get("*/api/topics", () => replay(recorded.topics)),
+  ...[...reading.landscapes.values(), ...reading.papers.values()].map((r) =>
+    http.get(`*${r.request.path}`, () => replay(r)),
+  ),
 ];
 
 export const server = setupServer(...handlers);

@@ -1,0 +1,238 @@
+{
+  "name": "paper-2103.16806",
+  "recorded_at": "2026-12-04T13:28:24.093Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2103.16806"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2103.16806",
+      "title": "Self-Regression Learning for Blind Hyperspectral Image Fusion Without Label",
+      "abstract": "Hyperspectral image fusion (HIF) is critical to a wide range of applications in remote sensing and many computer vision applications. Most traditional HIF methods assume that the observation model is predefined or known. However, in real applications, the observation model involved are often complicated and unknown, which leads to the serious performance drop of many advanced HIF methods. Also, deep learning methods can achieve outstanding performance, but they generally require a large number of image pairs for model training, which are difficult to obtain in realistic scenarios. Towards these issues, we proposed a self-regression learning method that alternatively reconstructs hyperspectral image (HSI) and estimate the observation model. In particular, we adopt an invertible neural network (INN) for restoring the HSI, and two fully-connected network (FCN) for estimating the observation model. Moreover, \\emph{SoftMax} nonlinearity is applied to the FCN for satisfying the non-negative, sparsity and equality constraints. Besides, we proposed a local consistency loss function to constrain the observation model by exploring domain specific knowledge. Finally, we proposed an angular loss function to improve spectral reconstruction accuracy. Extensive experiments on both synthetic and real-world dataset show that our model can outperform the state-of-the-art methods",
+      "authors": [
+        "Wu Wang",
+        "Yue Huang",
+        "Xinhao Ding"
+      ],
+      "published_at": "2021-03-31T04:48:21Z",
+      "year": 2021,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "eess.IV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2103.16806v1",
+      "pdf_url": "https://arxiv.org/pdf/2103.16806v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 74,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:51:39.096341Z",
+      "stale": false,
+      "problem": "Observation models in hyperspectral image fusion are often unknown, and deep methods need many image pairs.",
+      "method_name": null,
+      "method_summary": "Alternately reconstructs HSI and estimates the observation model using INN and fully-connected networks.",
+      "contributions": [
+        "Self-regression learning method alternating HSI reconstruction and observation model estimation.",
+        "SoftMax nonlinearity in the FCN to satisfy non-negative, sparsity and equality constraints.",
+        "Local consistency loss to constrain the observation model using domain specific knowledge.",
+        "Angular loss function to improve spectral reconstruction accuracy."
+      ],
+      "techniques": [
+        "invertible neural network",
+        "fully-connected network",
+        "SoftMax nonlinearity",
+        "local consistency loss",
+        "angular loss"
+      ],
+      "tasks": [
+        "Hyperspectral image fusion"
+      ],
+      "datasets": [
+        "synthetic and real-world dataset"
+      ],
+      "metrics": [],
+      "limitations": [
+        "Traditional methods assume a predefined or known observation model, which is often unrealistic."
+      ],
+      "builds_on": [],
+      "paper_type": "method",
+      "novelty_claim": "Self-regression learning for blind fusion without labeled image pairs.",
+      "confidence": 0.7,
+      "verified": true,
+      "dropped_fields": []
+    },
+    "evidence": [
+      {
+        "id": 730,
+        "field": "contributions[0]",
+        "quote": "we proposed a self-regression learning method that alternatively reconstructs hyperspectral image (HSI) and estimate the observation model",
+        "source": "abstract",
+        "char_start": 610,
+        "char_end": 748,
+        "match_score": 1
+      },
+      {
+        "id": 731,
+        "field": "contributions[1]",
+        "quote": "Moreover, \\emph{SoftMax} nonlinearity is applied to the FCN for satisfying the non-negative, sparsity and equality constraints",
+        "source": "abstract",
+        "char_start": 908,
+        "char_end": 1034,
+        "match_score": 1
+      },
+      {
+        "id": 732,
+        "field": "contributions[2]",
+        "quote": "we proposed a local consistency loss function to constrain the observation model by exploring domain specific knowledge",
+        "source": "abstract",
+        "char_start": 1045,
+        "char_end": 1164,
+        "match_score": 1
+      },
+      {
+        "id": 733,
+        "field": "contributions[3]",
+        "quote": "we proposed an angular loss function to improve spectral reconstruction accuracy",
+        "source": "abstract",
+        "char_start": 1175,
+        "char_end": 1255,
+        "match_score": 1
+      },
+      {
+        "id": 740,
+        "field": "datasets[0]",
+        "quote": "Extensive experiments on both synthetic and real-world dataset show that our model can outperform the state-of-the-art methods",
+        "source": "abstract",
+        "char_start": 1257,
+        "char_end": 1383,
+        "match_score": 1
+      },
+      {
+        "id": 741,
+        "field": "limitations[0]",
+        "quote": "Most traditional HIF methods assume that the observation model is predefined or known",
+        "source": "abstract",
+        "char_start": 134,
+        "char_end": 219,
+        "match_score": 1
+      },
+      {
+        "id": 728,
+        "field": "method_summary",
+        "quote": "we proposed a self-regression learning method that alternatively reconstructs hyperspectral image (HSI) and estimate the observation model",
+        "source": "abstract",
+        "char_start": 610,
+        "char_end": 748,
+        "match_score": 1
+      },
+      {
+        "id": 729,
+        "field": "method_summary",
+        "quote": "we adopt an invertible neural network (INN) for restoring the HSI, and two fully-connected network (FCN) for estimating the observation model",
+        "source": "abstract",
+        "char_start": 765,
+        "char_end": 906,
+        "match_score": 1
+      },
+      {
+        "id": 742,
+        "field": "novelty_claim",
+        "quote": "we proposed a self-regression learning method that alternatively reconstructs hyperspectral image (HSI) and estimate the observation model",
+        "source": "abstract",
+        "char_start": 610,
+        "char_end": 748,
+        "match_score": 1
+      },
+      {
+        "id": 726,
+        "field": "problem",
+        "quote": "Most traditional HIF methods assume that the observation model is predefined or known",
+        "source": "abstract",
+        "char_start": 134,
+        "char_end": 219,
+        "match_score": 1
+      },
+      {
+        "id": 727,
+        "field": "problem",
+        "quote": "deep learning methods can achieve outstanding performance, but they generally require a large number of image pairs for model training",
+        "source": "abstract",
+        "char_start": 398,
+        "char_end": 532,
+        "match_score": 1
+      },
+      {
+        "id": 739,
+        "field": "tasks[0]",
+        "quote": "Hyperspectral image fusion (HIF) is critical to a wide range of applications in remote sensing",
+        "source": "abstract",
+        "char_start": 0,
+        "char_end": 94,
+        "match_score": 1
+      },
+      {
+        "id": 734,
+        "field": "techniques[0]",
+        "quote": "we adopt an invertible neural network (INN) for restoring the HSI",
+        "source": "abstract",
+        "char_start": 765,
+        "char_end": 830,
+        "match_score": 1
+      },
+      {
+        "id": 735,
+        "field": "techniques[1]",
+        "quote": "two fully-connected network (FCN) for estimating the observation model",
+        "source": "abstract",
+        "char_start": 836,
+        "char_end": 906,
+        "match_score": 1
+      },
+      {
+        "id": 736,
+        "field": "techniques[2]",
+        "quote": "emph{SoftMax} nonlinearity is applied to the FCN for satisfying the non-negative, sparsity and equality constraints",
+        "source": "abstract",
+        "char_start": 919,
+        "char_end": 1034,
+        "match_score": 1
+      },
+      {
+        "id": 737,
+        "field": "techniques[3]",
+        "quote": "we proposed a local consistency loss function to constrain the observation model by exploring domain specific knowledge",
+        "source": "abstract",
+        "char_start": 1045,
+        "char_end": 1164,
+        "match_score": 1
+      },
+      {
+        "id": 738,
+        "field": "techniques[4]",
+        "quote": "we proposed an angular loss function to improve spectral reconstruction accuracy",
+        "source": "abstract",
+        "char_start": 1175,
+        "char_end": 1255,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 74,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:51:39.096341Z",
+        "stale": false
+      }
+    ]
+  }
+}

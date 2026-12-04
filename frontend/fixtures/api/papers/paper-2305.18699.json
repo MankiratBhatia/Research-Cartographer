@@ -1,0 +1,118 @@
+{
+  "name": "paper-2305.18699",
+  "recorded_at": "2026-12-04T13:28:24.175Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2305.18699"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2305.18699",
+      "title": "Approximation and Estimation Ability of Transformers for Sequence-to-Sequence Functions with Infinite Dimensional Input",
+      "abstract": "Despite the great success of Transformer networks in various applications such as natural language processing and computer vision, their theoretical aspects are not well understood. In this paper, we study the approximation and estimation ability of Transformers as sequence-to-sequence functions with infinite dimensional inputs. Although inputs and outputs are both infinite dimensional, we show that when the target function has anisotropic smoothness, Transformers can avoid the curse of dimensionality due to their feature extraction ability and parameter sharing property. In addition, we show that even if the smoothness changes depending on each input, Transformers can estimate the importance of features for each input and extract important features dynamically. Then, we proved that Transformers achieve similar convergence rate as in the case of the fixed smoothness. Our theoretical results support the practical success of Transformers for high dimensional data.",
+      "authors": [
+        "Shokichi Takakura",
+        "Taiji Suzuki"
+      ],
+      "published_at": "2023-05-30T02:44:49Z",
+      "year": 2023,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "stat.ML"
+      ],
+      "abs_url": "https://arxiv.org/abs/2305.18699v1",
+      "pdf_url": "https://arxiv.org/pdf/2305.18699v1",
+      "doi": null
+    },
+    "insight": {
+      "id": 109,
+      "status": "ok",
+      "model": "claude-haiku-5-5",
+      "prompt_version": "extract_v3",
+      "created_at": "2026-11-11T10:52:44.570461Z",
+      "stale": false,
+      "problem": "Theoretical aspects of Transformers are not well understood.",
+      "method_name": null,
+      "method_summary": "Studies approximation and estimation ability of Transformers on infinite dimensional inputs.",
+      "contributions": [
+        "Shows Transformers avoid the curse of dimensionality under anisotropic smoothness of the target.",
+        "Shows Transformers can estimate feature importance per input when smoothness varies by input.",
+        "Proves Transformers achieve similar convergence rate as the fixed smoothness case."
+      ],
+      "techniques": [],
+      "tasks": [],
+      "datasets": [],
+      "metrics": [],
+      "limitations": [],
+      "builds_on": [],
+      "paper_type": "analysis",
+      "novelty_claim": null,
+      "confidence": 0.6,
+      "verified": false,
+      "dropped_fields": [
+        "tasks[0]"
+      ]
+    },
+    "evidence": [
+      {
+        "id": 1026,
+        "field": "contributions[0]",
+        "quote": "when the target function has anisotropic smoothness, Transformers can avoid the curse of dimensionality due to their feature extraction ability and parameter sharing property",
+        "source": "abstract",
+        "char_start": 403,
+        "char_end": 577,
+        "match_score": 1
+      },
+      {
+        "id": 1027,
+        "field": "contributions[1]",
+        "quote": "even if the smoothness changes depending on each input, Transformers can estimate the importance of features for each input and extract important features dynamically",
+        "source": "abstract",
+        "char_start": 605,
+        "char_end": 771,
+        "match_score": 1
+      },
+      {
+        "id": 1028,
+        "field": "contributions[2]",
+        "quote": "Then, we proved that Transformers achieve similar convergence rate as in the case of the fixed smoothness",
+        "source": "abstract",
+        "char_start": 773,
+        "char_end": 878,
+        "match_score": 1
+      },
+      {
+        "id": 1025,
+        "field": "method_summary",
+        "quote": "we study the approximation and estimation ability of Transformers as sequence-to-sequence functions with infinite dimensional inputs",
+        "source": "abstract",
+        "char_start": 197,
+        "char_end": 329,
+        "match_score": 1
+      },
+      {
+        "id": 1024,
+        "field": "problem",
+        "quote": "their theoretical aspects are not well understood",
+        "source": "abstract",
+        "char_start": 131,
+        "char_end": 180,
+        "match_score": 1
+      }
+    ],
+    "insights": [
+      {
+        "id": 109,
+        "status": "ok",
+        "model": "claude-haiku-5-5",
+        "prompt_version": "extract_v3",
+        "created_at": "2026-11-11T10:52:44.570461Z",
+        "stale": false
+      }
+    ]
+  }
+}
