@@ -20,7 +20,7 @@ no POST. The only API use was GET requests to a local server on `data/app.db`, t
 
 | Area | What R5.1 adds |
 |---|---|
-| Tokens (`src/styles/tokens.css`) | The R3 / C4.1 palette under the existing token names (vellum ground by day, deep indigo by night, teal for interaction, gold for selection). Also new tokens: `raised`, `tone`, `tone-2`, `nova-ink`, `nova-soft`, `graticule`, the five label colours `lab-*`, motion (`--dur-*`, `--ease`), density (`--row`, `--pad`, compact under `data-density="compact"`). Headings use IBM Plex Sans 600/700; Space Grotesk is no longer imported |
+| Tokens (`src/styles/tokens.css`) | The R3 / C4.1 palette under the existing token names (vellum ground by day, deep indigo by night, teal for interaction, gold for selection). Also new tokens: `raised`, `tone`, `tone-2`, `nova-ink`, `nova-soft`, `graticule`, the five label colours `lab-*`, motion (`--dur-*`, `--ease`), density (`--row`, `--pad`, compact under `data-density="compact"`). Headings, body and the NOVARA wordmark use IBM Plex Sans (headings 600/700); Space Grotesk is gone |
 | Contrast test (`src/design/contrast.test.ts`) | Plain TypeScript, no dependency. Measures every text token on every ground, text on its own tints and the eight theme colours, in both themes. Text needs WCAG AA 4.5:1; theme colours and graphics need 3:1. It also checks that the OS dark block and the `data-theme="dark"` block are identical and that both themes define the same tokens. Three light tokens were darkened to pass (`faint`, `ev-contrib-l`, `ev-entity-l`) |
 | Content labels (`src/design/labels.ts`, `ContentBlock.tsx`) | The five fixed labels: Research, General background, Example, About NOVARA, Gap. Each comes with its one-sentence meaning, a labelled block (the label is read before the text) and a legend with counts. Primer block kinds map 1:1 (`general`, `example`, `app`) |
 | Primitives (`src/design/primitives.tsx`, `classes.ts`) | `Button` (primary, secondary, ghost; two sizes), `IconButton`, `Eyebrow`, `Kbd`, `Swatch`, `Chip`, `buttonClass` (so a link can look like a button and stay a link), `themeSwatch` |
@@ -30,7 +30,7 @@ no POST. The only API use was GET requests to a local server on `data/app.db`, t
 | URL (`workspaceUrl.ts`) | Lenses `learn` (now the default, so `/l/<slug>` opens Learn) and `tour`, then the eight. New validated parameters `lesson` (primer id shape), `level` (beginner, intermediate or technical) and `step` (1–99); anything else is dropped, never echoed |
 | Frame (`WorkspaceLayout`, `LensRail`, `ThemeKey`, `Inspector`) | Header band: eyebrow, topic, version and paper count (from `/api/topics`, shown at once), then the themes and year span and the signature strip once the document arrives. Rail from 720 px: lenses grouped Understand, Connect, Explore; the theme key (colour, rail title, count; opens the theme in the Inspector); the year filter. Below 720 px the lenses form one row under the header and the key opens as a "Themes and filters" sheet. The Inspector is a pane from 1100 px and an overlay from 720 px. Below 720 px it is a modal bottom sheet on the native dialog: focus trap, inert page, Escape, a handle (R3 finding 5). The handle is drawn only; swipe to close is not built (see "Not in R5.1"). It names the paper, theme or concept from the document, else its id. Lens canvases stay placeholders |
 | Recordings | `fixtures/api/landscapes/` (document, graph and course for each of the four landscapes) and `fixtures/api/papers/` (126 paper details). `course-not-found.json` (404 `COURSE_NOT_FOUND`). All recorded GET-only from a local API on `data/app.db` with `node scripts/record-fixtures.ts --landscapes` (and `--name course-not-found`). About 1.8 MB. MSW serves them by default; Playwright serves them as recorded GETs; the contract test validates every one (139 new) |
-| Dependencies | `@radix-ui/react-dialog` removed as a direct dependency (R4-5). It stays installed because `cmdk` depends on it; the palette does not use its dialog. Nothing added |
+| Dependencies | `@radix-ui/react-dialog` removed as a direct dependency (R4-5). It stays installed because `cmdk` depends on it; the palette does not use its dialog. `@fontsource/space-grotesk` removed (owner approved, 2026-12-04: "Yes, remove it"); it had no import left. Nothing added |
 
 ## Verification (2026-12-04, local)
 
@@ -56,8 +56,13 @@ no POST. The only API use was GET requests to a local server on `data/app.db`, t
 
 ## Decisions and open items
 
-- **R4-6 decided:** IBM Plex Sans for display text. `@fontsource/space-grotesk` is now unused but
-  still installed; removing it is a dependency change for the owner to approve (recommended).
+- **R4-6 decided:** IBM Plex Sans for display text. The owner then approved removing the unused
+  `@fontsource/space-grotesk` ("Yes, remove it"); `package.json` and the lock lose that one
+  package and nothing else.
+- **Known advisory, not from this step:** `npm audit` reports `cross-spawn` 7.0.6 (critical,
+  Windows-only command and argument injection). It was already in the lock on `main`, comes in
+  only through ESLint (a development tool), and never reaches the bundle. Updating it is a
+  dependency change left for the owner.
 - **Not in R5.1:**
   - swipe to close the phone sheet, which R4 section 8 lists for R5.1. The sheet closes with its
     button and with Escape. Swipe needs pointer handling that the native dialog does not give;
