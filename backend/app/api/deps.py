@@ -18,6 +18,7 @@ Layering: api.
 
 from __future__ import annotations
 
+import enum
 import hashlib
 import threading
 import time
@@ -102,6 +103,21 @@ def get_session(request: Request) -> Iterator[Session]:
         yield session
 
 
+class LimitScope(enum.StrEnum):
+    """Which of the two limits refused a new job."""
+
+    PER_ADDRESS = "per_address"
+    OVERALL = "overall"
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """A refused new job: the limit that refused it and the seconds until one is allowed."""
+
+    scope: LimitScope
+    wait: float
+
+
 @dataclass(frozen=True)
 class Limits:
     """The two limits on new paid jobs: per address, and for all addresses together."""
@@ -109,16 +125,18 @@ class Limits:
     per_address: RateLimiter
     overall: RateLimiter
 
-    def try_acquire(self, address: str) -> float | None:
+    def try_acquire(self, address: str) -> Refusal | None:
         """Record one new job for `address` under both limits and return None, or return the
-        seconds to wait (nothing recorded)."""
+        `Refusal` of the first limit that is full (nothing recorded). The address's own limit
+        is checked first, so when both are full the refusal names the address."""
         wait = self.per_address.try_acquire(address)
         if wait is not None:
-            return wait
+            return Refusal(LimitScope.PER_ADDRESS, wait)
         wait = self.overall.try_acquire(OVERALL)
         if wait is not None:
             self.per_address.refund(address)
-        return wait
+            return Refusal(LimitScope.OVERALL, wait)
+        return None
 
     def refund(self, address: str) -> None:
         self.per_address.refund(address)

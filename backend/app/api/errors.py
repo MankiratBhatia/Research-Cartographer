@@ -7,11 +7,11 @@ client branches on it, never on `title` or `detail`. The codes are the pipeline'
 (`ApiErrorCode`).
 
 What a problem never contains: exception text, a traceback, provider or arXiv output, or the
-request's own input echoed back. `detail` is a fixed sentence per code, or a sentence built
-from the request's field names and pydantic's message templates (which do not include the
-input). An unexpected exception is logged with its traceback and returned as
-`INTERNAL_ERROR` with that code's fixed sentence; a transient database error (SQLite busy or
-locked) is `SERVICE_UNAVAILABLE` with `Retry-After`.
+request's own input echoed back. `detail` is a fixed sentence per code (`RATE_LIMITED` has
+one per limit), or a sentence built from the request's field names and pydantic's message
+templates (which do not include the input). An unexpected exception is logged with its
+traceback and returned as `INTERNAL_ERROR` with that code's fixed sentence; a transient
+database error (SQLite busy or locked) is `SERVICE_UNAVAILABLE` with `Retry-After`.
 
 Layering: api; imports the pipeline's error catalogue only.
 """
@@ -120,6 +120,13 @@ _API: dict[ApiErrorCode, tuple[str, str]] = {
         "The request failed because of an internal error.",
     ),
 }
+
+
+# `RATE_LIMITED`'s sentence when the limit for all addresses together refused the request (the
+# one in `_API` is for the per-address limit): the caller's own address is not to blame.
+RATE_LIMITED_OVERALL_DETAIL = (
+    "Too many new landscapes were requested on this service in the last hour; try again later."
+)
 
 
 def api_message(code: ApiErrorCode) -> tuple[str, str]:
