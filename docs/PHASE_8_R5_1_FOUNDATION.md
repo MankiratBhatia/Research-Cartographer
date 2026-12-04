@@ -49,6 +49,14 @@ no POST. The only API use was GET requests to a local server on `data/app.db`, t
   - the pane, overlay and sheet geometry;
   - axe (WCAG 2.1 A/AA) in light and dark with the Inspector open;
   - the theme backgrounds before the app script runs.
+- CI on the PR: the first run passed. The second (after the font removal) failed four Atlas
+  axe checks in dark mode, all `color-contrast` on the landscape cards. This was a test race,
+  not a colour defect: after the switch to dark, 24 colour transitions are still running on
+  those cards (measured), so their background fades while the text has already changed. Axe
+  measured mid-fade on the slower runner. It did not reproduce locally (48 runs without the fix
+  passed). Fix: `a11yViolations` waits for running transitions and animations to finish before
+  axe measures. With the fix: 272 passed, 8 skipped over four repeats of the Atlas and shell
+  suites.
 - Main-session browser check (Playwright MCP, dev server against a local API on `data/app.db`):
   `/l/rag?theme=1` at 1440 px in light and dark, and `/l/rag?theme=2` at 390 px. No console
   errors or warnings. GET only.
