@@ -35,6 +35,8 @@ from app.storage.models import (
     Concept,
     ConceptAlias,
     ConceptKind,
+    Course,
+    EvidenceSentence,
     EvidenceSource,
     EvidenceSpan,
     GraphEdge,
@@ -55,6 +57,7 @@ from app.storage.models import (
     PaperRole,
     PaperType,
     Relation,
+    SentenceRole,
     Theme,
     Topic,
     utcnow,
@@ -1860,3 +1863,124 @@ class LandscapeRepository:
             .order_by(LandscapePaper.rank, LandscapePaper.paper_id)
         )
         return list(self._s.scalars(stmt))
+
+
+# ------------------------------------------------------------- learning (R3.2 step B0)
+@dataclass(frozen=True)
+class SentenceRow:
+    """One indexed sentence to store (`text` is `abstract[char_start:char_end]`)."""
+
+    idx: int
+    text: str
+    char_start: int
+    char_end: int
+    role: SentenceRole
+
+
+_IN_CHUNK = 500  # stay well below SQLite's bound-parameter limit
+
+
+class EvidenceSentenceRepository:
+    """The sentences of stored abstracts. A paper's sentences are replaced as a whole."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def stamps(self, paper_ids: Collection[str]) -> dict[str, tuple[str, str]]:
+        """`paper_id -> (source_hash, index_version)` for papers that have sentences. A paper
+        whose rows disagree on either value gets `("", "")`, so it is indexed again."""
+        found: dict[str, set[tuple[str, str]]] = {}
+        ids = sorted(paper_ids)
+        for start in range(0, len(ids), _IN_CHUNK):
+            stmt = (
+                select(
+                    EvidenceSentence.paper_id,
+                    EvidenceSentence.source_hash,
+                    EvidenceSentence.index_version,
+                )
+                .where(EvidenceSentence.paper_id.in_(ids[start : start + _IN_CHUNK]))
+                .distinct()
+            )
+            for paper_id, source_hash, version in self._s.execute(stmt).all():
+                found.setdefault(paper_id, set()).add((source_hash, version))
+        return {p: (next(iter(v)) if len(v) == 1 else ("", "")) for p, v in found.items()}
+
+    def replace(
+        self, paper_id: str, rows: Sequence[SentenceRow], *, source_hash: str, index_version: str
+    ) -> None:
+        self._s.execute(delete(EvidenceSentence).where(EvidenceSentence.paper_id == paper_id))
+        self._s.add_all(
+            EvidenceSentence(
+                paper_id=paper_id,
+                idx=r.idx,
+                text=r.text,
+                char_start=r.char_start,
+                char_end=r.char_end,
+                role=r.role,
+                source_hash=source_hash,
+                index_version=index_version,
+            )
+            for r in rows
+        )
+        self._s.flush()
+
+    def for_papers(self, paper_ids: Collection[str]) -> list[EvidenceSentence]:
+        ids = sorted(paper_ids)
+        rows: list[EvidenceSentence] = []
+        for start in range(0, len(ids), _IN_CHUNK):
+            stmt = select(EvidenceSentence).where(
+                EvidenceSentence.paper_id.in_(ids[start : start + _IN_CHUNK])
+            )
+            rows.extend(self._s.scalars(stmt))
+        rows.sort(key=lambda r: (r.paper_id, r.idx))
+        return rows
+
+
+class CourseRepository:
+    """Versioned courses. At most one per topic is current (a partial unique index
+    guarantees it): `create` retires the previous current course first, in the same
+    transaction."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def current_for_topic(self, topic_id: int) -> Course | None:
+        stmt = select(Course).where(Course.topic_id == topic_id, Course.is_current.is_(True))
+        return self._s.scalar(stmt)
+
+    def next_version(self, topic_id: int) -> int:
+        latest = self._s.scalar(select(func.max(Course.version)).where(Course.topic_id == topic_id))
+        return 1 if latest is None else int(latest) + 1
+
+    def create(
+        self,
+        *,
+        topic_id: int,
+        landscape_id: int | None,
+        version: int,
+        primer_sha256: str,
+        primer_reviewed: bool,
+        inputs: Mapping[str, Any],
+        document: Mapping[str, Any],
+        built_at: datetime,
+    ) -> Course:
+        self._s.execute(
+            update(Course)
+            .where(Course.topic_id == topic_id, Course.is_current.is_(True))
+            .values(is_current=False)
+        )
+        self._s.flush()
+        row = Course(
+            topic_id=topic_id,
+            landscape_id=landscape_id,
+            version=version,
+            is_current=True,
+            primer_sha256=primer_sha256,
+            primer_reviewed=primer_reviewed,
+            inputs=dict(inputs),
+            document=dict(document),
+            built_at=built_at,
+        )
+        self._s.add(row)
+        self._s.flush()
+        return row

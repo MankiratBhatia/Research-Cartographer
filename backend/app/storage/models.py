@@ -156,6 +156,17 @@ class PaperRole(enum.StrEnum):
     PERIPHERAL = "peripheral"
 
 
+class SentenceRole(enum.StrEnum):
+    """What an abstract sentence does, by fixed patterns (`app/learn/sentences.py`)."""
+
+    DEFINITION = "definition"
+    MOTIVATION = "motivation"
+    MECHANISM = "mechanism"
+    RESULT = "result"
+    LIMITATION = "limitation"
+    OTHER = "other"
+
+
 def _enum(cls: type[enum.StrEnum], name: str) -> SAEnum:
     return SAEnum(
         cls,
@@ -589,4 +600,78 @@ class LLMCall(Base):
         CheckConstraint("attempt >= 1", name="attempt_positive"),
         Index("ix_llm_calls_job_id", "job_id"),
         Index("ix_llm_calls_paper_id", "paper_id"),
+    )
+
+
+# -------------------------------------------------------------------- learning (R3.2 B0)
+class EvidenceSentence(Base):
+    """One sentence of a stored abstract, the unit of evidence for the learning layer.
+
+    Beyond plan 6.2 (migration 0006). `text` is exactly `papers.abstract[char_start:char_end]`
+    (Python string offsets). `source_hash` is the sha256 of the abstract the sentence came
+    from and `index_version` names the splitter and role rules: when either differs, the
+    paper's sentences are deleted and indexed again. Global per paper, like
+    `paper_embeddings`.
+    """
+
+    __tablename__ = "evidence_sentences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), nullable=False
+    )
+    idx: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[SentenceRole] = mapped_column(_enum(SentenceRole, "sentence_role"), nullable=False)
+    source_hash: Mapped[str] = mapped_column(String, nullable=False)
+    index_version: Mapped[str] = mapped_column(String, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("paper_id", "idx"),
+        CheckConstraint(
+            "idx >= 0 AND char_start >= 0 AND char_end > char_start", name="sentence_offsets"
+        ),
+    )
+
+
+class Course(Base):
+    """A topic's concept course (R3.2 B0), built by fixed rules from a curated primer and the
+    topic's stored abstracts; no model writes any of it.
+
+    Beyond plan 6.2 (migration 0006). `document` is the whole `CourseDTO` as JSON, so a course
+    reloads exactly as built even after the papers or the primer change. `inputs` is the
+    re-run key: a build with equal inputs reuses the current course. At most one course per
+    topic is current (partial unique index). `landscape_id` is the landscape whose papers
+    marked "on the map" (NULL once that landscape is deleted).
+    """
+
+    __tablename__ = "courses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
+    landscape_id: Mapped[int | None] = mapped_column(
+        ForeignKey("landscapes.id", ondelete="SET NULL")
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    primer_sha256: Mapped[str] = mapped_column(String, nullable=False)
+    primer_reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    document: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    built_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("topic_id", "version"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index(
+            "uq_courses_current_topic",
+            "topic_id",
+            unique=True,
+            sqlite_where=text("is_current"),
+            postgresql_where=text("is_current"),
+        ),
     )

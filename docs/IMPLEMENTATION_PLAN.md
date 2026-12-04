@@ -2082,4 +2082,12 @@ C14. README: live link, demo GIF, results table, §25.9 differentiation ← C13
 
 ---
 
+## Appendix A. Recorded deviations
+
+| Date | Deviation | Approval and record |
+|---|---|---|
+| 2026-12-03 | **Learning layer, step B0.** A layer `app/learn` (`api → pipeline → {…, learn} → storage`), two tables beyond section 6.2 (`evidence_sentences`, `courses`, migration `0006`), an endpoint beyond section 14.1 (`GET /api/landscapes/{slug}/course`) and a command `make course`. Courses show curated primer text (background, examples, check questions) that no span supports. This is a deliberate exception to section 16.2, limited to text labelled as background and never as research. The course notice says the primer was drafted with an AI assistant and whether the owner has reviewed it. Research evidence stays span-exact: whole sentences quoted verbatim with offsets, and a gap where none is found. | Owner approved R3.2 and B0 on 2026-12-03 (`docs/PHASE_8_REDESIGN_R3_2_LEARNING_ARCHITECTURE.md`, section 4.3: curated primers). Step record: `docs/PHASE_8_B0_LEARNING.md` |
+
+---
+
 *End of IMPLEMENTATION_PLAN.md*

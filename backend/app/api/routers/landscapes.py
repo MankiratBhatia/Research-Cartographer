@@ -23,6 +23,7 @@ from typing import Annotated
 
 import structlog
 from fastapi import APIRouter, Depends, Query, Request, Response
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -43,6 +44,8 @@ from app.config import Settings
 from app.core.topic import TopicError, expand_topic
 from app.graph.dto import GraphDTO
 from app.landscape.dto import LandscapeDTO
+from app.learn.dto import CourseDTO
+from app.pipeline.course import load_course
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
 from app.pipeline.landscape import LandscapeError, load_landscape_row
 from app.pipeline.orchestrator import JobRequest
@@ -280,6 +283,23 @@ def get_graph(
     wanted = _kinds(kinds)
     cap = min(max_nodes or settings.max_concept_nodes, settings.max_concept_nodes)
     return filter_graph(load(session, slug, version).graph, max_nodes=cap, kinds=wanted)
+
+
+@router.get(
+    "/{slug}/course",
+    response_model=CourseDTO,
+    summary="The topic's concept course (built by fixed rules; no model text)",
+    responses=problems(404, 410),
+)
+def get_course(slug: str, session: SessionDep) -> CourseDTO:
+    try:
+        course = load_course(session, slug)
+    except ValidationError:
+        log.warning("course_unavailable", slug=slug)
+        raise ApiError(ApiErrorCode.COURSE_UNAVAILABLE, 410) from None
+    if course is None:
+        raise ApiError(ApiErrorCode.COURSE_NOT_FOUND, 404)
+    return course
 
 
 ROLES = frozenset(r.value for r in PaperRole)

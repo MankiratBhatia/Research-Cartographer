@@ -80,6 +80,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/landscapes/{slug}/course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The topic's concept course (built by fixed rules; no model text) */
+        get: operations["get_course_api_landscapes__slug__course_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/landscapes/{slug}/graph": {
         parameters: {
             query?: never;
@@ -152,6 +169,30 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BlockDTO */
+        BlockDTO: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "general" | "example" | "app";
+            /** Text */
+            text: string;
+        };
+        /** CheckDTO */
+        CheckDTO: {
+            /**
+             * Answer
+             * @description Index of the right option.
+             */
+            answer: number;
+            /** Options */
+            options: string[];
+            /** Question */
+            question: string;
+            /** Why */
+            why: string;
+        };
         /**
          * ClusteringDTO
          * @description How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine
@@ -178,12 +219,92 @@ export interface components {
             /** Silhouette */
             silhouette: number;
         };
+        /** ConceptEvidenceDTO */
+        ConceptEvidenceDTO: {
+            /** Concept Id */
+            concept_id: number;
+            /** Evidence */
+            evidence: components["schemas"]["SentenceEvidenceDTO"][];
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /**
+             * Papers
+             * @description Distinct papers with a matching sentence.
+             */
+            papers: number;
+        };
         /** ConceptRefDTO */
         ConceptRefDTO: {
             /** Id */
             id: number;
             /** Label */
             label: string;
+        };
+        /** CourseCoverageDTO */
+        CourseCoverageDTO: {
+            /** Concepts Considered */
+            concepts_considered: number;
+            /** Concepts Shown */
+            concepts_shown: number;
+            /**
+             * Concepts Without Evidence
+             * @description Map concepts considered but left out: fewer than 3 sentences from 2 papers.
+             */
+            concepts_without_evidence: string[];
+            /** Gaps */
+            gaps: components["schemas"]["GapDTO"][];
+            /**
+             * Missing Topics
+             * @description Related topics named but not stored.
+             */
+            missing_topics: string[];
+            /** Papers In Scope */
+            papers_in_scope: number;
+            /** Papers With Abstract */
+            papers_with_abstract: number;
+            /**
+             * Scope Topics
+             * @description Topics whose stored papers were searched.
+             */
+            scope_topics: string[];
+            /** Sentences */
+            sentences: number;
+        };
+        /** CourseDTO */
+        CourseDTO: {
+            /**
+             * Built At
+             * Format: date-time
+             */
+            built_at: string;
+            /**
+             * Concepts
+             * @description Map concepts with enough evidence, outside the lessons.
+             */
+            concepts: components["schemas"]["ConceptEvidenceDTO"][];
+            coverage: components["schemas"]["CourseCoverageDTO"];
+            /** Index Version */
+            index_version: string;
+            /** Landscape Version */
+            landscape_version: number | null;
+            /** Lessons */
+            lessons: components["schemas"]["LessonDTO"][];
+            /**
+             * Notice
+             * @description Fixed statement of how the course was made.
+             */
+            notice: string;
+            primer: components["schemas"]["PrimerInfoDTO"];
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Topic */
+            topic: string;
+            /** Version */
+            version: number;
         };
         /** CreateLandscapeRequest */
         CreateLandscapeRequest: {
@@ -221,6 +342,16 @@ export interface components {
              * @description Where the quote was found (title or abstract).
              */
             source: string;
+        };
+        /** GapDTO */
+        GapDTO: {
+            /** Lesson */
+            lesson: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "technical";
         };
         /**
          * GenerationInfo
@@ -320,6 +451,11 @@ export interface components {
             type: "paper" | "concept";
             /** Year */
             year?: number | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
         };
         /**
          * HealthResponse
@@ -615,6 +751,58 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /** LessonDTO */
+        LessonDTO: {
+            check: components["schemas"]["CheckDTO"] | null;
+            /**
+             * Gap Note
+             * @description Primer note on what stored papers do not cover.
+             */
+            gap_note: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Levels
+             * @description Beginner, intermediate, technical, in order.
+             */
+            levels: components["schemas"]["LevelDTO"][];
+            /**
+             * Needs
+             * @description Ids of the lessons this one builds on.
+             */
+            needs: string[];
+            /**
+             * Searched
+             * @description False when the primer gives no search terms.
+             */
+            searched: boolean;
+            /** Short */
+            short: string;
+            /**
+             * Stages
+             * @description The pipeline stages the lesson is about.
+             */
+            stages: string[];
+            /** Title */
+            title: string;
+        };
+        /** LevelDTO */
+        LevelDTO: {
+            /** Background */
+            background: components["schemas"]["BlockDTO"][];
+            /** Evidence */
+            evidence: components["schemas"]["SentenceEvidenceDTO"][];
+            /**
+             * Gap
+             * @description Searched, but too few sentences were found.
+             */
+            gap: boolean;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "technical";
+        };
         /** OpenProblemDTO */
         OpenProblemDTO: {
             /** Frequency */
@@ -681,6 +869,23 @@ export interface components {
              * @description Papers matching the filters, before paging.
              */
             total: number;
+        };
+        /** PrimerInfoDTO */
+        PrimerInfoDTO: {
+            /**
+             * Ai Drafted
+             * @description An AI assistant drafted the primer's text.
+             */
+            ai_drafted: boolean;
+            /**
+             * Reviewed
+             * @description The owner has reviewed the primer's text.
+             */
+            reviewed: boolean;
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: number;
         };
         /**
          * ProblemDetail
@@ -754,6 +959,45 @@ export interface components {
             /** Overview Prompt Version */
             overview_prompt_version: string;
         };
+        /** SentenceEvidenceDTO */
+        SentenceEvidenceDTO: {
+            /** Char End */
+            char_end: number;
+            /**
+             * Char Start
+             * @description Offset of the sentence in the abstract.
+             */
+            char_start: number;
+            /**
+             * On Map
+             * @description The paper is on the landscape the course was built from (`landscape_version`).
+             */
+            on_map: boolean;
+            /**
+             * Paper Id
+             * @description arXiv id of the paper the sentence comes from.
+             */
+            paper_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "definition" | "motivation" | "mechanism" | "result" | "limitation" | "other";
+            /**
+             * Terms
+             * @description The lesson's search terms the sentence contains.
+             */
+            terms: string[];
+            /**
+             * Text
+             * @description The sentence, verbatim from the stored abstract.
+             */
+            text: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
         /** SupportDTO */
         SupportDTO: {
             /** Paper Id */
@@ -819,6 +1063,19 @@ export interface components {
             topic: string;
             /** Version */
             version: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
         };
     };
     responses: never;
@@ -1068,6 +1325,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProblemDetail"];
                     "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_course_api_landscapes__slug__course_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

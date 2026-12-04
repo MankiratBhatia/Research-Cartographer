@@ -1,0 +1,150 @@
+# Curated starter primer for the transformers course (R3.2 step B0). Drafted with an AI
+# assistant (Claude): four short lessons of general background. Research claims are never
+# written here; evidence comes only from the course's selection of stored abstracts.
+# `reviewed: false` until the owner has read and approved it.
+slug: transformers
+title: Transformers, the basic ideas
+version: 1
+reviewed: false
+ai_drafted: true
+related_topics: []
+lessons:
+- id: tokens
+  title: 'Before you start: tokens and vectors'
+  short: How text becomes numbers
+  needs: []
+  terms:
+  - token
+  - tokenizer
+  - embedding
+  background:
+    beginner:
+    - kind: general
+      text: A model cannot read letters directly. Text is first cut into small pieces called
+        tokens, often whole words or parts of words, and each token is replaced by a vector, a
+        list of numbers the model learns during training.
+    - kind: example
+      text: The word "unhappiness" might become three tokens, "un", "happi" and "ness", each with
+        its own vector.
+    intermediate:
+    - kind: general
+      text: Because the model sees a set of vectors rather than a sentence, it also needs to know
+        where each token sits. Position information is added to each token's vector, either as a
+        fixed pattern or as learned values.
+  check:
+    question: What does a transformer actually receive as input?
+    options:
+    - A vector for each token
+    - The raw letters of the text
+    - A picture of the page
+    answer: 0
+    why: 'General background: text is cut into tokens, and each token is turned into a vector
+      before the model sees it.'
+- id: attention
+  title: Attention
+  short: Letting every token look at every other
+  needs:
+  - tokens
+  terms:
+  - attention
+  - self-attention
+  - multi-head attention
+  background:
+    beginner:
+    - kind: general
+      text: Attention lets each token decide which other tokens matter for understanding it, and
+        mix in information from them. In "the animal did not cross the street because it was
+        tired", attention can link "it" to "animal".
+    intermediate:
+    - kind: general
+      text: Each token produces a query, a key and a value. A token's query is compared with every
+        key; the scores are turned into weights that add up to one, and the token's new vector is
+        the weighted mix of the values. Several such heads run side by side, each free to learn a
+        different kind of link.
+    technical:
+    - kind: general
+      text: For query, key and value matrices Q, K and V, attention computes softmax(Q K^T / sqrt(d))
+        V, where d is the key size. Comparing every token with every other makes the cost grow
+        with the square of the sequence length, which many later papers try to reduce.
+  check:
+    question: What does attention let a token do?
+    options:
+    - Skip the rest of the sentence
+    - Mix in information from the tokens most relevant to it
+    - Change its own spelling
+    answer: 1
+    why: 'General background: attention weighs the other tokens and mixes in information from
+      the most relevant ones.'
+- id: architecture
+  title: The transformer block
+  short: Attention, a small network, repeated
+  needs:
+  - attention
+  terms:
+  - transformer
+  - encoder
+  - decoder
+  - feed-forward
+  - layer normalization
+  background:
+    beginner:
+    - kind: general
+      text: A transformer is a stack of identical blocks. Each block first lets tokens exchange
+        information through attention, then passes each token through a small network on its own.
+        Stacking many blocks lets the model build up more abstract understanding.
+    intermediate:
+    - kind: general
+      text: Encoder-only models read the whole input at once and suit understanding tasks;
+        decoder-only models see only earlier tokens and suit writing text one token at a time;
+        encoder-decoder models read an input and then write an output, as in translation.
+    technical:
+    - kind: general
+      text: Each sub-layer is wrapped with a residual connection and layer normalisation, which
+        keeps training stable as the stack gets deep. Decoders use a causal mask so a position
+        cannot attend to later positions.
+  check:
+    question: Which kind of transformer writes text one token at a time, seeing only earlier
+      tokens?
+    options:
+    - Encoder-only
+    - Neither; transformers cannot write text
+    - Decoder-only
+    answer: 2
+    why: 'General background: decoder-only models use a causal mask and generate text token by
+      token.'
+- id: limits
+  title: Costs and limits
+  short: What the stored papers say is hard
+  needs:
+  - architecture
+  roles:
+    beginner:
+    - limitation
+    - motivation
+    intermediate:
+    - limitation
+    - mechanism
+    technical:
+    - result
+    - limitation
+  terms:
+  - quadratic
+  - long sequences
+  - long context
+  - efficient attention
+  - memory
+  background:
+    beginner:
+    - kind: general
+      text: Because every token is compared with every other, doubling the length of the input
+        roughly quadruples the work of attention. Long documents are therefore expensive, and a
+        large share of research looks for cheaper ways to attend.
+  check:
+    question: Why are very long inputs expensive for a standard transformer?
+    options:
+    - Attention compares every token with every other token
+    - Tokens get longer as the input grows
+    - The model has to be retrained for each input
+    answer: 0
+    why: 'General background: the comparisons in attention grow with the square of the input
+      length.'

@@ -1,6 +1,64 @@
 {
   "components": {
     "schemas": {
+      "BlockDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "general",
+              "example",
+              "app"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "BlockDTO",
+        "type": "object"
+      },
+      "CheckDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "description": "Index of the right option.",
+            "minimum": 0.0,
+            "title": "Answer",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "options",
+          "answer",
+          "why"
+        ],
+        "title": "CheckDTO",
+        "type": "object"
+      },
       "ClusteringDTO": {
         "additionalProperties": false,
         "description": "How the themes were found. Ward linkage on the unit vectors; silhouettes use cosine\ndistance and are computed on the assignment after singleton clusters were merged.\n\nFor every k in [3, 8] (k <= papers - 1) the dendrogram is cut at k and singletons are\nmerged. The chosen k has the best silhouette among the candidates that leave at least\n3 themes (among all candidates if none does); ties within 1e-9 go to the smallest k.\nA single remaining theme has silhouette 0.0 by convention.",
@@ -42,6 +100,45 @@
         "title": "ClusteringDTO",
         "type": "object"
       },
+      "ConceptEvidenceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_id": {
+            "title": "Concept Id",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceEvidenceDTO"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "papers": {
+            "description": "Distinct papers with a matching sentence.",
+            "minimum": 0.0,
+            "title": "Papers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "concept_id",
+          "label",
+          "kind",
+          "papers",
+          "evidence"
+        ],
+        "title": "ConceptEvidenceDTO",
+        "type": "object"
+      },
       "ConceptRefDTO": {
         "additionalProperties": false,
         "properties": {
@@ -59,6 +156,164 @@
           "label"
         ],
         "title": "ConceptRefDTO",
+        "type": "object"
+      },
+      "CourseCoverageDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "concepts_considered": {
+            "minimum": 0.0,
+            "title": "Concepts Considered",
+            "type": "integer"
+          },
+          "concepts_shown": {
+            "minimum": 0.0,
+            "title": "Concepts Shown",
+            "type": "integer"
+          },
+          "concepts_without_evidence": {
+            "description": "Map concepts considered but left out: fewer than 3 sentences from 2 papers.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts Without Evidence",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/GapDTO"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "missing_topics": {
+            "description": "Related topics named but not stored.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Topics",
+            "type": "array"
+          },
+          "papers_in_scope": {
+            "minimum": 0.0,
+            "title": "Papers In Scope",
+            "type": "integer"
+          },
+          "papers_with_abstract": {
+            "minimum": 0.0,
+            "title": "Papers With Abstract",
+            "type": "integer"
+          },
+          "scope_topics": {
+            "description": "Topics whose stored papers were searched.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Scope Topics",
+            "type": "array"
+          },
+          "sentences": {
+            "minimum": 0.0,
+            "title": "Sentences",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_topics",
+          "missing_topics",
+          "papers_in_scope",
+          "papers_with_abstract",
+          "sentences",
+          "gaps",
+          "concepts_considered",
+          "concepts_shown",
+          "concepts_without_evidence"
+        ],
+        "title": "CourseCoverageDTO",
+        "type": "object"
+      },
+      "CourseDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "built_at": {
+            "format": "date-time",
+            "title": "Built At",
+            "type": "string"
+          },
+          "concepts": {
+            "description": "Map concepts with enough evidence, outside the lessons.",
+            "items": {
+              "$ref": "#/components/schemas/ConceptEvidenceDTO"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/CourseCoverageDTO"
+          },
+          "index_version": {
+            "title": "Index Version",
+            "type": "string"
+          },
+          "landscape_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landscape Version"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonDTO"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "notice": {
+            "description": "Fixed statement of how the course was made.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "primer": {
+            "$ref": "#/components/schemas/PrimerInfoDTO"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "topic",
+          "title",
+          "version",
+          "built_at",
+          "landscape_version",
+          "primer",
+          "index_version",
+          "notice",
+          "lessons",
+          "concepts",
+          "coverage"
+        ],
+        "title": "CourseDTO",
         "type": "object"
       },
       "CreateLandscapeRequest": {
@@ -128,6 +383,30 @@
           "match_score"
         ],
         "title": "EvidenceDTO",
+        "type": "object"
+      },
+      "GapDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "lesson": {
+            "title": "Lesson",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "technical"
+            ],
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson",
+          "level"
+        ],
+        "title": "GapDTO",
         "type": "object"
       },
       "GenerationInfo": {
@@ -415,6 +694,19 @@
           "size"
         ],
         "title": "GraphNodeDTO",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
         "type": "object"
       },
       "HealthResponse": {
@@ -1156,6 +1448,128 @@
         "title": "LandscapePaperDTO",
         "type": "object"
       },
+      "LessonDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gap_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Primer note on what stored papers do not cover.",
+            "title": "Gap Note"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "levels": {
+            "description": "Beginner, intermediate, technical, in order.",
+            "items": {
+              "$ref": "#/components/schemas/LevelDTO"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "needs": {
+            "description": "Ids of the lessons this one builds on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "searched": {
+            "description": "False when the primer gives no search terms.",
+            "title": "Searched",
+            "type": "boolean"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "stages": {
+            "description": "The pipeline stages the lesson is about.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "short",
+          "needs",
+          "stages",
+          "searched",
+          "levels",
+          "gap_note",
+          "check"
+        ],
+        "title": "LessonDTO",
+        "type": "object"
+      },
+      "LevelDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "items": {
+              "$ref": "#/components/schemas/BlockDTO"
+            },
+            "title": "Background",
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceEvidenceDTO"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "gap": {
+            "description": "Searched, but too few sentences were found.",
+            "title": "Gap",
+            "type": "boolean"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "technical"
+            ],
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "background",
+          "evidence",
+          "gap"
+        ],
+        "title": "LevelDTO",
+        "type": "object"
+      },
       "OpenProblemDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1381,6 +1795,38 @@
         "title": "PapersPage",
         "type": "object"
       },
+      "PrimerInfoDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_drafted": {
+            "description": "An AI assistant drafted the primer's text.",
+            "title": "Ai Drafted",
+            "type": "boolean"
+          },
+          "reviewed": {
+            "description": "The owner has reviewed the primer's text.",
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "sha256",
+          "reviewed",
+          "ai_drafted"
+        ],
+        "title": "PrimerInfoDTO",
+        "type": "object"
+      },
       "ProblemDetail": {
         "description": "An RFC 7807 problem, plus the machine-readable `code`.",
         "properties": {
@@ -1510,6 +1956,85 @@
           "generated_at"
         ],
         "title": "ProvenanceDTO",
+        "type": "object"
+      },
+      "SentenceEvidenceDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "char_end": {
+            "minimum": 0.0,
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "description": "Offset of the sentence in the abstract.",
+            "minimum": 0.0,
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "on_map": {
+            "description": "The paper is on the landscape the course was built from (`landscape_version`).",
+            "title": "On Map",
+            "type": "boolean"
+          },
+          "paper_id": {
+            "description": "arXiv id of the paper the sentence comes from.",
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "definition",
+              "motivation",
+              "mechanism",
+              "result",
+              "limitation",
+              "other"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "terms": {
+            "description": "The lesson's search terms the sentence contains.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "text": {
+            "description": "The sentence, verbatim from the stored abstract.",
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "paper_id",
+          "title",
+          "year",
+          "on_map",
+          "text",
+          "char_start",
+          "char_end",
+          "role",
+          "terms"
+        ],
+        "title": "SentenceEvidenceDTO",
         "type": "object"
       },
       "SupportDTO": {
@@ -1717,6 +2242,46 @@
           "paper_count"
         ],
         "title": "TopicSummary",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       }
     }
@@ -2056,6 +2621,70 @@
           }
         },
         "summary": "The full landscape document",
+        "tags": [
+          "landscapes"
+        ]
+      }
+    },
+    "/api/landscapes/{slug}/course": {
+      "get": {
+        "operationId": "get_course_api_landscapes__slug__course_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The topic's concept course (built by fixed rules; no model text)",
         "tags": [
           "landscapes"
         ]

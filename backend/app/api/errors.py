@@ -51,6 +51,8 @@ class ApiErrorCode(enum.StrEnum):
     LANDSCAPE_UNAVAILABLE = "LANDSCAPE_UNAVAILABLE"
     PAPER_NOT_FOUND = "PAPER_NOT_FOUND"
     INSIGHT_NOT_FOUND = "INSIGHT_NOT_FOUND"
+    COURSE_NOT_FOUND = "COURSE_NOT_FOUND"
+    COURSE_UNAVAILABLE = "COURSE_UNAVAILABLE"
     RATE_LIMITED = "RATE_LIMITED"
     CANCEL_FORBIDDEN = "CANCEL_FORBIDDEN"
     NEW_JOBS_DISABLED = "NEW_JOBS_DISABLED"
@@ -93,6 +95,14 @@ _API: dict[ApiErrorCode, tuple[str, str]] = {
     ApiErrorCode.INSIGHT_NOT_FOUND: (
         "Insight not found",
         "This paper has no insight with this id.",
+    ),
+    ApiErrorCode.COURSE_NOT_FOUND: (
+        "Course not found",
+        "No concept course has been built for this topic.",
+    ),
+    ApiErrorCode.COURSE_UNAVAILABLE: (
+        "Course unavailable",
+        "This course was stored in an older format; it must be built again.",
     ),
     ApiErrorCode.RATE_LIMITED: (
         "Too many landscape requests",
