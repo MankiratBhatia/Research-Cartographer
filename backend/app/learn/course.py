@@ -33,13 +33,16 @@ from app.learn.dto import (
     ConceptEvidenceDTO,
     CourseCoverageDTO,
     CourseDTO,
+    DiagramDTO,
+    DiagramNodeDTO,
     GapDTO,
     LessonDTO,
     LevelDTO,
     PrimerInfoDTO,
     SentenceEvidenceDTO,
+    TryItDTO,
 )
-from app.learn.primer import LEVELS, Lesson, Primer
+from app.learn.primer import LEVELS, Diagram, Lesson, Primer
 from app.ml.bm25 import BM25
 from app.storage.models import SentenceRole
 
@@ -161,12 +164,25 @@ def _roles(lesson: Lesson, level: str) -> frozenset[SentenceRole]:
     return frozenset(chosen if chosen is not None else DEFAULT_ROLES[level])
 
 
+def _diagram(diagram: Diagram | None) -> DiagramDTO | None:
+    if diagram is None:
+        return None
+    return DiagramDTO(
+        description=diagram.description,
+        columns=[
+            [DiagramNodeDTO(title=n.title, sub=n.sub, tone=n.tone) for n in column]
+            for column in diagram.columns
+        ],
+    )
+
+
 def _lesson(
     lesson: Lesson,
     index: _Index,
     papers: Mapping[str, PaperInfo],
     on_map: frozenset[str],
     gaps: list[GapDTO],
+    try_it: TryItDTO | None,
 ) -> LessonDTO:
     searched = bool(lesson.terms)
     used: set[tuple[str, int]] = set()
@@ -188,7 +204,15 @@ def _lesson(
         if gap:
             gaps.append(GapDTO(lesson=lesson.id, level=level))
         background = [BlockDTO(kind=b.kind, text=b.text) for b in lesson.background.get(level, [])]
-        levels.append(LevelDTO(level=level, background=background, evidence=kept, gap=gap))
+        levels.append(
+            LevelDTO(
+                level=level,
+                explain=list(lesson.explain.get(level, [])),
+                background=background,
+                evidence=kept,
+                gap=gap,
+            )
+        )
     check = (
         CheckDTO(
             question=lesson.check.question,
@@ -209,6 +233,10 @@ def _lesson(
         levels=levels,
         gap_note=lesson.gap_note,
         check=check,
+        idea=lesson.idea,
+        diagram=_diagram(lesson.diagram),
+        models=list(lesson.models),
+        try_it=try_it,
     )
 
 
@@ -268,14 +296,25 @@ def build_course(
     on_map: frozenset[str],
     map_concepts: Sequence[MapConcept],
     scope: Scope,
+    try_its: Mapping[str, TryItDTO] | None = None,
 ) -> CourseDTO:
-    """The course document. Every sentence's paper must be in `papers`."""
+    """The course document. Every sentence's paper must be in `papers`; `try_its` holds the
+    try-it results (`app.learn.tryit`) of the lessons that have `try_queries`, by lesson id."""
     missing = sorted({s.paper_id for s in sentences} - set(papers))
     if missing:
         raise ValueError(f"sentences of unknown papers: {missing[:5]}")
+    try_its = try_its or {}
+    wanted = {lesson.id for lesson in primer.model.lessons if lesson.try_queries}
+    if set(try_its) != wanted:
+        raise ValueError(
+            f"try-it results for {sorted(try_its)}, but lessons with queries are {sorted(wanted)}"
+        )
     index = _Index(sentences)
     gaps: list[GapDTO] = []
-    lessons = [_lesson(lesson, index, papers, on_map, gaps) for lesson in primer.model.lessons]
+    lessons = [
+        _lesson(lesson, index, papers, on_map, gaps, try_its.get(lesson.id))
+        for lesson in primer.model.lessons
+    ]
     lesson_terms = frozenset(t for lesson in primer.model.lessons for t in lesson.terms)
     considered, concepts, thin = _concepts(map_concepts, lesson_terms, index, papers, on_map)
     model = primer.model

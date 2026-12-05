@@ -320,6 +320,31 @@ export interface components {
              */
             topic: string;
         };
+        /** DiagramDTO */
+        DiagramDTO: {
+            /**
+             * Columns
+             * @description Left to right; every box in a column leads to every box in the next.
+             */
+            columns: components["schemas"]["DiagramNodeDTO"][][];
+            /**
+             * Description
+             * @description The diagram in words, for readers who cannot see it.
+             */
+            description: string;
+        };
+        /** DiagramNodeDTO */
+        DiagramNodeDTO: {
+            /** Sub */
+            sub: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "plain" | "first" | "second" | "result";
+        };
         /** EvidenceDTO */
         EvidenceDTO: {
             /** Char End */
@@ -754,6 +779,7 @@ export interface components {
         /** LessonDTO */
         LessonDTO: {
             check: components["schemas"]["CheckDTO"] | null;
+            diagram: components["schemas"]["DiagramDTO"] | null;
             /**
              * Gap Note
              * @description Primer note on what stored papers do not cover.
@@ -762,10 +788,17 @@ export interface components {
             /** Id */
             id: string;
             /**
+             * Idea
+             * @description The lesson in one sentence (primer background).
+             */
+            idea: string | null;
+            /**
              * Levels
              * @description Beginner, intermediate, technical, in order.
              */
             levels: components["schemas"]["LevelDTO"][];
+            /** Models */
+            models: ("hybrid-walkthrough" | "rank-fusion")[];
             /**
              * Needs
              * @description Ids of the lessons this one builds on.
@@ -785,6 +818,7 @@ export interface components {
             stages: string[];
             /** Title */
             title: string;
+            try_it: components["schemas"]["TryItDTO"] | null;
         };
         /** LevelDTO */
         LevelDTO: {
@@ -792,6 +826,11 @@ export interface components {
             background: components["schemas"]["BlockDTO"][];
             /** Evidence */
             evidence: components["schemas"]["SentenceEvidenceDTO"][];
+            /**
+             * Explain
+             * @description Primer paragraphs explaining the lesson at this level.
+             */
+            explain: string[];
             /**
              * Gap
              * @description Searched, but too few sentences were found.
@@ -1063,6 +1102,60 @@ export interface components {
             topic: string;
             /** Version */
             version: number;
+        };
+        /** TryHitDTO */
+        TryHitDTO: {
+            /** Paper Id */
+            paper_id: string;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+        };
+        /** TryItDTO */
+        TryItDTO: {
+            /** Bm25 B */
+            bm25_b: number;
+            /** Bm25 K1 */
+            bm25_k1: number;
+            /** Embedding Model */
+            embedding_model: string;
+            /**
+             * Papers
+             * @description Papers searched: the course's papers with an abstract.
+             */
+            papers: number;
+            /** Queries */
+            queries: components["schemas"]["TryQueryDTO"][];
+            /** Rrf K */
+            rrf_k: number;
+            /** Top */
+            top: number;
+        };
+        /** TryQueryDTO */
+        TryQueryDTO: {
+            /**
+             * Both
+             * @description Top papers by reciprocal rank fusion of the two.
+             */
+            both: components["schemas"]["TryHitDTO"][];
+            /**
+             * Keyword
+             * @description Top papers by BM25 over title and abstract.
+             */
+            keyword: components["schemas"]["TryHitDTO"][];
+            /**
+             * Meaning
+             * @description Top papers by embedding similarity.
+             */
+            meaning: components["schemas"]["TryHitDTO"][];
+            /** Query */
+            query: string;
+            /**
+             * Shared
+             * @description Papers in both the keyword and the meaning lists.
+             */
+            shared: number;
         };
         /** ValidationError */
         ValidationError: {

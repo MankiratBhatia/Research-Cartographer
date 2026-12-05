@@ -152,9 +152,13 @@ describe("usePaperDetails", () => {
       }),
     );
     const { result } = renderHook(() => usePaperDetails(ids), { wrapper });
-    await waitFor(() => {
-      expect(result.current.loaded).toBe(ids.length);
-    });
+    // 40 requests, 6 at a time: allow for a loaded machine running the whole suite.
+    await waitFor(
+      () => {
+        expect(result.current.loaded).toBe(ids.length);
+      },
+      { timeout: 5000 },
+    );
     expect(result.current.failed).toBe(0);
     expect(result.current.pending).toBe(false);
     expect(peak).toBeGreaterThan(1);

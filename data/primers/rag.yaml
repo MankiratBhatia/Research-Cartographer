@@ -5,7 +5,7 @@
 # has read and approved it.
 slug: rag
 title: Retrieval-augmented generation, from the ground up
-version: 1
+version: 2
 reviewed: false
 ai_drafted: true
 related_topics:
@@ -238,6 +238,70 @@ lessons:
 - id: retrieval
   title: 'Retrieval: keyword, meaning, or both'
   short: Sparse, dense and hybrid
+  idea: 'Before a model can answer, it has to find the right passages. Keyword search matches the
+    words you typed; meaning search matches what you meant. Many systems run both and merge the
+    two lists.'
+  explain:
+    beginner:
+    - A RAG system has to find the right passages before the model writes a word. There are two
+      common ways to look.
+    - 'Keyword search looks for the words of your question in each passage. It is exact and fast.
+      Its weakness is wording: ask about returning a laptop and it can miss a page that only says
+      “refund”.'
+    - Meaning search, also called dense retrieval, turns the question and every passage into
+      vectors and fetches the passages whose vectors are closest. It finds the refund page, but it
+      can stumble on an exact code such as XPS-9320, which has little meaning to capture.
+    - Because each fails in a different place, many systems run both and merge the two lists. That
+      is hybrid retrieval.
+    intermediate:
+    - Keyword search is usually scored with BM25. A passage scores higher when it contains the
+      query’s words often, when those words are rare across the collection, and when it is not
+      padded with other text. Rare, specific words count the most.
+    - Dense retrieval encodes the question and each passage with the same model and compares the
+      vectors, usually by cosine similarity. Passages are encoded once, ahead of time, so a search
+      only has to encode the question.
+    - The two make different mistakes. Keyword matching breaks down when the words of the question
+      and of the document differ, a problem called vocabulary mismatch. Dense retrieval can blur
+      exact names, codes and rare terms. Neither is better everywhere; which one wins depends on
+      the data.
+    - Merging is harder than it looks, because BM25 scores and cosine similarities sit on
+      different scales. Adding them directly lets one retriever drown out the other. The usual fix
+      is to merge by rank instead of by score.
+    technical:
+    - Reciprocal Rank Fusion (RRF) gives each passage the sum of 1 / (k + rank) over the lists it
+      appears in. It ignores raw scores, so it can merge any two retrievers.
+    - The constant k sets how much a single first place is worth. With a small k, the top of either
+      list dominates. With k = 60, the value used on this page, a passage both retrievers rank fairly high
+      beats one that only a single retriever ranks first. Try it in the merge model on this page.
+    - Common variants weight one list more than the other, merge more than two retrievers, or pass
+      the merged list to a slower reranker that reads each passage together with the question.
+    - How much merging helps is not settled by the formula. It is measured on a particular
+      collection with particular questions, and this lesson does not report a figure.
+  diagram:
+    description: Your question goes to a keyword index and to a vector index. Each returns a ranked
+      list of passages. The two lists are merged by rank, and the top passages go to the model.
+    columns:
+    - - title: Your question
+        sub: in plain words
+    - - title: Keyword index
+        sub: passages with matching words
+        tone: first
+      - title: Vector index
+        sub: passages close in meaning
+        tone: second
+    - - title: Merge by rank
+        sub: rank fusion
+        tone: result
+    - - title: Top passages
+        sub: to the model
+  models:
+  - hybrid-walkthrough
+  - rank-fusion
+  try_queries:
+  - vocabulary mismatch between user queries and documents
+  - exact keyword matching with BM25
+  - combining sparse and dense retrieval with rank fusion
+  - retrieving answers from tables and charts in PDFs
   needs:
   - vectorsearch
   - chunking

@@ -1,6 +1,6 @@
 {
   "name": "course-hyperspectral-image-fusion",
-  "recorded_at": "2026-12-04T13:28:23.985Z",
+  "recorded_at": "2026-12-05T11:15:03.598Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/hyperspectral-image-fusion/course"
@@ -12,8 +12,8 @@
     "slug": "hyperspectral-image-fusion",
     "topic": "hyperspectral image fusion",
     "title": "Hyperspectral image fusion, the basic ideas",
-    "version": 1,
-    "built_at": "2026-12-04T11:56:50.611803Z",
+    "version": 2,
+    "built_at": "2026-12-05T11:13:13.346419Z",
     "landscape_version": 1,
     "primer": {
       "version": 1,
@@ -34,6 +34,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -105,6 +106,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -165,6 +167,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -236,7 +239,11 @@
           ],
           "answer": 1,
           "why": "General background: a hyperspectral pixel holds a spectrum of many narrow bands."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "tradeoff",
@@ -250,6 +257,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -316,6 +324,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -383,6 +392,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -455,7 +465,11 @@
           ],
           "answer": 2,
           "why": "General background: fusion combines the sharpness of one image with the spectral detail of the other."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "methods",
@@ -469,6 +483,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -502,6 +517,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -567,6 +583,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -640,7 +657,11 @@
           ],
           "answer": 0,
           "why": "General background: true high-resolution hyperspectral images are hard to obtain, so methods that do not need them are useful."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "limits",
@@ -654,6 +675,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -713,6 +735,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -759,6 +782,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": true
@@ -774,7 +798,11 @@
           ],
           "answer": 0,
           "why": "General background: images from two sensors are often slightly misaligned, and errors in alignment show up in the fused result."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       }
     ],
     "concepts": [

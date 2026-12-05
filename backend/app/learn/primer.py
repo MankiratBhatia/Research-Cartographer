@@ -12,7 +12,14 @@ Validation refuses, naming the entry: unknown keys, a slug that is not the file'
 duplicate lesson ids, a prerequisite that names no lesson, a prerequisite loop, an unknown
 stage or role, a check whose answer is out of range, a term listed beside its own plural,
 related topics that are not slugs, repeat or name the primer's own topic, and text that is not
-plain (markup, links, control characters) or too long. The file's sha256 is part of the
+plain (markup, links, control characters) or too long.
+
+Lesson page fields (L1, all optional): `idea` (one sentence), `explain` (textbook paragraphs
+per level), `diagram` (a small flow of boxes in columns), `models` (named interactive examples
+the client draws, from `ModelName`) and `try_queries` (questions the course builder runs through
+keyword, meaning and fused search over the course's papers). `idea` and `explain` are general
+background like the rest of the primer: they may not cite a paper, so text that contains an
+arXiv id is refused. The file's sha256 is part of the
 course's re-run key.
 
 Dependency rule: may import only `app.learn.*`, `app.storage.models` and the standard library
@@ -40,6 +47,18 @@ MAX_TEXT = 1200
 _UNSAFE = re.compile(r"[<>]|https?://|www\.|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _ID = re.compile(r"^[a-z][a-z0-9-]{0,40}$")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}$")
+_ARXIV_ID = re.compile(r"\b\d{4}\.\d{4,5}\b")
+# Interactive examples a lesson may name; each is drawn by a client component of that name.
+ModelName = Literal["hybrid-walkthrough", "rank-fusion"]
+Tone = Literal["plain", "first", "second", "result"]
+MAX_PARAGRAPHS = 5
+MAX_QUERIES = 4
+MAX_QUERY = 120
+MAX_NODE_TITLE = 32
+MAX_NODE_SUB = 40
+MAX_COLUMNS = 5
+MAX_PER_COLUMN = 3
+MAX_BOXES = 8
 
 
 class PrimerError(ValueError):
@@ -59,6 +78,56 @@ def _plain(value: str) -> str:
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def _no_citation(value: str) -> str:
+    if _ARXIV_ID.search(value):
+        raise ValueError("background text may not cite a paper (it contains an arXiv id)")
+    return value
+
+
+def _short(value: str, limit: int) -> str:
+    text = _plain(value)
+    if len(text) > limit:
+        raise ValueError(f"longer than {limit} characters")
+    return text
+
+
+class DiagramNode(_Strict):
+    title: str
+    sub: str | None = None
+    tone: Tone = "plain"
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, value: str) -> str:
+        return _short(value, MAX_NODE_TITLE)
+
+    @field_validator("sub")
+    @classmethod
+    def _sub(cls, value: str | None) -> str | None:
+        return None if value is None else _short(value, MAX_NODE_SUB)
+
+
+class Diagram(_Strict):
+    """A left-to-right flow: every box in a column leads to every box in the next one."""
+
+    description: str
+    columns: list[list[DiagramNode]] = Field(min_length=2, max_length=MAX_COLUMNS)
+
+    @field_validator("description")
+    @classmethod
+    def _description(cls, value: str) -> str:
+        return _plain(value)
+
+    @field_validator("columns")
+    @classmethod
+    def _columns(cls, value: list[list[DiagramNode]]) -> list[list[DiagramNode]]:
+        if any(not 1 <= len(column) <= MAX_PER_COLUMN for column in value):
+            raise ValueError(f"each column holds 1 to {MAX_PER_COLUMN} boxes")
+        if sum(len(column) for column in value) > MAX_BOXES:
+            raise ValueError(f"at most {MAX_BOXES} boxes in a diagram")
+        return value
 
 
 class Block(_Strict):
@@ -102,6 +171,11 @@ class Lesson(_Strict):
     background: dict[str, list[Block]] = Field(default_factory=dict)
     gap_note: str | None = None
     check: Check | None = None
+    idea: str | None = None
+    explain: dict[str, list[str]] = Field(default_factory=dict)
+    diagram: Diagram | None = None
+    models: list[ModelName] = Field(default_factory=list)
+    try_queries: list[str] = Field(default_factory=list)
 
     @field_validator("id")
     @classmethod
@@ -119,6 +193,41 @@ class Lesson(_Strict):
     @classmethod
     def _plain_note(cls, value: str | None) -> str | None:
         return None if value is None else _plain(value)
+
+    @field_validator("idea")
+    @classmethod
+    def _idea(cls, value: str | None) -> str | None:
+        return None if value is None else _no_citation(_plain(value))
+
+    @field_validator("explain")
+    @classmethod
+    def _explain(cls, value: dict[str, list[str]]) -> dict[str, list[str]]:
+        unknown = sorted(set(value) - set(LEVELS))
+        if unknown:
+            raise ValueError(f"unknown levels {unknown}; allowed: {list(LEVELS)}")
+        out: dict[str, list[str]] = {}
+        for level, paragraphs in value.items():
+            if not 1 <= len(paragraphs) <= MAX_PARAGRAPHS:
+                raise ValueError(f"{level}: 1 to {MAX_PARAGRAPHS} paragraphs")
+            out[level] = [_no_citation(_plain(p)) for p in paragraphs]
+        return out
+
+    @field_validator("models")
+    @classmethod
+    def _models(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("models must not repeat")
+        return value
+
+    @field_validator("try_queries")
+    @classmethod
+    def _queries(cls, value: list[str]) -> list[str]:
+        if len(value) > MAX_QUERIES:
+            raise ValueError(f"at most {MAX_QUERIES} queries")
+        cleaned = [_short(q, MAX_QUERY) for q in value]
+        if len({q.casefold() for q in cleaned}) != len(cleaned):
+            raise ValueError("queries must not repeat")
+        return cleaned
 
     @field_validator("stages")
     @classmethod

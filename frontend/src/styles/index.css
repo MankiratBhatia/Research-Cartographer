@@ -61,9 +61,14 @@
   --color-lab-example: var(--lab-example);
   --color-lab-app: var(--lab-app);
   --color-lab-gap: var(--lab-gap);
+  --color-first: var(--first);
+  --color-first-soft: var(--first-soft);
+  --color-second: var(--second);
+  --color-second-soft: var(--second-soft);
 
   --font-display: var(--display);
   --font-body: var(--body);
+  --font-reading: var(--reading);
   --font-mono: var(--mono);
 
   --radius-card: var(--r);
@@ -86,8 +91,8 @@
   h3,
   h4 {
     font-family: var(--display);
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   a {

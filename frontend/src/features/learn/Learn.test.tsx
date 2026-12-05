@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Course } from "../../api/types";
+import { groupByRole } from "../../data/courseModel";
 import { CONTENT_LABELS } from "../../design/labels";
 import { landscapeRecording, reading, recorded } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
@@ -62,7 +63,11 @@ describe("Learn lens: every course, lesson and level", () => {
 
       // What the papers say: every quote's text equals the recording, under the Research label.
       const quotes = [...article.querySelectorAll("[data-kind='research'] blockquote")];
-      expect(quotes.map((q) => q.textContent)).toEqual(content.evidence.map((e) => e.text));
+      // Grouped by role (L1), each group keeping the course's order: the same sentences.
+      expect(quotes.map((q) => q.textContent)).toEqual(
+        groupByRole(content.evidence).flatMap((g) => g.quotes.map((e) => e.text)),
+      );
+      expect(quotes).toHaveLength(content.evidence.length);
 
       // A level the papers do not cover is a Gap block, never filled in.
       const gap = article.querySelector("[data-kind='gap']");
@@ -276,7 +281,7 @@ describe("quote cards and the Inspector", () => {
       }),
     ).toHaveAttribute("href", `https://arxiv.org/abs/${evidence.paper_id}`);
     await user.click(
-      within(card).getByRole("button", { name: `Open the paper: ${evidence.title}` }),
+      within(card).getByRole("button", { name: `Read it in its abstract: ${evidence.title}` }),
     );
     expect(router.state.location.search).toContain(
       `paper=${evidence.paper_id}&span=${String(evidence.char_start)}-${String(evidence.char_end)}`,

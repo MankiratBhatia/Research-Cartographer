@@ -4,7 +4,7 @@
  * progress against completed lessons, and counts per content label. Pure: nothing here adds,
  * rewrites or shortens course text.
  */
-import type { Course, Lesson, LessonLevel, Level } from "../api/types";
+import type { Course, Lesson, LessonLevel, Level, SentenceEvidence } from "../api/types";
 
 export const LEVELS: readonly Level[] = ["beginner", "intermediate", "technical"];
 
@@ -102,4 +102,27 @@ export function progress(
 ): { done: number; total: number } {
   const count = model.lessons.filter((l) => done.has(l.id)).length;
   return { done: count, total: model.lessons.length };
+}
+
+/** Evidence groups in reading order: what it is, why, how, where it breaks, what was measured. */
+export const ROLE_GROUPS: readonly { role: SentenceEvidence["role"]; title: string }[] = [
+  { role: "definition", title: "What it is" },
+  { role: "motivation", title: "Why people built it" },
+  { role: "mechanism", title: "How systems do it" },
+  { role: "limitation", title: "Where it breaks" },
+  { role: "result", title: "What was measured" },
+  { role: "other", title: "Other sentences" },
+];
+
+/**
+ * A level's evidence grouped by role (L1), empty groups left out. Within a group the course's
+ * own order (its ranking) is kept; nothing is added or dropped.
+ */
+export function groupByRole(
+  evidence: readonly SentenceEvidence[],
+): { role: SentenceEvidence["role"]; title: string; quotes: SentenceEvidence[] }[] {
+  return ROLE_GROUPS.map((g) => ({
+    ...g,
+    quotes: evidence.filter((e) => e.role === g.role),
+  })).filter((g) => g.quotes.length > 0);
 }

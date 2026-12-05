@@ -30,12 +30,10 @@ const STYLE: Record<ContentKind, { block: string; name: string; key: string }> =
   },
 };
 
-/** The label's name as a small caps tag, in the label's colour. */
+/** The label's name, in sentence case and the label's colour. */
 export function ContentName({ kind }: { kind: ContentKind }) {
   return (
-    <span
-      className={`text-[11px] leading-tight font-semibold tracking-[0.06em] uppercase ${STYLE[kind].name}`}
-    >
+    <span className={`text-[13px] leading-tight font-medium ${STYLE[kind].name}`}>
       {CONTENT_LABELS[kind].name}
     </span>
   );
@@ -63,6 +61,22 @@ export function ContentBlock({
       <ContentName kind={kind} />
       <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
     </Tag>
+  );
+}
+
+/**
+ * A label for a whole section (the lesson page's sections name their sources this way): the
+ * label's name in a small pill. Not a `ContentBlock`, so it carries no `data-kind`.
+ */
+export function LabelTag({ kind, text }: { kind: ContentKind; text?: string }) {
+  return (
+    <span
+      data-label={kind}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[13px] leading-none ${STYLE[kind].name}`}
+    >
+      <span aria-hidden="true" className={`size-1.5 rounded-full bg-current`} />
+      {text ?? CONTENT_LABELS[kind].name}
+    </span>
   );
 }
 
