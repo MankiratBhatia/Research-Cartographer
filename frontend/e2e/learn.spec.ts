@@ -2,6 +2,12 @@ import type { Page } from "@playwright/test";
 import type { components } from "../src/api/schema.gen.ts";
 import { a11yViolations, expect, recordedBody, test } from "./fixtures.ts";
 
+type Evidence = components["schemas"]["SentenceEvidenceDTO"];
+/** The Learn lens groups a level's quotes by role in this order, keeping the course's order. */
+const ROLE_ORDER = ["definition", "motivation", "mechanism", "limitation", "result", "other"];
+const grouped = (evidence: Evidence[]) =>
+  ROLE_ORDER.flatMap((role) => evidence.filter((e) => e.role === role).map((e) => e.text));
+
 type Course = components["schemas"]["CourseDTO"];
 
 const SLUGS = [
@@ -32,7 +38,7 @@ test.describe("Learn lens", () => {
           const article = page.getByRole("article", { name: lesson.title });
           await expect(article).toBeVisible();
           await expect(article.locator("[data-kind='research'] blockquote")).toHaveText(
-            level.evidence.map((e) => e.text),
+            grouped(level.evidence),
           );
           await expect(article.locator("[data-kind='gap']")).toHaveCount(level.gap ? 1 : 0);
           expect(await sidewaysOverflow(page), `${lesson.id}/${level.level}`).toBeLessThanOrEqual(
@@ -72,7 +78,9 @@ test.describe("Learn lens", () => {
     if (lesson === undefined || quote === undefined)
       throw new Error("no off-map quote at beginner");
     await page.goto(`/l/rag?lesson=${lesson.id}`);
-    const open = page.getByRole("button", { name: `Open the paper: ${quote.title}` }).first();
+    const open = page
+      .getByRole("button", { name: `Read it in its abstract: ${quote.title}` })
+      .first();
     await open.focus();
     await page.keyboard.press("Enter");
     const inspector = page.getByRole(phone ? "dialog" : "complementary", { name: "Inspector" });

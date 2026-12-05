@@ -1,5 +1,6 @@
 """R3.2 step B0: `app/learn` is pure. It never touches a session, the settings, the network
-or a model; the database work is in `app/pipeline/course.py`. Checked on the syntax tree."""
+or a model (try-it takes vectors the pipeline computed); the database work is in
+`app/pipeline/course.py`. Checked on the syntax tree."""
 
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ ALLOWED_OTHER = {
     "typing",
     "yaml",
     "pydantic",
+    "numpy",  # tryit.py: ranking arithmetic only
 }
 
 

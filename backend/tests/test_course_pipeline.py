@@ -8,16 +8,19 @@ written to a temporary primers folder. No model, no network.
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 import yaml
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, func, select, update
+from sqlalchemy import Engine, event, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -25,6 +28,7 @@ from app.config import Settings
 from app.learn.primer import PrimerError
 from app.learn.sentences import INDEX_VERSION
 from app.main import create_app
+from app.ml.embedder import Embedder
 from app.pipeline.course import CourseError, build_topic_course, load_course
 from app.storage.models import (
     AliasSource,
@@ -40,6 +44,7 @@ from app.storage.models import (
     LandscapePaper,
     LandscapeStatus,
     Paper,
+    PaperEmbedding,
     PaperRole,
     Theme,
     Topic,
@@ -514,3 +519,192 @@ def test_a_course_stored_in_an_older_shape_is_a_typed_410(
 
     assert_problem(response, 410, "COURSE_UNAVAILABLE")
     assert "stale_field_xyz" not in response.text  # never echoes the stored body or the error
+
+
+# ------------------------------------------------------------------------- try it (L1)
+class HashBackend:
+    """Deterministic pseudo-vectors from the text, so tests never load a model."""
+
+    dim = 8
+
+    def __init__(self) -> None:
+        self.encoded: list[str] = []
+
+    def encode(self, texts: list[str], batch_size: int) -> np.ndarray:
+        self.encoded.extend(texts)
+        rows = [
+            np.random.default_rng(
+                int.from_bytes(hashlib.sha256(t.encode()).digest()[:8], "big")
+            ).standard_normal(self.dim)
+            for t in texts
+        ]
+        return np.asarray(rows, dtype=np.float32)
+
+    def count_truncated(self, texts: list[str]) -> int:
+        return 0
+
+
+def with_try(queries: list[str]) -> dict[str, Any]:
+    raw = copy.deepcopy(PRIMER)
+    raw["lessons"][0]["try_queries"] = queries
+    raw["lessons"][0]["idea"] = "Look it up, then answer."
+    raw["lessons"][0]["explain"] = {"beginner": ["First find, then write."]}
+    raw["lessons"][0]["models"] = ["rank-fusion"]
+    raw["lessons"][0]["diagram"] = {
+        "description": "A question goes to a retriever and then to the model.",
+        "columns": [[{"title": "Question"}], [{"title": "Retriever", "tone": "first"}]],
+    }
+    return raw
+
+
+def test_try_queries_are_run_over_the_course_papers_with_cached_vectors(
+    db_session: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker", "dense retrieval"]))
+    backend = HashBackend()
+    report = run(
+        db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=backend)
+    )
+    doc = load_course(db_session, "rag")
+    assert doc is not None and not report.reused
+    lesson = doc.lessons[0]
+    assert lesson.try_it is not None
+    assert [q.query for q in lesson.try_it.queries] == ["reranker", "dense retrieval"]
+    # The papers searched are the course's papers with an abstract (2401.00004 has none).
+    assert lesson.try_it.papers == 4
+    assert lesson.try_it.embedding_model == "toy-embedder"
+    keyword = [h.paper_id for h in lesson.try_it.queries[0].keyword]
+    assert set(keyword[:3]) == {"2401.00002", "2401.00003", "2402.00001"}  # the reranker papers
+    assert all(len(q.both) == 4 for q in lesson.try_it.queries)  # fewer papers than the top 5
+    # The new fields are carried; a lesson without queries has none.
+    assert lesson.idea == "Look it up, then answer."
+    assert lesson.levels[0].explain == ["First find, then write."]
+    assert lesson.models == ["rank-fusion"]
+    assert lesson.diagram is not None and lesson.diagram.columns[1][0].tone == "first"
+    assert doc.lessons[1].try_it is None and doc.lessons[1].levels[0].explain == []
+    row = CourseRepository(db_session).current_for_topic(1)
+    assert row is not None and row.inputs["try"] == {
+        "version": "try_v1",
+        "embedding_model": "toy-embedder",
+        "top": 5,
+        "rrf_k": 60,
+        "bm25_k1": 1.5,
+        "bm25_b": 0.75,
+    }
+    # Paper vectors went into the cache, so the next build embeds only the questions.
+    assert count(db_session, PaperEmbedding) == 4
+    backend.encoded.clear()
+    run(
+        db_session,
+        db_engine,
+        tmp_path,
+        embedder=Embedder("toy-embedder", backend=backend),
+        force=True,
+    )
+    assert backend.encoded == ["reranker", "dense retrieval"]
+
+
+def test_an_unchanged_course_with_queries_is_reused_without_embedding(
+    db_session: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker"]))
+    run(db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=HashBackend()))
+    backend = HashBackend()
+    again = run(db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=backend))
+    assert again.reused and backend.encoded == []
+
+
+def test_another_embedding_model_rebuilds_the_course(
+    db_session: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker"]))
+    run(db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=HashBackend()))
+    other = run(
+        db_session, db_engine, tmp_path, embedder=Embedder("other-embedder", backend=HashBackend())
+    )
+    assert not other.reused and other.version == 2
+
+
+def test_a_course_without_queries_never_needs_an_embedder(
+    world: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    run(world, db_engine, tmp_path)  # no embedder passed, none created
+    row = CourseRepository(world).current_for_topic(1)
+    assert row is not None and row.inputs["try"] is None
+    assert count(world, PaperEmbedding) == 0
+
+
+class LoggingBackend(HashBackend):
+    """Records each encode in a shared log, so its order against the session's flushes shows."""
+
+    def __init__(self, log: list[str]) -> None:
+        super().__init__()
+        self.log = log
+
+    def encode(self, texts: list[str], batch_size: int) -> np.ndarray:
+        self.log.append("encode")
+        return super().encode(texts, batch_size)
+
+
+def test_the_embedder_finishes_before_the_build_writes_anything(
+    db_session: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker", "dense retrieval"]))
+    log: list[str] = []
+    event.listen(db_session, "after_flush", lambda *_: log.append("flush"))
+    run(
+        db_session,
+        db_engine,
+        tmp_path,
+        embedder=Embedder("toy-embedder", backend=LoggingBackend(log)),
+    )
+    # SQLite has one writer: the slow model work must not run while this build holds the lock.
+    assert "encode" in log and "flush" in log
+    assert log.index("flush") > max(i for i, e in enumerate(log) if e == "encode")
+
+
+class MissingModel(HashBackend):
+    def encode(self, texts: list[str], batch_size: int) -> np.ndarray:
+        raise OSError("model files are not cached and the hub is offline")
+
+
+def test_a_model_that_cannot_be_loaded_is_a_course_error_and_stores_nothing(
+    db_session: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker"]))
+    with pytest.raises(CourseError, match="could not be loaded"):
+        run(
+            db_session,
+            db_engine,
+            tmp_path,
+            embedder=Embedder("toy-embedder", backend=MissingModel()),
+        )
+    assert load_course(db_session, "rag") is None
+    assert count(db_session, PaperEmbedding) == 0
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("TRY_VERSION", "try_v2"), ("TOP", 3), ("RRF_K", 10), ("BM25_K1", 1.2), ("BM25_B", 0.5)],
+)
+def test_a_changed_try_it_setting_rebuilds_the_course(
+    db_session: Session,
+    db_engine: Engine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    value: object,
+) -> None:
+    seed(db_session)
+    write_primer(tmp_path, with_try(["reranker"]))
+    run(db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=HashBackend()))
+    monkeypatch.setattr(f"app.learn.tryit.{name}", value)
+    again = run(
+        db_session, db_engine, tmp_path, embedder=Embedder("toy-embedder", backend=HashBackend())
+    )
+    assert not again.reused and again.version == 2

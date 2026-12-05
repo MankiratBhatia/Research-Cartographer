@@ -339,6 +339,70 @@
         "title": "CreateLandscapeRequest",
         "type": "object"
       },
+      "DiagramDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "Left to right; every box in a column leads to every box in the next.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/DiagramNodeDTO"
+              },
+              "type": "array"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "description": {
+            "description": "The diagram in words, for readers who cannot see it.",
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "columns"
+        ],
+        "title": "DiagramDTO",
+        "type": "object"
+      },
+      "DiagramNodeDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "sub": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "plain",
+              "first",
+              "second",
+              "result"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "sub",
+          "tone"
+        ],
+        "title": "DiagramNodeDTO",
+        "type": "object"
+      },
       "EvidenceDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1461,6 +1525,16 @@
               }
             ]
           },
+          "diagram": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiagramDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "gap_note": {
             "anyOf": [
               {
@@ -1477,12 +1551,35 @@
             "title": "Id",
             "type": "string"
           },
+          "idea": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lesson in one sentence (primer background).",
+            "title": "Idea"
+          },
           "levels": {
             "description": "Beginner, intermediate, technical, in order.",
             "items": {
               "$ref": "#/components/schemas/LevelDTO"
             },
             "title": "Levels",
+            "type": "array"
+          },
+          "models": {
+            "items": {
+              "enum": [
+                "hybrid-walkthrough",
+                "rank-fusion"
+              ],
+              "type": "string"
+            },
+            "title": "Models",
             "type": "array"
           },
           "needs": {
@@ -1513,6 +1610,16 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "try_it": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TryItDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1524,7 +1631,11 @@
           "searched",
           "levels",
           "gap_note",
-          "check"
+          "check",
+          "idea",
+          "diagram",
+          "models",
+          "try_it"
         ],
         "title": "LessonDTO",
         "type": "object"
@@ -1546,6 +1657,14 @@
             "title": "Evidence",
             "type": "array"
           },
+          "explain": {
+            "description": "Primer paragraphs explaining the lesson at this level.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Explain",
+            "type": "array"
+          },
           "gap": {
             "description": "Searched, but too few sentences were found.",
             "title": "Gap",
@@ -1563,6 +1682,7 @@
         },
         "required": [
           "level",
+          "explain",
           "background",
           "evidence",
           "gap"
@@ -2242,6 +2362,136 @@
           "paper_count"
         ],
         "title": "TopicSummary",
+        "type": "object"
+      },
+      "TryHitDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "paper_id",
+          "title",
+          "year"
+        ],
+        "title": "TryHitDTO",
+        "type": "object"
+      },
+      "TryItDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "bm25_b": {
+            "title": "Bm25 B",
+            "type": "number"
+          },
+          "bm25_k1": {
+            "title": "Bm25 K1",
+            "type": "number"
+          },
+          "embedding_model": {
+            "title": "Embedding Model",
+            "type": "string"
+          },
+          "papers": {
+            "description": "Papers searched: the course's papers with an abstract.",
+            "minimum": 0.0,
+            "title": "Papers",
+            "type": "integer"
+          },
+          "queries": {
+            "items": {
+              "$ref": "#/components/schemas/TryQueryDTO"
+            },
+            "title": "Queries",
+            "type": "array"
+          },
+          "rrf_k": {
+            "minimum": 1.0,
+            "title": "Rrf K",
+            "type": "integer"
+          },
+          "top": {
+            "minimum": 1.0,
+            "title": "Top",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "papers",
+          "top",
+          "bm25_k1",
+          "bm25_b",
+          "embedding_model",
+          "rrf_k",
+          "queries"
+        ],
+        "title": "TryItDTO",
+        "type": "object"
+      },
+      "TryQueryDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "both": {
+            "description": "Top papers by reciprocal rank fusion of the two.",
+            "items": {
+              "$ref": "#/components/schemas/TryHitDTO"
+            },
+            "title": "Both",
+            "type": "array"
+          },
+          "keyword": {
+            "description": "Top papers by BM25 over title and abstract.",
+            "items": {
+              "$ref": "#/components/schemas/TryHitDTO"
+            },
+            "title": "Keyword",
+            "type": "array"
+          },
+          "meaning": {
+            "description": "Top papers by embedding similarity.",
+            "items": {
+              "$ref": "#/components/schemas/TryHitDTO"
+            },
+            "title": "Meaning",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "shared": {
+            "description": "Papers in both the keyword and the meaning lists.",
+            "minimum": 0.0,
+            "title": "Shared",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "keyword",
+          "meaning",
+          "both",
+          "shared"
+        ],
+        "title": "TryQueryDTO",
         "type": "object"
       },
       "ValidationError": {

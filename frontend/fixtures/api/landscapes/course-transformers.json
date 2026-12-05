@@ -1,6 +1,6 @@
 {
   "name": "course-transformers",
-  "recorded_at": "2026-12-04T13:28:23.920Z",
+  "recorded_at": "2026-12-05T11:15:03.539Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/transformers/course"
@@ -12,8 +12,8 @@
     "slug": "transformers",
     "topic": "transformers",
     "title": "Transformers, the basic ideas",
-    "version": 1,
-    "built_at": "2026-12-04T11:56:49.548741Z",
+    "version": 2,
+    "built_at": "2026-12-05T11:13:11.841981Z",
     "landscape_version": 1,
     "primer": {
       "version": 1,
@@ -34,6 +34,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -102,6 +103,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -166,6 +168,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -221,7 +224,11 @@
           ],
           "answer": 0,
           "why": "General background: text is cut into tokens, and each token is turned into a vector before the model sees it."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "attention",
@@ -235,6 +242,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -299,6 +307,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -364,6 +373,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -437,7 +447,11 @@
           ],
           "answer": 1,
           "why": "General background: attention weighs the other tokens and mixes in information from the most relevant ones."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "architecture",
@@ -451,6 +465,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -515,6 +530,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -583,6 +599,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -656,7 +673,11 @@
           ],
           "answer": 2,
           "why": "General background: decoder-only models use a causal mask and generate text token by token."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "limits",
@@ -670,6 +691,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -734,6 +756,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -793,6 +816,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": true
@@ -808,7 +832,11 @@
           ],
           "answer": 0,
           "why": "General background: the comparisons in attention grow with the square of the input length."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       }
     ],
     "concepts": [

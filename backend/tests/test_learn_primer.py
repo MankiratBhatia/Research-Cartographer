@@ -96,6 +96,56 @@ def test_a_valid_primer_parses_and_terms_are_normalised() -> None:
             with_lesson({"background": {"beginner": [{"kind": "research", "text": "quoted"}]}}),
             "kind",
         ),
+        # L1 lesson-page fields
+        (with_lesson({"idea": "As shown in 2609.34776, fusion helps."}), "may not cite a paper"),
+        (with_lesson({"explain": {"beginner": ["See arXiv 2312.05708."]}}), "may not cite"),
+        (with_lesson({"explain": {"expert": ["Words."]}}), "unknown levels"),
+        (with_lesson({"explain": {"beginner": []}}), "1 to 5 paragraphs"),
+        (with_lesson({"explain": {"beginner": ["p"] * 6}}), "1 to 5 paragraphs"),
+        (with_lesson({"explain": {"beginner": ["<i>x</i>"]}}), "plain text"),
+        (with_lesson({"models": ["slide-show"]}), "models"),
+        (with_lesson({"models": ["rank-fusion", "rank-fusion"]}), "must not repeat"),
+        (with_lesson({"try_queries": ["a", "b", "c", "d", "e"]}), "at most 4 queries"),
+        (with_lesson({"try_queries": ["Rank fusion", "rank fusion"]}), "must not repeat"),
+        (with_lesson({"try_queries": ["q" * 121]}), "longer than 120"),
+        (with_lesson({"diagram": {"description": "d", "columns": [[{"title": "a"}]]}}), "columns"),
+        (
+            with_lesson({"diagram": {"description": "d", "columns": [[{"title": "a"}], []]}}),
+            "1 to 3 boxes",
+        ),
+        (
+            with_lesson(
+                {
+                    "diagram": {
+                        "description": "d",
+                        "columns": [[{"title": "a"}], [{"title": "b", "tone": "violet"}]],
+                    }
+                }
+            ),
+            "tone",
+        ),
+        (
+            with_lesson(
+                {
+                    "diagram": {
+                        "description": "d",
+                        "columns": [[{"title": "t" * 33}], [{"title": "b"}]],
+                    }
+                }
+            ),
+            "longer than 32",
+        ),
+        (
+            with_lesson(
+                {
+                    "diagram": {
+                        "description": "d",
+                        "columns": [[{"title": f"b{i}{j}"} for j in range(3)] for i in range(3)],
+                    }
+                }
+            ),
+            "at most 8 boxes",
+        ),
     ],
 )
 def test_malformed_primers_are_refused_naming_the_problem(
@@ -157,3 +207,53 @@ def test_every_committed_primer_loads_and_is_unreviewed_until_approved(path: Pat
 
     assert loaded.model.reviewed is False  # flip only with the owner's approval
     assert any(lesson.terms for lesson in loaded.model.lessons)
+
+
+def test_the_lesson_page_fields_parse() -> None:
+    lesson = parse(
+        with_lesson(
+            {
+                "idea": "Two searches, one merged list.",
+                "explain": {"beginner": ["First.", "Second."], "technical": ["Ranks only."]},
+                "diagram": {
+                    "description": "A question goes to two indexes, then to a merge.",
+                    "columns": [
+                        [{"title": "Question"}],
+                        [
+                            {"title": "Keyword index", "sub": "matching words", "tone": "first"},
+                            {"title": "Vector index", "tone": "second"},
+                        ],
+                        [{"title": "Merge by rank", "tone": "result"}],
+                    ],
+                },
+                "models": ["hybrid-walkthrough", "rank-fusion"],
+                "try_queries": ["  rank fusion  ", "tables in PDFs"],
+            }
+        )
+    ).model.lessons[1]
+    assert lesson.idea == "Two searches, one merged list."
+    assert lesson.explain["beginner"] == ["First.", "Second."]
+    assert lesson.diagram is not None and [len(c) for c in lesson.diagram.columns] == [1, 2, 1]
+    assert lesson.diagram.columns[0][0].tone == "plain" and lesson.diagram.columns[0][0].sub is None
+    assert lesson.models == ["hybrid-walkthrough", "rank-fusion"]
+    assert lesson.try_queries == ["rank fusion", "tables in PDFs"]
+
+
+def test_a_lesson_without_the_new_fields_has_empty_defaults() -> None:
+    lesson = parse(primer()).model.lessons[0]
+    assert (lesson.idea, lesson.explain, lesson.diagram, lesson.models, lesson.try_queries) == (
+        None,
+        {},
+        None,
+        [],
+        [],
+    )
+
+
+def test_the_primer_literals_equal_the_dto_literals() -> None:
+    from typing import get_args
+
+    from app.learn import dto, primer
+
+    assert get_args(primer.ModelName) == get_args(dto.ModelName)
+    assert get_args(primer.Tone) == get_args(dto.Tone)

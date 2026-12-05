@@ -32,13 +32,13 @@ export function LessonPath({
               <Link
                 to={hrefFor(lesson.id)}
                 aria-current={current ? "step" : undefined}
-                className={`grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2 rounded-control px-2 py-1.5 text-sm no-underline ${
+                className={`grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-2 rounded-control px-2 py-1.5 text-sm no-underline ${
                   current ? "bg-nova-soft text-ink" : "text-ink hover:bg-tone-2"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`mt-px grid h-5 w-5 place-items-center rounded-full border text-[11px] tabular-nums ${
+                  className={`grid h-6 w-6 place-items-center rounded-full border text-[13px] tabular-nums ${
                     isDone ? "border-ok bg-ok-soft text-ok" : "border-line text-muted"
                   }`}
                 >
@@ -51,7 +51,7 @@ export function LessonPath({
                     {isDone && <span className="sr-only">, done</span>}
                   </span>
                   {waiting.length > 0 && (
-                    <span className="text-[12px] text-muted">
+                    <span className="text-[13px] text-muted">
                       Builds on {waiting.map((l) => l.title).join(", ")}
                     </span>
                   )}

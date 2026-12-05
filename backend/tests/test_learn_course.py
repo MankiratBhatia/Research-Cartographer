@@ -325,3 +325,39 @@ def test_sentences_of_unknown_papers_are_refused() -> None:
                 topics=("toy",), missing_topics=(), papers_in_scope=1, papers_with_abstract=1
             ),
         )
+
+
+def test_try_it_results_must_match_the_lessons_with_queries() -> None:
+    primer = make_primer([{**LESSON, "try_queries": ["dense"]}])
+    with pytest.raises(ValueError, match="lessons with queries"):
+        build(primer, [])
+
+
+def test_the_lesson_page_fields_are_carried_into_the_document() -> None:
+    primer = make_primer(
+        [
+            {
+                **LESSON,
+                "idea": "One sentence.",
+                "explain": {"intermediate": ["A paragraph."]},
+                "models": ["hybrid-walkthrough"],
+                "diagram": {
+                    "description": "Two boxes.",
+                    "columns": [
+                        [{"title": "A", "sub": "first"}],
+                        [{"title": "B", "tone": "result"}],
+                    ],
+                },
+            }
+        ]
+    )
+    lesson = build(primer, []).lessons[0]
+    assert lesson.idea == "One sentence."
+    assert [lv.explain for lv in lesson.levels] == [[], ["A paragraph."], []]
+    assert lesson.models == ["hybrid-walkthrough"]
+    assert lesson.diagram is not None
+    assert (
+        lesson.diagram.columns[0][0].sub == "first"
+        and lesson.diagram.columns[1][0].tone == "result"
+    )
+    assert lesson.try_it is None

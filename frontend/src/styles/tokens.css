@@ -1,7 +1,10 @@
 /*
- * NOVARA design tokens (R5.1). Values from the approved R3 preview and the C4.1 "Observatory
- * plate" identity: a vellum ground by day, a deep indigo ground by night, teal for interaction,
- * gold for selection. Headings and body use IBM Plex Sans (owner's choice R4-6, 2026-12-04).
+ * NOVARA design tokens. Since L1 (owner's decision D1, 2026-12-05) the palette is the L1 lesson
+ * preview's: warm paper neutrals by day, warm near-black by night, one ink-blue accent for links
+ * and the current step, gold for selection, and two data colours (`first` ochre, `second` teal)
+ * for comparisons such as keyword against meaning search. Headings and reading text use
+ * Newsreader, the interface Instrument Sans, ids and numbers IBM Plex Mono. The theme colours
+ * t1–t8 are still R5.1's until step L7.
  *
  * Components use the Tailwind names mapped in index.css (bg-surface, text-muted, border-line…),
  * never raw colours, so light and dark come for free. Dark follows the OS unless the root
@@ -11,31 +14,31 @@
  * Content labels (lab-*): Research, General background, Example, About NOVARA, Gap.
  */
 :root {
-  --bg: #eceff3;
-  --surface: #f8fafc;
+  --bg: #f5f3ee;
+  --surface: #fbfaf7;
   --raised: #ffffff;
-  --surface-2: #e2e7ee;
-  --sunk: #f1f4f7;
-  --ink: #0e1a2e;
-  --muted: #4b5871;
-  --faint: #58647d;
-  --line: #d3d9e2;
-  --line-2: #e2e7ee;
-  --tone: rgb(14 26 46 / 0.045);
-  --tone-2: rgb(14 26 46 / 0.08);
-  --accent: #0b5c70;
+  --surface-2: #ebe7df;
+  --sunk: #f0ede6;
+  --ink: #1d1c1a;
+  --muted: #5f5b54;
+  --faint: #66625a;
+  --line: #d9d4c9;
+  --line-2: #e7e3da;
+  --tone: rgb(29 28 26 / 0.045);
+  --tone-2: rgb(29 28 26 / 0.08);
+  --accent: #1f4d78;
   --accent-ink: #ffffff;
-  --accent-soft: #e0eaee;
-  --nova: #b5761a;
-  --nova-ink: #835010;
-  --nova-soft: #f3ede2;
-  --ok: #24704a;
-  --ok-soft: #dcede2;
+  --accent-soft: #e2e9f0;
+  --nova: #a26a16;
+  --nova-ink: #7f5210;
+  --nova-soft: #f3ebdc;
+  --ok: #2c6a3f;
+  --ok-soft: #dfece2;
   --warn: #7a540a;
-  --warn-soft: #f6eedb;
+  --warn-soft: #f5ecd9;
   --bad: #a8322a;
-  --bad-soft: #f7e0dd;
-  --info-soft: #e2ecf5;
+  --bad-soft: #f6e0dc;
+  --info-soft: #e4eaf0;
   --ev-problem: #f7d7dd;
   --ev-problem-l: #b0344f;
   --ev-method: #d5e4f7;
@@ -44,11 +47,11 @@
   --ev-contrib-l: #1e6e43;
   --ev-entity: #f6e5c2;
   --ev-entity-l: #835807;
-  --concept: #56637a;
-  --edge: rgb(14 26 46 / 0.2);
-  --canvas: #f8fafc;
-  --dot: #dde3ea;
-  --graticule: rgb(14 26 46 / 0.07);
+  --concept: #5f5b54;
+  --edge: rgb(29 28 26 / 0.2);
+  --canvas: #fbfaf7;
+  --dot: #e3ded4;
+  --graticule: rgb(29 28 26 / 0.07);
   --t1: #2f64b0;
   --t2: #c2541c;
   --t3: #23845a;
@@ -57,19 +60,24 @@
   --t6: #bd3a6b;
   --t7: #0e7e80;
   --t8: #5e7024;
-  --lab-research: #0b5c70;
-  --lab-general: #4b5871;
-  --lab-example: #835010;
-  --lab-app: #1d6e4b;
+  --lab-research: #1f4d78;
+  --lab-general: #5f5b54;
+  --lab-example: #7f5210;
+  --lab-app: #2c6a3f;
   --lab-gap: #7a540a;
+  --first: #855711;
+  --first-soft: #f2e7d2;
+  --second: #1c6862;
+  --second-soft: #d9ebe8;
 
-  --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --body: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --reading: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --r: 10px;
   --r-sm: 6px;
   --r-mark: 2px;
-  --shadow: 0 1px 2px rgb(14 26 46 / 0.06), 0 12px 32px rgb(14 26 46 / 0.12);
+  --shadow: 0 1px 2px rgb(29 28 26 / 0.06), 0 12px 32px rgb(29 28 26 / 0.12);
   --dur-hover: 120ms;
   --dur-select: 180ms;
   --dur-panel: 240ms;
@@ -87,31 +95,31 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #080e1c;
-    --surface: #0d1529;
-    --raised: #14203a;
-    --surface-2: #1b2640;
-    --sunk: #0a1122;
-    --ink: #e7ecf5;
-    --muted: #a0abc2;
-    --faint: #8692ab;
-    --line: #25304a;
-    --line-2: #1b2640;
-    --tone: rgb(231 236 245 / 0.045);
-    --tone-2: rgb(231 236 245 / 0.085);
-    --accent: #5cc3d6;
-    --accent-ink: #080e1c;
-    --accent-soft: #172a3e;
-    --nova: #f0b64a;
-    --nova-ink: #f0b64a;
-    --nova-soft: #282d2d;
-    --ok: #5fc48e;
-    --ok-soft: #13301f;
-    --warn: #e5b652;
-    --warn-soft: #32270e;
-    --bad: #f0857a;
-    --bad-soft: #391a17;
-    --info-soft: #17293a;
+    --bg: #161513;
+    --surface: #1d1c19;
+    --raised: #24221f;
+    --surface-2: #2c2a26;
+    --sunk: #191816;
+    --ink: #ece9e2;
+    --muted: #a6a197;
+    --faint: #9a958b;
+    --line: #3a3732;
+    --line-2: #2c2a26;
+    --tone: rgb(236 233 226 / 0.045);
+    --tone-2: rgb(236 233 226 / 0.085);
+    --accent: #93b8dc;
+    --accent-ink: #161513;
+    --accent-soft: #1f2b37;
+    --nova: #e6b35a;
+    --nova-ink: #e6b35a;
+    --nova-soft: #2e2819;
+    --ok: #86c79a;
+    --ok-soft: #182b1e;
+    --warn: #e2b45a;
+    --warn-soft: #30270f;
+    --bad: #ef8f80;
+    --bad-soft: #3a1c18;
+    --info-soft: #1d2833;
     --ev-problem: #47203a;
     --ev-problem-l: #f08aa3;
     --ev-method: #1b2f55;
@@ -120,11 +128,11 @@
     --ev-contrib-l: #6fd09a;
     --ev-entity: #3d3117;
     --ev-entity-l: #e8bc5a;
-    --concept: #9aa6bf;
-    --edge: rgb(231 236 245 / 0.2);
-    --canvas: #0d1529;
-    --dot: #1b2640;
-    --graticule: rgb(231 236 245 / 0.075);
+    --concept: #a6a197;
+    --edge: rgb(236 233 226 / 0.2);
+    --canvas: #1d1c19;
+    --dot: #2c2a26;
+    --graticule: rgb(236 233 226 / 0.075);
     --t1: #6fa3ee;
     --t2: #f08b55;
     --t3: #5cc48e;
@@ -133,42 +141,46 @@
     --t6: #ee80a9;
     --t7: #4fc7c8;
     --t8: #a9bc5c;
-    --lab-research: #5cc3d6;
-    --lab-general: #a0abc2;
-    --lab-example: #f0b64a;
-    --lab-app: #5fc48e;
-    --lab-gap: #e5b652;
+    --lab-research: #93b8dc;
+    --lab-general: #a6a197;
+    --lab-example: #e6b35a;
+    --lab-app: #86c79a;
+    --lab-gap: #e2b45a;
+    --first: #dcab5e;
+    --first-soft: #33291a;
+    --second: #74c3b9;
+    --second-soft: #17302d;
     --shadow: 0 0 0 1px var(--line), 0 16px 40px rgb(0 0 0 / 0.45);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #080e1c;
-  --surface: #0d1529;
-  --raised: #14203a;
-  --surface-2: #1b2640;
-  --sunk: #0a1122;
-  --ink: #e7ecf5;
-  --muted: #a0abc2;
-  --faint: #8692ab;
-  --line: #25304a;
-  --line-2: #1b2640;
-  --tone: rgb(231 236 245 / 0.045);
-  --tone-2: rgb(231 236 245 / 0.085);
-  --accent: #5cc3d6;
-  --accent-ink: #080e1c;
-  --accent-soft: #172a3e;
-  --nova: #f0b64a;
-  --nova-ink: #f0b64a;
-  --nova-soft: #282d2d;
-  --ok: #5fc48e;
-  --ok-soft: #13301f;
-  --warn: #e5b652;
-  --warn-soft: #32270e;
-  --bad: #f0857a;
-  --bad-soft: #391a17;
-  --info-soft: #17293a;
+  --bg: #161513;
+  --surface: #1d1c19;
+  --raised: #24221f;
+  --surface-2: #2c2a26;
+  --sunk: #191816;
+  --ink: #ece9e2;
+  --muted: #a6a197;
+  --faint: #9a958b;
+  --line: #3a3732;
+  --line-2: #2c2a26;
+  --tone: rgb(236 233 226 / 0.045);
+  --tone-2: rgb(236 233 226 / 0.085);
+  --accent: #93b8dc;
+  --accent-ink: #161513;
+  --accent-soft: #1f2b37;
+  --nova: #e6b35a;
+  --nova-ink: #e6b35a;
+  --nova-soft: #2e2819;
+  --ok: #86c79a;
+  --ok-soft: #182b1e;
+  --warn: #e2b45a;
+  --warn-soft: #30270f;
+  --bad: #ef8f80;
+  --bad-soft: #3a1c18;
+  --info-soft: #1d2833;
   --ev-problem: #47203a;
   --ev-problem-l: #f08aa3;
   --ev-method: #1b2f55;
@@ -177,11 +189,11 @@
   --ev-contrib-l: #6fd09a;
   --ev-entity: #3d3117;
   --ev-entity-l: #e8bc5a;
-  --concept: #9aa6bf;
-  --edge: rgb(231 236 245 / 0.2);
-  --canvas: #0d1529;
-  --dot: #1b2640;
-  --graticule: rgb(231 236 245 / 0.075);
+  --concept: #a6a197;
+  --edge: rgb(236 233 226 / 0.2);
+  --canvas: #1d1c19;
+  --dot: #2c2a26;
+  --graticule: rgb(236 233 226 / 0.075);
   --t1: #6fa3ee;
   --t2: #f08b55;
   --t3: #5cc48e;
@@ -190,11 +202,15 @@
   --t6: #ee80a9;
   --t7: #4fc7c8;
   --t8: #a9bc5c;
-  --lab-research: #5cc3d6;
-  --lab-general: #a0abc2;
-  --lab-example: #f0b64a;
-  --lab-app: #5fc48e;
-  --lab-gap: #e5b652;
+  --lab-research: #93b8dc;
+  --lab-general: #a6a197;
+  --lab-example: #e6b35a;
+  --lab-app: #86c79a;
+  --lab-gap: #e2b45a;
+  --first: #dcab5e;
+  --first-soft: #33291a;
+  --second: #74c3b9;
+  --second-soft: #17302d;
   --shadow: 0 0 0 1px var(--line), 0 16px 40px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import type { Check } from "../../api/types";
-import { Button, Eyebrow } from "../../design/primitives";
+import { Button } from "../../design/primitives";
 
 /**
  * A lesson's check question, from the curated primer (as the course notice says). Choosing an
@@ -20,8 +20,10 @@ export function CheckQuestion({ check }: { check: Check }) {
       className="grid gap-3 rounded-card border border-line bg-surface p-4"
     >
       <div className="grid gap-0.5">
-        <Eyebrow id={`${id}-title`}>Check your understanding</Eyebrow>
-        <p className="text-[12.5px] text-muted">A question from the curated primer.</p>
+        <h4 id={`${id}-title`} className="font-body text-[16px] font-medium tracking-normal">
+          Check your understanding
+        </h4>
+        <p className="text-[13px] text-muted">A question from the curated primer.</p>
       </div>
       <form
         className="grid gap-3"

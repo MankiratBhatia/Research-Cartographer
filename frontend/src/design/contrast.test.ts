@@ -30,6 +30,8 @@ const TEXT = [
   "ev-method-l",
   "ev-contrib-l",
   "ev-entity-l",
+  "first",
+  "second",
 ];
 /** Text on a tinted panel of its own kind (notices, chips, highlighted evidence). */
 const ON_TINT: [string, string][] = [
@@ -49,6 +51,12 @@ const ON_TINT: [string, string][] = [
   ["muted", "nova-soft"],
   ["lab-gap", "warn-soft"],
   ["lab-research", "accent-soft"],
+  // L1 diagram boxes: a tone's title and the muted subtitle on its tint.
+  ["first", "first-soft"],
+  ["muted", "first-soft"],
+  ["second", "second-soft"],
+  ["muted", "second-soft"],
+  ["muted", "accent-soft"],
 ];
 /** Theme colours mark swatches, bars and graph nodes: non-text graphics, 3:1 (WCAG 1.4.11). */
 const GRAPHICS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "nova", "accent"];
@@ -136,7 +144,7 @@ describe("NOVARA tokens", () => {
   it("both themes define the same colour tokens", () => {
     const colours = (t: Record<string, string>) =>
       Object.keys(t)
-        .filter((k) => !/^(display|body|mono|r|r-sm|r-mark|ease|row|pad)$|^dur-/.test(k))
+        .filter((k) => !/^(display|body|reading|mono|r|r-sm|r-mark|ease|row|pad)$|^dur-/.test(k))
         .sort();
     expect(colours(dark)).toEqual(colours(light));
   });

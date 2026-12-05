@@ -290,7 +290,7 @@ test.describe("theme", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(background).toBe("rgb(8, 14, 28)");
+    expect(background).toBe("rgb(22, 21, 19)"); // --bg, dark (#161513)
     expect(guard.errors.filter((e) => !e.includes("ERR_BLOCKED_BY_CLIENT"))).toEqual([]);
   });
 
@@ -304,7 +304,7 @@ test.describe("theme", () => {
     await page.getByRole("button", { name: "Light theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      "rgb(236, 239, 243)",
+      "rgb(245, 243, 238)", // --bg, light (#f5f3ee)
     );
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

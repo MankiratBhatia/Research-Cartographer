@@ -11,6 +11,12 @@ A course has two kinds of content, and a client must keep them apart:
   with its paper, its offsets in the abstract and the rule-given role. No model wrote,
   shortened or paraphrased any of it.
 
+Lesson page fields (L1): `idea` and each level's `explain` paragraphs are primer background
+too (never citations); `diagram` is a flow of boxes for the client to draw; `models` names
+interactive examples the client draws with made-up data; `try_it` holds the top papers for a
+few fixed questions by keyword search (BM25), by meaning (the embedder) and by both (reciprocal
+rank fusion), computed by NOVARA over the course's papers: a demonstration, not an evaluation.
+
 `gap` is true when a level's evidence search found too few sentences: the client says the
 stored papers do not cover it, instead of filling the space. Every text field is plain
 text and must be rendered as inert text.
@@ -28,6 +34,8 @@ from pydantic import BaseModel, ConfigDict, Field
 Level = Literal["beginner", "intermediate", "technical"]
 BlockKind = Literal["general", "example", "app"]
 Role = Literal["definition", "motivation", "mechanism", "result", "limitation", "other"]
+Tone = Literal["plain", "first", "second", "result"]
+ModelName = Literal["hybrid-walkthrough", "rank-fusion"]
 
 
 class _Model(BaseModel):
@@ -55,6 +63,7 @@ class SentenceEvidenceDTO(_Model):
 
 class LevelDTO(_Model):
     level: Level
+    explain: list[str] = Field(description="Primer paragraphs explaining the lesson at this level.")
     background: list[BlockDTO]
     evidence: list[SentenceEvidenceDTO]
     gap: bool = Field(description="Searched, but too few sentences were found.")
@@ -67,6 +76,43 @@ class CheckDTO(_Model):
     why: str
 
 
+class DiagramNodeDTO(_Model):
+    title: str
+    sub: str | None
+    tone: Tone
+
+
+class DiagramDTO(_Model):
+    description: str = Field(description="The diagram in words, for readers who cannot see it.")
+    columns: list[list[DiagramNodeDTO]] = Field(
+        description="Left to right; every box in a column leads to every box in the next."
+    )
+
+
+class TryHitDTO(_Model):
+    paper_id: str
+    title: str
+    year: int | None
+
+
+class TryQueryDTO(_Model):
+    query: str
+    keyword: list[TryHitDTO] = Field(description="Top papers by BM25 over title and abstract.")
+    meaning: list[TryHitDTO] = Field(description="Top papers by embedding similarity.")
+    both: list[TryHitDTO] = Field(description="Top papers by reciprocal rank fusion of the two.")
+    shared: int = Field(ge=0, description="Papers in both the keyword and the meaning lists.")
+
+
+class TryItDTO(_Model):
+    papers: int = Field(ge=0, description="Papers searched: the course's papers with an abstract.")
+    top: int = Field(ge=1)
+    bm25_k1: float
+    bm25_b: float
+    embedding_model: str
+    rrf_k: int = Field(ge=1)
+    queries: list[TryQueryDTO]
+
+
 class LessonDTO(_Model):
     id: str
     title: str
@@ -77,6 +123,10 @@ class LessonDTO(_Model):
     levels: list[LevelDTO] = Field(description="Beginner, intermediate, technical, in order.")
     gap_note: str | None = Field(description="Primer note on what stored papers do not cover.")
     check: CheckDTO | None
+    idea: str | None = Field(description="The lesson in one sentence (primer background).")
+    diagram: DiagramDTO | None
+    models: list[ModelName]
+    try_it: TryItDTO | None
 
 
 class ConceptEvidenceDTO(_Model):

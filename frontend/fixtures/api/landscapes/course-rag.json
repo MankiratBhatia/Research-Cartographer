@@ -1,6 +1,6 @@
 {
   "name": "course-rag",
-  "recorded_at": "2026-12-04T13:28:23.877Z",
+  "recorded_at": "2026-12-05T11:44:44.297Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/rag/course"
@@ -12,12 +12,12 @@
     "slug": "rag",
     "topic": "rag",
     "title": "Retrieval-augmented generation, from the ground up",
-    "version": 1,
-    "built_at": "2026-12-04T11:56:47.858686Z",
+    "version": 3,
+    "built_at": "2026-12-05T11:44:21.450379Z",
     "landscape_version": 2,
     "primer": {
-      "version": 1,
-      "sha256": "49ecb69eda403611ec817be7cd6c1b888951a1d2a08fcc8fd2f7f91a96422d2f",
+      "version": 2,
+      "sha256": "24d227c987e60c4e8198bcf3103a1a8e7f949904c85cd2fff8dfd2de3df7f054",
       "reviewed": false,
       "ai_drafted": true
     },
@@ -34,6 +34,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -57,12 +58,14 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": false
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": false
@@ -78,7 +81,11 @@
           ],
           "answer": 0,
           "why": "General background: without retrieval, the model only has what it learned during training."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "what",
@@ -98,6 +105,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -166,6 +174,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -230,6 +239,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -303,7 +313,11 @@
           ],
           "answer": 2,
           "why": "A RAG system pairs a retrieval part, which finds text in a collection, with a generation part, the language model, which writes the answer."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "why",
@@ -317,6 +331,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -377,6 +392,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -437,6 +453,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": true
@@ -452,7 +469,11 @@
           ],
           "answer": 1,
           "why": "RAG gives the model current sources so that it makes fewer factual mistakes and is not stuck with outdated knowledge. Speed is not its point."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "embeddings",
@@ -469,6 +490,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -541,6 +563,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -606,6 +629,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -679,7 +703,11 @@
           ],
           "answer": 0,
           "why": "General background: embeddings place texts with similar meaning near each other. Identical lists would only happen for identical inputs."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "vectorsearch",
@@ -695,6 +723,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -763,6 +792,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -828,6 +858,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -897,7 +928,11 @@
           ],
           "answer": 2,
           "why": "Comparing a question with millions of stored vectors one by one is slow, so approximate indexes visit only promising regions and accept a small loss of accuracy."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "chunking",
@@ -913,6 +948,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -955,6 +991,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1014,6 +1051,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1082,7 +1120,11 @@
           ],
           "answer": 1,
           "why": "General background: a chunk cut out of a long document no longer carries its title or section; contextual chunks add that information back."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "retrieval",
@@ -1099,6 +1141,12 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [
+              "A RAG system has to find the right passages before the model writes a word. There are two common ways to look.",
+              "Keyword search looks for the words of your question in each passage. It is exact and fast. Its weakness is wording: ask about returning a laptop and it can miss a page that only says “refund”.",
+              "Meaning search, also called dense retrieval, turns the question and every passage into vectors and fetches the passages whose vectors are closest. It finds the refund page, but it can stumble on an exact code such as XPS-9320, which has little meaning to capture.",
+              "Because each fails in a different place, many systems run both and merge the two lists. That is hybrid retrieval."
+            ],
             "background": [
               {
                 "kind": "example",
@@ -1165,6 +1213,12 @@
           },
           {
             "level": "intermediate",
+            "explain": [
+              "Keyword search is usually scored with BM25. A passage scores higher when it contains the query’s words often, when those words are rare across the collection, and when it is not padded with other text. Rare, specific words count the most.",
+              "Dense retrieval encodes the question and each passage with the same model and compares the vectors, usually by cosine similarity. Passages are encoded once, ahead of time, so a search only has to encode the question.",
+              "The two make different mistakes. Keyword matching breaks down when the words of the question and of the document differ, a problem called vocabulary mismatch. Dense retrieval can blur exact names, codes and rare terms. Neither is better everywhere; which one wins depends on the data.",
+              "Merging is harder than it looks, because BM25 scores and cosine similarities sit on different scales. Adding them directly lets one retriever drown out the other. The usual fix is to merge by rank instead of by score."
+            ],
             "background": [
               {
                 "kind": "general",
@@ -1235,6 +1289,12 @@
           },
           {
             "level": "technical",
+            "explain": [
+              "Reciprocal Rank Fusion (RRF) gives each passage the sum of 1 / (k + rank) over the lists it appears in. It ignores raw scores, so it can merge any two retrievers.",
+              "The constant k sets how much a single first place is worth. With a small k, the top of either list dominates. With k = 60, the value used on this page, a passage both retrievers rank fairly high beats one that only a single retriever ranks first. Try it in the merge model on this page.",
+              "Common variants weight one list more than the other, merge more than two retrievers, or pass the merged list to a slower reranker that reads each passage together with the question.",
+              "How much merging helps is not settled by the formula. It is measured on a particular collection with particular questions, and this lesson does not report a figure."
+            ],
             "background": [
               {
                 "kind": "general",
@@ -1311,6 +1371,399 @@
           ],
           "answer": 0,
           "why": "An exact string such as an error code has no wider meaning to embed, so keyword matching is usually the safer way to find it."
+        },
+        "idea": "Before a model can answer, it has to find the right passages. Keyword search matches the words you typed; meaning search matches what you meant. Many systems run both and merge the two lists.",
+        "diagram": {
+          "description": "Your question goes to a keyword index and to a vector index. Each returns a ranked list of passages. The two lists are merged by rank, and the top passages go to the model.",
+          "columns": [
+            [
+              {
+                "title": "Your question",
+                "sub": "in plain words",
+                "tone": "plain"
+              }
+            ],
+            [
+              {
+                "title": "Keyword index",
+                "sub": "passages with matching words",
+                "tone": "first"
+              },
+              {
+                "title": "Vector index",
+                "sub": "passages close in meaning",
+                "tone": "second"
+              }
+            ],
+            [
+              {
+                "title": "Merge by rank",
+                "sub": "rank fusion",
+                "tone": "result"
+              }
+            ],
+            [
+              {
+                "title": "Top passages",
+                "sub": "to the model",
+                "tone": "plain"
+              }
+            ]
+          ]
+        },
+        "models": [
+          "hybrid-walkthrough",
+          "rank-fusion"
+        ],
+        "try_it": {
+          "papers": 262,
+          "top": 5,
+          "bm25_k1": 1.5,
+          "bm25_b": 0.75,
+          "embedding_model": "BAAI/bge-small-en-v1.5",
+          "rrf_k": 60,
+          "queries": [
+            {
+              "query": "vocabulary mismatch between user queries and documents",
+              "keyword": [
+                {
+                  "paper_id": "2010.10469",
+                  "title": "Learning To Retrieve: How to Train a Dense Retrieval Model Effectively and Efficiently",
+                  "year": 2020
+                },
+                {
+                  "paper_id": "2602.00899",
+                  "title": "Domain-Adaptive and Scalable Dense Retrieval for Content-Based Recommendation",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2609.36534",
+                  "title": "Retrieval Sensitivity to Identity Signals in Queries",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2506.01877",
+                  "title": "When Should Dense Retrievers Be Updated in Evolving Corpora? Detecting Out-of-Distribution Corpora Using GradNormIR",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2601.11722",
+                  "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+                  "year": 2026
+                }
+              ],
+              "meaning": [
+                {
+                  "paper_id": "2609.36534",
+                  "title": "Retrieval Sensitivity to Identity Signals in Queries",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2601.11722",
+                  "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2504.17519",
+                  "title": "Replication and Exploration of Generative Retrieval over Dynamic Corpora",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2205.02303",
+                  "title": "Analysing the Robustness of Dual Encoders for Dense Retrieval Against Misspellings",
+                  "year": 2022
+                },
+                {
+                  "paper_id": "2601.11863",
+                  "title": "Utilizing Metadata for Better Retrieval-Augmented Generation",
+                  "year": 2026
+                }
+              ],
+              "both": [
+                {
+                  "paper_id": "2609.36534",
+                  "title": "Retrieval Sensitivity to Identity Signals in Queries",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2601.11722",
+                  "title": "RAC: Retrieval-Augmented Clarification for Faithful Conversational Search",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2411.08891",
+                  "title": "Reliable Decision Making via Calibration Oriented Retrieval Augmented Generation",
+                  "year": 2024
+                },
+                {
+                  "paper_id": "2301.05508",
+                  "title": "Do the Findings of Document and Passage Retrieval Generalize to the Retrieval of Responses for Dialogues?",
+                  "year": 2023
+                },
+                {
+                  "paper_id": "2205.02303",
+                  "title": "Analysing the Robustness of Dual Encoders for Dense Retrieval Against Misspellings",
+                  "year": 2022
+                }
+              ],
+              "shared": 2
+            },
+            {
+              "query": "exact keyword matching with BM25",
+              "keyword": [
+                {
+                  "paper_id": "2602.00899",
+                  "title": "Domain-Adaptive and Scalable Dense Retrieval for Content-Based Recommendation",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2503.17507",
+                  "title": "Dense Passage Retrieval in Conversational Search",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2305.11052",
+                  "title": "BERM: Training the Balanced and Extractable Representation for Matching to Improve Generalization Ability of Dense Retrieval",
+                  "year": 2023
+                },
+                {
+                  "paper_id": "2110.06918",
+                  "title": "Salient Phrase Aware Dense Retrieval: Can a Dense Retriever Imitate a Sparse One?",
+                  "year": 2021
+                },
+                {
+                  "paper_id": "2605.31506",
+                  "title": "Evaluating Factual Density in Multi-Source RAG: A Study in Medical AI Accuracy",
+                  "year": 2026
+                }
+              ],
+              "meaning": [
+                {
+                  "paper_id": "2211.14876",
+                  "title": "Dense Text Retrieval based on Pretrained Language Models: A Survey",
+                  "year": 2022
+                },
+                {
+                  "paper_id": "2503.17507",
+                  "title": "Dense Passage Retrieval in Conversational Search",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2108.06279",
+                  "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                  "year": 2021
+                },
+                {
+                  "paper_id": "2608.08994",
+                  "title": "Guardian Crawler: Retrieval-First Knowledge Discovery with Bounded LLM Augmentation for Noisy Web Intelligence",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2305.11052",
+                  "title": "BERM: Training the Balanced and Extractable Representation for Matching to Improve Generalization Ability of Dense Retrieval",
+                  "year": 2023
+                }
+              ],
+              "both": [
+                {
+                  "paper_id": "2503.17507",
+                  "title": "Dense Passage Retrieval in Conversational Search",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2305.11052",
+                  "title": "BERM: Training the Balanced and Extractable Representation for Matching to Improve Generalization Ability of Dense Retrieval",
+                  "year": 2023
+                },
+                {
+                  "paper_id": "2211.14876",
+                  "title": "Dense Text Retrieval based on Pretrained Language Models: A Survey",
+                  "year": 2022
+                },
+                {
+                  "paper_id": "2108.06279",
+                  "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                  "year": 2021
+                },
+                {
+                  "paper_id": "2110.06918",
+                  "title": "Salient Phrase Aware Dense Retrieval: Can a Dense Retriever Imitate a Sparse One?",
+                  "year": 2021
+                }
+              ],
+              "shared": 2
+            },
+            {
+              "query": "combining sparse and dense retrieval with rank fusion",
+              "keyword": [
+                {
+                  "paper_id": "2601.15518",
+                  "title": "DS@GT at TREC TOT 2025: Bridging Vague Recollection with Fusion Retrieval and Learned Reranking",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2605.28222",
+                  "title": "Analyzing Quality-Latency-Resource Trade-offs in a Technical Documentation RAG Assistant Using LoRA Adaptation",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2502.10639",
+                  "title": "LSTM-based Selective Dense Text Retrieval Guided by Sparse Lexical Retrieval",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2609.34776",
+                  "title": "Page-Aware Retrieval-Augmented Generation for EvalLLM 2026: A Five-Variant Study on French PDFs",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2304.12139",
+                  "title": "Anserini Gets Dense Retrieval: Integration of Lucene's HNSW Indexes",
+                  "year": 2023
+                }
+              ],
+              "meaning": [
+                {
+                  "paper_id": "2506.00041",
+                  "title": "Decoding Dense Embeddings: Sparse Autoencoders for Interpreting and Discretizing Dense Retrieval",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2307.16779",
+                  "title": "Lexically-Accelerated Dense Retrieval",
+                  "year": 2023
+                },
+                {
+                  "paper_id": "2211.14876",
+                  "title": "Dense Text Retrieval based on Pretrained Language Models: A Survey",
+                  "year": 2022
+                },
+                {
+                  "paper_id": "2108.06279",
+                  "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+                  "year": 2021
+                },
+                {
+                  "paper_id": "2010.10469",
+                  "title": "Learning To Retrieve: How to Train a Dense Retrieval Model Effectively and Efficiently",
+                  "year": 2020
+                }
+              ],
+              "both": [
+                {
+                  "paper_id": "2201.01614",
+                  "title": "PARM: A Paragraph Aggregation Retrieval Model for Dense Document-to-Document Retrieval",
+                  "year": 2022
+                },
+                {
+                  "paper_id": "2601.15518",
+                  "title": "DS@GT at TREC TOT 2025: Bridging Vague Recollection with Fusion Retrieval and Learned Reranking",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2502.10639",
+                  "title": "LSTM-based Selective Dense Text Retrieval Guided by Sparse Lexical Retrieval",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2506.00041",
+                  "title": "Decoding Dense Embeddings: Sparse Autoencoders for Interpreting and Discretizing Dense Retrieval",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2411.00786",
+                  "title": "Interpret and Control Dense Retrieval with Sparse Latent Features",
+                  "year": 2024
+                }
+              ],
+              "shared": 0
+            },
+            {
+              "query": "retrieving answers from tables and charts in PDFs",
+              "keyword": [
+                {
+                  "paper_id": "2504.01346",
+                  "title": "RAG over Tables: Hierarchical Memory Index, Multi-Stage Retrieval, and Benchmarking",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2610.01064",
+                  "title": "JoinGR: Learning to Traverse Join Graphs for Table Retrieval",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2401.15391",
+                  "title": "MultiHop-RAG: Benchmarking Retrieval-Augmented Generation for Multi-Hop Queries",
+                  "year": 2024
+                },
+                {
+                  "paper_id": "2609.34776",
+                  "title": "Page-Aware Retrieval-Augmented Generation for EvalLLM 2026: A Five-Variant Study on French PDFs",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2507.23334",
+                  "title": "MUST-RAG: MUSical Text Question Answering with Retrieval Augmented Generation",
+                  "year": 2025
+                }
+              ],
+              "meaning": [
+                {
+                  "paper_id": "2609.34776",
+                  "title": "Page-Aware Retrieval-Augmented Generation for EvalLLM 2026: A Five-Variant Study on French PDFs",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2504.01346",
+                  "title": "RAG over Tables: Hierarchical Memory Index, Multi-Stage Retrieval, and Benchmarking",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2604.11229",
+                  "title": "RECIPER: A Dual-View Retrieval Pipeline for Procedure-Oriented Materials Question Answering",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2610.28957",
+                  "title": "Scan or Index? large Evidence Coverage, Answer Quality, and Cost in Long-Document RAG",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2610.01064",
+                  "title": "JoinGR: Learning to Traverse Join Graphs for Table Retrieval",
+                  "year": 2026
+                }
+              ],
+              "both": [
+                {
+                  "paper_id": "2504.01346",
+                  "title": "RAG over Tables: Hierarchical Memory Index, Multi-Stage Retrieval, and Benchmarking",
+                  "year": 2025
+                },
+                {
+                  "paper_id": "2609.34776",
+                  "title": "Page-Aware Retrieval-Augmented Generation for EvalLLM 2026: A Five-Variant Study on French PDFs",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2610.01064",
+                  "title": "JoinGR: Learning to Traverse Join Graphs for Table Retrieval",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2610.28957",
+                  "title": "Scan or Index? large Evidence Coverage, Answer Quality, and Cost in Long-Document RAG",
+                  "year": 2026
+                },
+                {
+                  "paper_id": "2412.07420",
+                  "title": "RAG-based Question Answering over Heterogeneous Data and Text",
+                  "year": 2024
+                }
+              ],
+              "shared": 3
+            }
+          ]
         }
       },
       {
@@ -1327,6 +1780,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -1397,6 +1851,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1458,6 +1913,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -1531,7 +1987,11 @@
           ],
           "answer": 2,
           "why": "General background: a cross-encoder must read each question-passage pair, so it is only practical on a short list."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "generation",
@@ -1547,6 +2007,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -1611,6 +2072,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1673,6 +2135,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1742,7 +2205,11 @@
           ],
           "answer": 1,
           "why": "General background: the instruction asks the model to rely on the retrieved chunks rather than on what it absorbed during training."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "walkthrough",
@@ -1762,6 +2229,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "example",
@@ -1797,19 +2265,25 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": false
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": false
           }
         ],
         "gap_note": null,
-        "check": null
+        "check": null,
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "limits",
@@ -1823,6 +2297,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1883,6 +2358,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -1942,6 +2418,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -2012,7 +2489,11 @@
           ],
           "answer": 2,
           "why": "General background: retrieval can bring back noisy or irrelevant text, and the model may use it."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       }
     ],
     "concepts": [

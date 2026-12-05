@@ -1,6 +1,6 @@
 {
   "name": "course-text-to-motion-diffusion-model",
-  "recorded_at": "2026-12-04T13:28:23.945Z",
+  "recorded_at": "2026-12-05T11:15:03.562Z",
   "request": {
     "method": "GET",
     "path": "/api/landscapes/text-to-motion-diffusion-model/course"
@@ -12,8 +12,8 @@
     "slug": "text-to-motion-diffusion-model",
     "topic": "text-to-motion diffusion model",
     "title": "Text-to-motion diffusion models, the basic ideas",
-    "version": 1,
-    "built_at": "2026-12-04T11:56:51.854030Z",
+    "version": 2,
+    "built_at": "2026-12-05T11:13:14.473341Z",
     "landscape_version": 1,
     "primer": {
       "version": 1,
@@ -34,6 +34,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -63,6 +64,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -83,6 +85,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": true
@@ -98,7 +101,11 @@
           ],
           "answer": 1,
           "why": "General background: motion is stored as poses of a skeleton, one per frame."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "diffusion",
@@ -112,6 +119,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -177,6 +185,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -243,6 +252,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -290,7 +300,11 @@
           ],
           "answer": 2,
           "why": "General background: generation starts from random noise and denoises it in many small steps."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "conditioning",
@@ -304,6 +318,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -342,6 +357,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [
               {
                 "kind": "general",
@@ -393,6 +409,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -449,7 +466,11 @@
           ],
           "answer": 0,
           "why": "General background: the description is encoded and given to the denoiser as a condition."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       },
       {
         "id": "limits",
@@ -463,6 +484,7 @@
         "levels": [
           {
             "level": "beginner",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -483,6 +505,7 @@
           },
           {
             "level": "intermediate",
+            "explain": [],
             "background": [],
             "evidence": [
               {
@@ -516,6 +539,7 @@
           },
           {
             "level": "technical",
+            "explain": [],
             "background": [],
             "evidence": [],
             "gap": true
@@ -531,7 +555,11 @@
           ],
           "answer": 0,
           "why": "General background: generated motion can look unnatural, for example with feet that slide or bodies that float."
-        }
+        },
+        "idea": null,
+        "diagram": null,
+        "models": [],
+        "try_it": null
       }
     ],
     "concepts": [],
