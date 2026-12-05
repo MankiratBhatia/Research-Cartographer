@@ -8,52 +8,13 @@
  * not validate is ignored, and without storage the progress lives in memory for the session.
  */
 import { useCallback, useState } from "react";
+import { BROWSER, type Store } from "../../lib/storage";
 
 const KEY_PREFIX = "novara:learn:v1:";
 /** Primer lesson ids, as the URL accepts them. */
 const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** No primer has anywhere near this many lessons. */
 const MAX_LESSONS = 200;
-
-export interface Store {
-  read: (key: string) => string | null;
-  write: (key: string, value: string) => boolean;
-  /** Whether a write would be kept (tested once, with a throwaway key). */
-  available: () => boolean;
-}
-
-const memory = new Map<string, string>();
-
-function browserStore(): Store {
-  return {
-    read: (key) => {
-      try {
-        return window.localStorage.getItem(key);
-      } catch {
-        return memory.get(key) ?? null;
-      }
-    },
-    write: (key, value) => {
-      memory.set(key, value);
-      try {
-        window.localStorage.setItem(key, value);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    available: () => {
-      try {
-        const probe = `${KEY_PREFIX}probe`;
-        window.localStorage.setItem(probe, "1");
-        window.localStorage.removeItem(probe);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-  };
-}
 
 /** The done lessons in a stored record; anything malformed counts as nothing done. */
 export function parseProgress(raw: string | null): Set<string> {
@@ -84,7 +45,10 @@ export interface LessonProgress {
   persisted: boolean;
 }
 
-const BROWSER: Store = browserStore();
+/** How many lessons are marked done for a topic in this browser (the Atlas's "Your work"). */
+export function doneCount(slug: string, store: Store = BROWSER): number {
+  return parseProgress(store.read(`${KEY_PREFIX}${slug}`)).size;
+}
 
 export function useLessonProgress(slug: string, store: Store = BROWSER): LessonProgress {
   const key = `${KEY_PREFIX}${slug}`;

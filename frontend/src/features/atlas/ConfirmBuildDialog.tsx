@@ -1,12 +1,12 @@
 import type { HealthResponse } from "../../api/types";
 import { Modal } from "../../components/ui/Modal";
-
-const BUTTON = "cursor-pointer rounded-control border px-3 py-1.5 text-sm";
+import { Button } from "../../design/primitives";
 
 /**
- * Asked before a request that could start a build (only when `/api/health` says builds are
- * available, or could not say). It states what a build is; it gives no cost figure, because the
- * API publishes none. A paused API cannot start one, so it is never asked then.
+ * Asked before every request that could start a build (R5.3, the owner's decision): even when
+ * `/api/health` says builds are paused, because the operator may enable them between that
+ * answer and the request. It states what a build is; it gives no cost figure, because the API
+ * publishes none. While paused it also gives the API's own sentence for the pause.
  */
 export function ConfirmBuildDialog({
   topic,
@@ -21,14 +21,23 @@ export function ConfirmBuildDialog({
   onClose: () => void;
 }) {
   const replays = health?.generation.llm_replies === "fixtures";
+  const paused = health !== undefined && !health.generation.available;
   return (
     <Modal open={topic !== null} onClose={onClose} label="Build a new landscape" placement="top">
       <div className="grid gap-3 p-5">
-        <h2 className="text-lg font-semibold">Build a new landscape?</h2>
+        <h2 className="font-display text-xl font-semibold">Build a new landscape?</h2>
         <p>
           NOVARA has no stored landscape for <strong>{topic}</strong>, as far as this page can tell.
           If the server has none either, it will build one.
         </p>
+        {paused && (
+          <p className="rounded-control border border-warn/30 bg-warn-soft px-3 py-2 text-sm">
+            {health.generation.detail ??
+              health.generation.title ??
+              "New landscapes are not being built right now."}{" "}
+            If that is still so when you confirm, the server refuses and nothing is built.
+          </p>
+        )}
         {replays ? (
           <p className="text-muted">
             This server answers new builds from saved replies instead of calling a language model,
@@ -46,21 +55,12 @@ export function ConfirmBuildDialog({
           the request that started that one can.
         </p>
         <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            data-autofocus
-            onClick={onClose}
-            className={`${BUTTON} border-line bg-surface text-ink`}
-          >
+          <Button data-autofocus onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`${BUTTON} border-accent bg-accent text-accent-ink`}
-          >
+          </Button>
+          <Button variant="primary" onClick={onConfirm}>
             Build landscape
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

@@ -95,7 +95,7 @@ with notes and nothing blocking; their open items are listed below.
   malformed UUID (pydantic's message carries input via `ctx`). The global build limit now has
   its own 429 sentence (PR #11); the recorded 429 is the per-address one, which is still
   correct.
-- **Open items from the R5.0 reviews, to settle in R5.3 (the Atlas rebuild):**
+- **Open items from the R5.0 reviews, to settle in R5.3 (the Atlas rebuild).** All three are settled in R5.3 (`docs/PHASE_8_R5_3_ATLAS.md`): always confirm (owner's decision), the wait clamped to an hour, the recorder limited to `fixtures/api/build`.
   - The confirmation is skipped when a fresh health read says builds are unavailable. If the
     operator enables generation in the milliseconds between that read and the POST, a build
     starts unconfirmed (the server's switch, limits and job caps still apply). Owner's choice:

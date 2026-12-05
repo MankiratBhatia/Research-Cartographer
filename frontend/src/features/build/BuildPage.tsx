@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check, Circle, CircleDot, CircleSlash, CircleX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { cancelJob, queryKeys, topicsQuery } from "../../api/queries";
@@ -7,6 +8,8 @@ import type { JobStatus } from "../../api/types";
 import { Failure } from "../../components/ui/Failure";
 import { PageContainer } from "../../components/ui/PageContainer";
 import { useDocumentTitle } from "../../components/ui/useDocumentTitle";
+import { buttonClass } from "../../design/classes";
+import { Eyebrow } from "../../design/primitives";
 import { TOPIC_MAX } from "../atlas/topicMatch";
 import { DEFAULT_LENS, EMPTY_PARAMS, isValidSlug, workspaceHref } from "../workspace/workspaceUrl";
 import { cancelTokenFor, forgetBuild, holdsCancelToken, joinedBuild } from "./buildSessions";
@@ -38,8 +41,16 @@ const STATE_TEXT: Record<StageState, string> = {
   stopped: "Stopped",
 };
 
-const BUTTON =
-  "cursor-pointer rounded-control border border-line bg-surface px-3 py-1.5 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-60";
+const BUTTON = buttonClass("secondary", "sm");
+
+/** The mark beside each stage; decorative, since the state is also written out. */
+const STATE_MARK: Record<StageState, { icon: typeof Check; className: string }> = {
+  done: { icon: Check, className: "text-ok" },
+  active: { icon: CircleDot, className: "text-accent" },
+  todo: { icon: Circle, className: "text-faint" },
+  failed: { icon: CircleX, className: "text-bad" },
+  stopped: { icon: CircleSlash, className: "text-muted" },
+};
 
 /** `/build/:jobId`: follows one build. A job id that is not a UUID is never requested. */
 export function BuildPage() {
@@ -49,7 +60,7 @@ export function BuildPage() {
     return (
       <PageContainer>
         <section className="grid max-w-xl gap-3" aria-labelledby="build-invalid">
-          <h1 id="build-invalid" className="text-2xl font-semibold">
+          <h1 id="build-invalid" className="font-display text-2xl font-semibold">
             This build address is not valid
           </h1>
           <p className="text-muted">The address may be mistyped.</p>
@@ -73,7 +84,7 @@ function BuildProgress({ jobId }: { jobId: string }) {
       <PageContainer>
         {missing ? (
           <section className="grid max-w-xl gap-3" aria-labelledby="build-missing">
-            <h1 id="build-missing" className="text-2xl font-semibold">
+            <h1 id="build-missing" className="font-display text-2xl font-semibold">
               No build matches this address
             </h1>
             <p className="text-muted">
@@ -139,10 +150,8 @@ function BuildView({
   return (
     <div className="grid max-w-2xl gap-6">
       <header className="grid gap-2">
-        <p className="font-display text-[11px] font-semibold tracking-[0.1em] text-muted uppercase">
-          Build
-        </p>
-        <h1 className="text-3xl font-bold">{job.topic}</h1>
+        <Eyebrow>Build</Eyebrow>
+        <h1 className="font-display text-[32px] leading-tight font-semibold">{job.topic}</h1>
         <p className="text-muted">
           Status: <strong className="text-ink">{STATUS_TEXT[job.status]}</strong>
         </p>
@@ -185,12 +194,19 @@ function BuildView({
         <ol className="grid">
           {STAGES.map((stage, i) => {
             const state = states[i] ?? "todo";
+            const mark = STATE_MARK[state];
+            const Mark = mark.icon;
             return (
               <li
                 key={stage.id}
                 aria-current={state === "active" ? "step" : undefined}
-                className="grid gap-1 border-b border-line-2 py-3 last:border-b-0"
+                className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line-2 py-3 last:border-b-0"
               >
+                <Mark
+                  size={18}
+                  aria-hidden="true"
+                  className={`row-span-3 mt-0.5 ${mark.className}`}
+                />
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{stage.label}</span>
                   <span className="text-[13px] text-muted">{STATE_TEXT[state]}</span>
@@ -217,7 +233,7 @@ function BuildView({
 
       {counts.length > 0 && (
         <section aria-labelledby="build-counts" className="grid gap-2">
-          <h2 id="build-counts" className="text-lg font-semibold">
+          <h2 id="build-counts" className="font-display text-lg font-semibold">
             Reported so far
           </h2>
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
@@ -282,11 +298,11 @@ function TryAgain({ topic }: { topic: string }) {
   const prefill =
     topic.length > 0 && topic.length <= TOPIC_MAX ? `/?topic=${encodeURIComponent(topic)}` : "/";
   return (
-    <p className="flex flex-wrap gap-4">
-      <Link to={prefill} className="underline">
+    <p className="flex flex-wrap gap-2 pt-1">
+      <Link to={prefill} className={buttonClass("primary", "sm")}>
         Try again
       </Link>
-      <Link to="/" className="underline">
+      <Link to="/" className={buttonClass("secondary", "sm")}>
         Back to the Atlas
       </Link>
     </p>

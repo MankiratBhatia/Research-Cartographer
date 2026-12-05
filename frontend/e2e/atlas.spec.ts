@@ -12,6 +12,7 @@ import {
 } from "./fixtures.ts";
 
 type Topic = components["schemas"]["TopicSummary"];
+type Health = components["schemas"]["HealthResponse"];
 type Accepted = components["schemas"]["JobAccepted"];
 type Problem = components["schemas"]["ProblemDetail"];
 type Job = components["schemas"]["JobStatusDTO"];
@@ -50,8 +51,20 @@ async function openSearch(page: Page, world: "stored" | "empty" = "stored") {
   const box = page.getByRole("searchbox", { name: "Research topic" });
   if (world === "empty")
     await expect(page.getByText("No landscapes are stored yet.")).toBeVisible();
-  else await expect(page.getByRole("list").getByRole("link", { name: "rag" })).toBeVisible();
+  else
+    await expect(
+      page
+        .getByRole("list", { name: "Stored landscapes" })
+        .getByRole("link", { name: "rag", exact: true }),
+    ).toBeVisible();
   return box;
+}
+
+/** Every request that could build is confirmed first (R5.3); confirm it with the keyboard. */
+async function confirmBuild(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "Build a new landscape" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Build landscape" }).click();
 }
 
 test.describe("Atlas, Development Mode", () => {
@@ -61,11 +74,29 @@ test.describe("Atlas, Development Mode", () => {
   }) => {
     const topics = recordedBody<Topic[]>("GET /api/topics");
     await openSearch(page);
+    const register = page.getByRole("list", { name: "Stored landscapes" });
     for (const t of topics)
-      await expect(page.getByRole("link", { name: t.topic, exact: true })).toBeVisible();
+      await expect(register.getByRole("link", { name: t.topic, exact: true })).toBeVisible();
+    // The featured plate, the open problems and the local "Your work" are on the page too.
+    await expect(page.getByRole("region", { name: "rag" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "What the papers say they cannot do" })
+        .getByRole("listitem"),
+    ).toHaveCount(16);
+    await expect(page.getByRole("region", { name: "Your work" })).toBeVisible();
+    // Nothing scrolls sideways, at either project's width.
+    // (clientWidth, not innerWidth: a phone's layout viewport grows to fit wide content.)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
     // The paused state comes from health, in the API's own words.
     await expect(
-      page.getByText(bodyOf<Problem>("post-paused").detail ?? "", { exact: true }),
+      page.getByText(recordedBody<Health>("GET /api/health").generation.detail ?? "", {
+        exact: true,
+      }),
     ).toBeVisible();
     expect(await a11yViolations(page)).toEqual([]);
     await page.emulateMedia({ colorScheme: "dark" });
@@ -80,8 +111,9 @@ test.describe("Atlas, Development Mode", () => {
     const posts = watchPosts(page);
     const box = await openSearch(page);
     await box.fill("TRANSFORM");
-    await expect(page.getByRole("list").getByRole("listitem")).toHaveCount(1);
-    await page.getByRole("link", { name: "transformers" }).click();
+    const register = page.getByRole("list", { name: "Stored landscapes" });
+    await expect(register.locator(":scope > li")).toHaveCount(1);
+    await register.getByRole("link", { name: "transformers", exact: true }).click();
     await expect(page).toHaveURL(/\/l\/transformers$/);
     await expect(page.getByRole("heading", { level: 1, name: "transformers" })).toBeVisible();
     expect(posts).toEqual([]);
@@ -107,7 +139,7 @@ test.describe("Atlas, Development Mode", () => {
     expect(guard.errors).toEqual([]);
   });
 
-  test("a topic that is not stored shows the server's 503 sentence, with no dialog", async ({
+  test("a topic that is not stored is confirmed, then shows the server's 503 sentence", async ({
     page,
     guard,
   }) => {
@@ -116,6 +148,11 @@ test.describe("Atlas, Development Mode", () => {
     const box = await openSearch(page);
     await box.fill("speculative decoding");
     await page.getByRole("button", { name: "Map this topic" }).click();
+    const dialog = page.getByRole("dialog", { name: "Build a new landscape" });
+    await expect(dialog).toContainText("the server refuses and nothing is built");
+    expect(await a11yViolations(page)).toEqual([]);
+    expect(seen).toHaveLength(0);
+    await confirmBuild(page);
 
     const notice = page.getByRole("status", { name: "New builds are paused" });
     await expect(notice).toBeVisible();
@@ -123,7 +160,11 @@ test.describe("Atlas, Development Mode", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(seen).toHaveLength(1);
     // The stored landscapes are still there to open.
-    await expect(page.getByRole("list").getByRole("link", { name: "rag" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("list", { name: "Stored landscapes" })
+        .getByRole("link", { name: "rag", exact: true }),
+    ).toBeVisible();
     expect(await a11yViolations(page)).toEqual([]);
     await page.emulateMedia({ colorScheme: "dark" });
     expect(await a11yViolations(page)).toEqual([]);
@@ -139,9 +180,9 @@ test.describe("Atlas, Development Mode", () => {
     const box = await openSearch(page);
     await box.fill(`${HYPER}.`);
     await page.getByRole("button", { name: "Map this topic" }).click();
+    await confirmBuild(page);
     await expect(page).toHaveURL(/\/l\/hyperspectral-image-fusion$/);
     await expect(page.getByRole("heading", { level: 1, name: HYPER })).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(guard.errors).toEqual([]);
   });
 
@@ -150,6 +191,7 @@ test.describe("Atlas, Development Mode", () => {
     const box = await openSearch(page);
     await box.fill("graph neural networks");
     await page.getByRole("button", { name: "Map this topic" }).click();
+    await confirmBuild(page);
     const notice = page.getByRole("status", { name: "Too many requests" });
     await expect(notice).toContainText(bodyOf<Problem>("post-rate-limited").detail ?? "");
     await expect(notice).toContainText("about 59 minutes");
@@ -170,7 +212,11 @@ test.describe("Atlas, Development Mode", () => {
     await expect(alert).toContainText("could not reach the API");
     down = false;
     await alert.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("list").getByRole("link", { name: "rag" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("list", { name: "Stored landscapes" })
+        .getByRole("link", { name: "rag", exact: true }),
+    ).toBeVisible();
     // The refused requests are logged by the browser; nothing else may be.
     expect(guard.errors.filter((e) => !e.includes("net::ERR_CONNECTION_REFUSED"))).toEqual([]);
   });

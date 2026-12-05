@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListFilter, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { landscapeQuery } from "../../api/queries";
 import type { TopicSummary } from "../../api/types";
 import { Modal } from "../../components/ui/Modal";
 import { buildLandscapeModel } from "../../data/landscapeModel";
 import { Button, Eyebrow, IconButton } from "../../design/primitives";
+import { rememberOpened } from "../../lib/recent";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { SignatureStrip } from "../../visuals/charts";
 import { LearnLens } from "../learn/LearnLens";
@@ -33,6 +34,10 @@ export function WorkspaceLayout({
 }) {
   const view = useWorkspaceView(slug);
   const wide = useMediaQuery(WIDE);
+  // The Atlas's "Your work" lists what this browser opened (local only).
+  useEffect(() => {
+    rememberOpened(slug);
+  }, [slug]);
   const [keyOpen, setKeyOpen] = useState(false);
   const info = LENS_INFO.find((l) => l.id === lens);
   const current = view.params.version === null || view.params.version === topic.version;

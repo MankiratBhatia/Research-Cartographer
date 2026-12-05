@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { clearBlock } from "../features/atlas/rateLimit";
 import { forgetAllBuilds } from "../features/build/buildSessions";
 import { server, unhandled } from "./server";
+import { forgetVisit } from "../lib/storage";
 
 // jsdom lacks three browser features the shell uses. These stand-ins are for tests only; the
 // browser tests (e2e/) run the real ones.
@@ -62,6 +63,9 @@ afterEach(() => {
   cleanup();
   forgetAllBuilds();
   clearBlock();
+  // Local progress and history must not leak from one test into the next.
+  if (typeof window !== "undefined") window.localStorage.clear();
+  forgetVisit();
   server.resetHandlers();
   const seen = unhandled.splice(0, unhandled.length);
   expect(seen, "requests no MSW handler answered").toEqual([]);

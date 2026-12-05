@@ -28,7 +28,8 @@ the request body and a `source` note):
 
 Every status is checked against the one its file name stands for, and the failing job must
 end with UPSTREAM_ARXIV_ERROR; any surprise stops the run. The output folder's old `*.json`
-files are removed first, so a set always comes from one run.
+files are removed first, so a set always comes from one run; for that reason any folder whose
+path does not end in `fixtures/api/build` is refused before anything is created or deleted.
 
 Every response comes from the real app on recorded data. None of it is live validation: the
 files say so in `source`, and the report printed at the end is headed FIXTURE-ONLY.
@@ -277,6 +278,12 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     out = Path(argv[0]).resolve()
+    # Every *.json in the folder is deleted below, so only a `fixtures/api/build` folder is
+    # accepted: passing `frontend/fixtures/api` (or any other `build`) by mistake must not delete
+    # recordings or anything else.
+    if out.parts[-3:] != ("fixtures", "api", "build"):
+        print(f"error: the output folder must end in fixtures/api/build, not {out}", file=sys.stderr)
+        return 2
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*.json"):  # a recording set is always made in one run
         old.unlink()
