@@ -14,7 +14,7 @@ export function PausedNotice({ title, detail }: { title: string | null; detail: 
       {title !== null && <p className="font-semibold">{title}</p>}
       <p>{detail ?? "New landscapes are not being built right now."}</p>
       <p className="text-muted">
-        The landscapes already stored can still be opened below.{" "}
+        The landscapes already stored can still be opened below, and their courses read.{" "}
         <Link to="/status" className="underline">
           What this means
         </Link>

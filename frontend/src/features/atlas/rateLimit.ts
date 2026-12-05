@@ -14,11 +14,20 @@ export interface RateBlock {
 
 /** Used when a 429 carries no readable `Retry-After`. */
 export const FALLBACK_BLOCK_SECONDS = 60;
+/**
+ * The longest wait honoured. The API's build limits are per hour, so a longer `Retry-After`
+ * (a misconfigured proxy, a hostile response) is cut to an hour instead of switching the action
+ * off for days; the server still refuses if it is asked too early.
+ */
+export const MAX_BLOCK_SECONDS = 3600;
 
 let block: RateBlock | null = null;
 
 export function blockMapping(seconds: number | null, detail: string | null): RateBlock {
-  const wait = seconds ?? FALLBACK_BLOCK_SECONDS;
+  const wait =
+    seconds === null || !Number.isFinite(seconds)
+      ? FALLBACK_BLOCK_SECONDS
+      : Math.min(Math.max(Math.ceil(seconds), 1), MAX_BLOCK_SECONDS);
   block = { until: Date.now() + wait * 1000, seconds: wait, detail };
   return block;
 }

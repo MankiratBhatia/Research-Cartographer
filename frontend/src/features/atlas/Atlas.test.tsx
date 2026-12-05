@@ -33,52 +33,69 @@ function box() {
   return screen.findByRole("searchbox", { name: "Research topic" });
 }
 
+/** The register: one row per stored landscape (its direct children). */
+async function registerRows(): Promise<HTMLElement[]> {
+  const list = await screen.findByRole("list", { name: "Stored landscapes" });
+  return Array.from(list.children) as HTMLElement[];
+}
+
+function rowOf(rows: HTMLElement[], topic: string): HTMLElement {
+  const row = rows.find((r) => within(r).queryByRole("link", { name: topic }) !== null);
+  if (row === undefined) throw new Error(`no register row for ${topic}`);
+  return row;
+}
+
+/** Every request that could build is confirmed first (R5.3): confirm it. */
+async function confirm(user: ReturnType<typeof userEvent.setup>) {
+  const dialog = await screen.findByRole("dialog", { name: "Build a new landscape" });
+  await user.click(within(dialog).getByRole("button", { name: "Build landscape" }));
+}
+
 describe("Atlas: stored landscapes", () => {
-  it("lists the recorded landscapes with only the fields /api/topics has", async () => {
+  it("lists every stored landscape in the register with its /api/topics fields", async () => {
     renderRoute("/");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /Maps of research fields/ }),
+      await screen.findByRole("heading", { level: 1, name: /Understand a research field/ }),
     ).toBeVisible();
-    const list = await screen.findByRole("list");
-    const cards = within(list).getAllByRole("listitem");
-    expect(cards).toHaveLength(topics.length);
+    const rows = await registerRows();
+    expect(rows).toHaveLength(topics.length);
     const rag = topics.find((t) => t.slug === "rag");
-    const card = cards.find((c) => within(c).queryByRole("link", { name: "rag" }));
-    expect(card).toBeDefined();
-    expect(card).toHaveTextContent(
-      `${String(rag?.paper_count)} papers · version ${String(rag?.version)}`,
+    const row = rowOf(rows, "rag");
+    expect(row).toHaveTextContent(`Version ${String(rag?.version)} · generated 23 Nov 2026`);
+    expect(within(row).getByRole("link", { name: "rag" })).toHaveAttribute("href", "/l/rag");
+    expect(within(row).getByText("papers").nextElementSibling).toHaveTextContent(
+      String(rag?.paper_count),
     );
-    expect(within(card as HTMLElement).getByRole("link", { name: "rag" })).toHaveAttribute(
-      "href",
-      "/l/rag",
-    );
-    expect(card).toHaveTextContent(/Generated 23 Nov 2026/);
   });
 
   it("filters as you type, by topic text and by slug, ignoring case", async () => {
     const user = userEvent.setup();
     renderRoute("/");
     await user.type(await box(), "TRANSFORM");
-    const list = screen.getByRole("list");
-    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(list).getByRole("link", { name: "transformers" })).toBeVisible();
+    const rows = await registerRows();
+    expect(rows).toHaveLength(1);
+    expect(
+      within(rowOf(rows, "transformers")).getByRole("link", { name: "transformers" }),
+    ).toBeVisible();
     expect(screen.getByText("1 of 4 match")).toBeVisible();
+    // While filtering, the featured plate steps aside.
+    expect(screen.queryByRole("region", { name: /rag|transformers/ })).not.toBeInTheDocument();
 
     await user.clear(await box());
     await user.type(await box(), "hyperspectral-image");
-    expect(within(screen.getByRole("list")).getByRole("link", { name: HYPER })).toBeVisible();
+    expect(rowOf(await registerRows(), HYPER)).toBeVisible();
 
     await user.clear(await box());
     await user.type(await box(), "zzz");
     expect(screen.getByText("No stored landscape matches what you typed.")).toBeVisible();
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Stored landscapes" })).not.toBeInTheDocument();
   });
 
-  it("opens a stored landscape from its card without any POST", async () => {
+  it("opens a stored landscape from its register row without any POST", async () => {
     const posts = postTripwire();
     const user = userEvent.setup();
     const { router } = renderRoute("/");
-    await user.click(await screen.findByRole("link", { name: "rag" }));
+    await user.click(within(rowOf(await registerRows(), "rag")).getByRole("link", { name: "rag" }));
     expect(router.state.location.pathname).toBe("/l/rag");
     expect(posts).toEqual([]);
   });
@@ -95,7 +112,7 @@ describe("Atlas: stored landscapes", () => {
   it("offers real stored topics as examples that fill the box", async () => {
     const user = userEvent.setup();
     renderRoute("/");
-    await screen.findByRole("list");
+    await registerRows();
     const chip = screen.getByRole("button", { name: "transformers" });
     await user.click(chip);
     expect(await box()).toHaveValue("transformers");
@@ -118,7 +135,7 @@ describe("Atlas: stored landscapes", () => {
     expect(alert).toHaveTextContent("could not reach the API");
     server.resetHandlers();
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("link", { name: "rag" })).toBeVisible();
+    expect(rowOf(await registerRows(), "rag")).toBeVisible();
   });
 });
 
@@ -134,13 +151,15 @@ describe("Atlas: mapping a topic", () => {
     expect(input).toHaveAttribute("maxlength", "1000");
   });
 
-  it("Development Mode: shows the server's own 503 sentence, with no dialog and the landscapes below", async () => {
+  it("Development Mode: confirms, then shows the server's own 503 sentence with the landscapes below", async () => {
     const seen: Seen[] = [];
     server.use(recordedHandler(build.postPaused, { seen }));
     const user = userEvent.setup();
     const { router } = renderRoute("/");
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    expect(seen).toEqual([]);
+    await confirm(user);
 
     const notice = await screen.findByRole("status", { name: "New builds are paused" });
     expect(within(notice).getByText(build.postPaused.body.detail)).toBeVisible();
@@ -151,7 +170,7 @@ describe("Atlas: mapping a topic", () => {
     ]);
     expect(router.state.location.pathname).toBe("/");
     // The stored landscapes are still there to open.
-    expect(screen.getByRole("link", { name: "rag" })).toBeVisible();
+    expect(rowOf(await registerRows(), "rag")).toBeVisible();
   });
 
   it("states the pause from health before any request", async () => {
@@ -167,11 +186,11 @@ describe("Atlas: mapping a topic", () => {
     const { router } = renderRoute("/");
     await user.type(await box(), `${HYPER}.`);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     expect(
       await screen.findByRole("heading", { level: 1, name: HYPER }, { timeout: 3000 }),
     ).toBeVisible();
     expect(router.state.location.pathname).toBe("/l/hyperspectral-image-fusion");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByText("No stored landscape matches this address")).not.toBeInTheDocument();
   });
 
@@ -189,6 +208,7 @@ describe("Atlas: mapping a topic", () => {
     renderRoute("/");
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     expect(await screen.findByRole("heading", { level: 1, name: HYPER })).toBeVisible();
   });
 
@@ -218,11 +238,12 @@ describe("Atlas: mapping a topic", () => {
     const user = userEvent.setup();
     renderRoute("/");
     await user.type(await box(), "speculative decoding{Enter}");
+    await confirm(user);
     expect(await screen.findByRole("status", { name: "New builds are paused" })).toBeVisible();
     expect(seen).toHaveLength(1);
   });
 
-  it("reads health afresh at submit: a page that loaded while paused still confirms once builds are available", async () => {
+  it("reads health afresh at submit: a page that loaded while paused describes builds as available once they are", async () => {
     let reads = 0;
     server.use(
       http.get("*/api/health", () =>
@@ -235,10 +256,27 @@ describe("Atlas: mapping a topic", () => {
     await screen.findByText(recorded.health.body.generation.detail);
     await user.type(await box(), HYPER);
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
-    expect(await screen.findByRole("dialog", { name: "Build a new landscape" })).toBeVisible();
+    const dialog = await screen.findByRole("dialog", { name: "Build a new landscape" });
+    expect(dialog).not.toHaveTextContent(recorded.health.body.generation.detail);
+    expect(dialog).not.toHaveTextContent(/the server refuses/);
   });
 
-  it("asks for confirmation only when builds are available, and sends nothing on Cancel", async () => {
+  it("confirms even while paused, quoting the pause, and sends nothing on Cancel", async () => {
+    const posts = postTripwire();
+    const user = userEvent.setup();
+    renderRoute("/");
+    await user.type(await box(), "speculative decoding");
+    await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    const dialog = await screen.findByRole("dialog", { name: "Build a new landscape" });
+    expect(dialog).toHaveTextContent(recorded.health.body.generation.detail);
+    expect(dialog).toHaveTextContent(/the server refuses and nothing is built/);
+    expect(dialog.textContent).not.toMatch(/[₹$€]|\d/);
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(posts).toEqual([]);
+  });
+
+  it("asks for confirmation when builds are available, and sends nothing on Cancel", async () => {
     const posts = postTripwire();
     server.use(
       http.get("*/api/health", () => replay(build.healthGenerationRunning)),
@@ -273,6 +311,22 @@ describe("Atlas: mapping a topic", () => {
     expect(dialog).toHaveTextContent(/paid pipeline/);
     expect(dialog).toHaveTextContent(/operator limits what one build may cost/);
     expect(dialog.textContent).not.toMatch(/[₹$€]|\d/);
+  });
+
+  it("does not repeat an older health answer when the fresh read fails", async () => {
+    let reads = 0;
+    server.use(
+      http.get("*/api/health", () =>
+        reads++ === 0 ? replay(recorded.health) : HttpResponse.error(),
+      ),
+    );
+    const user = userEvent.setup();
+    renderRoute("/");
+    await screen.findByText(recorded.health.body.generation.detail);
+    await user.type(await box(), "speculative decoding");
+    await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    const dialog = await screen.findByRole("dialog", { name: "Build a new landscape" });
+    expect(dialog).not.toHaveTextContent(/the server refuses/);
   });
 
   it("asks when health cannot be read, since a request might then start a build", async () => {
@@ -349,6 +403,7 @@ describe("Atlas: mapping a topic", () => {
     renderRoute("/");
     await user.type(await box(), "x y");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(build.postInvalidTopic.body.detail);
   });
@@ -362,6 +417,7 @@ describe("Atlas: mapping a topic", () => {
     renderRoute("/");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
 
     const notice = await screen.findByRole("status", { name: "Too many requests" });
     expect(notice).toHaveTextContent(build.postRateLimited.body.detail);
@@ -385,10 +441,12 @@ describe("Atlas: mapping a topic", () => {
     renderRoute("/");
     await user.type(await box(), "speculative decoding");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("could not reach the API");
     server.use(recordedHandler(build.postPaused));
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
+    await confirm(user);
     expect(await screen.findByRole("status", { name: "New builds are paused" })).toBeVisible();
   });
 
@@ -427,6 +485,7 @@ describe("Atlas: mapping a topic", () => {
     const first = renderRoute("/");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     await screen.findByRole("status", { name: "Too many requests" });
     first.unmount();
 
@@ -446,6 +505,7 @@ describe("Atlas: mapping a topic", () => {
     renderRoute("/");
     await user.type(await box(), "graph neural networks");
     await user.click(screen.getByRole("button", { name: "Map this topic" }));
+    await confirm(user);
     await screen.findByRole("status", { name: "Too many requests" });
     expect(screen.getByRole("button", { name: "Map this topic" })).toBeDisabled();
     await act(async () => {
