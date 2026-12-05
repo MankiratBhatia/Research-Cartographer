@@ -1,0 +1,35 @@
+{
+  "name": "paper-2610.22703",
+  "recorded_at": "2026-12-04T14:34:10.743Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2610.22703"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2610.22703",
+      "title": "NoveltyScope: A Multi-Agent Research Assistant for Evidence-Grounded Novelty Assessment of Scientific Papers",
+      "abstract": "NoveltyScope is a prototype that compares a scientific paper with retrieved prior work and produces a structured report and a five-level novelty score. The system extracts the core task and at most two author-claimed contributions, then searches a closed local corpus using BM25 and dense retrieval with reciprocal rank fusion. Contribution comparisons request paired passages for potential refutations, and quotations are checked against cached source text. Four scoring roles (Prosecutor, Defender, Judge, and Critic) use the resulting evidence, with at most one revision of the Judge's score. Evaluation uses 50 class-balanced RINoBench samples whose idea-level labels are retained for full-paper input. Mean absolute error is 1.48 and 1.26 for single-LLM and multi-agent scoring with Gemini, respectively, and 1.22 and 1.16 with Qwen3. The vector-similarity baseline has an error of 1.68. A HiCLIP case study illustrates the contribution comparisons and paired evidence passages. Overall, the results demonstrate the feasibility of evidence-grounded novelty assessment and show that the multi-agent configurations achieve lower scoring errors than their single-LLM counterparts across both evaluated models.",
+      "authors": [
+        "Yueran Tian",
+        "Huizhi Liang"
+      ],
+      "published_at": "2026-10-15T22:09:25Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2610.22703v1",
+      "pdf_url": "https://arxiv.org/pdf/2610.22703v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

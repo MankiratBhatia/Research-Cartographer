@@ -1,0 +1,38 @@
+{
+  "name": "paper-2207.05205",
+  "recorded_at": "2026-12-04T14:34:09.764Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2207.05205"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2207.05205",
+      "title": "Scaling Novel Object Detection with Weakly Supervised Detection Transformers",
+      "abstract": "A critical object detection task is finetuning an existing model to detect novel objects, but the standard workflow requires bounding box annotations which are time-consuming and expensive to collect. Weakly supervised object detection (WSOD) offers an appealing alternative, where object detectors can be trained using image-level labels. However, the practical application of current WSOD models is limited, as they only operate at small data scales and require multiple rounds of training and refinement. To address this, we propose the Weakly Supervised Detection Transformer, which enables efficient knowledge transfer from a large-scale pretraining dataset to WSOD finetuning on hundreds of novel objects. Additionally, we leverage pretrained knowledge to improve the multiple instance learning (MIL) framework often used in WSOD methods. Our experiments show that our approach outperforms previous state-of-the-art models on large-scale novel object detection datasets, and our scaling study reveals that class quantity is more important than image quantity for WSOD pretraining. The code is available at https://github.com/tmlabonte/weakly-supervised-DETR.",
+      "authors": [
+        "Tyler LaBonte",
+        "Yale Song",
+        "Xin Wang",
+        "Vibhav Vineet",
+        "Neel Joshi"
+      ],
+      "published_at": "2022-07-11T21:45:54Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2207.05205v3",
+      "pdf_url": "https://arxiv.org/pdf/2207.05205v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

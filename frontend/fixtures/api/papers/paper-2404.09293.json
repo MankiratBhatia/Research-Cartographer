@@ -1,0 +1,36 @@
+{
+  "name": "paper-2404.09293",
+  "recorded_at": "2026-12-04T14:34:10.018Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2404.09293"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2404.09293",
+      "title": "A Novel State Space Model with Local Enhancement and State Sharing for Image Fusion",
+      "abstract": "In image fusion tasks, images from different sources possess distinct characteristics. This has driven the development of numerous methods to explore better ways of fusing them while preserving their respective characteristics.Mamba, as a state space model, has emerged in the field of natural language processing. Recently, many studies have attempted to extend Mamba to vision tasks. However, due to the nature of images different from causal language sequences, the limited state capacity of Mamba weakens its ability to model image information. Additionally, the sequence modeling ability of Mamba is only capable of spatial information and cannot effectively capture the rich spectral information in images. Motivated by these challenges, we customize and improve the vision Mamba network designed for the image fusion task. Specifically, we propose the local-enhanced vision Mamba block, dubbed as LEVM. The LEVM block can improve local information perception of the network and simultaneously learn local and global spatial information. Furthermore, we propose the state sharing technique to enhance spatial details and integrate spatial and spectral information. Finally, the overall network is a multi-scale structure based on vision Mamba, called LE-Mamba. Extensive experiments show the proposed methods achieve state-of-the-art results on multispectral pansharpening and multispectral and hyperspectral image fusion datasets, and demonstrate the effectiveness of the proposed approach. Codes can be accessed at \\url{https://github.com/294coder/Efficient-MIF}.",
+      "authors": [
+        "Zihan Cao",
+        "Xiao Wu",
+        "Liang-Jian Deng",
+        "Yu Zhong"
+      ],
+      "published_at": "2024-04-14T16:09:33Z",
+      "year": 2024,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2404.09293v2",
+      "pdf_url": "https://arxiv.org/pdf/2404.09293v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "paper-2303.00086",
+  "recorded_at": "2026-12-04T14:34:09.821Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2303.00086"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2303.00086",
+      "title": "Applying Plain Transformers to Real-World Point Clouds",
+      "abstract": "To apply transformer-based models to point cloud understanding, many previous works modify the architecture of transformers by using, e.g., local attention and down-sampling. Although they have achieved promising results, earlier works on transformers for point clouds have two issues. First, the power of plain transformers is still under-explored. Second, they focus on simple and small point clouds instead of complex real-world ones. This work revisits the plain transformers in real-world point cloud understanding. We first take a closer look at some fundamental components of plain transformers, e.g., patchifier and positional embedding, for both efficiency and performance. To close the performance gap due to the lack of inductive bias and annotated data, we investigate self-supervised pre-training with masked autoencoder (MAE). Specifically, we propose drop patch, which prevents information leakage and significantly improves the effectiveness of MAE. Our models achieve SOTA results in semantic segmentation on the S3DIS dataset and object detection on the ScanNet dataset with lower computational costs. Our work provides a new baseline for future research on transformers for point clouds.",
+      "authors": [
+        "Lanxiao Li",
+        "Michael Heizmann"
+      ],
+      "published_at": "2023-02-28T21:06:36Z",
+      "year": 2023,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2303.00086v3",
+      "pdf_url": "https://arxiv.org/pdf/2303.00086v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

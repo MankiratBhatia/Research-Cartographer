@@ -1,0 +1,36 @@
+{
+  "name": "paper-2410.03780",
+  "recorded_at": "2026-12-04T14:34:10.107Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2410.03780"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2410.03780",
+      "title": "Reward-RAG: Enhancing RAG with Reward Driven Supervision",
+      "abstract": "In this paper, we introduce Reward-RAG, a novel approach designed to enhance the Retrieval-Augmented Generation (RAG) model through Reward-Driven Supervision. Unlike previous RAG methodologies, which focus on training language models (LMs) to utilize external knowledge retrieved from external sources, our method adapts retrieval information to specific domains by employing CriticGPT to train a dedicated reward model. This reward model generates synthesized datasets for fine-tuning the RAG encoder, aligning its outputs more closely with human preferences. The versatility of our approach allows it to be effectively applied across various domains through domain-specific fine-tuning. We evaluate Reward-RAG on publicly available benchmarks from multiple domains, comparing it to state-of-the-art methods. Our experimental results demonstrate significant improvements in performance, highlighting the effectiveness of Reward-RAG in improving the relevance and quality of generated responses. These findings underscore the potential of integrating reward models with RAG to achieve superior outcomes in natural language generation tasks.",
+      "authors": [
+        "Thang Nguyen",
+        "Peter Chin",
+        "Yu-Wing Tai"
+      ],
+      "published_at": "2024-10-03T15:26:50Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2410.03780v1",
+      "pdf_url": "https://arxiv.org/pdf/2410.03780v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

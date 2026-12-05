@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter } from "react-router";
@@ -40,7 +41,7 @@ function Harness() {
         filter year
       </button>
       {view.selection !== null && (
-        <Inspector selection={view.selection} onClose={view.closeInspector} />
+        <Inspector slug="rag" selection={view.selection} onClose={view.closeInspector} />
       )}
     </div>
   );
@@ -50,7 +51,13 @@ function setup(initial: string) {
   const router = createMemoryRouter([{ path: "/l/:slug/:lens?", element: <Harness /> }], {
     initialEntries: [initial],
   });
-  render(<RouterProvider router={router} />);
+  // The Inspector loads a paper's detail (served from the recordings by the test server).
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
   const where = () => `${router.state.location.pathname}${router.state.location.search}`;
   const back = async () => {
     await act(async () => {

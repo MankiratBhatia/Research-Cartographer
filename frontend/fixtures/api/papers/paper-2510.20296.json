@@ -1,0 +1,34 @@
+{
+  "name": "paper-2510.20296",
+  "recorded_at": "2026-12-04T14:34:10.425Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2510.20296"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2510.20296",
+      "title": "RAG-Stack: Co-Optimizing RAG Quality and Performance From the Vector Database Perspective",
+      "abstract": "Retrieval-augmented generation (RAG) has emerged as one of the most prominent applications of vector databases. By integrating documents retrieved from a database into the prompt of a large language model (LLM), RAG enables more reliable and informative content generation. While there has been extensive research on vector databases, many open research problems remain once they are considered in the wider context of end-to-end RAG pipelines. One practical yet challenging problem is how to jointly optimize both system performance and generation quality in RAG, which is significantly more complex than it appears due to the numerous knobs on both the algorithmic side (spanning models and databases) and the systems side (from software to hardware). In this paper, we present RAG-Stack, a three-pillar blueprint for quality-performance co-optimization in RAG systems. RAG-Stack comprises: (1) RAG-IR, an intermediate representation that serves as an abstraction layer to decouple quality and performance aspects; (2) RAG-CM, a cost model for estimating system performance given an RAG-IR; and (3) RAG-PE, a plan exploration algorithm that searches for high-quality, high-performance RAG configurations. We believe this three-pillar blueprint will become the de facto paradigm for RAG quality-performance co-optimization in the years to come.",
+      "authors": [
+        "Wenqi Jiang"
+      ],
+      "published_at": "2025-10-23T07:35:19Z",
+      "year": 2025,
+      "primary_category": "cs.DB",
+      "categories": [
+        "cs.DB",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2510.20296v1",
+      "pdf_url": "https://arxiv.org/pdf/2510.20296v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

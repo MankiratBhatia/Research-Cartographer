@@ -1,0 +1,36 @@
+{
+  "name": "paper-2606.04710",
+  "recorded_at": "2026-12-04T14:34:10.649Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2606.04710"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2606.04710",
+      "title": "Data Efficient Complex Feature Fusion Network For Hyperspectral Image Classification",
+      "abstract": "This work presents a data-efficient variant of the Attention-Based Dual-Branch Complex Feature Fusion Network (CFFN) for hyperspectral image classification. The proposed model, termed DE-CFFN, retains the original two-stream structure: the Real-Valued Neural Network (RVNN) processes standard hyperspectral patches, while the Complex-Valued Neural Network (CVNN) handles their Fourier-transformed counterparts. The main contribution of this work lies in the feature extraction process and architectural enhancement. Factor Analysis is used for dimensionality reduction, offering improved latent feature representation over Principal Component Analysis. Additionally, both the RVNN and CVNN streams are structurally modified by successively halving the number of filters in the 3D convolutional layers to reduce complexity. The outputs of both branches are concatenated and passed through a Squeeze and Excitation (SE) block to enhance joint feature representation. Evaluated on the Pavia University and Salinas datasets, DE-CFFN achieves classification performance comparable to CFFN, while significantly reducing model size, memory consumption, and inference latency, making it suitable for real-time hyperspectral imaging applications.",
+      "authors": [
+        "Maitreya Shelare",
+        "Atharva Satam",
+        "Poonam Sonar",
+        "Sneha Burnase"
+      ],
+      "published_at": "2026-06-03T10:41:50Z",
+      "year": 2026,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "abs_url": "https://arxiv.org/abs/2606.04710v1",
+      "pdf_url": "https://arxiv.org/pdf/2606.04710v1",
+      "doi": "10.1007/978-981-95-3616-0_7"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

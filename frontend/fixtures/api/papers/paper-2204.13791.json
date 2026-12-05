@@ -1,0 +1,38 @@
+{
+  "name": "paper-2204.13791",
+  "recorded_at": "2026-12-04T14:34:09.722Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2204.13791"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2204.13791",
+      "title": "Depth Estimation with Simplified Transformer",
+      "abstract": "Transformer and its variants have shown state-of-the-art results in many vision tasks recently, ranging from image classification to dense prediction. Despite of their success, limited work has been reported on improving the model efficiency for deployment in latency-critical applications, such as autonomous driving and robotic navigation. In this paper, we aim at improving upon the existing transformers in vision, and propose a method for self-supervised monocular Depth Estimation with Simplified Transformer (DEST), which is efficient and particularly suitable for deployment on GPU-based platforms. Through strategic design choices, our model leads to significant reduction in model size, complexity, as well as inference latency, while achieving superior accuracy as compared to state-of-the-art. We also show that our design generalize well to other dense prediction task without bells and whistles.",
+      "authors": [
+        "John Yang",
+        "Le An",
+        "Anurag Dixit",
+        "Jinkyu Koo",
+        "Su Inn Park"
+      ],
+      "published_at": "2022-04-28T21:39:00Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2204.13791v3",
+      "pdf_url": "https://arxiv.org/pdf/2204.13791v3",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

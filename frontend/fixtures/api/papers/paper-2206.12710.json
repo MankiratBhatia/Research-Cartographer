@@ -1,0 +1,39 @@
+{
+  "name": "paper-2206.12710",
+  "recorded_at": "2026-12-04T14:34:09.740Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2206.12710"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2206.12710",
+      "title": "Protoformer: Embedding Prototypes for Transformers",
+      "abstract": "Transformers have been widely applied in text classification. Unfortunately, real-world data contain anomalies and noisy labels that cause challenges for state-of-art Transformers. This paper proposes Protoformer, a novel self-learning framework for Transformers that can leverage problematic samples for text classification. Protoformer features a selection mechanism for embedding samples that allows us to efficiently extract and utilize anomalies prototypes and difficult class prototypes. We demonstrated such capabilities on datasets with diverse textual structures (e.g., Twitter, IMDB, ArXiv). We also applied the framework to several models. The results indicate that Protoformer can improve current Transformers in various empirical settings.",
+      "authors": [
+        "Ashkan Farhangi",
+        "Ning Sui",
+        "Nan Hua",
+        "Haiyan Bai",
+        "Arthur Huang",
+        "Zhishan Guo"
+      ],
+      "published_at": "2022-06-25T18:51:53Z",
+      "year": 2022,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2206.12710v1",
+      "pdf_url": "https://arxiv.org/pdf/2206.12710v1",
+      "doi": "10.1007/978-3-031-05933-9_35"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

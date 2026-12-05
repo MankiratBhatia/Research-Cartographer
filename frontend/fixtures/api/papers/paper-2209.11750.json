@@ -1,0 +1,37 @@
+{
+  "name": "paper-2209.11750",
+  "recorded_at": "2026-12-04T14:34:09.788Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2209.11750"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2209.11750",
+      "title": "Transformer-based Models to Deal with Heterogeneous Environments in Human Activity Recognition",
+      "abstract": "Human Activity Recognition (HAR) on mobile devices has been demonstrated to be possible using neural models trained on data collected from the device's inertial measurement units. These models have used Convolutional Neural Networks (CNNs), Long Short-Term Memory (LSTMs), Transformers or a combination of these to achieve state-of-the-art results with real-time performance. However, these approaches have not been extensively evaluated in real-world situations where the input data may be different from the training data. This paper highlights the issue of data heterogeneity in machine learning applications and how it can hinder their deployment in pervasive settings. To address this problem, we propose and publicly release the code of two sensor-wise Transformer architectures called HART and MobileHART for Human Activity Recognition Transformer. Our experiments on several publicly available datasets show that these HART architectures outperform previous architectures with fewer floating point operations and parameters than conventional Transformers. The results also show they are more robust to changes in mobile position or device brand and hence better suited for the heterogeneous environments encountered in real-life settings. Finally, the source code has been made publicly available.",
+      "authors": [
+        "Sannara EK",
+        "François Portet",
+        "Philippe Lalanda"
+      ],
+      "published_at": "2022-09-22T09:42:08Z",
+      "year": 2022,
+      "primary_category": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2209.11750v2",
+      "pdf_url": "https://arxiv.org/pdf/2209.11750v2",
+      "doi": "10.1007/s00779-023-01776-3"
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

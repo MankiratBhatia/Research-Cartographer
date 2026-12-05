@@ -1,0 +1,41 @@
+{
+  "name": "paper-2207.03481",
+  "recorded_at": "2026-12-04T14:34:09.759Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2207.03481"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2207.03481",
+      "title": "Training Transformers Together",
+      "abstract": "The infrastructure necessary for training state-of-the-art models is becoming overly expensive, which makes training such models affordable only to large corporations and institutions. Recent work proposes several methods for training such models collaboratively, i.e., by pooling together hardware from many independent parties and training a shared model over the Internet. In this demonstration, we collaboratively trained a text-to-image transformer similar to OpenAI DALL-E. We invited the viewers to join the ongoing training run, showing them instructions on how to contribute using the available hardware. We explained how to address the engineering challenges associated with such a training run (slow communication, limited memory, uneven performance between devices, and security concerns) and discussed how the viewers can set up collaborative training runs themselves. Finally, we show that the resulting model generates images of reasonable quality on a number of prompts.",
+      "authors": [
+        "Alexander Borzunov",
+        "Max Ryabinin",
+        "Tim Dettmers",
+        "Quentin Lhoest",
+        "Lucile Saulnier",
+        "Michael Diskin",
+        "Yacine Jernite",
+        "Thomas Wolf"
+      ],
+      "published_at": "2022-07-07T17:59:16Z",
+      "year": 2022,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.DC"
+      ],
+      "abs_url": "https://arxiv.org/abs/2207.03481v1",
+      "pdf_url": "https://arxiv.org/pdf/2207.03481v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

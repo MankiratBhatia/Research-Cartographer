@@ -1,0 +1,39 @@
+{
+  "name": "paper-2505.19588",
+  "recorded_at": "2026-12-04T14:34:10.306Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2505.19588"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2505.19588",
+      "title": "LogiCoL: Logically-Informed Contrastive Learning for Set-based Dense Retrieval",
+      "abstract": "While significant progress has been made with dual- and bi-encoder dense retrievers, they often struggle on queries with logical connectives, a use case that is often overlooked yet important in downstream applications. Current dense retrievers struggle with such queries, such that the retrieved results do not respect the logical constraints implied in the queries. To address this challenge, we introduce LogiCoL, a logically-informed contrastive learning objective for dense retrievers. LogiCoL builds upon in-batch supervised contrastive learning, and learns dense retrievers to respect the subset and mutually-exclusive set relation between query results via two sets of soft constraints expressed via t-norm in the learning objective. We evaluate the effectiveness of LogiCoL on the task of entity retrieval, where the model is expected to retrieve a set of entities in Wikipedia that satisfy the implicit logical constraints in the query. We show that models trained with LogiCoL yield improvement both in terms of retrieval performance and logical consistency in the results. We provide detailed analysis and insights to uncover why queries with logical connectives are challenging for dense retrievers and why LogiCoL is most effective.",
+      "authors": [
+        "Yanzhen Shen",
+        "Sihao Chen",
+        "Xueqiang Xu",
+        "Yunyi Zhang",
+        "Chaitanya Malaviya",
+        "Dan Roth"
+      ],
+      "published_at": "2025-05-26T07:00:32Z",
+      "year": 2025,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2505.19588v1",
+      "pdf_url": "https://arxiv.org/pdf/2505.19588v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

@@ -4,6 +4,7 @@ import {
   assertLoopback,
   fileName,
   landscapeRecordings,
+  coursePaperIds,
   paperIds,
   RECORDINGS,
 } from "./record-fixtures.ts";
@@ -45,6 +46,18 @@ describe("landscape reading set", () => {
     };
     expect(paperIds(doc)).toEqual(["2005.11401", "1706.03762"]);
     expect(paperIds({})).toEqual([]);
+  });
+
+  it("collects every paper a course quotes, each once", () => {
+    const course = {
+      lessons: [
+        { levels: [{ evidence: [{ paper_id: "2005.11401" }] }, { evidence: [] }] },
+        { levels: [{ evidence: [{ paper_id: "1706.03762" }, { paper_id: "2005.11401" }] }] },
+      ],
+      concepts: [{ evidence: [{ paper_id: "cs/0112017" }, { paper_id: 7 }] }],
+    };
+    expect(coursePaperIds(course)).toEqual(["2005.11401", "1706.03762", "cs/0112017"]);
+    expect(coursePaperIds({})).toEqual([]);
   });
 
   it("makes an old-style arXiv id a safe file name", () => {

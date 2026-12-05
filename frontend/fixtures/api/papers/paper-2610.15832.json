@@ -1,0 +1,40 @@
+{
+  "name": "paper-2610.15832",
+  "recorded_at": "2026-12-04T14:34:10.731Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2610.15832"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2610.15832",
+      "title": "Local Citation Recommendation Without Graph Signals",
+      "abstract": "Resolving correct citations can be a time-consuming task for research writers. We address local citation recommendation (LCR), where the goal is to retrieve appropriate references for a given sentence. Web tools generally depend on the existing citation graph, which may bias results toward citation count or more recent publications. LCR research using full paper texts has been limited by the lack of publicly available data. We present a new dataset, the Local Citation Recommendation Corpus (LCRC), containing 14,735 scientific statements derived from astrophysics review papers, each with one or more citation targets whose full text is accessible via API. Using this dataset we systematically compare retrieval methods and develop a citation recommendation system that avoids citation graph bias while achieving 8.0% improvement in Recall@25 and 6.9% improvement in NDCG@25 over dense retrieval baselines without model fine-tuning. To support reproducibility, we make our code and dataset publicly available.",
+      "authors": [
+        "Benjamin Basseri",
+        "Pavlos Protopapas",
+        "Kemeng Zhang",
+        "Alberto Accomazzi",
+        "Stephanie Jarmak",
+        "Anna Kelbert"
+      ],
+      "published_at": "2026-10-11T18:35:45Z",
+      "year": 2026,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR",
+        "cs.CL",
+        "cs.DL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2610.15832v1",
+      "pdf_url": "https://arxiv.org/pdf/2610.15832v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

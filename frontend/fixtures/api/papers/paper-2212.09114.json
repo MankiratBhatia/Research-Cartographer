@@ -1,0 +1,40 @@
+{
+  "name": "paper-2212.09114",
+  "recorded_at": "2026-12-04T14:34:09.813Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2212.09114"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2212.09114",
+      "title": "CAPSTONE: Curriculum Sampling for Dense Retrieval with Document Expansion",
+      "abstract": "The dual-encoder has become the de facto architecture for dense retrieval. Typically, it computes the latent representations of the query and document independently, thus failing to fully capture the interactions between the query and document. To alleviate this, recent research has focused on obtaining query-informed document representations. During training, it expands the document with a real query, but during inference, it replaces the real query with a generated one. This inconsistency between training and inference causes the dense retrieval model to prioritize query information while disregarding the document when computing the document representation. Consequently, it performs even worse than the vanilla dense retrieval model because its performance heavily relies on the relevance between the generated queries and the real query.In this paper, we propose a curriculum sampling strategy that utilizes pseudo queries during training and progressively enhances the relevance between the generated query and the real query. By doing so, the retrieval model learns to extend its attention from the document alone to both the document and query, resulting in high-quality query-informed document representations. Experimental results on both in-domain and out-of-domain datasets demonstrate that our approach outperforms previous dense retrieval models.",
+      "authors": [
+        "Xingwei He",
+        "Yeyun Gong",
+        "A-Long Jin",
+        "Hang Zhang",
+        "Anlei Dong",
+        "Jian Jiao",
+        "Siu Ming Yiu",
+        "Nan Duan"
+      ],
+      "published_at": "2022-12-18T15:57:46Z",
+      "year": 2022,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "abs_url": "https://arxiv.org/abs/2212.09114v2",
+      "pdf_url": "https://arxiv.org/pdf/2212.09114v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

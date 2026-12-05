@@ -1,0 +1,38 @@
+{
+  "name": "paper-2209.03452",
+  "recorded_at": "2026-12-04T14:34:09.773Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2209.03452"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2209.03452",
+      "title": "AILAB-Udine@SMM4H 22: Limits of Transformers and BERT Ensembles",
+      "abstract": "This paper describes the models developed by the AILAB-Udine team for the SMM4H 22 Shared Task. We explored the limits of Transformer based models on text classification, entity extraction and entity normalization, tackling Tasks 1, 2, 5, 6 and 10. The main take-aways we got from participating in different tasks are: the overwhelming positive effects of combining different architectures when using ensemble learning, and the great potential of generative models for term normalization.",
+      "authors": [
+        "Beatrice Portelli",
+        "Simone Scaboro",
+        "Emmanuele Chersoni",
+        "Enrico Santus",
+        "Giuseppe Serra"
+      ],
+      "published_at": "2022-09-07T20:17:15Z",
+      "year": 2022,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "abs_url": "https://arxiv.org/abs/2209.03452v1",
+      "pdf_url": "https://arxiv.org/pdf/2209.03452v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

@@ -17,6 +17,7 @@ import {
 const FULL: WorkspaceParams = {
   version: 3,
   paper: "2602.18734",
+  span: null,
   concept: null,
   theme: null,
   year: 2024,
@@ -160,7 +161,7 @@ describe("round trip", () => {
 describe("selection", () => {
   it("prefers paper, then concept, then theme", () => {
     const all = { ...FULL, concept: 12, theme: 2 };
-    expect(selectionOf(all)).toEqual({ kind: "paper", arxivId: "2602.18734" });
+    expect(selectionOf(all)).toEqual({ kind: "paper", arxivId: "2602.18734", span: null });
     expect(selectionOf({ ...all, paper: null })).toEqual({ kind: "concept", id: 12 });
     expect(selectionOf({ ...all, paper: null, concept: null })).toEqual({
       kind: "theme",
@@ -173,6 +174,25 @@ describe("selection", () => {
     const next = withSelection(FULL, { kind: "theme", rank: 5 });
     expect(next).toEqual({ ...FULL, paper: null, concept: null, theme: 5 });
     expect(withSelection(FULL, null)).toEqual({ ...FULL, paper: null, concept: null, theme: null });
+  });
+
+  it("carries a quoted sentence with its paper, and drops it with the paper", () => {
+    const span = { start: 0, end: 42 };
+    const quoted = withSelection(FULL, { kind: "paper", arxivId: "2005.11401", span });
+    expect(quoted).toMatchObject({ paper: "2005.11401", span });
+    expect(buildSearch(quoted)).toBe("?v=3&paper=2005.11401&span=0-42&year=2024");
+    expect(parseParams(buildSearch(quoted))).toEqual(quoted);
+    expect(selectionOf(quoted)).toEqual({ kind: "paper", arxivId: "2005.11401", span });
+    expect(withSelection(quoted, { kind: "theme", rank: 1 }).span).toBeNull();
+    // Without a paper a span means nothing: it is neither kept nor written.
+    expect(parseParams("span=0-42")).toEqual(EMPTY_PARAMS);
+    expect(buildSearch({ ...EMPTY_PARAMS, span })).toBe("");
+  });
+
+  it("drops a span that is not a forward range of offsets", () => {
+    for (const bad of ["42-0", "5-5", "-1-4", "01-4", "1-123456", "a-b", "1_4", "1-4-9", " 1-4"]) {
+      expect(parseParams(`paper=2005.11401&span=${encodeURIComponent(bad)}`).span).toBeNull();
+    }
   });
 });
 

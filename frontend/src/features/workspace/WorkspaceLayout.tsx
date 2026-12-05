@@ -8,6 +8,7 @@ import { buildLandscapeModel } from "../../data/landscapeModel";
 import { Button, Eyebrow, IconButton } from "../../design/primitives";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { SignatureStrip } from "../../visuals/charts";
+import { LearnLens } from "../learn/LearnLens";
 import { Inspector } from "./Inspector";
 import { LENS_INFO, STAGE_NAMES } from "./lenses";
 import { LensRail } from "./LensRail";
@@ -137,14 +138,27 @@ export function WorkspaceLayout({
               </Button>
             )}
           </div>
-          <div className="grid gap-1 rounded-card border border-dashed border-line bg-sunk p-6 text-muted">
-            <p className="text-ink">{info?.summary}</p>
-            <p>This view is not available in this version of NOVARA yet.</p>
-          </div>
+          {lens === "learn" ? (
+            <LearnLens
+              // A new topic is a new course: its opening lesson is chosen afresh.
+              key={slug}
+              slug={slug}
+              params={view.params}
+              href={view.href}
+              selection={view.selection}
+              select={view.select}
+            />
+          ) : (
+            <div className="grid gap-1 rounded-card border border-dashed border-line bg-sunk p-6 text-muted">
+              <p className="text-ink">{info?.summary}</p>
+              <p>This view is not available in this version of NOVARA yet.</p>
+            </div>
+          )}
         </section>
 
         {view.selection !== null && (
           <Inspector
+            slug={slug}
             selection={view.selection}
             onClose={view.closeInspector}
             model={model}

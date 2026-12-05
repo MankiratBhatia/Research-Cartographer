@@ -1,0 +1,41 @@
+{
+  "name": "paper-2412.14510",
+  "recorded_at": "2026-12-04T14:34:10.157Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2412.14510"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2412.14510",
+      "title": "PA-RAG: RAG Alignment via Multi-Perspective Preference Optimization",
+      "abstract": "The emergence of Retrieval-augmented generation (RAG) has alleviated the issues of outdated and hallucinatory content in the generation of large language models (LLMs), yet it still reveals numerous limitations. When a general-purpose LLM serves as the RAG generator, it often suffers from inadequate response informativeness, response robustness, and citation quality. Past approaches to tackle these limitations, either by incorporating additional steps beyond generating responses or optimizing the generator through supervised fine-tuning (SFT), still failed to align with the RAG requirement thoroughly. Consequently, optimizing the RAG generator from multiple preference perspectives while maintaining its end-to-end LLM form remains a challenge. To bridge this gap, we propose Multiple Perspective Preference Alignment for Retrieval-Augmented Generation (PA-RAG), a method for optimizing the generator of RAG systems to align with RAG requirements comprehensively. Specifically, we construct high-quality instruction fine-tuning data and multi-perspective preference data by sampling varied quality responses from the generator across different prompt documents quality scenarios. Subsequently, we optimize the generator using SFT and Direct Preference Optimization (DPO). Extensive experiments conducted on four question-answer datasets across three LLMs demonstrate that PA-RAG can significantly enhance the performance of RAG generators. Our code and datasets are available at https://github.com/wujwyi/PA-RAG.",
+      "authors": [
+        "Jiayi Wu",
+        "Hengyi Cai",
+        "Lingyong Yan",
+        "Hao Sun",
+        "Xiang Li",
+        "Shuaiqiang Wang",
+        "Dawei Yin",
+        "Ming Gao"
+      ],
+      "published_at": "2024-12-19T04:18:51Z",
+      "year": 2024,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2412.14510v1",
+      "pdf_url": "https://arxiv.org/pdf/2412.14510v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

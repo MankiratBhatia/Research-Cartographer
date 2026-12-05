@@ -1,0 +1,37 @@
+{
+  "name": "paper-2306.00297",
+  "recorded_at": "2026-12-04T14:34:09.870Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2306.00297"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2306.00297",
+      "title": "Transformers learn to implement preconditioned gradient descent for in-context learning",
+      "abstract": "Several recent works demonstrate that transformers can implement algorithms like gradient descent. By a careful construction of weights, these works show that multiple layers of transformers are expressive enough to simulate iterations of gradient descent. Going beyond the question of expressivity, we ask: Can transformers learn to implement such algorithms by training over random problem instances? To our knowledge, we make the first theoretical progress on this question via an analysis of the loss landscape for linear transformers trained over random instances of linear regression. For a single attention layer, we prove the global minimum of the training objective implements a single iteration of preconditioned gradient descent. Notably, the preconditioning matrix not only adapts to the input distribution but also to the variance induced by data inadequacy. For a transformer with $L$ attention layers, we prove certain critical points of the training objective implement $L$ iterations of preconditioned gradient descent. Our results call for future theoretical studies on learning algorithms by training transformers.",
+      "authors": [
+        "Kwangjun Ahn",
+        "Xiang Cheng",
+        "Hadi Daneshmand",
+        "Suvrit Sra"
+      ],
+      "published_at": "2023-06-01T02:35:57Z",
+      "year": 2023,
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2306.00297v2",
+      "pdf_url": "https://arxiv.org/pdf/2306.00297v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

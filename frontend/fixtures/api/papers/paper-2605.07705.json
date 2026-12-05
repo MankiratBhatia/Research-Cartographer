@@ -1,0 +1,38 @@
+{
+  "name": "paper-2605.07705",
+  "recorded_at": "2026-12-04T14:34:10.610Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2605.07705"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2605.07705",
+      "title": "Encoder-Decoder Transformers: Logical Characterizations and Periodicity",
+      "abstract": "We give logical characterizations of encoder-decoder transformers, the foundational architecture for LLMs that also sees use in various settings that benefit from cross-attention, in the practical setting of floating-point numbers and soft attention. First, we characterize such transformers via a new temporal logic that extends propositional logic with a counting global modality over the encoder input and a past modality over the decoder input, as well as via a type of distributed automata. We consider three frameworks: with and without a final softmax step in the transformer, and in the setting where each model generates tokens via autoregression. Second, we show that both autoregressive transformers and sentences of counting propositional logic - the fragment of the previous logic obtained by omitting the past modality - recognize exactly the commutative star-free languages. Finally, we find that the sequences of tokens the transformers generate are ultimately periodic (and each token appears in the period at most once). This allows us to characterize autoregressive transformers via sentences of counting propositional logic that generate tokens without autoregression, i.e., we can effectively eliminate recursion from the transformers.",
+      "authors": [
+        "Veeti Ahvonen",
+        "Damian Heiman",
+        "Antti Kuusisto",
+        "Miguel Moreno",
+        "Matias Selin"
+      ],
+      "published_at": "2026-05-08T13:14:04Z",
+      "year": 2026,
+      "primary_category": "cs.LO",
+      "categories": [
+        "cs.LO",
+        "cs.AI"
+      ],
+      "abs_url": "https://arxiv.org/abs/2605.07705v2",
+      "pdf_url": "https://arxiv.org/pdf/2605.07705v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

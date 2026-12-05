@@ -1,0 +1,38 @@
+{
+  "name": "paper-2309.06748",
+  "recorded_at": "2026-12-04T14:34:09.914Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2309.06748"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2309.06748",
+      "title": "CONVERSER: Few-Shot Conversational Dense Retrieval with Synthetic Data Generation",
+      "abstract": "Conversational search provides a natural interface for information retrieval (IR). Recent approaches have demonstrated promising results in applying dense retrieval to conversational IR. However, training dense retrievers requires large amounts of in-domain paired data. This hinders the development of conversational dense retrievers, as abundant in-domain conversations are expensive to collect. In this paper, we propose CONVERSER, a framework for training conversational dense retrievers with at most 6 examples of in-domain dialogues. Specifically, we utilize the in-context learning capability of large language models to generate conversational queries given a passage in the retrieval corpus. Experimental results on conversational retrieval benchmarks OR-QuAC and TREC CAsT 19 show that the proposed CONVERSER achieves comparable performance to fully-supervised models, demonstrating the effectiveness of our proposed framework in few-shot conversational dense retrieval. All source code and generated datasets are available at https://github.com/MiuLab/CONVERSER",
+      "authors": [
+        "Chao-Wei Huang",
+        "Chen-Yu Hsu",
+        "Tsu-Yuan Hsu",
+        "Chen-An Li",
+        "Yun-Nung Chen"
+      ],
+      "published_at": "2023-09-13T06:40:24Z",
+      "year": 2023,
+      "primary_category": "cs.CL",
+      "categories": [
+        "cs.CL",
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2309.06748v1",
+      "pdf_url": "https://arxiv.org/pdf/2309.06748v1",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}

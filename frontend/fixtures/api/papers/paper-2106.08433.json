@@ -1,0 +1,36 @@
+{
+  "name": "paper-2106.08433",
+  "recorded_at": "2026-12-04T14:34:09.655Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/papers/2106.08433"
+  },
+  "status": 200,
+  "content_type": "application/json",
+  "headers": {},
+  "body": {
+    "paper": {
+      "id": "2106.08433",
+      "title": "Combining Lexical and Dense Retrieval for Computationally Efficient Multi-hop Question Answering",
+      "abstract": "In simple open-domain question answering (QA), dense retrieval has become one of the standard approaches for retrieving the relevant passages to infer an answer. Recently, dense retrieval also achieved state-of-the-art results in multi-hop QA, where aggregating information from multiple pieces of information and reasoning over them is required. Despite their success, dense retrieval methods are computationally intensive, requiring multiple GPUs to train. In this work, we introduce a hybrid (lexical and dense) retrieval approach that is highly competitive with the state-of-the-art dense retrieval models, while requiring substantially less computational resources. Additionally, we provide an in-depth evaluation of dense retrieval methods on limited computational resource settings, something that is missing from the current literature.",
+      "authors": [
+        "Georgios Sidiropoulos",
+        "Nikos Voskarides",
+        "Svitlana Vakulenko",
+        "Evangelos Kanoulas"
+      ],
+      "published_at": "2021-06-15T20:52:58Z",
+      "year": 2021,
+      "primary_category": "cs.IR",
+      "categories": [
+        "cs.IR"
+      ],
+      "abs_url": "https://arxiv.org/abs/2106.08433v2",
+      "pdf_url": "https://arxiv.org/pdf/2106.08433v2",
+      "doi": null
+    },
+    "insight": null,
+    "evidence": [],
+    "insights": []
+  }
+}
