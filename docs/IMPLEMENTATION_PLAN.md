@@ -3,7 +3,7 @@
 **Project codename:** AI Research Landscape (working name: `research-cartographer`)
 **Document status:** v1.0 — source of truth for implementation
 **Owner:** Mankirat
-**Last updated:** 2026-09-18
+**Last updated:** 2026-12-05 (section 29 added: the learning layer, owner decision A1)
 
 > This document is the single source of truth. Every phase below is written so it can be handed to Claude/Cursor one phase at a time. Do not implement out of order — the build order at the very end is dependency-strict.
 
@@ -39,6 +39,7 @@
 26. [Definition of Done per Phase](#26-definition-of-done-per-phase)
 27. [Master Implementation Checklist](#27-master-implementation-checklist)
 28. [Strict Dependency-Aware Build Order](#28-strict-dependency-aware-build-order)
+29. [Learning Layer: Courses That Teach a Subject (amendment, 2026-12-05)](#29-learning-layer-courses-that-teach-a-subject-amendment-2026-12-05)
 
 ---
 
@@ -58,11 +59,17 @@ None of these answer the actual question: **"What is the shape of this field, wh
 
 > Enter a topic. Get a *map* of the field — clustered themes, the seminal and the current papers inside each theme, the key ideas each paper contributed, and the edges between them — where every single claim is traceable to a span of text in a real paper.
 
+> **Amended 2026-12-05 (owner decision A1, section 29).** NOVARA's purpose is to **teach** a subject in depth, as a structured course, and the map becomes the research half of that course. Courses combine two kinds of text, always labelled apart:
+>
+> - **Teaching**: the established fundamentals, written to explain and checked against openly licensed reference sources where possible.
+> - **Research**: what specific papers proposed and found, span-verified as above.
+>
+> The rule in section 16.2 still governs every claim about a paper.
 ### 1.3 Goals (ranked, non-negotiable order)
 
 | # | Goal | Why it is ranked here |
 |---|------|----------------------|
-| G1 | **Trustworthy output.** Every generated sentence carries a citation to a real arXiv paper, and every extracted fact is span-verified against that paper's text. | Without this the project is a worse ChatGPT. This is the differentiator. |
+| G1 | **Trustworthy output.** Every generated sentence carries a citation to a real arXiv paper, and every extracted fact is span-verified against that paper's text. *(Amended 2026-12-05: in courses, every sentence carries a visible label and its support: a span for Research, a reference passage or the "standard" label for Teaching, and code for computed numbers. Section 29.2.)* | Without this the project is a worse ChatGPT. This is the differentiator. |
 | G2 | **Structure over prose.** Output is a graph + themed clusters + timeline, not an essay. | This is what the user actually asked for and what a list-of-papers cannot give. |
 | G3 | **Deterministic where possible.** LLM used only for what only an LLM can do (open-ended extraction, natural-language summary). | Cost, latency, testability, reproducibility. |
 | G4 | **Honest about coverage.** The system states what it searched, how many papers it read, and refuses to assert what it cannot ground. | Avoids the "confident nonsense" failure that kills credibility in a demo. |
@@ -71,9 +78,9 @@ None of these answer the actual question: **"What is the shape of this field, wh
 ### 1.4 Explicit non-goals (MVP)
 
 - Not a chatbot. No conversational Q&A over papers (that is your `Ask My Docs` project — see §25.9 on differentiation).
-- Not a full-text PDF reader in MVP. Abstract + metadata only. Full-text is a V1 upgrade.
-- Not a citation-graph crawler. No transitive reference expansion in MVP.
-- Not multi-source. arXiv only in MVP; Semantic Scholar for *metadata enrichment only*.
+- Not a full-text PDF reader in MVP. Abstract + metadata only. Full-text is a V1 upgrade. *(Amended 2026-12-05: full text from arXiv HTML is brought forward for the learning layer; it is stored privately and never served. See section 29 and `docs/SOURCES_POLICY.md`.)*
+- Not a citation-graph crawler. No transitive reference expansion in MVP. *(Amended 2026-12-05: one level of references, from OpenAlex, finds a topic's foundation papers. It is still not transitive. See section 29.)*
+- Not multi-source. arXiv only in MVP; Semantic Scholar for *metadata enrichment only*. *(Amended 2026-12-05: OpenAlex replaces Semantic Scholar for metadata, references and citation counts. Allow-listed reference sources (Wikipedia at pinned revisions) support course Teaching text. Papers still come only from arXiv. See section 29 and `docs/SOURCES_POLICY.md`.)*
 - Not real-time. A landscape takes 2–5 minutes to build and is cached.
 - Not an autonomous agent. See §13 — this is a pipeline, and calling it an agent would be a lie you'd have to defend in an interview.
 
@@ -511,6 +518,8 @@ Ordered strategy:
 Keep the record with the later `updated` date; merge categories.
 
 ### 7.5 Metadata enrichment (Semantic Scholar)
+
+> *Amended 2026-12-05: OpenAlex (CC0, no key) replaces Semantic Scholar as the source of citation counts and references (section 29.3, step A3). Its counts are stored apart from `papers.citation_count` until a ranking evaluation decides whether to use them, because filling that column would switch on the ranker's influence signal (see `docs/PHASE_3_CLOSEOUT.md`). The best-effort, never-fail rule below still applies.*
 
 - Endpoint: batch lookup by arXiv ID (`/graph/v1/paper/batch`, `ids=["ARXIV:2005.11401", ...]`, `fields=citationCount,influentialCitationCount,venue,year`).
 - Batches of 100 (respect their limits; unauthenticated is heavily throttled — request a free API key).
@@ -1032,6 +1041,12 @@ Store these per landscape in `landscapes.coverage` and show `groundedness_rate` 
 > **If a claim cannot be traced to a span of text in a paper we actually fetched, it does not appear in the product.**
 > Drop it, don't soften it. Missing information is a known limitation; wrong information is a broken product.
 
+*Scope, amended 2026-12-05 (section 29):*
+
+- This rule governs every claim **about a paper**. That covers Research text, the map, the overview and the Inspector.
+- Course **Teaching** text is a labelled exception for established fundamentals. It extends the B0 exception in Appendix A. It may not name a paper or report a finding.
+- It is held to its own checks (section 29.2): reference support where a passage is found, the label "Teaching · standard" where none is, computed numbers, and no copied wording.
+
 ---
 
 ## 17. Evaluation Strategy
@@ -1139,9 +1154,9 @@ Cut to 8 weeks by: skipping the global FAISS index, shipping 3 gold topics inste
 ## 19. V1 and Future Features
 
 **V1 (next 2 months after MVP)**
-1. Full-text ingestion: PDF → sections (GROBID or `pymupdf` + heuristics) → section-aware extraction (Method, Results, Limitations separately). Biggest quality jump available.
+1. Full-text ingestion: PDF → sections (GROBID or `pymupdf` + heuristics) → section-aware extraction (Method, Results, Limitations separately). Biggest quality jump available. *(Superseded 2026-12-05 by section 29: arXiv HTML first, in step A3; a PDF fallback later, with its own approval.)*
 2. Cross-encoder reranking with a measured nDCG delta.
-3. Real `CITES` edges from Semantic Scholar references, restricted to papers inside the landscape.
+3. Real `CITES` edges from Semantic Scholar references, restricted to papers inside the landscape. *(Partly superseded 2026-12-05 by section 29: OpenAlex references are stored in A3 to find foundations. No graph edge is built from them yet.)*
 4. **Reading path**: topological order over `BUILDS_ON` + citation edges, 8 papers, with a one-line "read this because" per step.
 5. Landscape refresh + diff view ("4 new papers, 1 new theme since 12 Aug").
 6. Markdown / PDF export.
@@ -1151,12 +1166,12 @@ Cut to 8 weeks by: skipping the global FAISS index, shipping 3 gold topics inste
 **V2 (ambitious, only with V1 measured)**
 9. Gap-filling agentic loop (§13.2), opt-in, A/B'd against the deterministic pipeline.
 10. Multi-source ingestion (Semantic Scholar search, ACL Anthology, OpenReview).
-11. Cross-landscape global concept graph + "topics related to this one".
+11. Cross-landscape global concept graph + "topics related to this one". *(Brought forward 2026-12-05 by section 29 as the course concept library with prerequisite edges, step A4.)*
 12. Author/lab view — who drives which theme.
-13. Personalised landscape ("I know transformers, skip the basics") — user-supplied known-concepts filter.
+13. Personalised landscape ("I know transformers, skip the basics") — user-supplied known-concepts filter. *(Brought forward 2026-12-05 by section 29: the course's "known concepts" control, step A6.)*
 14. Public shareable landscape URLs with OG images; a small gallery of pre-built landscapes as the homepage.
 
-**Explicitly rejected forever:** generating summaries without source papers; letting an LLM assign citation counts or dates; auto-posting content anywhere.
+**Explicitly rejected forever:** generating summaries without source papers; letting an LLM assign citation counts or dates; auto-posting content anywhere. *(Clarified 2026-12-05: course Teaching text (section 29) explains established fundamentals. It is not a summary of papers: it may not name a paper or report a finding, and anything it says about a paper must be a span-verified Research claim.)*
 
 ---
 
@@ -2078,15 +2093,96 @@ C14. README: live link, demo GIF, results table, §25.9 differentiation ← C13
 2. **Gold sets before the things they measure** (A29 before A31; A41 before Phase 5 tuning). Building the eval set after the system is built biases it toward what the system already does.
 3. **Span verification (A36) before graph building (A45).** Never let an unverified field become a graph edge.
 4. **Deterministic fallbacks (A50, A51) ship in the same commit as the LLM call they protect**, not "later".
-5. **Deploy (C6–C13) before V1 features.** A deployed MVP beats an undeployed V1, every time.
+5. **Deploy (C6–C13) before V1 features.** A deployed MVP beats an undeployed V1, every time. *(Exception recorded 2026-12-05: the learning layer of section 29 brings full text, references and the global concept graph ahead of Phases 9 and 10. See Appendix A.)*
 
 ---
+
+## 29. Learning Layer: Courses That Teach a Subject (amendment, 2026-12-05)
+
+> Added after the owner approved A1 (`docs/PHASE_8_LEARNING_COURSE_ARCHITECTURE.md`, "Approve A1", 2026-12-05). This section is the roadmap for the learning layer. Its own documents hold the detail: `docs/EVALUATION_PROTOCOL_COURSES.md` (pre-registered evaluation) and `docs/SOURCES_POLICY.md` (sources and licences). Steps A3–A8 run in order, and each needs the owner's go-ahead. So does any schema change, new dependency or paid run within a step.
+>
+> **Naming.** These A2–A8 are the learning track's own step numbers (decision A1). They are unrelated to section 28's Part A build ids A1–A54 ("A3. Settings…", "A29 before A31").
+>
+> **Placement.** The learning track belongs to Phase 8. It runs **before Phases 9 and 10**, which is a recorded exception to section 28's hard rule 5 (Appendix A). Phase 9's hardening and Phase 10's deployment follow it, and cover the learning layer's endpoints and stages too.
+
+### 29.1 Objective
+
+Enter a topic and get a **course**, and not only a map. A course is a 14-part spine:
+
+1. introduction and prerequisites;
+2. concepts and terminology;
+3. why the technology exists;
+4. how it works step by step;
+5. each component;
+6. architecture and workflows;
+7. worked examples;
+8. approaches and techniques;
+9. advantages and limitations;
+10. key papers and the field's history;
+11. comparisons;
+12. open questions;
+13. applications;
+14. further reading and an advanced path.
+
+The spine is filled with ordered lessons at three layered depths (Beginner core, "Go deeper", "Under the hood"). A beginner should be able to learn the subject from it. A topic's map, themes, timeline and paper Inspector become the course's research half.
+
+### 29.2 The trust model (amends sections 1.3 G1 and 16.2)
+
+| Label | Content | Check |
+|---|---|---|
+| Teaching · referenced | Established fundamentals | Supported by an allow-listed reference passage (`docs/SOURCES_POLICY.md`), judged by a checker model. The verdict is shown to the reader. |
+| Teaching · standard | Fundamentals for which **no relevant reference passage was found** | Mechanical rules only. Shown with a lighter label. A lesson over the protocol's cap is marked "needs review". |
+| *(dropped)* | A Teaching sentence whose retrieved reference passage **does not support it or contradicts it** | Dropped, never relabelled "standard": section 16.2's drop-don't-soften rule applied to Teaching. This tightens A1 section 6, which relabelled every failed support check, and needs the owner's confirmation in A2. |
+| Research | What a specific paper proposed or found | Section 16.2 unchanged: a contiguous verbatim span of the paper's stored text (abstract or full text), no added number, name or result; otherwise dropped |
+| Metadata | Years, venues, citation counts | Copied from the arXiv or OpenAlex record, with its source and date |
+| Example / Computed | Made-up illustrations; NOVARA's own runs | Every number is computed by code, never written by a model |
+| Gap | What the course cannot support | A fixed sentence |
+
+Further rules:
+
+- Teaching text may not name a paper, an author, a year, a benchmark or a figure. Code enforces it.
+- Teaching text may not reuse 8 or more consecutive words of a source.
+- Unreviewed lessons say so.
+- The checker model is a production filter, not an evaluator. Its verdicts are reported only as counts of what the filter did (Diagnostic), never as correctness (protocol, CD2 and CD5).
+- Until a checker has run (every course built at zero spend), each Teaching sentence is "standard". How the cap behaves then is fixed by the A4 contract (protocol, section 21, item 9).
+
+### 29.3 Steps
+
+| Step | Objective | Dependencies | Builds | Definition of done |
+|---|---|---|---|---|
+| **A2** | Pre-registration and policy | A1 | `docs/EVALUATION_PROTOCOL_COURSES.md`, `docs/SOURCES_POLICY.md`, this section, `docs/PHASE_8_LEARNING_A3_PLAN.md` | The owner approves all four (docs only, ₹0). Approving the A3 plan document is **not** approval to start A3, nor of its schema (A3-1) or live runs (A3-5): each has its own go-ahead. |
+| **A3** | Sources: full text, licences, foundations, references | A2; schema approval | Migration `0007`; `app/sources/` (network, no DB); `app/pipeline/fulltext.py`, `foundations.py`, `references.py`; `make fulltext`, `make foundations`, `make references`. See the A3 plan. | Each command runs on rag at ₹0 and a second run sends nothing. Coverage of HTML full text on the map and foundation papers of the four demo topics is measured. `papers.citation_count` is unchanged. Tests use recorded responses only. |
+| **A4** | Curriculum and verification core | A3 | `app/learn/`: the 14-part spine, a global concept library and prerequisite graph (`curriculum_concepts`, `concept_prerequisites`), typed lesson blocks, `verify.py` (span, faithfulness, no research in Teaching, copied-wording check, computed numbers, plain text), `compute.py`; the passage retrieval index; course API fields; schema for lessons, claims, claim support and reviews. **The model-side modules too:** deep extraction from full text (`deep_extract_v1`), planner, lesson writer (`lesson_v1`) and checker (`check_v1`). Each prompt is pinned by sha256, each call site is added to `tests/test_llm_call_sites.py` and section 13.3's list, and each ships with its deterministic fallback in the same change (section 28, rule 4). They are tested only with the fixture provider, at ₹0. | The structural checks and planted-error tests of the protocol pass at ₹0; the model-side modules pass on fixture replies, with no request sent |
+| **A5** | The RAG course, written in development sessions | A4 | 36 lessons (A1, section 7) as course data, drafted with an AI assistant, verified by A4's code. Shared lessons for the other three demo topics. | Every structural check passes. The owner reads the protocol's pre-drawn sample. Labelled "drafted with an AI assistant". |
+| **A6** | The learning interface | A4 (contract), A5 (content) | Course view, layered lesson page, widget catalogue, Inspector tabs (Summary, Evidence in full text, Builds on, Taught in), map learning overlay, Atlas changes, in design-then-build checkpoints as in L1 | The protocol's interface checks, `make check-all` and `make frontend-e2e` |
+| **A7** | Paid pilot and paid evaluation steps, each approved separately | A6; Sonnet 5.5 and Opus 5.5 prices added to `app/llm/pricing.py`; owner approval per step | Steps on the courses ledger `data/eval/courses/spend.json` (protocol section 20): P-A, rag full text and deep extraction (cap ₹60); V, SciREX and the checker test (cap ₹30); P-B, the writer-model comparison on the same lessons, read blind (cap ₹335); K, the checker over the A5 course (cap ₹15). The caps total ₹440. | Results reported at the protocol's evidence levels. **The owner chooses the writer model (A1-9)**, informed by the pre-registered rule (protocol section 11.4). |
+| **A8** | Generation for new topics | A7; owner budget | The A3 and A4 stages wired into the orchestrator (jobs, leases, fencing, checkpoints, a course budget per job); the chosen writer model in settings; Batch API for courses built without a waiting user | A course for a new topic within its budget; every check passing; Development Mode defaults unchanged |
+
+**A2 is done:** the owner approved all four documents on 2026-12-05 ("Approve A2"). Answers to the
+protocol's section 21 and the policy's S-1 to S-4 are recorded in those documents. A3 has not
+started.
+
+### 29.4 What does not change
+
+- Development Mode defaults: zero spend until the owner approves a budget.
+- The layering rule:
+  - `app/sources/` sits beside `app/ingestion/`, with network and no DB;
+  - `app/learn/` stays pure;
+  - only `app/pipeline/` meets storage.
+- The frozen constants of Phases 3–6.
+- Section 13. The new call sites join section 13.3's list in A4. Section 13.1 says verification must never be done by the thing being verified, so:
+  - the checker is always a separate call with its own prompt, seeing only the sentence and its passages, never the writer's context;
+  - if the owner's writer choice (A1-9) makes the writer and the checker the same model, the course coverage statement says so.
+- The rule that tests never touch the network.
 
 ## Appendix A. Recorded deviations
 
 | Date | Deviation | Approval and record |
 |---|---|---|
 | 2026-12-03 | **Learning layer, step B0.** A layer `app/learn` (`api → pipeline → {…, learn} → storage`), two tables beyond section 6.2 (`evidence_sentences`, `courses`, migration `0006`), an endpoint beyond section 14.1 (`GET /api/landscapes/{slug}/course`) and a command `make course`. Courses show curated primer text (background, examples, check questions) that no span supports. This is a deliberate exception to section 16.2, limited to text labelled as background and never as research. The course notice says the primer was drafted with an AI assistant and whether the owner has reviewed it. Research evidence stays span-exact: whole sentences quoted verbatim with offsets, and a gap where none is found. | Owner approved R3.2 and B0 on 2026-12-03 (`docs/PHASE_8_REDESIGN_R3_2_LEARNING_ARCHITECTURE.md`, section 4.3: curated primers). Step record: `docs/PHASE_8_B0_LEARNING.md` |
+| 2026-12-05 | **Learning layer redirected (A1).** NOVARA's purpose becomes teaching a subject (section 1.2 amended; section 29 added). Model-written **Teaching** text is allowed under labels and checks (section 29.2), which widens the B0 exception to section 16.2 and reverses R3.2-3 ("background only from curated primers"). A **checker model** is allowed as a production filter whose verdict is shown to readers. It is never an evaluation judge, so Phase 4's D4 and the AI-judge part of P6-D1 stay in force for evaluation. The owner's reading of a pre-drawn sample is allowed as course evaluation, at a new evidence level, "Reviewed sample (one reader, not independent)": a courses-only exception to Phase 4's D2 (no human review) and the human-review part of P6-D1. A1 wrote "D1"; the protocol corrects it (`docs/EVALUATION_PROTOCOL_COURSES.md`, section 1.2 and Appendix B). | Owner: "Approve A1", 2026-12-05; decisions A1-1 to A1-7 (`docs/PHASE_8_LEARNING_COURSE_ARCHITECTURE.md`, section 14) |
+| 2026-12-05 | **Section 28, hard rule 5 (deploy before V1 features), excepted for the learning layer.** Full-text ingestion (section 19, V1 item 1), references (V1 item 3), the global concept graph (V2 item 11) and the known-concepts filter (V2 item 13) are brought forward into section 29, ahead of Phases 9 and 10. | Owner: decisions A1-1 and A1-7, 2026-12-05 |
+| 2026-12-05 | **Sources beyond arXiv abstracts.** Full text from arXiv HTML (section 1.4 non-goal amended), one level of OpenAlex references for foundation papers (section 1.4 amended), OpenAlex instead of Semantic Scholar for citation counts (section 7.5 amended), and allow-listed reference sources (Wikipedia at pinned revisions), all under `docs/SOURCES_POLICY.md` | Owner: decision A1-4, 2026-12-05; the policy itself awaits approval in A2 |
 
 ---
 
