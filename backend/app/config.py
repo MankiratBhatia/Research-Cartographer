@@ -138,11 +138,28 @@ class Settings(BaseSettings):
     topic_max_length: int = Field(default=200, ge=1, le=1000)
 
     # ---- External metadata (Phase 1) ----
+    # Deprecated and unused: Semantic Scholar enrichment is replaced by OpenAlex (plan 7.5 as
+    # amended on 2026-12-05). Removing the field is a separate small change.
     s2_api_key: str = ""
     # arXiv asks API clients to identify themselves; a contact address goes in the UA.
     arxiv_contact_email: str = ""
     # NFR1: never go below 3 s between requests. Validated, not just defaulted.
     arxiv_min_interval_seconds: float = Field(default=3.0, ge=3.0)
+
+    # ---- Learning sources (step A3, docs/SOURCES_POLICY.md) ----
+    # OpenAlex asks for at most 10 requests a second without a key; NOVARA sends at most one.
+    openalex_min_interval_seconds: float = Field(default=1.0, ge=1.0)
+    # Optional contact (`mailto:` address or URL) for the OpenAlex User-Agent.
+    openalex_contact: str = ""
+    # Required by Wikimedia's User-Agent policy: blank means `make references` refuses to run.
+    wikimedia_contact: str = ""
+    # Map papers plus foundations whose full text one topic may fetch (policy cap: 60).
+    fulltext_max_papers_per_topic: int = Field(default=60, ge=1, le=60)
+    # A cited work is a foundation when at least this many map papers cite it.
+    foundations_min_citing: int = Field(default=3, ge=2)
+    foundations_max: int = Field(default=15, ge=1, le=30)
+    fulltext_cache_ttl_days: int = Field(default=90, ge=0)
+    openalex_cache_ttl_days: int = Field(default=7, ge=0)
 
     # ---- Pipeline tuning (Phase 3+) ----
     max_candidates: int = Field(default=150, ge=1)
@@ -174,6 +191,18 @@ class Settings(BaseSettings):
         """User-Agent for arXiv requests, with a mailto contact when configured."""
         base = "research-cartographer/0.1"
         return f"{base} (mailto:{self.arxiv_contact_email})" if self.arxiv_contact_email else base
+
+    @property
+    def openalex_user_agent(self) -> str:
+        """User-Agent for OpenAlex requests, with the contact when configured."""
+        base = "research-cartographer/0.1"
+        return f"{base} ({self.openalex_contact})" if self.openalex_contact else base
+
+    @property
+    def wikimedia_user_agent(self) -> str | None:
+        """User-Agent for Wikimedia requests; None while no contact is set (policy S-2)."""
+        contact = self.wikimedia_contact.strip()
+        return f"research-cartographer/0.1 ({contact})" if contact else None
 
     @property
     def allowed_origins_list(self) -> list[str]:

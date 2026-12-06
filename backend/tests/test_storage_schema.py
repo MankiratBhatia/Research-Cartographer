@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -40,9 +40,14 @@ from app.storage.models import (
     PaperEmbedding,
     PaperRole,
     PaperType,
+    Passage,
+    PassageKind,
     Relation,
+    Source,
+    SourceKind,
     Theme,
     Topic,
+    TopicFoundation,
 )
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -60,6 +65,60 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "role",
         "source_hash",
         "index_version",
+    },
+    # Beyond plan 6.2: learning step A3's six tables (migration 0007).
+    "sources": {
+        "id",
+        "kind",
+        "paper_id",
+        "url",
+        "version_label",
+        "licence",
+        "title",
+        "text",
+        "sha256",
+        "parser_version",
+        "fetched_at",
+    },
+    "passages": {
+        "id",
+        "source_id",
+        "idx",
+        "section_path",
+        "kind",
+        "text",
+        "char_start",
+        "char_end",
+    },
+    "passage_embeddings": {"passage_id", "model", "dim", "vector", "text_hash", "created_at"},
+    "paper_external": {
+        "paper_id",
+        "openalex_id",
+        "cited_by_count",
+        "arxiv_licence",
+        "openalex_fetched_at",
+        "licence_fetched_at",
+    },
+    "paper_references": {
+        "id",
+        "citing_paper_id",
+        "cited_openalex_id",
+        "cited_arxiv_id",
+        "cited_doi",
+        "cited_title",
+        "cited_year",
+    },
+    "topic_foundations": {
+        "id",
+        "topic_id",
+        "openalex_id",
+        "paper_id",
+        "title",
+        "year",
+        "cited_by_pool",
+        "rank",
+        "rule_version",
+        "built_at",
     },
     "courses": {
         "id",
@@ -307,7 +366,7 @@ def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") ->
 def test_migration_creates_exactly_the_plan_tables(engine: Engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert tables == set(PLAN_COLUMNS)
-    assert len(tables) == 17  # the plan's 15, plus the learning layer's 2 (migration 0006)
+    assert len(tables) == 23  # the plan's 15, learning 2 (0006) and sources 6 (0007)
 
 
 @pytest.mark.parametrize("table", sorted(PLAN_COLUMNS))
@@ -329,7 +388,9 @@ def test_migration_has_no_drift_from_models(engine: Engine):
 def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
     cfg = _upgrade(db_url)
     engine = make_engine(db_url)
-    assert len(inspect(engine).get_table_names()) == 18  # 15 + 2 learning (0006) + alembic_version
+    assert (
+        len(inspect(engine).get_table_names()) == 24
+    )  # 15 + 2 (0006) + 6 (0007) + alembic_version
 
     command.downgrade(cfg, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
@@ -343,7 +404,7 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
         assert leftovers == []
 
     command.upgrade(cfg, "head")
-    assert len(inspect(engine).get_table_names()) == 18
+    assert len(inspect(engine).get_table_names()) == 24
     engine.dispose()
 
 
@@ -1002,3 +1063,117 @@ def test_concept_label_norm_unique_and_kind_enum(session: Session):
     session.add(Concept(canonical_label="rag", label_norm="rag", kind=ConceptKind.TECHNIQUE))
     with pytest.raises(IntegrityError):
         session.commit()
+
+
+# --------------------------------------------------- 0007: learning sources (A3)
+_FETCHED = datetime(2026, 12, 5, tzinfo=UTC)
+
+
+def _html_source(paper_id: str | None = "2005.11401") -> Source:
+    return Source(
+        kind=SourceKind.ARXIV_HTML,
+        paper_id=paper_id,
+        url="https://export.arxiv.org/html/2005.11401v4",
+        version_label="v4",
+        licence="http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+        title="A title",
+        text="First paragraph. Second paragraph.",
+        sha256="0" * 64,
+        parser_version="latexml_v1",
+        fetched_at=_FETCHED,
+    )
+
+
+def test_sources_downgrade_refuses_while_documents_are_stored(db_url: str):
+    cfg = _upgrade(db_url)
+    engine = make_engine(db_url)
+    with Session(engine) as session:
+        session.add(make_paper())
+        session.flush()
+        session.add(_html_source())
+        session.commit()
+
+    with pytest.raises(RuntimeError, match="refusing to downgrade 0007"):
+        command.downgrade(cfg, "0006")
+
+    with engine.connect() as conn:  # nothing was changed or deleted
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0007"
+        assert conn.scalar(text("SELECT count(*) FROM sources")) == 1
+
+    with Session(engine) as session:  # once the rows are gone, the downgrade runs
+        session.execute(text("DELETE FROM sources"))
+        session.commit()
+    command.downgrade(cfg, "0006")
+    assert "sources" not in inspect(engine).get_table_names()
+    engine.dispose()
+
+
+def test_an_arxiv_source_needs_a_paper_and_a_reference_article_has_none(session: Session):
+    session.add(make_paper())
+    session.flush()
+    session.add(_html_source(paper_id=None))
+    with pytest.raises(IntegrityError):
+        session.flush()
+    session.rollback()
+
+    session.add(make_paper())
+    article = _html_source()
+    article.kind = SourceKind.WIKIPEDIA
+    session.add(article)
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_passages_cascade_with_their_source_and_offsets_are_checked(session: Session):
+    session.add(make_paper())
+    source = _html_source()
+    source.passages = [
+        Passage(
+            idx=0,
+            section_path="1 Intro",
+            kind=PassageKind.PARAGRAPH,
+            text="First paragraph.",
+            char_start=0,
+            char_end=16,
+        ),
+    ]
+    session.add(source)
+    session.flush()
+    session.delete(session.get(Paper, "2005.11401"))
+    session.flush()
+    assert session.scalar(text("SELECT count(*) FROM passages")) == 0
+    assert session.scalar(text("SELECT count(*) FROM sources")) == 0
+
+    session.add(make_paper())
+    bad = _html_source()
+    bad.passages = [
+        Passage(
+            idx=0, section_path="", kind=PassageKind.PARAGRAPH, text="x", char_start=5, char_end=5
+        ),
+    ]
+    session.add(bad)
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_topic_foundation_ranks_are_unique_per_topic(session: Session):
+    topic = Topic(slug="rag", raw_query="rag")
+    session.add(topic)
+    session.flush()
+
+    def row(openalex_id: str, rank: int) -> TopicFoundation:
+        return TopicFoundation(
+            topic_id=topic.id,
+            openalex_id=openalex_id,
+            title="T",
+            cited_by_pool=3,
+            rank=rank,
+            rule_version="foundations_v1",
+            built_at=_FETCHED,
+        )
+
+    session.add_all([row("W1", 1), row("W2", 2)])
+    session.flush()
+    session.add(row("W3", 2))
+    with pytest.raises(IntegrityError):
+        session.flush()

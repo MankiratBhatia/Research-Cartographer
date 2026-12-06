@@ -1,0 +1,44 @@
+# Allow-listed reference articles for Teaching text (learning step A3, plan section 4.3).
+#
+# STATUS: AWAITING THE OWNER'S REVIEW (decision A3-4). Nothing on this list is fetched before
+# the owner approves it; `make references` also refuses to run until WIKIMEDIA_CONTACT is set
+# (docs/SOURCES_POLICY.md, S-2).
+#
+# Each entry: `concept` (a future concept-library slug), `title` (the English Wikipedia
+# article title, exactly as on en.wikipedia.org) and `lang: en` (only English is allowed).
+# The titles were written without network access and are not yet checked against Wikipedia:
+# a title that redirects is followed (the stored title is the article's own), and a title
+# that does not exist is reported by `make references` as `failed`, never guessed.
+#
+# Articles are CC BY-SA 4.0. Each is pinned to the revision fetched first; re-pinning needs
+# FORCE=1. Reference passages are evidence for Teaching sentences, never text to paste
+# (policy section 4.2), and Teaching text may not share 8 or more consecutive words with
+# them (section 4.3).
+#
+# First list: the fundamentals of the A1 RAG course (25 articles).
+articles:
+  - {concept: language-model, title: "Language model", lang: en}
+  - {concept: large-language-model, title: "Large language model", lang: en}
+  - {concept: transformer, title: "Transformer (deep learning architecture)", lang: en}
+  - {concept: attention, title: "Attention (machine learning)", lang: en}
+  - {concept: tokenization, title: "Byte pair encoding", lang: en}
+  - {concept: word-embedding, title: "Word embedding", lang: en}
+  - {concept: cosine-similarity, title: "Cosine similarity", lang: en}
+  - {concept: tf-idf, title: "Tf–idf", lang: en}
+  - {concept: bm25, title: "Okapi BM25", lang: en}
+  - {concept: inverted-index, title: "Inverted index", lang: en}
+  - {concept: nearest-neighbour-search, title: "Nearest neighbor search", lang: en}
+  - {concept: hnsw, title: "Hierarchical navigable small world", lang: en}
+  - {concept: vector-database, title: "Vector database", lang: en}
+  - {concept: information-retrieval, title: "Information retrieval", lang: en}
+  - {concept: learning-to-rank, title: "Learning to rank", lang: en}
+  - {concept: question-answering, title: "Question answering", lang: en}
+  - {concept: retrieval-augmented-generation, title: "Retrieval-augmented generation", lang: en}
+  - {concept: prompt-engineering, title: "Prompt engineering", lang: en}
+  - {concept: hallucination, title: "Hallucination (artificial intelligence)", lang: en}
+  - {concept: fine-tuning, title: "Fine-tuning (deep learning)", lang: en}
+  - {concept: knowledge-graph, title: "Knowledge graph", lang: en}
+  - {concept: precision-and-recall, title: "Precision and recall", lang: en}
+  - {concept: mean-reciprocal-rank, title: "Mean reciprocal rank", lang: en}
+  - {concept: discounted-cumulative-gain, title: "Discounted cumulative gain", lang: en}
+  - {concept: ir-evaluation, title: "Evaluation measures (information retrieval)", lang: en}

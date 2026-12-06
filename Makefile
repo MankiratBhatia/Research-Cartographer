@@ -5,7 +5,7 @@ PYTHON ?= python
 BACKEND := backend
 FRONTEND := frontend
 
-.PHONY: help setup migrate ingest truth rank extract graph landscape course worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
+.PHONY: help setup migrate ingest truth rank extract graph landscape course foundations fulltext references worker seed-offline import-recorded openapi e2e-fixtures run test lint fmt typecheck eval check check-all frontend-setup frontend-types frontend-dev frontend-check frontend-e2e docker-up docker-down docker-build clean
 
 help:
 	@echo "setup         Install backend dependencies (dev extras included)"
@@ -17,6 +17,9 @@ help:
 	@echo "graph         Build a topic's knowledge graph, no LLM; writes data/out/<slug>.graph.json: make graph TOPIC=\"rag\""
 	@echo "landscape     Build a topic's landscape (LLM: labels and overview); writes data/out/<slug>.json: make landscape TOPIC=\"rag\" [FORCE=1]"
 	@echo "course        Build a topic's concept course from its primer and abstracts, no LLM; writes data/out/<slug>.course.json: make course TOPIC=\"rag\" [FORCE=1]"
+	@echo "foundations   Foundation papers, citation counts and references via OpenAlex (network, no LLM): make foundations TOPIC=\"rag\""
+	@echo "fulltext      Fetch, parse and embed a topic's arXiv full text (network, no LLM): make fulltext TOPIC=\"rag\" [ARGS=--purge]"
+	@echo "references    Fetch the allow-listed Wikipedia articles at pinned revisions (network, no LLM; needs WIKIMEDIA_CONTACT): make references [FORCE=1] [ARGS=--purge]"
 	@echo "openapi       Write docs/api/openapi.json (the frontend's API contract)"
 	@echo "e2e-fixtures  Zero-spend end-to-end run on recorded data (server + worker, no network)"
 	@echo "import-recorded  Copy extracted topics from a recorded dev run (no model request)"
@@ -85,6 +88,25 @@ landscape: migrate
 course: migrate
 	@test -n "$(TOPIC)" || (echo 'usage: make course TOPIC="rag" [FORCE=1]' >&2; exit 2)
 	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.course "$(TOPIC)" $(if $(filter 1,$(FORCE)),--force,)
+
+# Learning step A3 (docs/SOURCES_POLICY.md). These use the NETWORK (free; no model request).
+# foundations: OpenAlex (<= 1 request/s) for the map papers' counts and references, then arXiv
+# (the shared 3 s limiter) only for foundation candidates not yet stored. Counts go to
+# paper_external, never to papers.citation_count; existing paper rows are never updated.
+foundations: migrate
+	@test -n "$(TOPIC)" || (echo 'usage: make foundations TOPIC="rag"' >&2; exit 2)
+	$(PYTHON) -m scripts.foundations "$(TOPIC)"
+
+# fulltext: arXiv HTML and licence for the map papers and stored foundations (at most 60),
+# embedded with the local model (kept offline). ARGS=--purge deletes every stored full text.
+fulltext: migrate
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.fulltext $(if $(TOPIC),"$(TOPIC)",) $(ARGS)
+
+# references: data/reference_sources.yaml (reviewed by the owner first) at pinned revisions;
+# refuses to run until WIKIMEDIA_CONTACT is set. FORCE=1 (exactly 1) re-pins changed articles;
+# ARGS=--purge deletes every stored reference article.
+references: migrate
+	HF_HUB_OFFLINE=1 $(PYTHON) -m scripts.references $(if $(filter 1,$(FORCE)),--force,) $(ARGS)
 
 # No model request, no network: copies extracted topics from a recorded development run
 # (SOURCE=data/eval/runs/pilot-3); refuses held-out data. Then run seed-offline per topic.
