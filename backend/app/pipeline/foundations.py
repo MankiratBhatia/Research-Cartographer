@@ -10,11 +10,13 @@
    - OpenAlex: the works of the map papers that need a lookup (no `paper_external` row with
      an OpenAlex fetch time, or one older than `openalex_cache_ttl_days`), by arXiv DOI in
      batches of 50, then the metadata of the works they reference, in batches of 50.
-   - The rule `foundations_v1` (`app.sources.citations`) over every map paper's references
-     (stored for the papers not looked up again).
+   - The rule `foundations_v2` (`app.sources.citations`) over every map paper's references
+     (stored for the papers not looked up again): works that are one paper (the same arXiv
+     id, or a title match with an arXiv work) are counted as one.
    - arXiv, only for candidates: a candidate with no arXiv id and no stored foundation row
-     gets one title search (`ti:"<title key>"`, matched by `text_clean.title_key`); the
-     abstracts of candidate arXiv ids **not already in `papers`** come from
+     gets one title search (`ti:"<title key>"`, matched by `text_clean.title_key`).
+     Candidates that resolve to the same arXiv id are then merged (the list can get shorter).
+     The abstracts of candidate arXiv ids **not already in `papers`** come from
      `ArxivClient.fetch_ids`. An existing paper row is never fetched again or upserted.
 3. **Writes, one transaction per document:** each looked-up map paper (its `paper_external`
    row and its references), each new foundation paper (inserted, never updated), then the
@@ -50,7 +52,14 @@ from app.core.topic import QuerySpec, expand_topic
 from app.ingestion.arxiv_client import ArxivClient, ArxivError, ArxivHTTPError
 from app.ingestion.models import PaperDTO
 from app.ingestion.text_clean import title_key
-from app.sources.citations import RULE_VERSION, select_foundations
+from app.sources.citations import (
+    RULE_VERSION,
+    WorkKey,
+    merge_resolved,
+    same_work,
+    select_foundations,
+    years_close,
+)
 from app.sources.http import ARXIV_GROUP, HostGate
 from app.sources.openalex import Lookup, OpenAlexClient, Work
 from app.storage.models import LandscapeStatus, Topic, utcnow
@@ -121,6 +130,7 @@ class FoundationLine:
     arxiv_id: str | None
     paper_id: str | None  # set when the work is on arXiv and stored
     resolved_by: str  # openalex | title_match | stored | none
+    merged: tuple[str, ...] = ()  # other OpenAlex works counted as this paper (not stored)
 
 
 @dataclass
@@ -140,6 +150,7 @@ class FoundationsReport:
     foundations: list[FoundationLine] = field(default_factory=list)
     foundations_changed: bool = False
     foundations_kept: bool = False  # not rebuilt: a lookup, search or id fetch failed
+    merged_after_search: int = 0  # candidates merged once resolved to the same arXiv id
     requests: dict[str, int] = field(default_factory=dict)
     cache_hits: dict[str, int] = field(default_factory=dict)
     refused_hosts: list[str] = field(default_factory=list)
@@ -256,8 +267,15 @@ async def build_foundations(
             for r in refs:
                 if r.openalex_id not in info or pid in complete:
                     info[r.openalex_id] = r
+        keys = {
+            wid: WorkKey(r.arxiv_id, title_key(r.title) if r.title else "", r.year)
+            for wid, r in info.items()
+        }
         candidates = select_foundations(
-            cited, min_citing=settings.foundations_min_citing, max_count=settings.foundations_max
+            cited,
+            min_citing=settings.foundations_min_citing,
+            max_count=settings.foundations_max,
+            groups=same_work(keys),
         )
 
         # ---- 2b. arXiv, for candidates only
@@ -272,6 +290,9 @@ async def build_foundations(
                 stored = stored_foundations[cand.openalex_id]
                 arxiv_of[cand.openalex_id] = stored.paper_id
                 resolved_by[cand.openalex_id] = "stored" if stored.paper_id else "none"
+            elif same_title := _stored_title_match(ref, stored_foundations):
+                # A copy an earlier run merged after its search: no new search.
+                arxiv_of[cand.openalex_id], resolved_by[cand.openalex_id] = same_title, "stored"
             elif ref.title and title_key(ref.title):
                 match = await _title_search(ax, ref.title, report, gate)
                 arxiv_of[cand.openalex_id] = match.id if match else None
@@ -280,6 +301,11 @@ async def build_foundations(
                     searched[match.id] = match
             else:
                 arxiv_of[cand.openalex_id], resolved_by[cand.openalex_id] = None, "none"
+        merged = merge_resolved(
+            candidates, arxiv_of, {c.openalex_id: info[c.openalex_id].year for c in candidates}
+        )
+        report.merged_after_search = len(candidates) - len(merged)
+        candidates = merged
 
         wanted = sorted({a for a in arxiv_of.values() if a})
         existing = PaperRepository(session).existing_ids(wanted)
@@ -368,6 +394,7 @@ async def build_foundations(
                 arxiv_id=arxiv_id,
                 paper_id=arxiv_id if arxiv_id in stored_now else None,
                 resolved_by=resolved_by[cand.openalex_id],
+                merged=cand.members[1:],
             )
         )
     report.foundations = lines
@@ -441,6 +468,20 @@ def _changed(lines: Sequence[FoundationLine], stored: dict[str, _Stored]) -> boo
         for wid, s in stored.items()
     }
     return current != before
+
+
+def _stored_title_match(ref: _Ref, stored: dict[str, _Stored]) -> str | None:
+    """The arXiv id of the one stored foundation (on arXiv) whose title key equals the work's,
+    with close years; `None` when there is none or more than one."""
+    key = title_key(ref.title) if ref.title else ""
+    if not key:
+        return None
+    found = {
+        s.paper_id
+        for s in stored.values()
+        if s.paper_id and title_key(s.title) == key and years_close(ref.year, s.year)
+    }
+    return found.pop() if len(found) == 1 else None
 
 
 def _stop_arxiv_on_refusal(exc: ArxivError, gate: HostGate) -> None:

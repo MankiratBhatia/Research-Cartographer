@@ -19,7 +19,7 @@ import httpx
 import numpy as np
 import pytest
 import yaml
-from sqlalchemy import Engine, event, func, select
+from sqlalchemy import Engine, event, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -79,6 +79,7 @@ from tests.sources_helpers import (
 NOW = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 MAP = ["2401.00001", "2401.00002", "2401.00003", "2504.19754"]
 DPR = "2004.04906"
+RAG = "2005.11401"
 DPR_UPDATED = datetime(2020, 9, 30, tzinfo=UTC)
 UA = "research-cartographer/test"
 
@@ -817,10 +818,10 @@ async def test_foundations_store_counts_references_and_ranked_foundations(
     assert count(world, PaperReference) == 4 + 5 + 4
     rows = list(world.scalars(select(TopicFoundation).order_by(TopicFoundation.rank)))
     assert [(r.openalex_id, r.paper_id, r.rule_version) for r in rows] == [
-        ("W10", DPR, "foundations_v1"),
-        ("W20", None, "foundations_v1"),
-        ("W30", "2312.10997", "foundations_v1"),
-        ("W40", "1706.03762", "foundations_v1"),
+        ("W10", DPR, "foundations_v2"),
+        ("W20", None, "foundations_v2"),
+        ("W30", "2312.10997", "foundations_v2"),
+        ("W40", "1706.03762", "foundations_v2"),
     ]
     assert rows[1].title == "The Probabilistic Relevance Framework: BM25 and Beyond"
     new = world.get(Paper, "1706.03762")
@@ -858,6 +859,84 @@ async def test_a_foundations_rerun_sends_nothing_and_changes_nothing(
     again = await foundations(world, db_engine, tmp_path, later, now=NOW + timedelta(days=8))
     assert again.looked_up == 4 and len(later.oa_rec.requests) == 2
     assert later.ax_rec.requests == []  # candidates already resolved and stored
+
+
+async def test_two_openalex_works_of_one_paper_are_one_foundation(
+    world: Session, db_engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # OpenAlex holds the preprint (W60, with its arXiv id) and the published version (W65, no
+    # arXiv id, the same title up to case and punctuation). Each alone is cited by 2 map
+    # papers, under the threshold of 3; as one paper they are cited by 3.
+    monkeypatch.setitem(META, "W60", {"title": "Retrieval-Augmented Generation", "arxiv": RAG})
+    monkeypatch.setitem(META, "W65", {"title": "Retrieval augmented generation.", "arxiv": None})
+    monkeypatch.setitem(REFS, "2401.00001", [*REFS["2401.00001"], "W60"])
+    monkeypatch.setitem(REFS, "2401.00002", [*REFS["2401.00002"], "W60", "W65"])
+    monkeypatch.setitem(REFS, "2401.00003", [*REFS["2401.00003"], "W65"])
+    net = FoundationsNet()
+    report = await foundations(world, db_engine, tmp_path, net)
+
+    assert [(f.openalex_id, f.cited_by_pool, f.arxiv_id, f.merged) for f in report.foundations] == [
+        ("W10", 3, DPR, ()),
+        ("W20", 3, None, ()),
+        ("W30", 3, "2312.10997", ()),
+        ("W40", 3, "1706.03762", ()),
+        ("W60", 3, RAG, ("W65",)),
+    ]
+    assert report.merged_after_search == 0
+    # The published copy needed no title search: only W20 and W40 were searched.
+    assert sum("search_query" in r.url.params for r in net.ax_rec.requests) == 2
+    rows = list(world.scalars(select(TopicFoundation).order_by(TopicFoundation.rank)))
+    assert [r.openalex_id for r in rows] == ["W10", "W20", "W30", "W40", "W60"]
+    assert {r.rule_version for r in rows} == {"foundations_v2"}
+    # The references keep both works as OpenAlex gave them.
+    cited = select(PaperReference.cited_openalex_id).where(
+        PaperReference.citing_paper_id == "2401.00002"
+    )
+    assert {"W60", "W65"} <= set(world.scalars(cited))
+
+
+async def test_works_resolved_to_one_arxiv_id_are_merged_after_the_search(
+    world: Session, db_engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Neither copy carries an arXiv id, so both are candidates and both title searches find
+    # 1706.03762: they are merged, and the list is one shorter.
+    monkeypatch.setitem(META, "W41", {"title": "Attention is all you need", "arxiv": None})
+    for pid in ("2401.00001", "2401.00002", "2401.00003"):
+        monkeypatch.setitem(REFS, pid, [*REFS[pid], "W41"])
+    net = FoundationsNet()
+    report = await foundations(world, db_engine, tmp_path, net)
+
+    assert report.merged_after_search == 1
+    assert [(f.rank, f.openalex_id, f.paper_id, f.merged) for f in report.foundations] == [
+        (1, "W10", DPR, ()),
+        (2, "W20", None, ()),
+        (3, "W30", "2312.10997", ()),
+        (4, "W40", "1706.03762", ("W41",)),
+    ]
+    assert sum("search_query" in r.url.params for r in net.ax_rec.requests) == 3
+    assert count(world, TopicFoundation) == 4
+
+    # The merged-away copy has no row of its own; the next run (within the OpenAlex TTL, and
+    # with no response cache) resolves it through the stored row's title: nothing is sent.
+    before = snapshot(world)
+    again_net = FoundationsNet()
+    again = await foundations(world, db_engine, tmp_path, again_net, now=NOW + timedelta(days=6))
+    assert again_net.sent == 0 and again.searches_failed == 0
+    assert again.merged_after_search == 1 and not again.foundations_changed
+    assert [(f.openalex_id, f.merged) for f in again.foundations][-1] == ("W40", ("W41",))
+    assert snapshot(world) == before
+
+
+async def test_foundations_of_an_older_rule_are_rebuilt_from_stored_rows(
+    world: Session, db_engine: Engine, tmp_path: Path
+) -> None:
+    await foundations(world, db_engine, tmp_path, FoundationsNet())
+    world.execute(update(TopicFoundation).values(rule_version="foundations_v1"))
+    world.commit()
+    net = FoundationsNet()
+    report = await foundations(world, db_engine, tmp_path, net, now=NOW + timedelta(days=1))
+    assert report.foundations_changed and net.sent == 0
+    assert set(world.scalars(select(TopicFoundation.rule_version))) == {"foundations_v2"}
 
 
 async def test_failed_lookups_keep_the_stored_foundations(
@@ -1272,6 +1351,7 @@ async def test_the_scripts_print_what_the_plan_table_names(
     text = render_foundations(await foundations(world, db_engine, tmp_path, FoundationsNet()))
     assert "foundations: 4  on arXiv and stored: 3  metadata only: 1" in text
     assert "requests: openalex 2" in text and "metadata only" in text
+    assert "(rule foundations_v2; no model requests)" in text
 
     write_list(tmp_path, ["Toy measure"])
     report = await references(world, db_engine, tmp_path, WikiNet({"Toy measure": 100}))
