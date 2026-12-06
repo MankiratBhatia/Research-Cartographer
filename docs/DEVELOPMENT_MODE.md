@@ -87,6 +87,7 @@ Backups taken before the database was changed (gitignored, this machine only):
 | `data/app.db.backup-2026-12-04-pre-0006` (before migration 0006 and the first `make course` for the four topics) | `33984d8881aac53164b1d8a446723599438342d780997a80c4d03f3e0ef531b2` |
 | `data/app.db.backup-2026-12-05-pre-l1` (before the L1 course rebuild: try-it and the lesson page fields) | `6952744256d8ca2059f7cf8610a15a464717cc94dc21b4b5177648b631b81a28` |
 | `data/app.db.backup-2026-12-06-pre-a3` (before migration 0007 and the A3 live runs: foundations and full text for the four topics) | `736eaff44cdd10f35b71bc6a0d01d7faf07456c0e63846c4fad6bf5170f63d89` |
+| `data/app.db.backup-2026-12-06-pre-foundations-v2` (before the foundations re-run under rule `foundations_v2`) | `65a59d393bf8c93d2abd632540e319e015bdfadb78b08c13b010a1fc9ea3dab2` |
 
 Courses (2026-12-04, migration `0006`, zero spend): `make course` built version 1 for `rag`
 (with `dense-retrieval`), `transformers`, `hyperspectral-image-fusion` and

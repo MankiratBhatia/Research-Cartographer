@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.topic import TopicError  # noqa: E402
 from app.pipeline.foundations import (  # noqa: E402
+    RULE_VERSION,
     FoundationsError,
     FoundationsReport,
     build_foundations,
@@ -30,7 +31,7 @@ from app.storage.db import make_engine  # noqa: E402
 
 def render(r: FoundationsReport) -> str:
     lines = [
-        f"topic '{r.slug}'  foundations (rule foundations_v1; no model requests)",
+        f"topic '{r.slug}'  foundations (rule {RULE_VERSION}; no model requests)",
         f"map papers: {r.map_papers}  looked up on OpenAlex now: {r.looked_up} "
         f"(found {r.openalex_found}, not on OpenAlex {r.openalex_missing}, "
         f"failed {len(r.lookups_failed)})",
@@ -43,6 +44,8 @@ def render(r: FoundationsReport) -> str:
         lines.append(
             f"{f.rank:>4}  {f.cited_by_pool:>8}  {f.year or '':>4}  {arxiv:<12}  {f.title[:70]}"
         )
+        if f.merged:
+            lines.append(f"{'':>34}also counted: {', '.join(f.merged)}")
     lines += [
         "",
         f"foundations: {len(r.foundations)}  on arXiv and stored: {r.arxiv_foundations}  "
@@ -66,6 +69,11 @@ def render(r: FoundationsReport) -> str:
         lines.append(
             f"arXiv title searches failed or skipped: {r.searches_failed}  "
             f"id fetch: {'failed or skipped' if r.fetch_failed else 'ok'}"
+        )
+    if r.merged_after_search:
+        lines.append(
+            f"merged after arXiv resolution: {r.merged_after_search} "
+            "(the list is shorter by as many)"
         )
     if r.duplicates:
         lines.append(f"skipped, stored by a concurrent run: {', '.join(r.duplicates)}")

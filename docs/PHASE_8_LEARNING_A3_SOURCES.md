@@ -173,5 +173,71 @@ version). `foundations_v1` counts them separately, so the same arXiv paper appea
 uses two of the 15 places, each with a split count: rag lists 2005.11401 (ranks 1 and 6) and
 1809.09600 (9 and 15); transformers lists 1810.04805 (3 and 4) and 2010.11929 (1 and 7). The
 fix is a new rule version that merges works resolving to the same arXiv id (the union of the
-map papers citing either), then re-runs `make foundations` (no new arXiv full-text request is
-needed for the duplicates). Not done: it needs the owner's go-ahead.
+map papers citing either), then re-runs `make foundations`. **Fixed in 8.5** (owner, "Yes, fix
+it", 2026-12-06).
+
+### 8.5 Fix: rule `foundations_v2`, and the re-run (2026-12-06)
+
+**Rule** (`app/sources/citations.py`). A paper is counted once per citing map paper even when
+OpenAlex holds it twice. The live duplicates were all of one shape: the preprint carries the
+arXiv id, and the published copy has none and was found by the title search.
+
+- **Before ranking:** works with the same arXiv id are one paper. A work without an arXiv id
+  joins the single arXiv paper whose works share its title key, when the years are at most 2
+  apart (or one is unknown). Works without an arXiv id are never merged with each other.
+- **After the title search:** candidates resolved to the same arXiv id, with close years, are
+  merged. The list can then be shorter; the places are not refilled.
+- **Later runs:** a candidate whose title key and year match exactly one stored foundation
+  takes its arXiv id, so a merged-away copy is not searched again.
+- **Representative:** the copy carrying the arXiv id (lowest OpenAlex id) is stored. The other
+  copies are printed ("also counted") but not stored; `paper_references` keeps every work as
+  OpenAlex gave it.
+
+**Review.** The invariant reviewer first required one change: a copy merged after the search
+had no stored row, so every later run searched for it again. That is fixed by the stored-title
+step above, with a test that fails without it. The re-check passed with these notes, left as
+they are:
+
+- A copy whose own title differs from the representative's (or matches two stored rows) is
+  still searched on later runs, with the same result.
+- Two copies resolved to one arXiv id but more than 2 years apart stay as two lines.
+- The title search takes the first exact title-key match and ignores the year, as in v1.
+- Only the representative's OpenAlex id is stored, so joining a map paper's reference to the
+  published copy back to its foundation needs the rule run again. This is a question for the
+  A4 contract ("what this builds on").
+
+**Checks.** `make check` passes (2,760 backend tests).
+
+**Re-run.**
+- **Backup:** `data/app.db.backup-2026-12-06-pre-foundations-v2` (sha256 `65a59d39…`,
+  integrity ok).
+- **`make foundations` for the four topics:** 0 OpenAlex requests (the lookups were within
+  their 7-day TTL) and 2 arXiv id lookups. A second run sent nothing and wrote nothing.
+- **Merged:** RAG (now cited by 31 map papers, up from 23), HotpotQA (13), ViT (22), BERT (21);
+  also Ragas, DeiT and Adam, whose copies v1 had split.
+- **Places freed and refilled:**
+  - rag gains Ragas (2309.15217) and FiD (2007.01282);
+  - transformers gains DeiT (2012.12877) and Attention Is All You Need (1706.03762).
+- **Nothing dropped:** no foundation v1 listed was dropped.
+- **No duplicates left:** no topic lists one arXiv paper twice. Hyperspectral image fusion and
+  text-to-motion keep the same papers.
+- **`make fulltext` for the four topics:** stored the four new foundation papers (218
+  passages; licences CC BY 1, arXiv default 3); 4 HTML and 4 OAI-PMH requests.
+  - Coverage: rag 51/53, transformers 51/53, hyperspectral image fusion 40/44, text-to-motion
+    11/11; 153 of 161, 95%.
+
+| Topic | Foundations | On arXiv and stored | Metadata only |
+|---|---|---|---|
+| rag | 15 | 13 | 2 |
+| transformers | 15 | 13 | 2 |
+| hyperspectral-image-fusion | 15 | 5 | 10 |
+| text-to-motion-diffusion-model | 6 | 5 | 1 |
+
+- **Checked against the backup:**
+  - none of the 1,982 existing `papers` rows and none of the 157 existing `paper_external` rows
+    changed;
+  - 3 papers and 4 licence rows were added;
+  - `papers.citation_count` is NULL everywhere;
+  - courses, landscapes, landscape papers, themes, graph edges, concepts, insights, jobs and
+    references are identical;
+  - all 51 foundation rows are `foundations_v2`.

@@ -24,7 +24,15 @@ from app.ingestion.arxiv_client import (
 )
 from app.ingestion.cache import ResponseCache
 from app.sources.arxiv_html import HTML_MAX_BYTES, ArxivHtmlClient, NoHtmlVersion
-from app.sources.citations import RULE_VERSION, FoundationCandidate, select_foundations
+from app.sources.citations import (
+    MAX_YEAR_GAP,
+    RULE_VERSION,
+    FoundationCandidate,
+    WorkKey,
+    merge_resolved,
+    same_work,
+    select_foundations,
+)
 from app.sources.http import (
     BREAKER_FAILURES,
     NOT_FOUND_TTL_SECONDS,
@@ -623,6 +631,11 @@ async def test_an_openalex_refusal_stops_every_later_batch() -> None:
 
 
 # -------------------------------------------------------------------- foundations rule
+def cand(wid: str, rank: int, papers: str, *also: str) -> FoundationCandidate:
+    citing = frozenset(papers.split())
+    return FoundationCandidate(wid, len(citing), rank, (wid, *also), citing)
+
+
 def test_the_foundations_rule_counts_ranks_caps_and_breaks_ties_by_id() -> None:
     cited = {
         "p1": ["W5", "W100", "W20", "W7", "W7"],  # a repeat counts once
@@ -632,15 +645,85 @@ def test_the_foundations_rule_counts_ranks_caps_and_breaks_ties_by_id() -> None:
         "p5": ["W8"],
     }
     assert select_foundations(cited, min_citing=3, max_count=15) == [
-        FoundationCandidate("W5", 4, 1),
-        FoundationCandidate("W20", 4, 2),  # numeric order: W20 before W100
-        FoundationCandidate("W9", 3, 3),
-        FoundationCandidate("W100", 3, 4),
+        cand("W5", 1, "p1 p2 p3 p4"),
+        cand("W20", 2, "p1 p2 p3 p4"),  # numeric order: W20 before W100
+        cand("W9", 3, "p2 p3 p4"),
+        cand("W100", 4, "p1 p2 p3"),
     ]
     assert [c.openalex_id for c in select_foundations(cited, min_citing=4, max_count=1)] == ["W5"]
     assert select_foundations(cited, min_citing=5, max_count=15) == []
     assert select_foundations({}, min_citing=2, max_count=15) == []
-    assert RULE_VERSION == "foundations_v1"
+    assert RULE_VERSION == "foundations_v2" and MAX_YEAR_GAP == 2
+
+
+def test_works_of_one_paper_are_grouped_by_arxiv_id_or_an_unambiguous_title() -> None:
+    keys = {
+        # one arXiv paper held twice by OpenAlex: the lower id represents it
+        "W30": WorkKey("2005.11401", "retrieval augmented generation", 2020),
+        "W12": WorkKey("2005.11401", "retrieval augmented generation", 2020),
+        # the published copy: no arXiv id, same title key, a year later
+        "W99": WorkKey(None, "retrieval augmented generation", 2021),
+        # same title key but too many years apart: another work
+        "W98": WorkKey(None, "retrieval augmented generation", 2020 + MAX_YEAR_GAP + 1),
+        # a title two arXiv papers share is ambiguous: no merge
+        "W40": WorkKey("1111.00001", "a survey", 2020),
+        "W41": WorkKey("1111.00002", "a survey", 2020),
+        "W42": WorkKey(None, "a survey", 2020),
+        # works without an arXiv id are never merged with each other
+        "W50": WorkKey(None, "bm25 and beyond", 2009),
+        "W51": WorkKey(None, "bm25 and beyond", 2009),
+        # an unknown title or year
+        "W60": WorkKey(None, "", 2020),
+        "W61": WorkKey(None, "retrieval augmented generation", None),
+    }
+    assert same_work(keys) == {
+        "W30": "W12",
+        "W12": "W12",
+        "W99": "W12",
+        "W98": "W98",
+        "W40": "W40",
+        "W41": "W41",
+        "W42": "W42",
+        "W50": "W50",
+        "W51": "W51",
+        "W60": "W60",
+        "W61": "W12",  # an unknown year does not block a title match
+    }
+
+
+def test_a_paper_held_twice_is_counted_once_per_citing_map_paper() -> None:
+    cited = {
+        "p1": ["W30", "W5"],
+        "p2": ["W30", "W99", "W5"],  # cites both copies: counted once
+        "p3": ["W99", "W5"],
+    }
+    groups = {"W30": "W30", "W99": "W30"}
+    # Each copy alone is cited by 2 map papers and misses the threshold; together, 3.
+    assert select_foundations(cited, min_citing=3, max_count=15) == [cand("W5", 1, "p1 p2 p3")]
+    assert select_foundations(cited, min_citing=3, max_count=15, groups=groups) == [
+        cand("W5", 1, "p1 p2 p3"),
+        cand("W30", 2, "p1 p2 p3", "W99"),
+    ]
+
+
+def test_candidates_resolved_to_one_arxiv_id_are_merged_and_ranked_again() -> None:
+    candidates = [
+        cand("W1", 1, "p1 p2 p3 p4"),
+        cand("W2", 2, "p1 p2 p3"),
+        cand("W3", 3, "p1 p2 p3", "W7"),
+        cand("W4", 4, "p3 p4 p5"),
+    ]
+    arxiv_of = {"W1": None, "W2": "1706.03762", "W3": None, "W4": "1706.03762"}
+    assert merge_resolved(candidates, arxiv_of) == [
+        cand("W2", 1, "p1 p2 p3 p4 p5", "W4"),  # the union of the citing map papers
+        cand("W1", 2, "p1 p2 p3 p4"),
+        cand("W3", 3, "p1 p2 p3", "W7"),  # unresolved candidates are never merged
+    ]
+    assert merge_resolved(candidates, {}) == candidates
+    # Copies whose years are too far apart are not merged, though they resolve alike.
+    years = {"W2": 2015, "W4": 2015 + MAX_YEAR_GAP + 1}
+    assert merge_resolved(candidates, arxiv_of, years) == candidates
+    assert len(merge_resolved(candidates, arxiv_of, {"W2": 2015, "W4": 2017})) == 3
 
 
 # ---------------------------------------------------------------------------- Wikipedia
