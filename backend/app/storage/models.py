@@ -167,6 +167,19 @@ class SentenceRole(enum.StrEnum):
     OTHER = "other"
 
 
+class SourceKind(enum.StrEnum):
+    """A fetched document's origin (learning step A3, `docs/SOURCES_POLICY.md`)."""
+
+    ARXIV_HTML = "arxiv_html"
+    WIKIPEDIA = "wikipedia"
+
+
+class PassageKind(enum.StrEnum):
+    PARAGRAPH = "paragraph"
+    CAPTION = "caption"
+    LIST_ITEM = "list_item"
+
+
 def _enum(cls: type[enum.StrEnum], name: str) -> SAEnum:
     return SAEnum(
         cls,
@@ -674,4 +687,176 @@ class Course(Base):
             sqlite_where=text("is_current"),
             postgresql_where=text("is_current"),
         ),
+    )
+
+
+# ---------------------------------------------------------------- sources (learning A3)
+class Source(Base):
+    """One fetched document: a paper's arXiv HTML full text or an allow-listed reference article.
+
+    Beyond plan 6.2 (migration 0007, `docs/PHASE_8_LEARNING_A3_PLAN.md`). `text` is the
+    canonical plain text: the document's passages, each passed through the storage normaliser
+    (`app.sources.text`: NFKC, whitespace collapsed, control and format characters removed,
+    never truncated or rewritten), joined by a blank line ("\n\n"). Every passage and every
+    later quote can be checked against it; never normalise the whole text again, which would
+    remove the separators and move the offsets. `sha256` is the digest of the
+    raw document as fetched. `version_label` is the arXiv version (`v4`) or the Wikipedia
+    revision id. An `arxiv_html` source belongs to a paper; a `wikipedia` source to none.
+    """
+
+    __tablename__ = "sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[SourceKind] = mapped_column(_enum(SourceKind, "source_kind"), nullable=False)
+    paper_id: Mapped[str | None] = mapped_column(ForeignKey("papers.id", ondelete="CASCADE"))
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    version_label: Mapped[str] = mapped_column(String, nullable=False)
+    licence: Mapped[str] = mapped_column(String, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    sha256: Mapped[str] = mapped_column(String, nullable=False)
+    parser_version: Mapped[str] = mapped_column(String, nullable=False)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    passages: Mapped[list[Passage]] = relationship(
+        back_populates="source", order_by="Passage.idx", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("kind", "url", "version_label"),
+        CheckConstraint(
+            "(kind = 'arxiv_html' AND paper_id IS NOT NULL)"
+            " OR (kind <> 'arxiv_html' AND paper_id IS NULL)",
+            name="paper_matches_kind",
+        ),
+        Index("ix_sources_paper_id", "paper_id"),
+    )
+
+
+class Passage(Base):
+    """A paragraph, caption or list item of a source.
+
+    `text == sources.text[char_start:char_end]` (Python string offsets).
+    """
+
+    __tablename__ = "passages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("sources.id", ondelete="CASCADE"), nullable=False
+    )
+    idx: Mapped[int] = mapped_column(Integer, nullable=False)
+    section_path: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[PassageKind] = mapped_column(_enum(PassageKind, "passage_kind"), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_end: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    source: Mapped[Source] = relationship(back_populates="passages")
+    embedding: Mapped[PassageEmbedding | None] = relationship(
+        back_populates="passage", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        UniqueConstraint("source_id", "idx"),
+        CheckConstraint(
+            "idx >= 0 AND char_start >= 0 AND char_end > char_start", name="passage_offsets"
+        ),
+    )
+
+
+class PassageEmbedding(Base):
+    """One vector per passage, the same shape as `paper_embeddings`."""
+
+    __tablename__ = "passage_embeddings"
+
+    passage_id: Mapped[int] = mapped_column(
+        ForeignKey("passages.id", ondelete="CASCADE"), primary_key=True
+    )
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    dim: Mapped[int] = mapped_column(Integer, nullable=False)
+    vector: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)  # float32 bytes
+    text_hash: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    passage: Mapped[Passage] = relationship(back_populates="embedding")
+
+
+class PaperExternal(Base):
+    """What outside services say about a paper: OpenAlex's work and citation count, and the
+    arXiv licence.
+
+    **Citation counts live here, never in `papers.citation_count`**: two different counts in
+    a pool switch the ranker's influence signal on (missing ones take the pool median), which
+    would change every ranking (`docs/PHASE_8_LEARNING_A3_PLAN.md`, section 2). A NULL
+    `openalex_id` with a set `openalex_fetched_at` means OpenAlex was asked and has no work.
+    """
+
+    __tablename__ = "paper_external"
+
+    paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), primary_key=True
+    )
+    openalex_id: Mapped[str | None] = mapped_column(String)
+    cited_by_count: Mapped[int | None] = mapped_column(Integer)
+    arxiv_licence: Mapped[str | None] = mapped_column(String)
+    openalex_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    licence_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint(
+            "cited_by_count IS NULL OR cited_by_count >= 0", name="cited_by_count_nonneg"
+        ),
+    )
+
+
+class PaperReference(Base):
+    """One entry of a paper's reference list, as OpenAlex gives it (one level only)."""
+
+    __tablename__ = "paper_references"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    citing_paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), nullable=False
+    )
+    cited_openalex_id: Mapped[str] = mapped_column(String, nullable=False)
+    cited_arxiv_id: Mapped[str | None] = mapped_column(String)
+    cited_doi: Mapped[str | None] = mapped_column(String)
+    cited_title: Mapped[str | None] = mapped_column(Text)
+    cited_year: Mapped[int | None] = mapped_column(Integer)
+
+    __table_args__ = (
+        UniqueConstraint("citing_paper_id", "cited_openalex_id"),
+        Index("ix_paper_references_cited_openalex_id", "cited_openalex_id"),
+    )
+
+
+class TopicFoundation(Base):
+    """A topic's foundation paper: a work cited by several of the topic's map papers.
+
+    `paper_id` is set when the work is on arXiv and stored; a work outside arXiv (the BM25
+    papers, say) is kept as metadata with `paper_id` NULL. `rule_version` names the
+    selection rule; a topic's rows are replaced together on each build.
+    """
+
+    __tablename__ = "topic_foundations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
+    openalex_id: Mapped[str] = mapped_column(String, nullable=False)
+    paper_id: Mapped[str | None] = mapped_column(ForeignKey("papers.id", ondelete="SET NULL"))
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    year: Mapped[int | None] = mapped_column(Integer)
+    cited_by_pool: Mapped[int] = mapped_column(Integer, nullable=False)
+    rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    rule_version: Mapped[str] = mapped_column(String, nullable=False)
+    built_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("topic_id", "openalex_id"),
+        # Named by hand: the naming convention keys unique constraints on the first column.
+        UniqueConstraint("topic_id", "rank", name="uq_topic_foundations_rank"),
+        CheckConstraint("cited_by_pool >= 1 AND rank >= 1", name="counts_positive"),
     )

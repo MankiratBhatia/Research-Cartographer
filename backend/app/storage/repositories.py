@@ -54,12 +54,20 @@ from app.storage.models import (
     Paper,
     PaperAuthor,
     PaperEmbedding,
+    PaperExternal,
+    PaperReference,
     PaperRole,
     PaperType,
+    Passage,
+    PassageEmbedding,
+    PassageKind,
     Relation,
     SentenceRole,
+    Source,
+    SourceKind,
     Theme,
     Topic,
+    TopicFoundation,
     utcnow,
 )
 
@@ -128,6 +136,13 @@ class PaperLike(Protocol):
     def comment(self) -> str | None: ...
     @property
     def journal_ref(self) -> str | None: ...
+
+
+@dataclass(frozen=True)
+class InsertResult:
+    inserted: tuple[str, ...]
+    skipped: tuple[str, ...]  # already stored (before the check or by a concurrent run)
+    failed: tuple[str, ...] = ()  # the insert failed and no row with the id exists
 
 
 @dataclass(frozen=True)
@@ -204,6 +219,51 @@ class PaperRepository:
         """Papers in the order of `ids`; unknown ids are skipped."""
         found = {p.id: p for p in self._load(list(dict.fromkeys(ids)))}
         return [found[i] for i in ids if i in found]
+
+    def existing_ids(self, ids: Collection[str]) -> set[str]:
+        """Which of `ids` are stored (reads ids only, never loads a row)."""
+        found: set[str] = set()
+        for chunk in _chunks(sorted(set(ids))):
+            found.update(self._s.scalars(select(Paper.id).where(Paper.id.in_(chunk))))
+        return found
+
+    def insert_missing(self, papers: Iterable[PaperLike]) -> InsertResult:
+        """Insert the papers that are not stored yet; a stored row is never touched.
+
+        Unlike `upsert_many`, an existing paper is skipped even when the incoming record is
+        newer: a changed abstract would make cached insights stale and change rankings
+        (learning step A3). Each paper is inserted, with its authors, inside its own SAVEPOINT,
+        and the paper row is flushed first: a row another process committed after the
+        existence check makes that insert fail, the savepoint rolls back and the paper is
+        skipped. `upsert_many`'s update branch is never used. A failed insert counts as skipped
+        only when a row with the id exists after the rollback, else as failed.
+
+        SQLite caveat: with the pysqlite driver's default transaction handling, a SAVEPOINT
+        opened while no write is pending starts the transaction itself, so its release commits
+        the paper. Callers commit after each paper anyway (one transaction per document)."""
+        batch = {p.id: p for p in papers}
+        stored = self.existing_ids(list(batch))
+        inserted: list[str] = []
+        skipped: list[str] = []
+        failed: list[str] = []
+        for pid, paper in batch.items():
+            if pid in stored:
+                skipped.append(pid)
+                continue
+            try:
+                with self._s.begin_nested():
+                    row = Paper(id=pid, title=paper.title, abstract=paper.abstract, title_norm="")
+                    self._apply(row, paper)
+                    self._s.add(row)
+                    self._s.flush()  # a concurrent row with this id fails here, before authors
+                    authors = self._resolve_authors([paper])
+                    self._set_authors(row, paper, authors, None)
+                    self._s.flush()
+            except IntegrityError:
+                (skipped if self.existing_ids([pid]) else failed).append(pid)
+                continue
+            inserted.append(pid)
+        return InsertResult(tuple(inserted), tuple(skipped), tuple(failed))
 
     def search_by_title_norm(self, title: str, limit: int = 20) -> list[Paper]:
         """Exact match on the normalised title (case, punctuation and spacing ignored)."""
@@ -1984,3 +2044,318 @@ class CourseRepository:
         self._s.add(row)
         self._s.flush()
         return row
+
+
+# ------------------------------------------------------------- learning sources (A3)
+@dataclass(frozen=True)
+class SourceRecord:
+    """One fetched document to store; `text` is already canonical (the storage normaliser)."""
+
+    kind: SourceKind
+    paper_id: str | None
+    url: str
+    version_label: str
+    licence: str
+    title: str
+    text: str
+    sha256: str
+    parser_version: str
+    fetched_at: datetime
+
+
+@dataclass(frozen=True)
+class PassageRecord:
+    """A passage with its vector: `text` must equal `source.text[char_start:char_end]`."""
+
+    idx: int
+    section_path: str
+    kind: PassageKind
+    text: str
+    char_start: int
+    char_end: int
+    vector: np.ndarray  # 1-D float32
+    text_hash: str
+
+
+@dataclass(frozen=True)
+class SourceStamp:
+    id: int
+    paper_id: str | None
+    url: str
+    version_label: str
+    parser_version: str
+    title: str
+
+
+class SourceRepository:
+    """Fetched documents with their passages and passage vectors.
+
+    `store` replaces the document's previous rows (another version, revision or parser) in
+    the caller's transaction, but never a row with the same version and parser: a concurrent
+    run that stored that one first makes the insert fail on the unique constraint
+    (`IntegrityError`), which the caller reports as a duplicate."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def stamps_for_papers(self, paper_ids: Collection[str]) -> dict[str, list[SourceStamp]]:
+        found: dict[str, list[SourceStamp]] = {}
+        for chunk in _chunks(sorted(set(paper_ids))):
+            stmt = select(Source).where(
+                Source.kind == SourceKind.ARXIV_HTML, Source.paper_id.in_(chunk)
+            )
+            for row in self._s.scalars(stmt):
+                assert row.paper_id is not None
+                found.setdefault(row.paper_id, []).append(_stamp(row))
+        return found
+
+    def stamps_for_urls(self, kind: SourceKind, urls: Collection[str]) -> dict[str, SourceStamp]:
+        found: dict[str, SourceStamp] = {}
+        for chunk in _chunks(sorted(set(urls))):
+            stmt = select(Source).where(Source.kind == kind, Source.url.in_(chunk))
+            for row in self._s.scalars(stmt):
+                found[row.url] = _stamp(row)
+        return found
+
+    def store(
+        self,
+        record: SourceRecord,
+        passages: Sequence[PassageRecord],
+        *,
+        embedding_model: str,
+        created_at: datetime,
+    ) -> Source:
+        for p in passages:
+            if record.text[p.char_start : p.char_end] != p.text:
+                raise ValueError(f"passage {p.idx} does not match the source text at its offsets")
+            if p.vector.ndim != 1 or p.vector.size == 0:
+                raise ValueError(f"passage {p.idx} needs a non-empty 1-D vector")
+        same_document = (
+            Source.paper_id == record.paper_id
+            if record.kind is SourceKind.ARXIV_HTML
+            else Source.url == record.url
+        )
+        replaced = self._s.scalars(
+            select(Source).where(
+                Source.kind == record.kind,
+                same_document,
+                ~(
+                    (Source.version_label == record.version_label)
+                    & (Source.parser_version == record.parser_version)
+                ),
+            )
+        ).all()
+        for old in replaced:  # through the ORM, so passages and vectors leave the session too
+            self._s.delete(old)
+        if replaced:
+            self._s.flush()
+        row = Source(
+            kind=record.kind,
+            paper_id=record.paper_id,
+            url=record.url,
+            version_label=record.version_label,
+            licence=record.licence,
+            title=record.title,
+            text=record.text,
+            sha256=record.sha256,
+            parser_version=record.parser_version,
+            fetched_at=record.fetched_at,
+        )
+        self._s.add(row)
+        self._s.flush()
+        for p in passages:
+            vector = np.ascontiguousarray(p.vector, dtype=np.float32)
+            passage = Passage(
+                source_id=row.id,
+                idx=p.idx,
+                section_path=p.section_path,
+                kind=p.kind,
+                text=p.text,
+                char_start=p.char_start,
+                char_end=p.char_end,
+            )
+            passage.embedding = PassageEmbedding(
+                model=embedding_model,
+                dim=int(vector.shape[0]),
+                vector=vector.tobytes(),
+                text_hash=p.text_hash,
+                created_at=created_at,
+            )
+            self._s.add(passage)
+        self._s.flush()
+        return row
+
+    def exists(self, kind: SourceKind, url: str, version_label: str) -> bool:
+        """Whether a source with this unique key is stored."""
+        stmt = select(Source.id).where(
+            Source.kind == kind, Source.url == url, Source.version_label == version_label
+        )
+        return self._s.scalar(stmt) is not None
+
+    def purge(self, kind: SourceKind) -> int:
+        """Delete every source of `kind` (passages and vectors go by cascade). Returns the
+        number of documents deleted."""
+        ids = list(self._s.scalars(select(Source.id).where(Source.kind == kind)))
+        for chunk in _chunks(ids):
+            # Passages and vectors go by the database's ON DELETE CASCADE.
+            self._s.execute(
+                delete(Source)
+                .where(Source.id.in_(chunk))
+                .execution_options(synchronize_session=False)
+            )
+        self._s.expire_all()
+        self._s.flush()
+        return len(ids)
+
+    def count(self, kind: SourceKind | None = None) -> int:
+        stmt = select(func.count()).select_from(Source)
+        if kind is not None:
+            stmt = stmt.where(Source.kind == kind)
+        return self._s.scalar(stmt) or 0
+
+    def passages(self, source_id: int) -> list[Passage]:
+        stmt = select(Passage).where(Passage.source_id == source_id).order_by(Passage.idx)
+        return list(self._s.scalars(stmt))
+
+
+def _stamp(row: Source) -> SourceStamp:
+    return SourceStamp(
+        row.id, row.paper_id, row.url, row.version_label, row.parser_version, row.title
+    )
+
+
+class PaperExternalRepository:
+    """OpenAlex and licence facts about papers. Citation counts live here, never in
+    `papers.citation_count` (that column feeds the ranker)."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_many(self, paper_ids: Collection[str]) -> dict[str, PaperExternal]:
+        found: dict[str, PaperExternal] = {}
+        for chunk in _chunks(sorted(set(paper_ids))):
+            stmt = select(PaperExternal).where(PaperExternal.paper_id.in_(chunk))
+            found.update({row.paper_id: row for row in self._s.scalars(stmt)})
+        return found
+
+    def _row(self, paper_id: str) -> PaperExternal:
+        row = self._s.get(PaperExternal, paper_id)
+        if row is None:
+            row = PaperExternal(paper_id=paper_id)
+            self._s.add(row)
+        return row
+
+    def record_openalex(
+        self,
+        paper_id: str,
+        *,
+        openalex_id: str | None,
+        cited_by_count: int | None,
+        fetched_at: datetime,
+    ) -> None:
+        row = self._row(paper_id)
+        row.openalex_id = openalex_id
+        row.cited_by_count = cited_by_count
+        row.openalex_fetched_at = fetched_at
+        self._s.flush()
+
+    def record_licence(self, paper_id: str, licence: str, *, fetched_at: datetime) -> None:
+        row = self._row(paper_id)
+        row.arxiv_licence = licence
+        row.licence_fetched_at = fetched_at
+        self._s.flush()
+
+
+@dataclass(frozen=True)
+class ReferenceRecord:
+    cited_openalex_id: str
+    cited_arxiv_id: str | None
+    cited_doi: str | None
+    cited_title: str | None
+    cited_year: int | None
+
+
+class PaperReferenceRepository:
+    """One level of references per paper, replaced as a whole."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def for_papers(self, paper_ids: Collection[str]) -> list[PaperReference]:
+        rows: list[PaperReference] = []
+        for chunk in _chunks(sorted(set(paper_ids))):
+            stmt = select(PaperReference).where(PaperReference.citing_paper_id.in_(chunk))
+            rows.extend(self._s.scalars(stmt))
+        rows.sort(key=lambda r: (r.citing_paper_id, r.id))
+        return rows
+
+    def replace(self, paper_id: str, references: Sequence[ReferenceRecord]) -> int:
+        self._s.execute(delete(PaperReference).where(PaperReference.citing_paper_id == paper_id))
+        seen: set[str] = set()
+        for ref in references:
+            if ref.cited_openalex_id in seen:
+                continue
+            seen.add(ref.cited_openalex_id)
+            self._s.add(
+                PaperReference(
+                    citing_paper_id=paper_id,
+                    cited_openalex_id=ref.cited_openalex_id,
+                    cited_arxiv_id=ref.cited_arxiv_id,
+                    cited_doi=ref.cited_doi,
+                    cited_title=ref.cited_title,
+                    cited_year=ref.cited_year,
+                )
+            )
+        self._s.flush()
+        return len(seen)
+
+
+@dataclass(frozen=True)
+class FoundationRecord:
+    openalex_id: str
+    paper_id: str | None
+    title: str
+    year: int | None
+    cited_by_pool: int
+    rank: int
+
+
+class TopicFoundationRepository:
+    """A topic's foundation papers, replaced together on each build that changes them."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def for_topic(self, topic_id: int) -> list[TopicFoundation]:
+        stmt = (
+            select(TopicFoundation)
+            .where(TopicFoundation.topic_id == topic_id)
+            .order_by(TopicFoundation.rank)
+        )
+        return list(self._s.scalars(stmt))
+
+    def replace(
+        self,
+        topic_id: int,
+        rows: Sequence[FoundationRecord],
+        *,
+        rule_version: str,
+        built_at: datetime,
+    ) -> None:
+        self._s.execute(delete(TopicFoundation).where(TopicFoundation.topic_id == topic_id))
+        self._s.flush()
+        self._s.add_all(
+            TopicFoundation(
+                topic_id=topic_id,
+                openalex_id=r.openalex_id,
+                paper_id=r.paper_id,
+                title=r.title,
+                year=r.year,
+                cited_by_pool=r.cited_by_pool,
+                rank=r.rank,
+                rule_version=rule_version,
+                built_at=built_at,
+            )
+            for r in rows
+        )
+        self._s.flush()

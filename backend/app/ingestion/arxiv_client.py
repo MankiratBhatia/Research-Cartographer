@@ -14,7 +14,7 @@ import asyncio
 import re
 import time
 import xml.etree.ElementTree as ET
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -43,6 +43,7 @@ BACKOFF_BASE_SECONDS = 4.0  # 5xx/timeouts: sleeps 4 s, 8 s between the 3 attemp
 RATE_LIMIT_BACKOFF_SECONDS = (30.0, 60.0, 120.0)
 RETRY_AFTER_CAP_SECONDS = 300.0
 REQUEST_TIMEOUT_SECONDS = 30.0
+ID_LIST_BATCH = 50  # ids per `id_list` query (fetch_ids)
 
 _ATOM = "{http://www.w3.org/2005/Atom}"
 _ARXIV = "{http://arxiv.org/schemas/atom}"
@@ -351,7 +352,9 @@ class ArxivClient:
             "sortOrder": spec.sort_order,
         }
         key = ResponseCache.make_key(*(params[k] for k in sorted(params)))
+        return await self._fetch_params(params, key)
 
+    async def _fetch_params(self, params: dict[str, str | int], key: str) -> ParsedFeed:
         if self._cache and (cached := self._cache.get(key)) is not None:
             try:
                 feed = parse_atom(cached)
@@ -366,6 +369,28 @@ class ArxivClient:
         if self._cache:
             self._cache.put(key, body)
         return feed
+
+    async def fetch_ids(self, ids: Sequence[str]) -> list[PaperDTO]:
+        """The latest version of each arXiv id, through `id_list` queries of at most
+        `ID_LIST_BATCH` ids: the same limiter, retries (a 429 keeps its long backoff) and cache
+        as a search. Ids arXiv does not return are simply absent; papers come back in the
+        order of `ids`. Learning step A3 uses it for foundation papers not yet stored."""
+        wanted = list(dict.fromkeys(i.strip() for i in ids if i and i.strip()))
+        found: dict[str, PaperDTO] = {}
+        for start in range(0, len(wanted), ID_LIST_BATCH):
+            batch = wanted[start : start + ID_LIST_BATCH]
+            params: dict[str, str | int] = {
+                "id_list": ",".join(batch),
+                "start": 0,
+                "max_results": len(batch),
+            }
+            key = ResponseCache.make_key("id_list", *(params[k] for k in sorted(params)))
+            feed = await self._fetch_params(params, key)
+            asked = set(batch)
+            for paper in feed.papers:
+                if paper.id in asked and paper.id not in found:
+                    found[paper.id] = paper
+        return [found[i] for i in wanted if i in found]
 
     async def search_papers(self, topic: str, max_results: int | None = None) -> SearchResult:
         """Run the planned queries for `topic` and return deduplicated papers.

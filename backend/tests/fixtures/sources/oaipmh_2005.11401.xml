@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-04T23:54:48Z</responseDate>
+                <request verb="GetRecord" identifier="oai:arXiv.org:2005.11401" metadataPrefix="arXiv">http://oaipmh.arxiv.org/oai</request>
+
+
+    <GetRecord>
+                <record>
+                <header>
+        <identifier>oai:arXiv.org:2005.11401</identifier>
+        <datestamp>2021-04-13</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXiv xmlns="http://arxiv.org/OAI/arXiv/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXiv/ https://oaipmh.arxiv.org/OAI/arXiv.xsd">
+        <id>2005.11401</id>
+        <created>2021-04-12</created>
+            <updated>2021-04-13</updated>
+        <authors>
+                <author>
+                    <keyname>Lewis</keyname>
+                        <forenames>Patrick</forenames>
+                </author>
+                <author>
+                    <keyname>Perez</keyname>
+                        <forenames>Ethan</forenames>
+                </author>
+                <author>
+                    <keyname>Piktus</keyname>
+                        <forenames>Aleksandra</forenames>
+                </author>
+                <author>
+                    <keyname>Petroni</keyname>
+                        <forenames>Fabio</forenames>
+                </author>
+                <author>
+                    <keyname>Karpukhin</keyname>
+                        <forenames>Vladimir</forenames>
+                </author>
+                <author>
+                    <keyname>Goyal</keyname>
+                        <forenames>Naman</forenames>
+                </author>
+                <author>
+                    <keyname>Küttler</keyname>
+                        <forenames>Heinrich</forenames>
+                </author>
+                <author>
+                    <keyname>Lewis</keyname>
+                        <forenames>Mike</forenames>
+                </author>
+                <author>
+                    <keyname>Yih</keyname>
+                        <forenames>Wen-tau</forenames>
+                </author>
+                <author>
+                    <keyname>Rocktäschel</keyname>
+                        <forenames>Tim</forenames>
+                </author>
+                <author>
+                    <keyname>Riedel</keyname>
+                        <forenames>Sebastian</forenames>
+                </author>
+                <author>
+                    <keyname>Kiela</keyname>
+                        <forenames>Douwe</forenames>
+                </author>
+        </authors>
+        <title>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</title>
+            <categories>cs.CL cs.LG</categories>
+            <comments>Accepted at NeurIPS 2020</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited, and hence on knowledge-intensive tasks, their performance lags behind task-specific architectures. Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems. Pre-trained models with a differentiable access mechanism to explicit non-parametric memory can overcome this issue, but have so far been only investigated for extractive downstream tasks. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation. We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, the other can use different passages per token. We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state-of-the-art on three open domain QA tasks, outperforming parametric seq2seq models and task-specific retrieve-and-extract architectures. For language generation tasks, we find that RAG models generate more specific, diverse and factual language than a state-of-the-art parametric-only seq2seq baseline.</abstract>
+    </arXiv>
+
+            </metadata>
+        </record>
+
+    </GetRecord>
+</OAI-PMH>
