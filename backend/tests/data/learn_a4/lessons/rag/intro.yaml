@@ -1,0 +1,44 @@
+key: rag/intro
+title: What retrieval adds to a model
+writer: development session
+concept_ids: []
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A language model answers from what it learned during training.
+      - Retrieval finds passages and puts them in the prompt, so the answer can rely on them.
+      - Retrieval became popular in 2020.
+  - id: about
+    layer: core
+    label: about
+    kind: prose
+    sentences:
+      - This course was drafted in a development session and checked by code.
+  - id: finding
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2401.00001"
+    passage_id: 101
+    char_start: 56
+    char_end: 136
+    quote: Our retriever outperforms a strong sparse system by 9 points in top-20 accuracy.
+    short_name: Passage Ranker
+    sentences:
+      - Passage Ranker outperforms a strong sparse system by 9 points.
+  - id: meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2401.00001"
+    fields: [published, cited_by, licence]
+  - id: check
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Which part of the system finds the passages?
+    answer: The retriever finds them before the model writes.

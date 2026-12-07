@@ -1,0 +1,27 @@
+# A4.3 test library (not data/curriculum/, which A5 writes).
+concepts:
+  - slug: vectors
+    label: Vectors and similarity
+    kind: foundation
+    level: 1
+  - slug: cosine-similarity
+    label: Cosine similarity
+    aliases: [cosine]
+    kind: foundation
+    level: 1
+    prerequisites: [vectors]
+  - slug: bm25
+    label: Keyword retrieval with BM25
+    kind: technique
+    level: 1
+    prerequisites: [vectors]
+  - slug: chunking
+    label: Chunking
+    kind: technique
+    level: 1
+  - slug: rank-fusion
+    label: Rank fusion
+    kind: technique
+    level: 2
+    prerequisites: [bm25, cosine-similarity]
+    link_terms: [reciprocal rank fusion]

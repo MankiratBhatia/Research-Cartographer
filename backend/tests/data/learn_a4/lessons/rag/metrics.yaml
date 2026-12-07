@@ -1,0 +1,47 @@
+key: rag/metrics
+title: Measuring retrieval
+writer: development session
+prerequisites: [rag/chunking, bm25]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Recall at k asks how many of the relevant pages appear in the first k results.
+      - Reciprocal rank looks only at the first relevant page.
+  - id: worked
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The ranking is d7, d2, d9, d4 and d1, and the relevant pages are d2, d4 and d8.
+      - Recall at 1 is 0.00, recall at 3 is 0.33 and recall at 5 is 0.67.
+      - The reciprocal rank is 0.5.
+    records:
+      - function: recall_at_k
+        inputs: {ranking: [d7, d2, d9, d4, d1], relevant: [d2, d4, d8], k: 1}
+        precision: 2
+      - function: recall_at_k
+        inputs: {ranking: [d7, d2, d9, d4, d1], relevant: [d2, d4, d8], k: 3}
+        precision: 2
+      - function: recall_at_k
+        inputs: {ranking: [d7, d2, d9, d4, d1], relevant: [d2, d4, d8], k: 5}
+        precision: 2
+      - function: reciprocal_rank
+        inputs: {ranking: [d7, d2, d9, d4, d1], relevant: [d2, d4, d8]}
+        precision: 1
+  - id: tryit
+    layer: deeper
+    label: computed
+    kind: computed
+    rule: rrf
+    query: How small should chunks be
+    sentences:
+      - NOVARA ranked the course papers for the question by both searches.
+  - id: wrong
+    layer: deeper
+    label: teaching
+    kind: misconception
+    belief: A higher recall always means better answers.
+    correction: Recall counts relevant pages found, not whether the answer uses them well.

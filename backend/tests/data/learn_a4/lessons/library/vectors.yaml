@@ -1,0 +1,49 @@
+key: library/vectors
+title: Vectors and similarity
+writer: development session
+concept_ids: [vectors]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A vector is a list of numbers that places a text in a space of meaning.
+      - Two texts about the same thing get vectors that point the same way.
+  - id: cos
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The question vector is 0.9, 0.1 and 0.3, and page A is 0.8, 0.2 and 0.4.
+      - Their cosine similarity is 0.984.
+    records:
+      - function: cosine
+        inputs: {a: [0.9, 0.1, 0.3], b: [0.8, 0.2, 0.4]}
+        precision: 3
+        outputs: 0.984
+  - id: about
+    layer: core
+    label: about
+    kind: prose
+    sentences:
+      - NOVARA uses an embedding model whose vectors have 384 numbers.
+  - id: quote
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2401.00004"
+    passage_id: 401
+    char_start: 0
+    char_end: 71
+    quote: The cosine of two vectors is their dot product divided by both lengths.
+    sentences:
+      - The cosine of two vectors is their dot product divided by both lengths.
+  - id: play
+    layer: core
+    label: example
+    kind: widget
+    widget: cosine-playground
+    inputs: {vectors: [[0.9, 0.1, 0.3], [0.8, 0.2, 0.4]]}
+    sentences:
+      - Drag the arrows and watch the angle change.
