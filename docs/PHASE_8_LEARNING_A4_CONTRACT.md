@@ -2,7 +2,9 @@
 
 Date: 2026-12-06. Version: **`contract_v1`**. Status: **fixed on 2026-12-07** (owner, "Approve as
 recommended", decision A4-2, with A4-4 option (a)). A change from here on is a new version and a
-deviation row (below).
+deviation row (below). **Clarified on 2026-12-07** (owner, "approve the nine contract
+clarifications"): section 12, found while building A4.3 and approved before any scored step; the
+version stays `contract_v1`.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -472,3 +474,78 @@ any scored step:
 | P-1 | Section 7, item 2: `sanitise()` applies to "a model prompt or a display string" | Applied to prompt copies only. Display strings (quotes, titles) are shown as stored and a string that breaks the plain-text rule is not shown (section 5.6) |
 | P-2 | Sections 4.2 and 4.3 (owner decision A4-3, option a) | Reference passages may come from allow-listed arXiv papers whose full text is stored; such a paper may support a Teaching sentence without being quoted as Research |
 
+## 12. Clarifications of 2026-12-07 (A4.3)
+
+Found by the A4.3 build and its reviews, approved by the owner on 2026-12-07 ("approve the nine
+contract clarifications"), before any scored step and not because of a result. The protocol's
+deviation log (section 22) carries a matching row. Where this section and an earlier section
+differ, this section holds. C1 to C4 change what the code does; C5 to C9 record readings with no
+code change.
+
+**C1. What "checked" counts (5.8).** `support_state` and the referenced share count only the
+Teaching sentences that are sent to the support check. `check` questions and the wrong belief of a
+`misconception` (3.1, "not sent to the support check") are left out of both: a lesson whose other
+Teaching sentences were all checked is `checked`. They are still Teaching sentences for every other
+rule and for `no_core_teaching`.
+
+**C2. A kept standard sentence is logged (4, 3.2, D-4).** The outcome set gains `kept`. Every
+Teaching sentence that is kept as `standard` after reference retrieval ran for it gets one log
+entry with rule `support_consulted` and outcome `kept`, listing the reference passage ids retrieved
+in rank order (min(5, number of candidates), as in section 4). The passages consulted for a
+standard sentence are thereby in the verification log, as section 3.2 and D-4 require. A
+sentence relabelled `not_allow_listed` or `not_retrieved` has both its relabel entry and its `kept`
+entry. A `kept`
+entry is not a drop and never counts toward `many_dropped`.
+
+**C3. A planner's cyclic prerequisite is logged (4).** The rule ids gain `prerequisite_cycle`.
+Each prerequisite edge of a planner reply removed because it closes a cycle (a self-loop included)
+is logged with rule `prerequisite_cycle`, outcome `dropped`, `lesson_key` the dependant,
+`original` the edge written as `<dependant> -> <prerequisite>` (a library lesson by its concept
+slug, a topic lesson by its lesson key) and `block_id` empty. An edge is not a written unit, so it never
+counts toward `many_dropped`.
+
+**C4. Computed blocks and the `not_retrieved` rule (3.1, 3.2, 5.8).**
+- A `computed` block's rule is one of a closed set: `bm25` (keyword ranking, section 6's formula
+  with `k1` 1.5 and `b` 0.75), `cosine` (the embedder's vectors) and `rrf` (the two, fused with
+  `k` 60). Each ranks one document per course paper (its title and abstract), keeps the top 5, and
+  breaks ties by paper id ascending. The paper ids come only from that ranking: a writer's list
+  that differs is logged `computed_value` / `replaced` and never shown; with no ranker or an empty
+  ranking the block is dropped (`uncomputed_number`).
+- The block shows the query it was ranked for, in a new field `query`. The query is a shown string:
+  it is held to the sentence plain-text rule (5.6) and may contain **no number token**; a query
+  that fails either drops the block (`plain_text`, or `uncomputed_number` for a number).
+- Every key and string value of a widget's `inputs` and of an example's compute records, at any
+  depth, is held to the plain-text rule; one failure drops the block (`plain_text`).
+- The rule ids gain `not_retrieved`: a checker `supports` verdict on an allow-listed passage that
+  was not among the sentence's retrieved reference candidates is discarded and logged
+  `not_retrieved` (no longer `not_allow_listed`); the sentence is `standard`, checked, as for
+  `not_allow_listed`.
+
+**C5. Moves can shift meaning (5.4, known limit).** A Teaching sentence moved out under a quote is
+kept when the code checks of 5.3 pass; code cannot judge whether the sentence still means what the
+quote says. This is a known limit, reported as such; the checker model (from A7) is what catches it.
+
+**C6. Several-word short names (5.3).** A name token "equals the block's `short_name`" is read as:
+the token lies inside an occurrence of the short name in the claim (whole phrase, case-sensitive).
+So with the short name "Passage Ranker", the word "Passage" inside "Passage Ranker" is excused.
+Read literally, a several-word short name could never be used.
+
+**C7. Number tokens inside string inputs (CS7, 6).** A number token inside a string input (an id
+such as "d7") counts as an input, so a caption may show it.
+
+**C8. Compute catalogue keys and edge cases (`compute_v1`, section 6).** Input keys: `dot`,
+`norm`, `cosine`: `a`, `b`; `bm25`: `query`, `documents`, `k1`, `b`; `rrf`: `lists`, `k`;
+`recall_at_k`, `precision_at_k`, `ndcg_at_k`: `ranking`, `relevant`, `k`; `reciprocal_rank`:
+`ranking`, `relevant`; `chunk_spans`: `n`, `size`, `overlap`; `softmax`: `x`;
+`attention_weights`: `q`, `K`. `rrf` compares ids as strings for its tie-break. `ndcg_at_k`'s
+ideal ranking places min(k, |relevant|) relevant items first, and the result is 0 when the relevant
+set is empty or none is ranked in the top k. `recall_at_k` with an empty relevant set,
+`precision_at_k` with k < 1, a zero vector in `cosine` and any missing key, wrong shape or unequal
+lengths are refused: the record is not computed and its block is not shown. These are readings of
+`compute_v1`, not a new catalogue version.
+
+**C9. A whole block dropped (4, 5.8).** When a whole `computed`, `example` or `widget` block is
+dropped (a bad query, a bad input string, no ranking), each of its written sentences is logged with
+that block's rule. Each counts as a dropped unit, so `many_dropped` is slightly higher than if only
+the failing string were counted. A logged string that is not a written unit (the query) is not
+counted.

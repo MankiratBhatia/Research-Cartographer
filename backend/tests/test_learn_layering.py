@@ -16,6 +16,10 @@ ALLOWED_OTHER = {
     "dataclasses",
     "datetime",
     "hashlib",
+    "heapq",  # A4.3 curriculum.py: topological order
+    "json",  # A4.3 verify.py and assemble.py: the canonical form
+    "math",  # A4.3 compute.py and verify.py
+    "unicodedata",  # A4.3 spans.py and blocks.py: NFKC and character categories
     "pathlib",
     "re",
     "typing",

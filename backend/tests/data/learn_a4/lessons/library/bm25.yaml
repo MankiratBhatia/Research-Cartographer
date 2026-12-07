@@ -1,0 +1,38 @@
+key: library/bm25
+title: Keyword retrieval with BM25
+writer: development session
+concept_ids: [bm25]
+prerequisites: [vectors]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - BM25 scores a document by the query words it contains.
+      - A word that few documents contain counts for more than a common one.
+  - id: how
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Split the query and every document into words.
+      - Weigh each query word by how rare it is.
+      - Add the weights of the words a document contains, damped by its length.
+  - id: score
+    layer: under_the_hood
+    label: example
+    kind: example
+    sentences:
+      - The first document scores 0.6931 and the second scores 0.
+    records:
+      - function: bm25
+        inputs: {query: [rare], documents: [[rare, word], [common, word]]}
+        precision: 4
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "for term in query: score += idf(term) * tf_part(term, doc)"
+      - "return score"

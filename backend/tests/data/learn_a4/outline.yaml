@@ -1,0 +1,5 @@
+topic: rag
+parts:
+  p01: [library/vectors, rag/intro]
+  p05: [library/bm25, rag/chunking]
+  p07: [rag/metrics]

@@ -1,0 +1,65 @@
+key: rag/chunking
+title: Chunking
+writer: development session
+prerequisites: [vectors, rag/intro]
+concept_ids: [chunking]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A retriever searches pieces of documents called chunks.
+      - Chunks that are too small lose the context around a fact.
+  - id: steps
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Parse the document to plain text.
+      - Split the text into chunks.
+      - Embed each chunk and add it to the index.
+  - id: compare
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Strategy, Keeps context]
+    rows:
+      - [Fixed size, Only inside a chunk]
+      - [Overlap, Across neighbouring chunks]
+  - id: flow
+    layer: deeper
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: doc, text: Document}
+      - {id: chunks, text: Chunks}
+    edges:
+      - {from: doc, to: chunks, text: split}
+  - id: count
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - A 1,000 word document with chunks of 200 words and an overlap of 50 gives 7 chunks.
+    records:
+      - function: chunk_spans
+        inputs: {n: 1000, size: 200, overlap: 50}
+        precision: 0
+        outputs: {spans: [[0, 200], [150, 350], [300, 500], [450, 650], [600, 800], [750, 950], [900, 1000]], count: 7}
+  - id: small
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2401.00002"
+    abstract: true
+    char_start: 46
+    char_end: 72
+    quote: Small chunks lose context.
+    sentences:
+      - Small chunks lose context.
+  - id: gap
+    layer: under_the_hood
+    label: gap
+    kind: gap
