@@ -123,6 +123,7 @@ PLAN_COLUMNS: dict[str, set[str]] = {
     "courses": {
         "id",
         "topic_id",
+        "format",  # migration 0008: 1 = B0 concept course, 2 = A4 course
         "landscape_id",
         "version",
         "is_current",
@@ -289,9 +290,57 @@ PLAN_COLUMNS: dict[str, set[str]] = {
         "paper_id",  # beyond the plan: request ledger, migration 0004
         "attempt",
         "cost_usd",
+        "subject_key",  # beyond the plan: a call's subject, migration 0008 (contract CC7)
         "cached",
         "status",
         "error",
+        "created_at",
+    },
+    # Beyond plan 6.2: learning step A4's seven tables (migration 0008).
+    "curriculum_concepts": {
+        "id",
+        "slug",
+        "label",
+        "aliases",
+        "kind",
+        "level",
+        "concept_id",
+        "origin",
+        "updated_at",
+    },
+    "concept_prerequisites": {"concept_id", "requires_id", "origin"},
+    "lessons": {
+        "id",
+        "key",
+        "version",
+        "scope",
+        "topic_id",
+        "writer",
+        "inputs",
+        "document",
+        "sha256",
+        "verification_log",
+        "built_at",
+    },
+    "lesson_claims": {"id", "lesson_id", "block_id", "idx", "label", "text"},
+    "claim_support": {"id", "claim_id", "passage_id", "method", "verdict", "score"},
+    "lesson_reviews": {
+        "id",
+        "lesson_id",
+        "lesson_version",
+        "reviewer",
+        "reviewed_at",
+        "verdict",
+        "notes",
+    },
+    "deep_insights": {
+        "id",
+        "paper_id",
+        "prompt_version",
+        "model",
+        "source_sha256",
+        "status",
+        "document",
         "created_at",
     },
 }
@@ -366,7 +415,7 @@ def make_insight(paper_id: str, prompt: str = "extract_v1", model: str = "m") ->
 def test_migration_creates_exactly_the_plan_tables(engine: Engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert tables == set(PLAN_COLUMNS)
-    assert len(tables) == 23  # the plan's 15, learning 2 (0006) and sources 6 (0007)
+    assert len(tables) == 30  # the plan's 15, learning 2 (0006), sources 6 (0007), A4 7 (0008)
 
 
 @pytest.mark.parametrize("table", sorted(PLAN_COLUMNS))
@@ -389,8 +438,8 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
     cfg = _upgrade(db_url)
     engine = make_engine(db_url)
     assert (
-        len(inspect(engine).get_table_names()) == 24
-    )  # 15 + 2 (0006) + 6 (0007) + alembic_version
+        len(inspect(engine).get_table_names()) == 31
+    )  # 15 + 2 (0006) + 6 (0007) + 7 (0008) + alembic_version
 
     command.downgrade(cfg, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
@@ -404,7 +453,7 @@ def test_upgrade_downgrade_upgrade_is_clean(db_url: str):
         assert leftovers == []
 
     command.upgrade(cfg, "head")
-    assert len(inspect(engine).get_table_names()) == 24
+    assert len(inspect(engine).get_table_names()) == 31
     engine.dispose()
 
 
@@ -602,10 +651,9 @@ def test_request_ledger_migration_keeps_existing_rows(db_url: str):
     command.upgrade(cfg, "0004")
 
     assert _llm_call_rows(engine) == before  # every pre-existing value is untouched
-    with Session(engine) as session:
-        call = session.query(LLMCall).one()
-        assert call.status is LLMCallStatus.OK
-        assert (call.attempt, call.paper_id, call.cost_usd) == (1, None, None)
+    with engine.connect() as conn:  # plain SQL: the models describe the head schema
+        row = conn.execute(text("SELECT status, attempt, paper_id, cost_usd FROM llm_calls")).one()
+        assert tuple(row) == (LLMCallStatus.OK.value, 1, None, None)
     columns = {c["name"]: c for c in inspect(engine).get_columns("llm_calls")}
     assert columns["attempt"]["default"] is None  # the temporary server default is gone
     assert columns["attempt"]["nullable"] is False
@@ -643,9 +691,16 @@ def test_request_ledger_migration_upgrade_downgrade_upgrade_keeps_rows(db_url: s
     command.upgrade(cfg, "0004")
     with Session(engine) as session:  # a row written under the new schema, usage known
         session.add(make_paper())
-        session.flush()
-        session.add(llm_call_with_usage(paper_id="2005.11401", attempt=2))
         session.commit()
+    with engine.begin() as conn:  # plain SQL: the models describe the head schema
+        conn.execute(
+            text(
+                "INSERT INTO llm_calls (paper_id, purpose, model, prompt_version, attempt,"
+                " input_tokens, output_tokens, latency_ms, cost_usd, cost_inr, cached, status,"
+                " created_at) VALUES ('2005.11401', 'extract', 'm', 'v1', 2, 10, 5, 100,"
+                " 0.0001, 0.01, 0, 'ok', '2026-12-07 00:00:00.000000')"
+            )
+        )
 
     command.downgrade(cfg, "0003")
 
@@ -659,8 +714,8 @@ def test_request_ledger_migration_upgrade_downgrade_upgrade_keeps_rows(db_url: s
     command.upgrade(cfg, "0004")
 
     assert _llm_call_rows(engine) == rows
-    with Session(engine) as session:
-        calls = session.query(LLMCall).order_by(LLMCall.id).all()
+    with engine.connect() as conn:
+        calls = conn.execute(text("SELECT attempt, paper_id FROM llm_calls ORDER BY id")).all()
         assert [c.attempt for c in calls] == [1, 1]  # the dropped attempt number is not invented
         assert all(c.paper_id is None for c in calls)
     engine.dispose()

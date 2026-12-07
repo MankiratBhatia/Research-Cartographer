@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import random
 from collections.abc import Callable
@@ -142,6 +143,19 @@ async def test_a_good_reply_is_parsed_and_recorded_once_with_its_cost():
     assert outcome is not None and outcome.usage == USAGE
     assert outcome.cost_usd == completion.cost_usd
     assert ledger.entries[0].reservation.info.attempt == 1
+
+
+async def test_every_attempt_records_the_calls_subject_key():
+    """CC7: a call that is not about one paper is recorded with its subject (the request's
+    `fixture_key`); a paper call has none."""
+    subject = dataclasses.replace(REQUEST, paper_id=None, fixture_key="lesson:rag/1.1")
+    client, _, ledger, _ = build([overloaded(), reply()])
+    await client.complete_json(subject, parse)
+    assert [e.reservation.info.subject_key for e in ledger.entries] == ["lesson:rag/1.1"] * 2
+
+    client, _, ledger, _ = build([reply()])
+    await client.complete_json(REQUEST, parse)
+    assert ledger.entries[0].reservation.info.subject_key is None
 
 
 async def test_a_429_with_retry_after_is_retried_no_sooner_than_asked():

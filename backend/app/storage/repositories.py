@@ -30,12 +30,21 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.storage.models import (
+    COURSE_FORMAT_A4,
+    COURSE_FORMAT_B0,
     AliasSource,
     Author,
+    ClaimLabel,
+    ClaimSupport,
     Concept,
     ConceptAlias,
     ConceptKind,
+    ConceptPrerequisite,
     Course,
+    CurriculumConcept,
+    CurriculumKind,
+    CurriculumOrigin,
+    DeepInsight,
     EvidenceSentence,
     EvidenceSource,
     EvidenceSpan,
@@ -48,6 +57,10 @@ from app.storage.models import (
     Landscape,
     LandscapePaper,
     LandscapeStatus,
+    Lesson,
+    LessonClaim,
+    LessonReview,
+    LessonScope,
     LLMCall,
     LLMCallStatus,
     NodeType,
@@ -62,9 +75,12 @@ from app.storage.models import (
     PassageEmbedding,
     PassageKind,
     Relation,
+    ReviewVerdict,
     SentenceRole,
     Source,
     SourceKind,
+    SupportMethod,
+    SupportVerdict,
     Theme,
     Topic,
     TopicFoundation,
@@ -540,7 +556,9 @@ _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.FAILED: frozenset(),
     JobStatus.CANCELLED: frozenset(),
 }
-_STAGE_ORDER = list(JobStage)  # search < rank < extract < graph < map < done
+_STAGE_ORDER = list(
+    JobStage
+)  # search < rank < extract < graph < map < deep_extract < course < done
 _CLAIM_CANDIDATES = 8  # queue rows tried per claim; losing every race just returns None
 
 
@@ -1348,6 +1366,7 @@ class LLMCallRepository:
         prompt_version: str,
         job_id: UUID | None = None,
         paper_id: str | None = None,
+        subject_key: str | None = None,
         attempt: int = 1,
     ) -> LLMCall:
         if attempt < 1:
@@ -1355,6 +1374,7 @@ class LLMCallRepository:
         call = LLMCall(
             job_id=job_id,
             paper_id=paper_id,
+            subject_key=subject_key,
             purpose=purpose,
             model=model,
             prompt_version=prompt_version,
@@ -1997,19 +2017,26 @@ class EvidenceSentenceRepository:
 
 
 class CourseRepository:
-    """Versioned courses. At most one per topic is current (a partial unique index
-    guarantees it): `create` retires the previous current course first, in the same
-    transaction."""
+    """Versioned courses, counted per topic and format (`COURSE_FORMAT_B0` = 1, the concept
+    course; `COURSE_FORMAT_A4` = 2). At most one course per topic and format is current (a
+    partial unique index guarantees it): `create` retires the previous current course of the
+    same format first, in the same transaction, and never touches the other format's."""
 
     def __init__(self, session: Session) -> None:
         self._s = session
 
-    def current_for_topic(self, topic_id: int) -> Course | None:
-        stmt = select(Course).where(Course.topic_id == topic_id, Course.is_current.is_(True))
+    def current_for_topic(self, topic_id: int, *, format: int = COURSE_FORMAT_B0) -> Course | None:
+        stmt = select(Course).where(
+            Course.topic_id == topic_id, Course.format == format, Course.is_current.is_(True)
+        )
         return self._s.scalar(stmt)
 
-    def next_version(self, topic_id: int) -> int:
-        latest = self._s.scalar(select(func.max(Course.version)).where(Course.topic_id == topic_id))
+    def next_version(self, topic_id: int, *, format: int = COURSE_FORMAT_B0) -> int:
+        latest = self._s.scalar(
+            select(func.max(Course.version)).where(
+                Course.topic_id == topic_id, Course.format == format
+            )
+        )
         return 1 if latest is None else int(latest) + 1
 
     def create(
@@ -2018,20 +2045,35 @@ class CourseRepository:
         topic_id: int,
         landscape_id: int | None,
         version: int,
-        primer_sha256: str,
-        primer_reviewed: bool,
         inputs: Mapping[str, Any],
         document: Mapping[str, Any],
         built_at: datetime,
+        format: int = COURSE_FORMAT_B0,
+        primer_sha256: str | None = None,
+        primer_reviewed: bool | None = None,
     ) -> Course:
+        """A B0 course needs its primer's sha256 and review flag; an A4 course has neither."""
+        if format == COURSE_FORMAT_B0:
+            if primer_sha256 is None or primer_reviewed is None:
+                raise ValueError("a B0 course needs primer_sha256 and primer_reviewed")
+        elif format == COURSE_FORMAT_A4:
+            if primer_sha256 is not None or primer_reviewed is not None:
+                raise ValueError("an A4 course has no primer")
+        else:
+            raise ValueError(f"unknown course format {format!r}")
         self._s.execute(
             update(Course)
-            .where(Course.topic_id == topic_id, Course.is_current.is_(True))
+            .where(
+                Course.topic_id == topic_id,
+                Course.format == format,
+                Course.is_current.is_(True),
+            )
             .values(is_current=False)
         )
         self._s.flush()
         row = Course(
             topic_id=topic_id,
+            format=format,
             landscape_id=landscape_id,
             version=version,
             is_current=True,
@@ -2359,3 +2401,322 @@ class TopicFoundationRepository:
             for r in rows
         )
         self._s.flush()
+
+
+# ------------------------------------------------- curriculum, lessons, deep insights (A4)
+@dataclass(frozen=True)
+class CurriculumRecord:
+    """One entry of the concept library to store (`data/curriculum/concepts.yaml`)."""
+
+    slug: str
+    label: str
+    aliases: tuple[str, ...]
+    kind: CurriculumKind
+    level: int  # 1 beginner, 2 intermediate, 3 advanced
+    origin: CurriculumOrigin
+    concept_id: int | None = None  # the Phase 5 concept of the same idea
+
+
+class CyclicPrerequisite(ValueError):
+    """The prerequisite edge would close a cycle in the concept library."""
+
+
+class CurriculumRepository:
+    """The global concept library and its prerequisite edges.
+
+    The prerequisite graph stays acyclic: `add_prerequisite` refuses an edge whose target
+    already (transitively) requires its source. It reads the edges in this session, so two
+    writers adding opposite edges concurrently are not caught; the library is written by one
+    sync at a time (A4.4).
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def by_slug(self, slug: str) -> CurriculumConcept | None:
+        return self._s.scalar(select(CurriculumConcept).where(CurriculumConcept.slug == slug))
+
+    def all(self) -> list[CurriculumConcept]:
+        return list(self._s.scalars(select(CurriculumConcept).order_by(CurriculumConcept.slug)))
+
+    def upsert(self, record: CurriculumRecord) -> CurriculumConcept:
+        """Insert the entry, or update the stored one with the same slug in place (its id
+        and prerequisite edges are kept)."""
+        if not 1 <= record.level <= 3:
+            raise ValueError(f"level must be 1, 2 or 3, got {record.level}")
+        row = self.by_slug(record.slug)
+        if row is None:
+            row = CurriculumConcept(slug=record.slug)
+            self._s.add(row)
+        row.label = record.label
+        row.aliases = list(record.aliases)
+        row.kind = record.kind
+        row.level = record.level
+        row.origin = record.origin
+        row.concept_id = record.concept_id
+        self._s.flush()
+        return row
+
+    def edges(self) -> list[tuple[int, int]]:
+        """Every (concept_id, requires_id) pair, in a fixed order."""
+        stmt = select(ConceptPrerequisite.concept_id, ConceptPrerequisite.requires_id).order_by(
+            ConceptPrerequisite.concept_id, ConceptPrerequisite.requires_id
+        )
+        return [(int(a), int(b)) for a, b in self._s.execute(stmt).all()]
+
+    def prerequisites(self, concept_id: int) -> list[CurriculumConcept]:
+        """What `concept_id` directly requires, by slug."""
+        stmt = (
+            select(CurriculumConcept)
+            .join(ConceptPrerequisite, ConceptPrerequisite.requires_id == CurriculumConcept.id)
+            .where(ConceptPrerequisite.concept_id == concept_id)
+            .order_by(CurriculumConcept.slug)
+        )
+        return list(self._s.scalars(stmt))
+
+    def add_prerequisite(
+        self, concept_id: int, requires_id: int, *, origin: CurriculumOrigin
+    ) -> ConceptPrerequisite:
+        """Record that `concept_id` requires `requires_id`; an existing edge is returned
+        unchanged. Raises `CyclicPrerequisite` when the edge would close a cycle."""
+        existing = self._s.get(ConceptPrerequisite, (concept_id, requires_id))
+        if existing is not None:
+            return existing
+        if concept_id == requires_id or self._requires(requires_id, concept_id):
+            raise CyclicPrerequisite(
+                f"concept {requires_id} already requires {concept_id}: the edge would close a cycle"
+            )
+        edge = ConceptPrerequisite(concept_id=concept_id, requires_id=requires_id, origin=origin)
+        self._s.add(edge)
+        self._s.flush()
+        return edge
+
+    def remove_prerequisite(self, concept_id: int, requires_id: int) -> bool:
+        result = self._s.execute(
+            delete(ConceptPrerequisite).where(
+                ConceptPrerequisite.concept_id == concept_id,
+                ConceptPrerequisite.requires_id == requires_id,
+            )
+        )
+        return bool(cast(CursorResult[Any], result).rowcount)
+
+    def _requires(self, start: int, target: int) -> bool:
+        """True when `start` requires `target`, directly or through other concepts."""
+        graph: dict[int, list[int]] = {}
+        for a, b in self.edges():
+            graph.setdefault(a, []).append(b)
+        seen: set[int] = set()
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            if node == target:
+                return True
+            if node in seen:
+                continue
+            seen.add(node)
+            stack.extend(graph.get(node, ()))
+        return False
+
+
+@dataclass(frozen=True)
+class SupportRecord:
+    """One support record of a claim (`claim_support`)."""
+
+    method: SupportMethod
+    passage_id: int | None = None
+    verdict: SupportVerdict | None = None  # model_check only
+    score: float | None = None
+
+
+@dataclass(frozen=True)
+class ClaimRecord:
+    """One shown sentence of a lesson, in document order."""
+
+    block_id: str
+    idx: int  # position of the sentence in its block, from 0
+    label: ClaimLabel
+    text: str
+    supports: tuple[SupportRecord, ...] = ()
+
+
+@dataclass(frozen=True)
+class LessonRecord:
+    """A lesson version to store. Its claims must be the document's shown sentences."""
+
+    key: str
+    scope: LessonScope
+    topic_id: int | None
+    writer: str
+    inputs: Mapping[str, Any]
+    document: Mapping[str, Any]
+    sha256: str
+    verification_log: Sequence[Mapping[str, Any]]
+    built_at: datetime
+
+
+class LessonRepository:
+    """Lesson versions, their claims and support, and reviews.
+
+    A stored lesson is never edited: `create` always writes the next version of its key. A
+    library lesson (no topic) is stored once and referenced by every course that uses it.
+    """
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get(self, key: str, version: int) -> Lesson | None:
+        return self._s.scalar(select(Lesson).where(Lesson.key == key, Lesson.version == version))
+
+    def versions(self, key: str) -> list[Lesson]:
+        return list(
+            self._s.scalars(select(Lesson).where(Lesson.key == key).order_by(Lesson.version))
+        )
+
+    def latest(self, key: str) -> Lesson | None:
+        return self._s.scalar(
+            select(Lesson).where(Lesson.key == key).order_by(Lesson.version.desc()).limit(1)
+        )
+
+    def find_by_inputs(self, key: str, inputs: Mapping[str, Any]) -> Lesson | None:
+        """The newest version of `key` built from exactly these inputs (the re-run key)."""
+        wanted = dict(inputs)
+        for row in reversed(self.versions(key)):
+            if row.inputs == wanted:
+                return row
+        return None
+
+    def create(self, record: LessonRecord, claims: Sequence[ClaimRecord]) -> Lesson:
+        if (record.scope is LessonScope.LIBRARY) != (record.topic_id is None):
+            raise ValueError("a library lesson has no topic and a topic lesson has one")
+        seen: set[tuple[str, int]] = set()
+        for claim in claims:
+            if (claim.block_id, claim.idx) in seen:
+                raise ValueError(f"duplicate claim {claim.block_id}[{claim.idx}]")
+            seen.add((claim.block_id, claim.idx))
+            for sup in claim.supports:
+                checked = sup.method is SupportMethod.MODEL_CHECK
+                if checked != (sup.verdict is not None) or (checked and sup.passage_id is None):
+                    raise ValueError(
+                        "a model_check record needs a verdict and a passage; other methods "
+                        "carry no verdict"
+                    )
+        latest = self.latest(record.key)
+        row = Lesson(
+            key=record.key,
+            version=1 if latest is None else latest.version + 1,
+            scope=record.scope,
+            topic_id=record.topic_id,
+            writer=record.writer,
+            inputs=dict(record.inputs),
+            document=dict(record.document),
+            sha256=record.sha256,
+            verification_log=[dict(entry) for entry in record.verification_log],
+            built_at=record.built_at,
+        )
+        for claim in claims:  # in document order, so id order is reading order
+            row.claims.append(
+                LessonClaim(
+                    block_id=claim.block_id,
+                    idx=claim.idx,
+                    label=claim.label,
+                    text=claim.text,
+                    supports=[
+                        ClaimSupport(
+                            passage_id=sup.passage_id,
+                            method=sup.method,
+                            verdict=sup.verdict,
+                            score=sup.score,
+                        )
+                        for sup in claim.supports
+                    ],
+                )
+            )
+        self._s.add(row)
+        self._s.flush()
+        return row
+
+    def add_review(
+        self,
+        lesson: Lesson,
+        *,
+        reviewer: str,
+        reviewed_at: datetime,
+        verdict: ReviewVerdict,
+        notes: str | None = None,
+    ) -> LessonReview:
+        """Record a review of exactly this lesson version. The lesson is not changed."""
+        review = LessonReview(
+            lesson_id=lesson.id,
+            lesson_version=lesson.version,
+            reviewer=reviewer,
+            reviewed_at=reviewed_at,
+            verdict=verdict,
+            notes=notes,
+        )
+        self._s.add(review)
+        self._s.flush()
+        return review
+
+    def reviews(self, lesson_id: int) -> list[LessonReview]:
+        stmt = (
+            select(LessonReview)
+            .where(LessonReview.lesson_id == lesson_id)
+            .order_by(LessonReview.reviewed_at, LessonReview.id)
+        )
+        return list(self._s.scalars(stmt))
+
+
+class DeepInsightRepository:
+    """The deep extraction cache, keyed by paper, prompt version and model like Phase 4
+    insights. A row is reusable only while the full text's sha256 is unchanged; `failed`
+    rows are cached too and carry no document. Saving replaces any row for the key."""
+
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def get_reusable(
+        self, paper_id: str, prompt_version: str, model: str, source_sha256: str
+    ) -> DeepInsight | None:
+        row = self._s.scalar(
+            select(DeepInsight).where(
+                DeepInsight.paper_id == paper_id,
+                DeepInsight.prompt_version == prompt_version,
+                DeepInsight.model == model,
+            )
+        )
+        if row is None or row.source_sha256 != source_sha256:
+            return None
+        return row
+
+    def save(
+        self,
+        paper_id: str,
+        prompt_version: str,
+        model: str,
+        source_sha256: str,
+        *,
+        status: InsightStatus,
+        document: Mapping[str, Any] | None,
+    ) -> DeepInsight:
+        if (status is InsightStatus.FAILED) != (document is None):
+            raise ValueError("a failed deep insight has no document; any other status has one")
+        row = DeepInsight(
+            paper_id=paper_id,
+            prompt_version=prompt_version,
+            model=model,
+            source_sha256=source_sha256,
+            status=status,
+            document=None if document is None else dict(document),
+        )
+        with self._s.begin_nested():  # delete first: a concurrent writer waits, then replaces
+            self._s.execute(
+                delete(DeepInsight)
+                .where(
+                    DeepInsight.paper_id == paper_id,
+                    DeepInsight.prompt_version == prompt_version,
+                    DeepInsight.model == model,
+                )
+                .execution_options(synchronize_session="fetch")
+            )
+            self._s.add(row)
+        return row
