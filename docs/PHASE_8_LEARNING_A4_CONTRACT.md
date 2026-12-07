@@ -4,7 +4,8 @@ Date: 2026-12-06. Version: **`contract_v1`**. Status: **fixed on 2026-12-07** (o
 recommended", decision A4-2, with A4-4 option (a)). A change from here on is a new version and a
 deviation row (below). **Clarified on 2026-12-07** (owner, "approve the nine contract
 clarifications"): section 12, found while building A4.3 and approved before any scored step; the
-version stays `contract_v1`.
+version stays `contract_v1`. **Clarified again on 2026-12-07** (owner, "Approve as built"): section
+13, found while building A4.4.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -549,3 +550,32 @@ dropped (a bad query, a bad input string, no ranking), each of its written sente
 that block's rule. Each counts as a dropped unit, so `many_dropped` is slightly higher than if only
 the failing string were counted. A logged string that is not a written unit (the query) is not
 counted.
+
+## 13. Clarifications of 2026-12-07 (A4.4)
+
+Found by the A4.4 build and its reviews, approved by the owner on 2026-12-07 ("Approve as built"),
+before any scored step and not because of a result. The protocol's deviation log (section 22)
+carries a matching row. Where this section and an earlier section differ, this section holds.
+
+**C10. Two more not-ready errors (CC2).** CC2's table gains two subclasses of `CourseNotReady`,
+raised like the others before any job, request, row or file:
+
+| Error | When |
+|---|---|
+| `InvalidOutline` | The outline file fails to load, or names a lesson key that is neither `library/<slug>` nor `<topic slug>/<id>` (an id is lower-case letters, digits, `.`, `_` and `-`, at most 81 characters, starting with a letter or digit) |
+| `InvalidReferenceList` | `data/reference_sources.yaml` fails to load or validate. Its `arxiv` entries are `{arxiv_id, reviewed, title?}`; an entry counts only with `reviewed: true` and the paper's full text stored |
+
+**C11. Cycles among written lesson files (CC2).** A prerequisite cycle among written lesson files
+is `InvalidLessonFile`: there is no planner to retry and no valid order. C3's logged removal
+(`prerequisite_cycle`) applies to planner replies only.
+
+**C12. Library lesson prerequisites (CC2, D-3).** A library lesson's prerequisites must be library
+concepts (a slug or `library/<slug>`), never a topic lesson; otherwise `InvalidLessonFile`. This
+follows from D-3: a library lesson is verified in its own scope and may not depend on a course. A
+library prerequisite with neither an outline entry nor a lesson file is not an error; it is listed
+in the build's plan problems as unavailable.
+
+**C13. The arXiv record's `fetched_on` (3.2, 3.4).** For an arXiv metadata record, `fetched_on` is
+the date (UTC) of `papers.updated_at`, which ingestion sets each time the paper is seen. A later
+re-ingest therefore changes the date and, through the paper's fingerprint, gives the lessons that
+use the paper new versions.
