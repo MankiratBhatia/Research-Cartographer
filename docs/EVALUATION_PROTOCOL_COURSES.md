@@ -178,6 +178,9 @@ course code is written, from the needs below. A need the contract cannot meet is
 logged deviation **before** any scored step, never after; the measure it served is then reported
 "not measured".
 
+The contract is `docs/PHASE_8_LEARNING_A4_CONTRACT.md` (`contract_v1`), fixed on 2026-12-07; its
+readings of this protocol are logged in section 22.
+
 - **CC1. Stage entry.** The course stage takes a SQLAlchemy `Session` built by the harness on its
   own database under `data/eval/courses/`, the topic, a `Settings` object, an injected client
   factory (any `Provider`, so the scripted, refusing and fixture providers can be injected) and an
@@ -709,8 +712,8 @@ freeze needs a logged reason not drawn from results; after it, figures are "afte
 | Checker planted test | 20 + 20 bases × 4 corruptions (200 items) | now |
 | Quiz | 6 to 10 items per module, written from the outline before the module is read | now |
 | Whitespace normalisation, number tokens, computed-number tolerance (half a unit of the last decimal shown) | section 4, CS7 | now |
-| Teaching·standard cap | A1's proposed 0.30, unless the contract states another value before A5 is frozen (unvalidated either way) | A4 contract |
-| Declared rules (CC5): quote cap, "adds nothing", research-in-Teaching, plain text, compute catalogue, `needs_review` triggers | as written in the contract | A4 contract |
+| Teaching·standard cap | A1's proposed 0.30, unless the contract states another value before A5 is frozen (unvalidated either way) | A4 contract (`contract_v1`, fixed 2026-12-07: 0.30 over checked sentences only) |
+| Declared rules (CC5): quote cap, "adds nothing", research-in-Teaching, plain text, compute catalogue, `needs_review` triggers | as written in the contract | A4 contract (`contract_v1`, fixed 2026-12-07) |
 | Prompts `deep_extract_v1`, `lesson_v1`, `check_v1`, `plan_v1` | sha256 | before V (deep extraction) and before P-B (lesson, check) |
 | Writer `max_tokens` and effort per arm | system record | before P-B |
 | Bootstrap | 10,000 resamples, percentile 95% | now |
@@ -888,13 +891,22 @@ Item 3: (a), the narrative judge is not built. Item 4: (a), development topics o
 `frame-2` drawn before A8. Item 8 is noted as an estimate. Item 7 is **not** approved by this: each
 paid step (P-A, V, P-B, K) still needs its own approval with its cap. Item 9 is not decided: the A4
 contract defines the Teaching·standard cap's behaviour when no check has run, or the owner accepts
-"needs review" on every A5 lesson, before A5 is frozen.
+"needs review" on every A5 lesson, before A5 is frozen. **Item 9 settled (owner, decision A4-4
+(a), 2026-12-07):** the A4 contract (`contract_v1`, section 5.8) applies the cap over checked
+Teaching sentences only; a lesson none of whose sentences was checked shows "Reference support not
+checked" and is not marked "needs review" for the cap (the other triggers still apply). Logged as
+D-1 in section 22.
 
 ## 22. Deviation log
 
 | Date | Change | Reason | Decided by |
 |---|---|---|---|
 | 2026-12-05 | Protocol created | Learning step A2, before any course code, content or output existed | eval-engineer (draft); accepted by the owner, "Approve A2", 2026-12-05 |
+| 2026-12-07 | **D-1.** CS10 "the shown share of Teaching sentences matched to a reference" and its cap are read by `contract_v1` (sections 5.8, 10) as computed over the lesson's **checked** Teaching sentences only: null when none was checked, and the 0.30 cap applies to checked sentences only; a lesson with none checked shows "Reference support not checked" | Settles section 21, item 9: without it every zero-spend lesson would exceed the cap and "needs review" would carry no information. Decided with the contract, before any course code or scored step, not because of a result | Owner, "Approve as recommended", 2026-12-07 (A4-2; A4-4 (a)) |
+| 2026-12-07 | **D-2.** CS4 "that passage text is unchanged by the evaluator's storage normaliser; the passage's source has a recorded sha256" is read by `contract_v1` (sections 3.2, 5.2) for abstract quotes as: offsets into `papers.abstract` as stored by ingestion, the recorded sha256 is the block's `abstract_sha256`, and the normaliser condition applies to full-text passages only | Abstracts were never passed through A3's storage normaliser, so the condition as written could not hold for them; the sha256 still pins the source. Decided with the contract, before any scored step, not because of a result | Owner, "Approve as recommended", 2026-12-07 (A4-2) |
+| 2026-12-07 | **D-3.** CS17 "a shared library lesson in two courses is the same version" is read by `contract_v1` (section 5.4) as: a library lesson is verified once, in its own scope (its own cited papers and short names, no topic exemption), never per course | Verifying per course against each topic's papers could change the lesson between courses and break CS17's byte-for-byte condition. Decided with the contract, before any scored step, not because of a result | Owner, "Approve as recommended", 2026-12-07 (A4-2) |
+| 2026-12-07 | **D-4.** CS9 "a Teaching·standard sentence has no support record with a retrieved passage" is read by `contract_v1` (section 3.2) as: a standard sentence stores no support record at all; the passages consulted for it are only in the verification log | A stricter, checkable form of the same condition; the consulted passages stay auditable. Decided with the contract, before any scored step, not because of a result | Owner, "Approve as recommended", 2026-12-07 (A4-2) |
+| 2026-12-07 | **D-5.** Section 6.1 and CP10 to CP14 (rules that depend on retrieval: the move of research out of Teaching, copied wording, the support check) are checked by the evaluator against the candidates recorded in the verification log, not against its own ranking (`contract_v1` sections 4, 5.10); each entry lists min(5, number of candidates) ids, which is checked. **Limit:** a wrong or badly ranked candidate list is not detectable this way, and is reported as such | Retrieval is not part of the scoring contract (`contract_v1` section 4): its ranking is described for reproduction by the implementer, not for independent re-implementation. Decided with the contract, before any scored step, not because of a result | Owner, "Approve as recommended", 2026-12-07 (A4-2) |
 
 ## Appendix A. Numbers taken from A1, and their status
 
