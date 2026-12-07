@@ -2159,8 +2159,17 @@ Further rules:
 | **A8** | Generation for new topics | A7; owner budget | The A3 and A4 stages wired into the orchestrator (jobs, leases, fencing, checkpoints, a course budget per job); the chosen writer model in settings; Batch API for courses built without a waiting user | A course for a new topic within its budget; every check passing; Development Mode defaults unchanged |
 
 **A2 is done:** the owner approved all four documents on 2026-12-05 ("Approve A2"). Answers to the
-protocol's section 21 and the policy's S-1 to S-4 are recorded in those documents. A3 has not
-started.
+protocol's section 21 and the policy's S-1 to S-4 are recorded in those documents.
+
+**A3 is done** (closed 2026-12-06 without Wikipedia: `docs/PHASE_8_LEARNING_A3_SOURCES.md`,
+section 9). Full text for 153 of the 161 map and foundation papers of the four demo topics; no
+reference library, so Teaching cannot be "referenced" until a reference source is allowed. A4's
+build plan is `docs/PHASE_8_LEARNING_A4_PLAN.md`.
+
+**A4's plan was approved on 2026-12-07** ("Approve as recommended"; decisions A4-1 to A4-8 in
+`docs/PHASE_8_LEARNING_A4_PLAN.md`, section 1). Its scoring contract is
+`docs/PHASE_8_LEARNING_A4_CONTRACT.md` (`contract_v1`, fixed). A4 is built in steps A4.2 to A4.6,
+one PR each.
 
 ### 29.4 What does not change
 
@@ -2183,6 +2192,7 @@ started.
 | 2026-12-05 | **Learning layer redirected (A1).** NOVARA's purpose becomes teaching a subject (section 1.2 amended; section 29 added). Model-written **Teaching** text is allowed under labels and checks (section 29.2), which widens the B0 exception to section 16.2 and reverses R3.2-3 ("background only from curated primers"). A **checker model** is allowed as a production filter whose verdict is shown to readers. It is never an evaluation judge, so Phase 4's D4 and the AI-judge part of P6-D1 stay in force for evaluation. The owner's reading of a pre-drawn sample is allowed as course evaluation, at a new evidence level, "Reviewed sample (one reader, not independent)": a courses-only exception to Phase 4's D2 (no human review) and the human-review part of P6-D1. A1 wrote "D1"; the protocol corrects it (`docs/EVALUATION_PROTOCOL_COURSES.md`, section 1.2 and Appendix B). | Owner: "Approve A1", 2026-12-05; decisions A1-1 to A1-7 (`docs/PHASE_8_LEARNING_COURSE_ARCHITECTURE.md`, section 14) |
 | 2026-12-05 | **Section 28, hard rule 5 (deploy before V1 features), excepted for the learning layer.** Full-text ingestion (section 19, V1 item 1), references (V1 item 3), the global concept graph (V2 item 11) and the known-concepts filter (V2 item 13) are brought forward into section 29, ahead of Phases 9 and 10. | Owner: decisions A1-1 and A1-7, 2026-12-05 |
 | 2026-12-05 | **Sources beyond arXiv abstracts.** Full text from arXiv HTML (section 1.4 non-goal amended), one level of OpenAlex references for foundation papers (section 1.4 amended), OpenAlex instead of Semantic Scholar for citation counts (section 7.5 amended), and allow-listed reference sources (Wikipedia at pinned revisions), all under `docs/SOURCES_POLICY.md` | Owner: decision A1-4, 2026-12-05; the policy itself awaits approval in A2 |
+| 2026-12-07 | **Reference sources without Wikipedia.** Wikipedia stays off (policy S-2, 2026-12-06). Allow-listed arXiv papers whose full text is stored may be Teaching reference sources (A4-3); the list needs the owner's review before any check uses it | Owner: "Approve as recommended", 2026-12-07 (`docs/PHASE_8_LEARNING_A4_PLAN.md`, A4-3; policy change log P-2) |
 
 ---
 

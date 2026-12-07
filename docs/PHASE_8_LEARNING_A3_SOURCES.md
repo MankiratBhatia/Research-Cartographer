@@ -3,9 +3,10 @@
 Date: 2026-12-05. Branch `phase-8-a3-sources` (from `origin/main` 1a5588c). Plan:
 `docs/PHASE_8_LEARNING_A3_PLAN.md`. Policy: `docs/SOURCES_POLICY.md`.
 
-**Status: built and merged (PR #20); A3-5 live runs done on 2026-12-06 for `make foundations`
-and `make fulltext` (section 8). `make references` has not run (A3-4 review and S-2 contact
-pending).** No model request was sent.
+**Status: closed on 2026-12-06 without Wikipedia** (owner, "Close A3 without Wikipedia").
+Built and merged (PR #20); live runs of `make foundations` and `make fulltext` done (section 8);
+the duplicate-foundation fix merged (PR #22, section 8.5). `make references` is built and tested
+but never run: Wikipedia stays off (section 9). No model request was sent.
 
 ## 1. Approvals
 
@@ -13,8 +14,8 @@ pending).** No model request was sent.
 |---|---|
 | A3 go-ahead | Owner, "Merged, start A3", 2026-12-05 |
 | A3-1 schema (migration `0007`), A3-2 no new dependency, A3-3 settings | Owner, "Approve all three", 2026-12-05 |
-| A3-4 the reference list `data/reference_sources.yaml` | **Open**: drafted (25 articles), awaiting the owner's review. Titles were written offline and are unchecked; a missing title is reported as failed, never guessed. |
-| A3-5 live runs (backup of `data/app.db`, then `make foundations`, `make fulltext`, `make references` for the four demo topics) | Owner, "Merged, start the A3 live runs", 2026-12-06. Foundations and full text done (section 8). `make references` waits for A3-4 and `WIKIMEDIA_CONTACT` (policy S-2). |
+| A3-4 the reference list `data/reference_sources.yaml` | **Not reviewed; not needed while Wikipedia is off** (owner, 2026-12-06). The draft (25 articles, unchecked titles) stays in the repository for a later decision. |
+| A3-5 live runs (backup of `data/app.db`, then `make foundations`, `make fulltext`, `make references` for the four demo topics) | Owner, "Merged, start the A3 live runs", 2026-12-06. Foundations and full text done (section 8). `make references` not run: Wikipedia off (S-2, section 9). |
 
 ## 2. What was built
 
@@ -107,10 +108,8 @@ transaction behaviour across the whole app, so it is left for a separate decisio
 
 ## 7. Not done, and next
 
-- A3-4: the owner reviews the reference list; then `make references` once `WIKIMEDIA_CONTACT`
-  is set (S-2).
-- The duplicate-foundation defect (section 8.4) needs a fix (a new rule version).
-- A4 (the curriculum and verification core) needs its own go-ahead.
+See section 9 (close-out). A4 started with its build plan on 2026-12-06
+(`docs/PHASE_8_LEARNING_A4_PLAN.md`).
 
 ## 8. Live runs (A3-5), 2026-12-06
 
@@ -241,3 +240,33 @@ they are:
   - courses, landscapes, landscape papers, themes, graph edges, concepts, insights, jobs and
     references are identical;
   - all 51 foundation rows are `foundations_v2`.
+
+## 9. Close-out (2026-12-06)
+
+The owner closed A3 without Wikipedia ("Close A3 without Wikipedia and start the A4 plan").
+
+**Against the plan's definition of done** (plan section 29.3):
+
+| Item | Result |
+|---|---|
+| Each command runs on rag at ₹0 and a second run sends nothing | **Met** for `make foundations` and `make fulltext` (section 8.3, 8.5). `make references`: tested on recorded data only, **never run live**; it refuses to start without `WIKIMEDIA_CONTACT` |
+| HTML full-text coverage measured on the map and foundation papers of the four demo topics | **Met**: 153 of 161 papers, 95% (section 8.5) |
+| `papers.citation_count` unchanged | **Met**: NULL everywhere |
+| Tests use recorded responses only | **Met** |
+
+**What closing without Wikipedia means:**
+
+- No reference library is stored: `sources` holds only `arxiv_html` rows.
+- Policy S-2 is settled as "Wikipedia stays off" (`docs/SOURCES_POLICY.md`, change log).
+- No Teaching sentence can be labelled "Teaching · referenced" until some reference source is
+  allowed, even when a checker model runs. Every Teaching sentence is "Teaching · standard". The
+  A4 plan proposes a way out (allow-listed arXiv survey papers, already stored, as references:
+  decision A4-3) for the owner to decide.
+- The Wikipedia code (`app/sources/wikipedia.py`, `app/pipeline/references.py`, `make
+  references`) stays, tested and unused. Turning it on later needs only a contact in `.env`, the
+  owner's review of `data/reference_sources.yaml` (A3-4) and a run.
+
+**Carried into A4:**
+
+- 539 passages are longer than the embedder's 512-token window (section 8.2): A4 decision A4-6.
+- A foundation stores only its representative OpenAlex id (section 8.5): decision A4-7 proposes handling it in A6, where "Builds on" needs it.

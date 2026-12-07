@@ -1,7 +1,7 @@
 # NOVARA sources and licence policy
 
-Date: 2026-12-05. Status: **approved by the owner on 2026-12-05 ("Approve A2"; S-1).** No Wikimedia contact has been
-given (S-2), so Wikipedia stays off; no arXiv contact was given (S-3, optional); a textbook (S-4)
+Date: 2026-12-05. Status: **approved by the owner on 2026-12-05 ("Approve A2"; S-1).** The owner decided on 2026-12-06
+that Wikipedia stays off (S-2; A3 closed without it); no arXiv contact was given (S-3, optional); a textbook (S-4)
 is decided later. Once approved,
 changes need the owner's approval and a dated row in the change log (section 10).
 
@@ -96,7 +96,13 @@ under CC0 with no key.
   from the stored span. The evaluation protocol's check CS4 tests the shown text against that
   declared rule.
 
-### 4.2 Reference passages (Wikipedia, and textbooks once allowed)
+### 4.2 Reference passages (Wikipedia, allow-listed arXiv papers, and textbooks once allowed)
+
+Since 2026-12-07 (A4-3, change log P-2), an arXiv paper whose full text is stored and that the
+owner has marked `reviewed: true` in the `arxiv` section of `data/reference_sources.yaml` may also
+be a reference source. Such a paper may support a Teaching sentence without being quoted as
+Research (an exception to the last sentence of 4.3); its one shown sentence counts toward the
+per-paper caps of 4.1.
 
 A reference passage is **evidence for** a Teaching sentence. It is not text to paste. When a
 Teaching sentence is labelled "Teaching · referenced", the page shows:
@@ -153,8 +159,10 @@ Two different steps, never mixed:
 1. **Storing.** The parser turns HTML into plain text, and a storage normaliser applies NFKC,
    collapses whitespace and removes control and format characters. Nothing is truncated or
    replaced, so stored text stays verbatim and every quote can be checked against it.
-2. **Using.** When a passage goes into a model prompt or a display string, the Phase 6 sanitiser
-   (`sanitise()` in `app/landscape/factsheet.py`) is applied to that copy only. It replaces quote
+2. **Using.** When a passage goes into a model prompt, the Phase 6 sanitiser
+   (`sanitise()` in `app/landscape/factsheet.py`) is applied to that copy only. Display strings
+   (quotes, titles) are shown as stored; one that breaks the plain-text rule is not shown (change
+   log, 2026-12-07, P-1). It replaces quote
    marks and brackets, collapses angle-bracket runs and caps the length. Instructions inside the
    text are treated as text.
 
@@ -207,4 +215,7 @@ What was not confirmed:
 
 | Date | Change | Approval |
 |---|---|---|
-| 2026-12-05 | Policy created (A2) | Pending |
+| 2026-12-05 | Policy created (A2) | Owner, "Approve A2", 2026-12-05 (S-1) |
+| 2026-12-06 | S-2 settled: no Wikimedia contact, so Wikipedia stays off; A3 closed without reference articles. Turning it on later needs a contact in `.env`, the owner's review of `data/reference_sources.yaml` and a new row here. | Owner, "Close A3 without Wikipedia", 2026-12-06 |
+| 2026-12-07 | **P-1:** section 7, item 2: `sanitise()` applies to prompt copies only; display strings are shown as stored and dropped when they break the plain-text rule (course contract `contract_v1`, section 5.6) | Owner, "Approve as recommended" (A4-2), 2026-12-07 |
+| 2026-12-07 | **P-2:** sections 4.2 and 4.3: allow-listed arXiv papers with stored full text may be Teaching reference sources (A4-3, option a); the list needs the owner's review before use | Owner, "Approve as recommended" (A4-3), 2026-12-07 |
