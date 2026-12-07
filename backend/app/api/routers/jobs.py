@@ -5,6 +5,10 @@ stored message is shown only when the orchestrator wrote it (its `error_type` is
 code, and its message is that code's sentence plus counted facts); jobs failed by the CLI or
 by recovery store other text, which is never shown.
 
+Only jobs of the landscape pipeline are served. A job at a course stage (`deep_extract`,
+`course`, migration 0008) answers 404 like an unknown job: the API's stage values are the
+landscape pipeline's, and serving course jobs is learning step A4.6's decision.
+
 Layering: api.
 """
 
@@ -19,17 +23,25 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CANCEL_KEY, cancel_token_hash, get_session
 from app.api.errors import PIPELINE_TITLES, RETRY_SECONDS, ApiError, ApiErrorCode, problems
-from app.api.schemas import JobErrorDTO, JobStatusDTO
+from app.api.schemas import JobErrorDTO, JobStatusDTO, StageValue
 from app.pipeline.errors import MESSAGES, PipelineErrorCode, code_for_error_type
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
 from app.pipeline.orchestrator import JobRequest
-from app.storage.models import Job, JobStatus, Topic
+from app.storage.models import Job, JobStage, JobStatus, Topic
 from app.storage.repositories import JobAbandoned, JobRepository
 
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 ACTIVE = (JobStatus.QUEUED, JobStatus.RUNNING)
+_LANDSCAPE_STAGES: dict[JobStage, StageValue] = {
+    JobStage.SEARCH: "search",
+    JobStage.RANK: "rank",
+    JobStage.EXTRACT: "extract",
+    JobStage.GRAPH: "graph",
+    JobStage.MAP: "map",
+    JobStage.DONE: "done",
+}
 
 
 def _error(job: Job) -> JobErrorDTO | None:
@@ -66,7 +78,7 @@ def status_of(session: Session, job: Job) -> JobStatusDTO:
         slug=topic.slug,
         topic=request.topic if request is not None else topic.raw_query,
         status=job.status.value,
-        stage=job.stage.value,
+        stage=_LANDSCAPE_STAGES[job.stage],  # `_get` serves no other job
         progress=job.progress,
         stage_detail=_counts(job.stage_detail),
         error=_error(job),
@@ -79,7 +91,7 @@ def status_of(session: Session, job: Job) -> JobStatusDTO:
 
 def _get(session: Session, job_id: UUID) -> Job:
     job = JobRepository(session).get(job_id)
-    if job is None:
+    if job is None or job.stage not in _LANDSCAPE_STAGES:
         raise ApiError(ApiErrorCode.JOB_NOT_FOUND, 404)
     return job
 

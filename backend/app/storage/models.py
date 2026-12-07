@@ -71,6 +71,11 @@ class JobStage(enum.StrEnum):
     EXTRACT = "extract"
     GRAPH = "graph"
     MAP = "map"
+    # Beyond plan 6.2 (migration 0008, learning step A4): the stages of the jobs that call a
+    # model for a course. They come after `map` so `done` stays last and the order of the
+    # landscape pipeline's stages is unchanged.
+    DEEP_EXTRACT = "deep_extract"
+    COURSE = "course"
     DONE = "done"
 
 
@@ -178,6 +183,68 @@ class PassageKind(enum.StrEnum):
     PARAGRAPH = "paragraph"
     CAPTION = "caption"
     LIST_ITEM = "list_item"
+
+
+class CurriculumKind(enum.StrEnum):
+    """What a curriculum concept is (learning step A4, plan section 4.1)."""
+
+    FOUNDATION = "foundation"
+    TECHNIQUE = "technique"
+    ARCHITECTURE = "architecture"
+    EVALUATION = "evaluation"
+    APPLICATION = "application"
+
+
+class CurriculumOrigin(enum.StrEnum):
+    """Who wrote a curriculum entry or prerequisite edge."""
+
+    AUTHORED = "authored"  # a development session, from `data/curriculum/`
+    MODEL = "model"
+    REVIEWED = "reviewed"  # written by either, then reviewed by a person
+
+
+class LessonScope(enum.StrEnum):
+    LIBRARY = "library"  # shared by every course that uses its concept (CS17)
+    TOPIC = "topic"
+
+
+class ClaimLabel(enum.StrEnum):
+    """The closed label set of `contract_v1` (section 3.1)."""
+
+    TEACHING = "teaching"
+    RESEARCH = "research"
+    METADATA = "metadata"
+    EXAMPLE = "example"
+    COMPUTED = "computed"
+    GAP = "gap"
+    ABOUT = "about"
+
+
+class SupportMethod(enum.StrEnum):
+    SPAN = "span"  # a quote matched in its stored source
+    MODEL_CHECK = "model_check"  # the checker's verdict on a passage
+    COMPUTED = "computed"  # a value from the compute catalogue
+    METADATA = "metadata"  # a stored arXiv or OpenAlex record
+
+
+class SupportVerdict(enum.StrEnum):
+    """The checker's verdicts (`contract_v1` section 5.8); only `model_check` records carry one."""
+
+    SUPPORTS = "supports"
+    DOES_NOT_SUPPORT = "does_not_support"
+    CONTRADICTS = "contradicts"
+    NO_RELEVANT_PASSAGE = "no_relevant_passage"
+
+
+class ReviewVerdict(enum.StrEnum):
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+# `courses.format`: the B0 concept course (migration 0006) and the A4 course (migration 0008)
+# live side by side until A6; each has its own current course per topic.
+COURSE_FORMAT_B0 = 1
+COURSE_FORMAT_A4 = 2
 
 
 def _enum(cls: type[enum.StrEnum], name: str) -> SAEnum:
@@ -589,6 +656,9 @@ class LLMCall(Base):
     job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
     # Beyond plan 6.2: the paper an extraction request was about.
     paper_id: Mapped[str | None] = mapped_column(ForeignKey("papers.id", ondelete="SET NULL"))
+    # Beyond plan 6.2 (migration 0008): the subject of a call that is not about one paper
+    # (`plan:<slug>`, `lesson:<key>`, `check:<key>`, a landscape's slug); CC7.
+    subject_key: Mapped[str | None] = mapped_column(String)
     purpose: Mapped[str] = mapped_column(String, nullable=False)  # e.g. extract, extract_repair
     model: Mapped[str] = mapped_column(String, nullable=False)
     prompt_version: Mapped[str] = mapped_column(String, nullable=False)
@@ -650,27 +720,35 @@ class EvidenceSentence(Base):
 
 
 class Course(Base):
-    """A topic's concept course (R3.2 B0), built by fixed rules from a curated primer and the
-    topic's stored abstracts; no model writes any of it.
+    """A topic's course, in one of two formats.
 
-    Beyond plan 6.2 (migration 0006). `document` is the whole `CourseDTO` as JSON, so a course
-    reloads exactly as built even after the papers or the primer change. `inputs` is the
-    re-run key: a build with equal inputs reuses the current course. At most one course per
-    topic is current (partial unique index). `landscape_id` is the landscape whose papers
-    marked "on the map" (NULL once that landscape is deleted).
+    Format 1 (R3.2 B0, migration 0006) is the concept course, built by fixed rules from a
+    curated primer and the topic's stored abstracts; no model writes any of it. Format 2
+    (learning step A4, migration 0008) is the A4 course: `document` holds its outline and
+    lesson summaries (`contract_v1` section 3.2), and the lessons are `lessons` rows. The
+    primer columns belong to format 1 only and are NULL on format 2 (a CHECK), never a
+    placeholder.
+
+    `document` is the whole course as JSON, so a course reloads exactly as built. `inputs` is
+    the re-run key: a build with equal inputs reuses the current course. Versions count per
+    topic and format, and at most one course per topic and format is current (partial unique
+    index). `landscape_id` is the landscape whose papers marked "on the map" (NULL once that
+    landscape is deleted).
     """
 
     __tablename__ = "courses"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), nullable=False)
+    # Beyond migration 0006 (0008): 1 = B0 concept course, 2 = A4 course.
+    format: Mapped[int] = mapped_column(Integer, default=COURSE_FORMAT_B0, nullable=False)
     landscape_id: Mapped[int | None] = mapped_column(
         ForeignKey("landscapes.id", ondelete="SET NULL")
     )
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     is_current: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    primer_sha256: Mapped[str] = mapped_column(String, nullable=False)
-    primer_reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    primer_sha256: Mapped[str | None] = mapped_column(String)
+    primer_reviewed: Mapped[bool | None] = mapped_column(Boolean)
     inputs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     document: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     built_at: Mapped[datetime] = mapped_column(
@@ -678,11 +756,18 @@ class Course(Base):
     )
 
     __table_args__ = (
-        UniqueConstraint("topic_id", "version"),
+        UniqueConstraint("topic_id", "format", "version"),
         CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("format IN (1, 2)", name="format_known"),
+        CheckConstraint(
+            "(format = 1 AND primer_sha256 IS NOT NULL AND primer_reviewed IS NOT NULL)"
+            " OR (format = 2 AND primer_sha256 IS NULL AND primer_reviewed IS NULL)",
+            name="primer_matches_format",
+        ),
         Index(
             "uq_courses_current_topic",
             "topic_id",
+            "format",
             unique=True,
             sqlite_where=text("is_current"),
             postgresql_where=text("is_current"),
@@ -859,4 +944,224 @@ class TopicFoundation(Base):
         # Named by hand: the naming convention keys unique constraints on the first column.
         UniqueConstraint("topic_id", "rank", name="uq_topic_foundations_rank"),
         CheckConstraint("cited_by_pool >= 1 AND rank >= 1", name="counts_positive"),
+    )
+
+
+# --------------------------------------------------------- curriculum and lessons (A4)
+class CurriculumConcept(Base):
+    """An entry of the global concept library, shared by every topic (migration 0008).
+
+    Synced from `data/curriculum/concepts.yaml` (or written by a model in A7). `level` is the
+    reader level at which the concept is first taught: 1 beginner, 2 intermediate, 3 advanced.
+    `concept_id` links to the Phase 5 concept of the same idea, so the map can highlight it.
+    """
+
+    __tablename__ = "curriculum_concepts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    slug: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    label: Mapped[str] = mapped_column(Text, nullable=False)
+    aliases: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    kind: Mapped[CurriculumKind] = mapped_column(
+        _enum(CurriculumKind, "curriculum_kind"), nullable=False
+    )
+    level: Mapped[int] = mapped_column(Integer, nullable=False)
+    concept_id: Mapped[int | None] = mapped_column(ForeignKey("concepts.id", ondelete="SET NULL"))
+    origin: Mapped[CurriculumOrigin] = mapped_column(
+        _enum(CurriculumOrigin, "curriculum_origin"), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    __table_args__ = (CheckConstraint("level >= 1 AND level <= 3", name="level_range"),)
+
+
+class ConceptPrerequisite(Base):
+    """`concept_id` requires `requires_id`. The graph is kept acyclic by the writer
+    (`CurriculumRepository.add_prerequisite`), which a CHECK cannot express."""
+
+    __tablename__ = "concept_prerequisites"
+
+    concept_id: Mapped[int] = mapped_column(
+        ForeignKey("curriculum_concepts.id", ondelete="CASCADE"), primary_key=True
+    )
+    requires_id: Mapped[int] = mapped_column(
+        ForeignKey("curriculum_concepts.id", ondelete="CASCADE"), primary_key=True
+    )
+    origin: Mapped[CurriculumOrigin] = mapped_column(
+        _enum(CurriculumOrigin, "curriculum_origin"), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("concept_id <> requires_id", name="not_self"),
+        Index("ix_concept_prerequisites_requires_id", "requires_id"),
+    )
+
+
+class Lesson(Base):
+    """One version of a lesson; never edited, a change is a new version (migration 0008).
+
+    `key` is "library/<concept>" for a shared library lesson (no topic) or "<slug>/<id>" for a
+    topic's own. `document` is the lesson document of `contract_v1` section 3.2 and `sha256`
+    its canonical hash; `inputs` is the lesson's re-run key. `verification_log` holds what the
+    verifier dropped, moved, relabelled or replaced (contract section 4): it keeps the
+    original text and is **never served**. `writer` is "development session" or a model id.
+    """
+
+    __tablename__ = "lessons"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    scope: Mapped[LessonScope] = mapped_column(_enum(LessonScope, "lesson_scope"), nullable=False)
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"))
+    writer: Mapped[str] = mapped_column(String, nullable=False)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    document: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    sha256: Mapped[str] = mapped_column(String, nullable=False)
+    verification_log: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
+    built_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    claims: Mapped[list[LessonClaim]] = relationship(
+        back_populates="lesson",
+        order_by="LessonClaim.id",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    __table_args__ = (
+        UniqueConstraint("key", "version"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "(scope = 'library' AND topic_id IS NULL)"
+            " OR (scope = 'topic' AND topic_id IS NOT NULL)",
+            name="topic_matches_scope",
+        ),
+        Index("ix_lessons_topic_id", "topic_id"),
+    )
+
+
+class LessonClaim(Base):
+    """One shown sentence of a lesson: the audit trail (CS9 compares the counts). Claims are
+    stored in document order, so `id` order is reading order."""
+
+    __tablename__ = "lesson_claims"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    lesson_id: Mapped[int] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+    )
+    block_id: Mapped[str] = mapped_column(String, nullable=False)
+    idx: Mapped[int] = mapped_column(Integer, nullable=False)
+    label: Mapped[ClaimLabel] = mapped_column(_enum(ClaimLabel, "claim_label"), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+
+    lesson: Mapped[Lesson] = relationship(back_populates="claims")
+    supports: Mapped[list[ClaimSupport]] = relationship(
+        back_populates="claim",
+        order_by="ClaimSupport.id",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    __table_args__ = (
+        UniqueConstraint("lesson_id", "block_id", "idx"),
+        CheckConstraint("idx >= 0", name="idx_non_negative"),
+    )
+
+
+class ClaimSupport(Base):
+    """What lets a page say "Based on …" for one claim.
+
+    A `model_check` record names its passage and carries the checker's verdict; other methods
+    carry no verdict. `passage_id` is NULL for computed and metadata records and for a quote
+    of an abstract. A passage that supports a stored claim cannot be deleted
+    (`ON DELETE RESTRICT`): purging its source fails loudly instead of leaving a lesson whose
+    support silently vanished.
+    """
+
+    __tablename__ = "claim_support"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    claim_id: Mapped[int] = mapped_column(
+        ForeignKey("lesson_claims.id", ondelete="CASCADE"), nullable=False
+    )
+    passage_id: Mapped[int | None] = mapped_column(ForeignKey("passages.id", ondelete="RESTRICT"))
+    method: Mapped[SupportMethod] = mapped_column(
+        _enum(SupportMethod, "support_method"), nullable=False
+    )
+    verdict: Mapped[SupportVerdict | None] = mapped_column(_enum(SupportVerdict, "support_verdict"))
+    score: Mapped[float | None] = mapped_column(Float)
+
+    claim: Mapped[LessonClaim] = relationship(back_populates="supports")
+
+    __table_args__ = (
+        CheckConstraint(
+            "(method = 'model_check' AND verdict IS NOT NULL AND passage_id IS NOT NULL)"
+            " OR (method <> 'model_check' AND verdict IS NULL)",
+            name="verdict_matches_method",
+        ),
+        Index("ix_claim_support_claim_id", "claim_id"),
+        Index("ix_claim_support_passage_id", "passage_id"),
+    )
+
+
+class LessonReview(Base):
+    """A person's review of exactly one lesson version: the "Reviewed" badge needs one for the
+    version shown (CS11). `lesson_version` repeats the reviewed row's version so a review
+    reads on its own; the repository copies it from the row."""
+
+    __tablename__ = "lesson_reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    lesson_id: Mapped[int] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False
+    )
+    lesson_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    reviewer: Mapped[str] = mapped_column(String, nullable=False)
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    verdict: Mapped[ReviewVerdict] = mapped_column(
+        _enum(ReviewVerdict, "review_verdict"), nullable=False
+    )
+    notes: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (Index("ix_lesson_reviews_lesson_id", "lesson_id"),)
+
+
+class DeepInsight(Base):
+    """What deep extraction (`deep_extract_v1`) found in one paper's full text.
+
+    Keyed like Phase 4 insights by paper, prompt version and model; stale when the full
+    text's sha256 (`source_sha256`) no longer matches the stored source. A `failed` row is
+    cached so the paper is not retried, and carries no document.
+    """
+
+    __tablename__ = "deep_insights"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    paper_id: Mapped[str] = mapped_column(
+        ForeignKey("papers.id", ondelete="CASCADE"), nullable=False
+    )
+    prompt_version: Mapped[str] = mapped_column(String, nullable=False)
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    source_sha256: Mapped[str] = mapped_column(String, nullable=False)
+    status: Mapped[InsightStatus] = mapped_column(
+        _enum(InsightStatus, "insight_status"), nullable=False
+    )
+    # `none_as_null`: Python None is SQL NULL (the CHECK below), not the JSON text 'null'.
+    document: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("paper_id", "prompt_version", "model"),
+        CheckConstraint(
+            "(status = 'failed' AND document IS NULL)"
+            " OR (status <> 'failed' AND document IS NOT NULL)",
+            name="document_matches_status",
+        ),
     )

@@ -214,6 +214,24 @@ def test_an_unknown_or_malformed_job_id_is_typed(api: TestClient) -> None:
     assert_problem(api.delete(f"/api/jobs/{uuid.uuid4()}"), 404, "JOB_NOT_FOUND")
 
 
+@pytest.mark.parametrize("stage", [JobStage.DEEP_EXTRACT, JobStage.COURSE])
+def test_a_job_outside_the_landscape_pipeline_is_not_served(
+    api: TestClient, db_engine: Engine, stage: JobStage
+) -> None:
+    """A course job (migration 0008) has a stage the API's contract does not list: it answers
+    404 like an unknown job, never a 500 (serving course jobs is step A4.6's decision)."""
+    with Session(db_engine) as session:
+        topic, _ = TopicRepository(session).get_or_create("rag", "RAG")
+        jobs = JobRepository(session)
+        job = jobs.create(topic.id)
+        jobs.start(job)
+        jobs.advance_stage(job, stage)
+        session.commit()
+        job_id = job.id
+    assert_problem(api.get(f"/api/jobs/{job_id}"), 404, "JOB_NOT_FOUND")
+    assert_problem(api.delete(f"/api/jobs/{job_id}"), 404, "JOB_NOT_FOUND")
+
+
 async def test_job_status_follows_the_stages(
     api: TestClient, db_engine: Engine, tmp_path: Path
 ) -> None:

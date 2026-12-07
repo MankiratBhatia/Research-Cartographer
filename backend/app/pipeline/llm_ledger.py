@@ -79,6 +79,7 @@ class DatabaseLedger:
                 prompt_version=info.prompt_version,
                 job_id=self._job_id,
                 paper_id=info.paper_id,
+                subject_key=info.subject_key,
                 attempt=info.attempt,
             )
             call_id = call.id

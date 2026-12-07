@@ -100,6 +100,7 @@ class LLMClient:
                 prompt_version=request.prompt_version,
                 paper_id=request.paper_id,
                 attempt=attempt,
+                subject_key=request.fixture_key,
             )
             reservation = self.ledger.reserve(info, worst)
             try:

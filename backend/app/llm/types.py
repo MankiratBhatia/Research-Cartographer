@@ -61,9 +61,10 @@ class LLMRequest:
     max_tokens: int
     effort: Effort
     paper_id: str | None = None
-    # Names the recorded response of a call that is not about one paper (a topic's theme
-    # labels or overview). Fixture mode only: it is never sent and never stored, and
-    # `paper_id` stays None for such calls (`llm_calls.paper_id` references `papers`).
+    # Names the subject of a call that is not about one paper (a topic's theme labels or
+    # overview; `plan:<slug>`, `lesson:<key>`, `check:<key>` for a course). It is never
+    # sent: fixture mode replays by it, and the ledger stores it as `llm_calls.subject_key`
+    # (contract CC7). `paper_id` stays None for such calls (it references `papers`).
     fixture_key: str | None = None
 
     def size_bytes(self) -> int:
@@ -122,6 +123,8 @@ class AttemptInfo:
     prompt_version: str
     paper_id: str | None
     attempt: int  # transport attempt within the logical call, from 1
+    # The subject of a call that is not about one paper (the request's `fixture_key`).
+    subject_key: str | None = None
 
 
 @dataclass(frozen=True)
