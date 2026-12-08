@@ -6,7 +6,8 @@ deviation row (below). **Clarified on 2026-12-07** (owner, "approve the nine con
 clarifications"): section 12, found while building A4.3 and approved before any scored step; the
 version stays `contract_v1`. **Clarified again on 2026-12-07** (owner, "Approve as built"): section
 13, found while building A4.4. **And on 2026-12-08** (owner, "Approve as recommended"): section 14,
-found while building A4.5; and section 15 (owner, "Yes, refuse it"), found while reviewing A4.6.
+found while building A4.5; and section 15 (owner, "Yes, refuse it"), found while reviewing A4.6. Section 16 (C17, the input and record formats) is proposed on
+2026-12-08 and awaits approval.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -628,3 +629,225 @@ library lessons. CC2's table gains a subclass of `CourseNotReady`:
 
 It is raised first, before the topic is looked up and before any job, request, row or file, on
 every path (with or without a client).
+
+## 16. Clarification of 2026-12-08 (A4.E): the input and record formats
+
+**Status: proposed on 2026-12-08, awaiting the owner's approval.** Found by the A4.E harness
+(`docs/EVALUATION.md`, "Not buildable from the contract text alone"), before any scored step and
+not because of a result. The protocol's deviation log (section 22) carries a matching row. Where
+this section and an earlier section differ, this section holds. C17 declares formats the stage
+already uses, with two exceptions that change code: the discarded passage of item (d) and the
+decimal end rule of item (h). It must be approved before the A5 freeze.
+
+**C17. The input and record formats.**
+
+**(a) Files** (every root from `settings.data_dir`, CC1). The concept library is
+`<data_dir>/curriculum/concepts.yaml`. A library lesson is
+`<data_dir>/curriculum/lessons/<concept slug>.yaml` (key `library/<slug>`). The outline is
+`<data_dir>/courses/<topic slug>/outline.yaml`. A topic lesson is
+`<data_dir>/courses/<topic slug>/lessons/<id>.yaml` (key `<topic slug>/<id>`). The reference list
+is `<data_dir>/reference_sources.yaml` (C10). The output is `<data_dir>/out/<slug>.course2.json`.
+A file's place decides its key. Every file is UTF-8 YAML (the output is JSON). The sha256 of the
+library, of the outline and of each lesson file the build reads is part of the course's re-run key
+(CS13).
+
+**(b) The concept library.** `{concepts: [entry, ...]}` with no other key. An entry has:
+- `slug`: `^[a-z0-9][a-z0-9-]{0,80}$`;
+- `label`: plain text (5.6);
+- `aliases` and `link_terms`: lists of plain text, default empty;
+- `kind`: one of `foundation`, `technique`, `architecture`, `evaluation`, `application`;
+- `level`: 1, 2 or 3;
+- `prerequisites`: slugs, default empty.
+
+An unknown key, a duplicate or malformed slug, a prerequisite that names no entry, a self-loop or
+a cycle is `InvalidLibrary`.
+
+**(c) The outline file.** `{topic: <topic slug>, parts: {<part id>: [<lesson key>, ...]}}` with
+no other key. Part ids are `p01` to `p14`. A part may be absent or empty. A key is listed at most
+once. The `topic` must be the topic's slug. Key forms are as in C10. Anything else is
+`InvalidOutline`.
+
+**(d) A lesson file.** A mapping with exactly these keys:
+- `key`: the key its place gives;
+- `title`: plain text;
+- `writer`: exactly `development session`;
+- `concept_ids` and `prerequisites`: default empty, no repeats;
+- `blocks`: at least one, ids distinct within the lesson.
+
+Every block has `id` (`^[a-z0-9][a-z0-9_.-]{0,40}$`), `layer`, `label` and `kind`, plus the
+fields of its kind:
+
+| Kind | Labels | Fields (`?` optional) |
+|---|---|---|
+| `prose` | teaching, about | `sentences` (at least 1) |
+| `steps` | teaching | `sentences` (at least 1) |
+| `comparison` | teaching | `header` (at least 1 cell), `rows` (at least 1; each row as long as `header`) |
+| `diagram` | teaching | `diagram_type`; `nodes` `[{id, text}]` (at least 1, ids distinct); `edges` `[{from, to, text?}]` between its nodes, default empty |
+| `widget` | example | `widget` (section 3.1's catalogue id), `inputs` (a mapping), `sentences` (default empty) |
+| `example` | example | `sentences` (at least 1); `records` `[{function, inputs, precision (0 to 12), outputs?}]` (at least 1) |
+| `computed` | computed | `rule` (`bm25`, `cosine`, `rrf`), `query`, `paper_ids?`, `sentences` (default empty) |
+| `research` | research | `paper_id`; either `passage_id` or `abstract: true`; `char_start`, `char_end`, `quote`, `short_name?`, `sentences` (at least 1) |
+| `metadata` | metadata | `paper_id`, `fields` (at least 1 of `published`, `cited_by`, `licence`) |
+| `check` | teaching | `question`, `answer`, `check_kind` (`recall`, `apply`, `predict`) |
+| `misconception` | teaching | `belief`, `correction` |
+| `code` | teaching | `lines` (at least 1) |
+| `gap` | gap | none (the fixed sentence of 5.7 is inserted) |
+
+A written `outputs` or `paper_ids` is the writer's own figure and is never shown (section 6, C4).
+
+Load errors are `InvalidLessonFile`:
+- an unknown key;
+- an unknown label, layer or kind, or a label the kind does not allow;
+- a missing required field or an empty string;
+- a title that is not plain text;
+- another key or writer.
+
+A sentence that breaks the plain-text rule is not a load error: the verifier drops and logs it
+(5.6).
+
+**(e) Model replies.** Each reply is one JSON object; a reply wrapped in one Markdown code fence is
+read as its body. A reply that breaks its schema is unusable (`invalid_output`) and takes the
+repair or fallback path of CC1 and section 14.
+
+- **`plan_v1`**: `{parts: [{part, lessons: [{key, title, concept_ids, prerequisites, aim}]}]}`.
+  - `part` is a spine id, each at most once.
+  - There are 1 to 40 lessons, at most 8 per part.
+  - Every `key` is `library/<library slug>` or `<topic>/<id>` (C10), each once.
+  - Every concept id is a library slug.
+  - `title` (at most 80 characters) and `aim` (at most 300) are non-empty plain text.
+  - At most 12 concept ids and 12 prerequisites per lesson.
+- **Locating a quote** (the writer's Research quotes and the checker's reference quotes): the
+  whitespace-normalised quote is searched in the whitespace-normalised stored text, and the first
+  match is mapped back to stored offsets. A match that meets 5.2's whole-sentence rule (with (h))
+  is preferred; otherwise the first match is taken.
+- **`lesson_v1`**: `{title, blocks: [block, ...]}`.
+  - The title is 1 to 120 characters; there are 1 to 40 blocks.
+  - Every block carries all of these fields, with the unused ones null or empty: `kind`, `layer`,
+    `label`, `sentences`, `header`, `rows`, `diagram_type`, `nodes` `[{id, text}]`, `edges`
+    `[{source, target, text}]`, `question`, `answer`, `check_kind`, `belief`, `correction`,
+    `lines`, `source`, `quote`, `short_name`, `paper_id`, `fields`, `rule`, `query`.
+  - The kinds are those of (d) except `widget` and `example`.
+  - A Research block's `source` names a research packet of the request: `p<passage id>` (a
+    full-text passage) or `a:<paper id>` (the paper's abstract). The paper, passage and offsets
+    come from that packet: the first occurrence of the quote in the stored text, preferring one
+    that covers whole sentences. A quote not found gets offsets 0 and 0, so its claims are
+    dropped with rule `span`.
+  - Block ids are assigned by code: `b1`, `b2`, … in reply order.
+  - The lesson's concept ids and prerequisites are its outline entry's, not the reply's.
+- **`check_v1`**: `{sentences: [{sentence, verdict, passage_id, reference_quote}], claims:
+  [{claim, states_it}]}`.
+  - `verdict` is one of `supports`, `does_not_support`, `contradicts`, `no_relevant_passage`.
+  - `passage_id` (an integer) is required with `supports`; `reference_quote` may be null.
+  - There is exactly one verdict per sentence number and one answer per claim number, and no
+    other number.
+  - The numbers are those of the request's `SENTENCE n:` and `CLAIM n:` lines, from 1.
+    - Sentences: the Teaching sentences sent to the support check (3.1, C1), in reading order.
+    - Claims: the Research claims kept by the code checks, in reading order, a moved claim's
+      block following the block it came from.
+  - A `reference_quote` is located in the named passage as above, only when that passage is
+    among the sentence's reference candidates. It is kept on the support record only when it is
+    found and passes 5.2 (match, length, whole sentences) and the quote half of 5.6; otherwise the
+    record has no quote.
+- **`deep_extract_v1`**: `{method_steps: [item], findings: [finding], limitations: [item]}`.
+  - An item is `{text, quote, passage_id}`.
+  - A finding is `{statement, quote, passage_id, method, dataset, metric, value, condition}`.
+  - `passage_id` is the string id of a `PassageInput`.
+  - CC8's result document lists the kept findings under `findings`. Each has `statement`,
+    `quote`, `passage_id`, `section`, `char_start`, `char_end`, `method`, `dataset`, `metric`,
+    `value`, `condition`.
+  - **There is no task field.** So protocol CV1 for tasks is reported "not measured" (adding one
+    needs a new prompt version, outside A4).
+
+A scripted provider replays these replies through CC7's fixture keys.
+
+**(f) The verification log's retrieval fields.** A log entry (section 4) may carry these fields:
+- `candidates`: the course-paper candidates retrieved, in rank order;
+- `reference_candidates`: the reference candidates retrieved, in rank order;
+- `moved_to`: the id of the Research block a moved sentence went to;
+- `discarded_passage_id`: **new**, set on `not_retrieved` and `not_allow_listed` entries to the
+  passage id the checker's discarded `supports` verdict named.
+
+A field the rule does not use is null.
+
+- **Candidate ids.** A passage is recorded by its integer id. An abstract sentence is recorded as
+  the string `abstract:<paper id>:<start>:<end>`, where the offsets are into `papers.abstract`.
+- **Abstract sentences** are split by the rule `split_v1`:
+  - A boundary is `.`, `?` or `!`, then any closing `"`, `'`, `)` or `]`, then whitespace, then
+    (optionally an opening `"`, `'`, `(` or `[`) a capital letter or a digit. A sentence ends
+    after the closing marks; the next starts after the whitespace.
+  - The word before a `.` is the run of non-whitespace characters ending with that `.` (the `.`
+    included), with leading opening brackets and quotes stripped. The `.` is not a boundary when
+    that word is one of: `e.g.`, `i.e.`, `al.`, `vs.`, `cf.`, `fig.`, `figs.`, `eq.`, `eqs.`,
+    `sec.`, `no.`, `etc.`, `approx.`, `resp.`, `ref.`, `refs.`, `inc.`, `ltd.` (compared in lower
+    case), or a single letter followed by `.`.
+  - The last sentence runs to the end of the abstract. Each sentence is trimmed of surrounding
+    whitespace, and empty ones are dropped. The recorded offsets are those of the trimmed
+    sentence.
+- **Which rules record what:**
+
+  | Entry | Records |
+  |---|---|
+  | `research_in_teaching` on a sentence | `candidates` (and `moved_to` when moved) |
+  | `research_in_teaching` on a `code` line | nothing (no retrieval runs; a code line is never moved) |
+  | `copied_wording` | both lists |
+  | `support_consulted` | `reference_candidates` |
+  | `checker_not_supported`, `checker_contradicted`, `not_retrieved`, `not_allow_listed` | `reference_candidates` |
+
+- **List sizes.** Each list has min(5, n) ids, where n is the size of its scope.
+  - The course-paper scope is the lesson's course papers (5.4): their stored passages, plus the
+    `split_v1` sentences of their stored abstracts.
+  - The reference scope is the passages of the counted reference entries (C10).
+- **Abstract candidates.** For the move of 5.4, an abstract candidate's spans lie inside its
+  sentence, and the boundary rules of 5.2 (with (h)) read the whole abstract: "the end of the
+  text" is the end of the abstract. For copied wording (5.5), its text is the whole stored
+  abstract.
+- **What is not recorded** (known limits, reported as such):
+  - A shown Teaching sentence has its course-paper candidates recorded only when it has an entry
+    that records them, so copied wording against course papers is checkable only there; a shown
+    standard sentence's reference candidates are in its `support_consulted` entry.
+  - A `referenced` sentence has no log entry, so whether its support passage was among its
+    candidates is not checkable from the log. The stage enforces it (C4, `not_retrieved`).
+
+**(g) Computed rankings (C4), declared for independent recomputation.**
+- **The ranked papers** are the lesson's course papers (5.4) that are stored. A written
+  `paper_ids` never limits or orders them.
+- **The document** of a paper is exactly `<title stripped>. <abstract stripped>`: title, a full
+  stop, one space, abstract. With no stored abstract it is `<title stripped>. ` (the trailing
+  space kept).
+- **BM25** uses the tokeniser of `backend/app/ml/bm25.py`:
+  - NFKC, then case-folded;
+  - tokens are maximal runs of letters and digits, joined by single hyphens;
+  - a hyphenated token is kept whole and as its parts;
+  - the stop-word list is that module's `_STOPWORDS`.
+  - BM25 statistics are over the ranked papers alone. The query's tokens are taken as a set.
+
+  The evaluator may read that file; it is a Phase 3 module outside protocol section 14's closed
+  set.
+- **`cosine`** ranks by the dot product of the embedder's query vector
+  (`encode([query], is_query=True)`) with each document's vector (`encode([document])`). Both are
+  L2-normalised.
+- **Ranks** go from 1. Every tie, in a list or in the fused score, goes to the smaller paper id,
+  compared as strings (the arXiv id).
+
+**(h) Quotes.**
+- **The shown quote** (CS4) is the whitespace-normalised stored `quote` of the document (5.2,
+  Display). No other copy is needed. For a full-text quote, the passages endpoint serves the same
+  string, which a check may also compare. For an abstract quote there is no served copy, so CS4
+  checks the document against `papers.abstract` only.
+- **The decimal end rule** (a change to 5.2's whole-sentence rule): a quote's end also needs
+  `char_end` to be the end of the text or the next character to be whitespace. So "reached 41."
+  inside "reached 41.5 exact match." is no longer an end.
+  - This applies wherever 5.2 does: quote checks, the move search of 5.4, the checker's reference
+    quotes, and deep extraction (CC8).
+  - It is a code change. A course built before it may give new lesson versions when rebuilt.
+
+**Effect on the evaluator.**
+- CS12 to CS15 and CS17 can run on real builds from the evaluator's own fixtures.
+- The planted cases can be served through lesson files and scripted replies (no separate verifier
+  entry is needed).
+- RC1, RC3 and RC5 read (f). RC1's course-paper count becomes exact. RC2 is checked where (f)
+  records candidates. RC4 stays "not measured" (a referenced sentence has no log entry).
+- C4's rankings can be recomputed under (g).
+- CV1 for tasks stays "not measured".
+
+No measure, target, check or frozen constant changes.
