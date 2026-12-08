@@ -1,9 +1,15 @@
 """The A4 course stage (learning step A4.4; plan section 5, contract `contract_v1` CC1, CC2, CC6).
 
-`build_course` is contract CC1. A4.4 builds the **development-session path** only: no model
-client (`client_factory=None`), no job, no request, no network. Passing a client raises
-`ClientNotSupported` before anything is read (A4.5 adds the planner, writer and checker and the
-job path).
+`build_course` is contract CC1. Two paths share the reading, verification, assembly,
+persistence and reload below:
+
+- **Development session** (`client_factory=None`, A4.4): no job, no request, no network; every
+  lesson comes from a file and every Teaching sentence is "standard, not checked" (A4-4).
+- **With a client** (A4.5): the planner (`app.learn.planner`, only when there is no outline
+  file), the writer (`app.learn.writer`, for each outline lesson without a file) and the checker
+  (`app.learn.checker`, every lesson built now) call the model through one job. See "The model
+  path" below. In A4, `make course-build` wires only no client or the refusing stand-in
+  (`OfflineProvider`); no live provider (Development Mode).
 
 **Files** (every root from `settings.data_dir`, so the evaluator's harness can build under
 `data/eval/courses/`, CC1):
@@ -20,8 +26,8 @@ job path).
 **Order** (the Phase 6 pattern):
 
 1. **Not ready** (CC2, typed errors before any job, request, row or file): `NoLandscape` (the
-   topic is not stored, or has no current complete landscape), `NoOutline` (no outline file;
-   no client can plan one in A4.4), `InvalidLibrary`, `InvalidOutline`, `InvalidLessonFile`
+   topic is not stored, or has no current complete landscape), `NoOutline` (no outline file and
+   no client to plan one), `InvalidLibrary`, `InvalidOutline`, `InvalidLessonFile`
    (a file fails to load, names a prerequisite that is neither a course lesson key nor a
    library slug, or the written files' prerequisites form a cycle), `NoCoursePapers` (no map
    paper has a stored abstract or passage), `InvalidReferenceList`.
@@ -86,11 +92,75 @@ counts the course cap starts from for it (the library lessons and the earlier to
 # contract: an `unavailable` order problem (a library slug whose lesson neither is in the
 # outline nor has a file) is not an error: it is listed in the report's `plan_problems`.
 
+**The model path** (a `client_factory`; plan section 5 "Jobs", contract CC7). Everything up to
+the re-run check is read first, with these differences:
+
+- No outline file: every lesson file present (`curriculum/lessons/*.yaml`, the topic's
+  `lessons/*.yaml`) is loaded and validated now (a library file's prerequisites must be library
+  concepts, C12; a topic file's must be a lesson file's key or a library slug or key; a cycle
+  among them is `InvalidLessonFile`, C11), and all of them are in the re-run key; the planner
+  decides which are used.
+- An outline lesson without a file is written by the writer. Its outline entry is the library
+  concept's (title its label, concepts `[slug]`, prerequisites its library prerequisites) for
+  `library/<slug>`, else the bare lesson id as title with no concept or prerequisite.
+- The re-run key's identities are the prompts' versions and sha256, the planner's, writer's and
+  checker's ledger identities (`fixture/<model>`, `offline/<model>` or the model), the
+  provider's name, the effort and `max_tokens`; with no outline file the key names `"outline":
+  "planned"` instead of the outline's sha256.
+
+Then (CS13) equal inputs reuse the current course with no job and no request. Otherwise, before
+any job: `BudgetPolicy.from_settings` (no `USD_TO_INR`: `LLMConfigError`), a price probe of
+every ledger identity the build can use (`worst_case_usd`; an unpriced model raises
+`UnknownModelPrice`, as in `app.pipeline.stages`), every embedding is computed
+(`_build_retrieval`). Then one job (`fail_stale` for the
+topic, create, start; another active job of the topic is `ActiveJobExists`) at stage `course`,
+with `DatabaseLedger` scoped to `COURSE_PURPOSES` and the stage budget (`MAX_LLM_REQUESTS_PER_JOB`
+requests, `MAX_COST_INR_PER_JOB`). Every request is an `llm_calls` row with its purpose and
+`subject_key` (`plan:<slug>`, `lesson:<key>`, `check:<key>`). In order:
+
+1. **Plan** (no outline file): `Planner.plan`; the planned lessons with a file use the file
+   (with the planner's cleaned prerequisites), the rest are written. Its `unknown_prerequisite`
+   and `prerequisite_cycle` entries go to the dependant lesson's log. A topic lesson file the
+   planned outline leaves out is listed in the report's `plan_problems` ("omitted").
+2. **Write** each lesson without a file (`Writer.write`, outline order). A lesson the writer
+   could not write is stored unwritten and marked (CS18).
+3. **Verify, check, cap** each lesson, library lessons first, then topic lessons, each in
+   outline order: a stored version with equal inputs is reused as stored (no request; no drift
+   check, since its checker verdicts cannot be replayed without one); otherwise the code checks,
+   then ONE checker call (`Checker.check`), then `apply_checks` exactly once with its outcome
+   (None after a fallback), then the lesson cap and, for a topic lesson, the course cap with the
+   running per-paper counts. A topic lesson's `quotes_before` is those counts, as in the
+   development path.
+4. **Assemble and persist** as above, in ONE transaction with the job's completion (its
+   checkpoint `course` names the course row and what was written); the reload self-check rolls
+   everything back on a mismatch.
+
+The lease is renewed (`ensure_running`, then progress) before each planner, writer and checker
+call; results are written only after `ensure_running`. A fatal provider error, a fixture error,
+a lost or reaped job, or any other error rolls back and fails the job only if it is still
+`running` (CS15: nothing of the course is stored; the requests already sent stay recorded);
+cancellation cancels it the same way. Transport failures and budget exhaustion give each call's
+fallback.
+
+A lesson's re-run key on this path also holds its draft's sha256 (and for a written lesson its
+brief's), the planner's log entries for it, or `"unwritten": true` for an unwritten lesson, so
+a stored lesson is reused only when this build would store exactly it.
+
+# contract: a model-written lesson is reused across builds only when the writer returns the same
+# draft (its sha256 is in the lesson's key) or through the course's re-run key (CS13): the writer
+# is called again for every lesson without a file on every new build. A cache of written drafts
+# keyed by the writer's inputs needs somewhere to keep the draft and is left to A8 (plan
+# section 2).
+# contract: `coverage.checker` names the checker's ledger identity only when at least one lesson
+# of the course has `support_state` checked or partly_checked; a course whose every check fell
+# back (the refusing stand-in) names no checker.
+
 Layering: `app/pipeline/` is the only place that touches storage and `app.learn` together.
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -103,10 +173,12 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import numpy as np
 import structlog
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -118,6 +190,7 @@ from app.learn.assemble import (
     canonical_bytes,
     lesson_bytes,
     lesson_hash,
+    unwritten_lesson,
     version_hash,
 )
 from app.learn.blocks import (
@@ -131,7 +204,9 @@ from app.learn.blocks import (
     LogEntry,
     OutlinePart,
     ShownBlock,
+    ShownResearch,
 )
+from app.learn.checker import PURPOSE_CHECK, Checker
 from app.learn.compute import COMPUTE_VERSION
 from app.learn.curriculum import SLUG, Library, LibraryError, load_library
 from app.learn.lessonfile import LessonFileError, check_prerequisites, load_lesson
@@ -144,6 +219,14 @@ from app.learn.outline import (
     load_outline,
     order_problems,
     reorder,
+)
+from app.learn.planner import (
+    PURPOSE_PLAN,
+    PURPOSE_PLAN_RETRY,
+    PlannedEntry,
+    Planner,
+    PlanOutcome,
+    PlanSheet,
 )
 from app.learn.retrieve import (
     RETRIEVE_VERSION,
@@ -164,6 +247,19 @@ from app.learn.verify import (
     declared_short_names,
     verify_lesson,
 )
+from app.learn.writer import (
+    PURPOSE_LESSON,
+    PURPOSE_LESSON_REPAIR,
+    LessonBrief,
+    PacketItem,
+    Prerequisite,
+    Writer,
+    render_brief,
+)
+from app.llm.client import LLMClient
+from app.llm.ledger import BudgetPolicy
+from app.llm.pricing import worst_case_usd
+from app.llm.prompts.registry import Prompt, check_prompt, lesson_prompt, plan_prompt
 from app.llm.providers import Provider
 from app.ml.embedder import Embedder, paper_text, text_hash
 from app.pipeline.course_inputs import (
@@ -173,15 +269,19 @@ from app.pipeline.course_inputs import (
     load_allow_list,
     load_papers,
 )
+from app.pipeline.llm_ledger import DatabaseLedger
 from app.storage.models import (
     COURSE_FORMAT_A4,
     ClaimLabel,
     Course,
     Job,
+    JobStage,
+    JobStatus,
     Landscape,
     LandscapeStatus,
     Lesson,
     LessonScope,
+    LLMCall,
     ReviewVerdict,
     SupportMethod,
     SupportVerdict,
@@ -190,9 +290,11 @@ from app.storage.models import (
 from app.storage.repositories import (
     ClaimRecord,
     CourseRepository,
+    JobRepository,
     LandscapeRepository,
     LessonRecord,
     LessonRepository,
+    LLMCallRepository,
     SupportRecord,
     TopicFoundationRepository,
     TopicRepository,
@@ -202,6 +304,10 @@ log = structlog.get_logger(__name__)
 
 COURSE_BUILD_VERSION = "course_build_v1"
 OUT_SUFFIX = ".course2.json"
+# Every request purpose the course stage sends and budgets (contract CC7).
+COURSE_PURPOSES = frozenset(
+    {PURPOSE_PLAN, PURPOSE_PLAN_RETRY, PURPOSE_LESSON, PURPOSE_LESSON_REPAIR, PURPOSE_CHECK}
+)
 _LESSON_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
 
 
@@ -247,10 +353,6 @@ class InvalidReferenceList(CourseNotReady):
 
 class CourseBuildError(Exception):
     """The build failed after the not-ready checks; nothing was stored."""
-
-
-class ClientNotSupported(CourseBuildError):
-    """A4.4 builds development-session courses only; the model path is A4.5's."""
 
 
 class LessonDrift(CourseBuildError):
@@ -313,6 +415,12 @@ class CourseBuildReport:
     long_passages: int = 0
     out_path: Path | None = None
     seconds: float = 0.0
+    # The model path (A4.5); defaults on the development-session path.
+    job_id: UUID | None = None
+    outline_source: str = "file"  # file | model | fallback
+    written: list[str] = field(default_factory=list)  # lessons the writer wrote in this build
+    unwritten: list[str] = field(default_factory=list)  # lessons left unwritten (CS18)
+    events: list[str] = field(default_factory=list)  # each model fallback, as "<call>: <kind>"
 
 
 # ---------------------------------------------------------------------------- the read step
@@ -323,7 +431,7 @@ class _Plan:
     landscape: Landscape
     graph_job_id: str | None
     library: Library
-    outline_sha: str
+    outline_sha: str | None  # None when the outline is planned
     outline: Outline
     spine: list[OutlinePart]
     reordered: bool
@@ -339,10 +447,20 @@ class _Plan:
     allowed_sources: frozenset[int]
     exempt: tuple[str, ...]
     aliases_sha: str
+    # The model path (A4.5).
+    planned: bool = False  # no outline file: the planner decides the outline
+    entries: dict[str, PlannedEntry] = field(default_factory=dict)  # lessons to write
+    themes: list[str] = field(default_factory=list)
+    foundation_titles: list[str] = field(default_factory=list)
 
     @property
     def keys(self) -> list[str]:
         return self.outline.keys()
+
+    @property
+    def missing(self) -> list[str]:
+        """Outline lessons with no file: written by the writer (outline order)."""
+        return [k for k in self.keys if k not in self.drafts]
 
 
 def _is_library(key: str) -> bool:
@@ -386,7 +504,46 @@ def _exempt_names(topic: Topic) -> tuple[str, ...]:
     return tuple(sorted({n for n in names if n.strip()}, key=str.casefold))
 
 
-def _read(topic_text: str, session: Session, settings: Settings) -> _Plan:
+def _load(path: Path, key: str) -> tuple[DraftLesson, str]:
+    try:
+        loaded = load_lesson(path, expected_key=key)
+    except LessonFileError as exc:
+        raise InvalidLessonFile(str(exc)) from exc
+    return loaded.lesson, loaded.sha256
+
+
+def _all_lesson_files(
+    settings: Settings, slug: str, library: Library
+) -> tuple[dict[str, DraftLesson], dict[str, str]]:
+    """Every lesson file present, by key (the model path with no outline file)."""
+    drafts: dict[str, DraftLesson] = {}
+    shas: dict[str, str] = {}
+    folder = settings.data_dir / "curriculum" / "lessons"
+    for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
+        if path.stem not in library.slugs():
+            raise InvalidLessonFile(f"{path.name}: no library concept {path.stem!r}")
+        key = LIBRARY_PREFIX + path.stem
+        drafts[key], shas[key] = _load(path, key)
+    folder = settings.data_dir / "courses" / slug / "lessons"
+    for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
+        if not _LESSON_ID.match(path.stem):
+            raise InvalidLessonFile(f"{path.name}: not a lesson id")
+        key = f"{slug}/{path.stem}"
+        drafts[key], shas[key] = _load(path, key)
+    return drafts, shas
+
+
+def _default_entry(key: str, library: Library) -> PlannedEntry:
+    """The outline entry of a lesson to write when no planner gave one (module docstring)."""
+    if _is_library(key):
+        concept = library.by_slug()[key.removeprefix(LIBRARY_PREFIX)]
+        return PlannedEntry(key, concept.label, (concept.slug,), concept.prerequisites, "")
+    return PlannedEntry(key, key.partition("/")[2], (), (), "")
+
+
+def _read(
+    topic_text: str, session: Session, settings: Settings, *, with_client: bool = False
+) -> _Plan:
     """Steps 1 to 3 of the module docstring: reads only, raises `CourseNotReady`."""
     slug = expand_topic(topic_text).slug
     topic = TopicRepository(session).get_by_slug(slug)
@@ -397,38 +554,48 @@ def _read(topic_text: str, session: Session, settings: Settings) -> _Plan:
     if landscape is None or landscape.status is not LandscapeStatus.COMPLETE:
         raise NoLandscape(f"topic {slug!r} has no current complete landscape")
     outline_path = outline_file(settings, slug)
-    if not outline_path.is_file():
+    planned = not outline_path.is_file()
+    if planned and not with_client:
         raise NoOutline(f"no {outline_path}")
     try:
         library = load_library(library_file(settings))
     except LibraryError as exc:
         raise InvalidLibrary(str(exc)) from exc
-    try:
-        outline, outline_sha = load_outline(outline_path, topic=slug)
-    except OutlineError as exc:
-        raise InvalidOutline(str(exc)) from exc
+    outline_sha: str | None = None
+    if planned:
+        outline = Outline(topic=slug, parts={})
+    else:
+        try:
+            outline, outline_sha = load_outline(outline_path, topic=slug)
+        except OutlineError as exc:
+            raise InvalidOutline(str(exc)) from exc
 
     keys = outline.keys()
     drafts: dict[str, DraftLesson] = {}
     shas: dict[str, str] = {}
+    entries: dict[str, PlannedEntry] = {}
+    if planned:
+        drafts, shas = _all_lesson_files(settings, slug, library)
     for key in keys:
         path = _lesson_path(settings, slug, library, key)
-        try:
-            loaded = load_lesson(path, expected_key=key)
-        except LessonFileError as exc:
-            raise InvalidLessonFile(str(exc)) from exc
-        drafts[key], shas[key] = loaded.lesson, loaded.sha256
+        if with_client and not path.is_file():
+            entries[key] = _default_entry(key, library)
+            continue
+        drafts[key], shas[key] = _load(path, key)
     library_keys = {LIBRARY_PREFIX + s for s in library.slugs()}
+    topic_keys: Sequence[str] | set[str] = keys if not planned else set(drafts) | library_keys
     for key, draft in drafts.items():
         try:
             if _is_library(key):
                 check_prerequisites(draft, lesson_keys=library_keys, library_slugs=library.slugs())
             else:
-                check_prerequisites(draft, lesson_keys=keys, library_slugs=library.slugs())
+                check_prerequisites(draft, lesson_keys=topic_keys, library_slugs=library.slugs())
         except LessonFileError as exc:
             raise InvalidLessonFile(str(exc)) from exc
     prerequisites = {k: list(d.prerequisites) for k, d in drafts.items()}
-    cycle = lesson_cycle(outline, prerequisites)
+    prerequisites.update({k: list(e.prerequisites) for k, e in entries.items()})
+    files_outline = Outline(topic=slug, parts={"p01": sorted(drafts)}) if planned else outline
+    cycle = lesson_cycle(files_outline, prerequisites)
     if cycle:
         raise InvalidLessonFile(f"prerequisite cycle: {' -> '.join(cycle)}")
 
@@ -455,22 +622,17 @@ def _read(topic_text: str, session: Session, settings: Settings) -> _Plan:
     reference_ids = [pid for pid in allow.reviewed if pid in papers and papers[pid].passages]
     allowed_sources = frozenset(s for pid in reference_ids for s in papers[pid].source_ids)
 
-    available = {
-        LIBRARY_PREFIX + s
-        for s in library.slugs()
-        if LIBRARY_PREFIX + s in drafts or library_lesson_file(settings, s).is_file()
-    }
-    problems = order_problems(
-        outline, prerequisites, library_slugs=library.slugs(), available_library=available
-    )
-    reordered = any(p.kind == "later" for p in problems)
+    outline, reordered, remaining = _order(settings, library, outline, drafts, prerequisites)
     if reordered:
-        outline = reorder(outline, prerequisites)
         log.info("course_outline_reordered", topic=slug)
-    remaining = [
-        f"{p.lesson} needs {p.prerequisite} ({p.kind})" for p in problems if p.kind != "later"
-    ]
     aliases_sha = hashlib.sha256(DEFAULT_ALIASES_PATH.read_bytes()).hexdigest()
+    themes: list[str] = []
+    foundation_titles: list[str] = []
+    if planned:  # the planner's sheet
+        themes = [t.title for t in landscapes.themes(landscape.id)]
+        foundation_titles = [
+            papers[pid].facts.title for pid in sorted(foundation_ids) if pid in papers
+        ]
     return _Plan(
         topic=topic,
         slug=slug,
@@ -493,7 +655,37 @@ def _read(topic_text: str, session: Session, settings: Settings) -> _Plan:
         allowed_sources=allowed_sources,
         exempt=_exempt_names(topic),
         aliases_sha=aliases_sha,
+        planned=planned,
+        entries=entries,
+        themes=themes,
+        foundation_titles=foundation_titles,
     )
+
+
+def _order(
+    settings: Settings,
+    library: Library,
+    outline: Outline,
+    drafts: Mapping[str, DraftLesson],
+    prerequisites: Mapping[str, Sequence[str]],
+) -> tuple[Outline, bool, list[str]]:
+    """Step 3: the order problems, the deterministic reorder when a prerequisite comes later,
+    and the remaining problems as text."""
+    available = {
+        LIBRARY_PREFIX + s
+        for s in library.slugs()
+        if LIBRARY_PREFIX + s in drafts or library_lesson_file(settings, s).is_file()
+    }
+    problems = order_problems(
+        outline, prerequisites, library_slugs=library.slugs(), available_library=available
+    )
+    reordered = any(p.kind == "later" for p in problems)
+    if reordered:
+        outline = reorder(outline, prerequisites)
+    remaining = [
+        f"{p.lesson} needs {p.prerequisite} ({p.kind})" for p in problems if p.kind != "later"
+    ]
+    return outline, reordered, remaining
 
 
 # --------------------------------------------------------------------------- re-run keys
@@ -527,11 +719,16 @@ def _references(plan: _Plan) -> dict[str, Any]:
     return {"list_sha256": plan.allow.sha256, "papers": _prints(plan, plan.reference_ids)}
 
 
-def course_inputs(plan: _Plan, embedding_model: str) -> dict[str, Any]:
+def course_inputs(
+    plan: _Plan, embedding_model: str, *, ids: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    """The course's re-run key (module docstring). `ids` are the model path's identities."""
     cited = {p for d in plan.drafts.values() for p in _cited(d)}
+    planned = {"outline": "planned"} if plan.planned else {}
     return {
         "versions": _versions(),
-        **_identities(embedding_model),
+        **(dict(ids) if ids is not None else _identities(embedding_model)),
+        **planned,
         "topic": plan.slug,
         "outline_sha256": plan.outline_sha,
         "lesson_files": dict(sorted(plan.file_shas.items())),
@@ -556,23 +753,31 @@ def _lesson_inputs(
     *,
     short_names: Sequence[str],
     quotes_before: Mapping[str, int] | None,
+    ids: Mapping[str, Any] | None = None,
+    draft: DraftLesson | None = None,
+    extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    draft = plan.drafts[key]
+    """A lesson's re-run key (module docstring). The model path passes its identities, the
+    lesson's draft (written, or None when unwritten) and its own `extra` entries."""
+    if draft is None and key in plan.drafts:
+        draft = plan.drafts[key]
+    cited = _cited(draft) if draft is not None else set()
     common: dict[str, Any] = {
         "versions": _versions(),
-        **_identities(embedding_model),
+        **(dict(ids) if ids is not None else _identities(embedding_model)),
         "key": key,
-        "file_sha256": plan.file_shas[key],
+        "file_sha256": plan.file_shas.get(key),
         "library_sha256": plan.library.sha256,
         "references": _references(plan),
+        **(dict(extra) if extra is not None else {}),
     }
     if _is_library(key):
-        return {**common, "scope": "library", "papers": _prints(plan, _cited(draft))}
+        return {**common, "scope": "library", "papers": _prints(plan, cited)}
     return {
         **common,
         "scope": "topic",
         "topic": plan.slug,
-        "papers": _prints(plan, set(plan.course_paper_ids) | _cited(draft)),
+        "papers": _prints(plan, set(plan.course_paper_ids) | cited),
         "short_names": sorted(short_names),
         "exempt_names": list(plan.exempt),
         "topic_aliases_sha256": plan.aliases_sha,
@@ -958,6 +1163,111 @@ def _write_file(settings: Settings, slug: str, loaded: LoadedCourse) -> Path:
 
 
 # ------------------------------------------------------------------------------ the stage
+def _reused_report(
+    settings: Settings, session: Session, plan: _Plan, current: Course, started: float
+) -> CourseBuildReport:
+    """CS13: the current course has the inputs computed now; reload it, write its file."""
+    loaded = load_course_rows(session, current)
+    session.rollback()  # nothing was written; end the read transaction
+    out = _write_file(settings, plan.slug, loaded)
+    log.info("course2_reused", topic=plan.slug, version=loaded.version)
+    keys = [k for part in loaded.document.outline for k in part.lessons]
+    return CourseBuildReport(
+        slug=plan.slug,
+        course_id=loaded.course_id,
+        version=loaded.version,
+        reused=True,
+        document=loaded.document,
+        lessons=loaded.lessons,
+        verification_log=[e for k in keys for e in loaded.logs.get(k, [])],
+        requests={},
+        lessons_reused=list(loaded.lessons),
+        reordered=plan.reordered,
+        plan_problems=plan.problems,
+        reference_papers=plan.reference_ids,
+        reference_missing=sorted(set(plan.allow.reviewed) - set(plan.reference_ids)),
+        out_path=out,
+        seconds=time.monotonic() - started,
+    )
+
+
+def _persist(
+    session: Session,
+    plan: _Plan,
+    *,
+    docs: Mapping[str, LessonDocument],
+    logs: Mapping[str, Sequence[LogEntry]],
+    lesson_inputs: Mapping[str, Mapping[str, Any]],
+    reuse: Mapping[str, int],
+    drift_check: bool,
+    course: CourseDocument,
+    inputs: Mapping[str, Any],
+    now: datetime,
+) -> tuple[LoadedCourse, list[str]]:
+    """Step 8 (module docstring) up to, not including, the commit: the new lesson versions with
+    their claim and support rows (`_check_support_rows` on every one), the course row, then the
+    reload self-check. A reused lesson is drift-checked when `drift_check` (the development
+    path). Returns the reload and the keys stored now; raises on any mismatch."""
+    lessons_repo = LessonRepository(session)
+    courses = CourseRepository(session)
+    passages = _all_passages(plan)
+    stored: list[str] = []
+    for key in plan.keys:
+        doc = docs[key]
+        log_dump = [e.model_dump(mode="json") for e in logs[key]]
+        if key in reuse:
+            if not drift_check:
+                continue
+            row = lessons_repo.get(key, doc.version)
+            assert row is not None and row.id == reuse[key]
+            same_doc = lesson_bytes(LessonDocument.model_validate(row.document)) == (
+                lesson_bytes(doc)
+            )
+            if not same_doc or list(row.verification_log) != log_dump:
+                raise LessonDrift(
+                    f"{key} v{row.version} was stored from these inputs but this build "
+                    "gives another document or log: a rule changed without a new version"
+                )
+            continue
+        claims = claim_records(doc)
+        _check_support_rows(claims, plan.allowed_sources, passages)
+        row = lessons_repo.create(
+            LessonRecord(
+                key=key,
+                scope=LessonScope.LIBRARY if _is_library(key) else LessonScope.TOPIC,
+                topic_id=None if _is_library(key) else plan.topic.id,
+                writer=doc.writer,
+                inputs=dict(lesson_inputs[key]),
+                document=doc.model_dump(mode="json"),
+                sha256=lesson_hash(doc),
+                verification_log=log_dump,
+                built_at=now,
+            ),
+            claims,
+        )
+        if row.version != doc.version:
+            raise CourseBuildError(f"{key}: stored as v{row.version}, built as v{doc.version}")
+        stored.append(key)
+    course_row = courses.create(
+        topic_id=plan.topic.id,
+        landscape_id=plan.landscape.id,
+        version=courses.next_version(plan.topic.id, format=COURSE_FORMAT_A4),
+        inputs=dict(inputs),
+        document=course.model_dump(mode="json"),
+        built_at=now,
+        format=COURSE_FORMAT_A4,
+    )
+    course_id = course_row.id
+    session.flush()
+    session.expire_all()  # the reload reads the rows, not the objects built
+    reloaded_row = session.get(Course, course_id)
+    assert reloaded_row is not None
+    loaded = load_course_rows(session, reloaded_row)
+    if canonical_bytes(loaded.document, loaded.lessons) != canonical_bytes(course, docs):
+        raise CourseReloadMismatch("the stored rows do not reload to the course built")
+    return loaded, stored
+
+
 def build_course(
     topic: str,
     session: Session,
@@ -967,41 +1277,36 @@ def build_course(
     embedder: Embedder,
     now: datetime,
 ) -> CourseBuildReport:
-    """Contract CC1 (module docstring). Raises a `CourseNotReady` subclass before any row or
-    file; any later failure rolls the whole build back and stores nothing."""
-    started = time.monotonic()
-    if client_factory is not None:
-        raise ClientNotSupported(
-            "model-written courses (planner, writer, checker) are learning step A4.5; "
-            "A4.4 builds development-session courses only (client_factory=None)"
+    """Contract CC1 (module docstring). Raises a `CourseNotReady` subclass before any job,
+    request, row or file; any later failure rolls the whole build back and stores nothing.
+    With a client this runs `build_course_async` in a new event loop (call that one from a
+    running loop)."""
+    if client_factory is None:
+        return _build_development(topic, session, settings=settings, embedder=embedder, now=now)
+    return asyncio.run(
+        build_course_async(
+            topic,
+            session,
+            settings=settings,
+            client_factory=client_factory,
+            embedder=embedder,
+            now=now,
         )
+    )
+
+
+def _build_development(
+    topic: str, session: Session, *, settings: Settings, embedder: Embedder, now: datetime
+) -> CourseBuildReport:
+    """The development-session path (A4.4): no job, no request."""
+    started = time.monotonic()
     try:
         plan = _read(topic, session, settings)
         inputs = course_inputs(plan, embedder.model_name)
         courses = CourseRepository(session)
         current = courses.current_for_topic(plan.topic.id, format=COURSE_FORMAT_A4)
         if current is not None and current.inputs == inputs:
-            loaded = load_course_rows(session, current)
-            session.rollback()  # nothing was written; end the read transaction
-            out = _write_file(settings, plan.slug, loaded)
-            log.info("course2_reused", topic=plan.slug, version=loaded.version)
-            return CourseBuildReport(
-                slug=plan.slug,
-                course_id=loaded.course_id,
-                version=loaded.version,
-                reused=True,
-                document=loaded.document,
-                lessons=loaded.lessons,
-                verification_log=[e for k in plan.keys for e in loaded.logs.get(k, [])],
-                requests={},
-                lessons_reused=list(loaded.lessons),
-                reordered=plan.reordered,
-                plan_problems=plan.problems,
-                reference_papers=plan.reference_ids,
-                reference_missing=sorted(set(plan.allow.reviewed) - set(plan.reference_ids)),
-                out_path=out,
-                seconds=time.monotonic() - started,
-            )
+            return _reused_report(settings, session, plan, current, started)
 
         world = _build_retrieval(plan, embedder)
         verified, quotes_before, short = _verify(plan, world)
@@ -1027,60 +1332,18 @@ def build_course(
             # Stored documents carry no review (volatile); the reload fills it in.
             docs[key] = assemble_lesson(verified[key], version=version, shared=_is_library(key))
         course = assemble_course(plan.slug, plan.spine, docs, checker=None)
-
-        passages = _all_passages(plan)
-        stored: list[str] = []
-        for key in plan.keys:
-            doc = docs[key]
-            log_dump = [e.model_dump(mode="json") for e in verified[key].log]
-            if key in reuse:
-                row = lessons_repo.get(key, doc.version)
-                assert row is not None and row.id == reuse[key]
-                same_doc = lesson_bytes(LessonDocument.model_validate(row.document)) == (
-                    lesson_bytes(doc)
-                )
-                if not same_doc or list(row.verification_log) != log_dump:
-                    raise LessonDrift(
-                        f"{key} v{row.version} was stored from these inputs but this build "
-                        "gives another document or log: a rule changed without a new version"
-                    )
-                continue
-            claims = claim_records(doc)
-            _check_support_rows(claims, plan.allowed_sources, passages)
-            row = lessons_repo.create(
-                LessonRecord(
-                    key=key,
-                    scope=LessonScope.LIBRARY if _is_library(key) else LessonScope.TOPIC,
-                    topic_id=None if _is_library(key) else plan.topic.id,
-                    writer=doc.writer,
-                    inputs=lesson_inputs[key],
-                    document=doc.model_dump(mode="json"),
-                    sha256=lesson_hash(doc),
-                    verification_log=log_dump,
-                    built_at=now,
-                ),
-                claims,
-            )
-            if row.version != doc.version:
-                raise CourseBuildError(f"{key}: stored as v{row.version}, built as v{doc.version}")
-            stored.append(key)
-        course_row = courses.create(
-            topic_id=plan.topic.id,
-            landscape_id=plan.landscape.id,
-            version=courses.next_version(plan.topic.id, format=COURSE_FORMAT_A4),
+        loaded, stored = _persist(
+            session,
+            plan,
+            docs=docs,
+            logs={k: verified[k].log for k in plan.keys},
+            lesson_inputs=lesson_inputs,
+            reuse=reuse,
+            drift_check=True,
+            course=course,
             inputs=inputs,
-            document=course.model_dump(mode="json"),
-            built_at=now,
-            format=COURSE_FORMAT_A4,
+            now=now,
         )
-        course_id = course_row.id
-        session.flush()
-        session.expire_all()  # the reload reads the rows, not the objects built
-        reloaded_row = session.get(Course, course_id)
-        assert reloaded_row is not None
-        loaded = load_course_rows(session, reloaded_row)
-        if canonical_bytes(loaded.document, loaded.lessons) != canonical_bytes(course, docs):
-            raise CourseReloadMismatch("the stored rows do not reload to the course built")
         session.commit()
     except BaseException:
         session.rollback()
@@ -1112,4 +1375,478 @@ def build_course(
         long_passages=world.long_passages,
         out_path=out,
         seconds=time.monotonic() - started,
+    )
+
+
+# ------------------------------------------------------------------------ the model path
+@dataclass(frozen=True)
+class _Models:
+    provider: Provider
+    prompts: tuple[Prompt, Prompt, Prompt]  # plan, lesson, check
+    planner: str  # ledger identities
+    writer: str
+    checker: str
+
+
+def _models(provider: Provider, settings: Settings) -> _Models:
+    return _Models(
+        provider=provider,
+        prompts=(plan_prompt(), lesson_prompt(), check_prompt()),
+        planner=provider.ledger_model(settings.course_planner_model),
+        writer=provider.ledger_model(settings.course_writer_model),
+        checker=provider.ledger_model(settings.course_checker_model),
+    )
+
+
+def _identities_in_use(plan: _Plan, models: _Models) -> list[str]:
+    """The ledger identities this build can send requests under: the planner only without an
+    outline file, the writer only when a lesson may need writing, the checker always."""
+    used = [models.checker]
+    if plan.planned or plan.missing:
+        used.append(models.writer)
+    if plan.planned:
+        used.append(models.planner)
+    return used
+
+
+def _model_identities(models: _Models, settings: Settings, embedding_model: str) -> dict[str, Any]:
+    """The identities part of every re-run key on the model path (module docstring)."""
+    return {
+        "prompts": {p.version: p.sha256 for p in models.prompts},
+        "writer": models.writer,
+        "checker": models.checker,
+        "planner": models.planner,
+        "provider": models.provider.name,
+        "effort": settings.course_effort,
+        "max_tokens": settings.course_max_tokens,
+        "embedding_model": embedding_model,
+    }
+
+
+def _digest(obj: Any) -> str:
+    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def _doc_quote_counts(doc: LessonDocument, passages: Mapping[int, Any]) -> Counter[str]:
+    """Full-text quotes per paper of a stored lesson document: the same count as
+    `VerifiedLesson.quote_counts` gives for the lesson it was assembled from."""
+    counts: Counter[str] = Counter()
+    for block in doc.blocks:
+        if isinstance(block, ShownResearch):
+            if not block.abstract:
+                counts[block.paper_id] += 1
+            continue
+        for support in getattr(block, "sentence_support", []):
+            for rec in support.support_records:
+                if rec.reference_quote is not None and rec.passage_id in passages:
+                    counts[passages[rec.passage_id].paper_id] += 1
+    return counts
+
+
+def _plan_sheet(plan: _Plan) -> PlanSheet:
+    names: list[str] = []
+    for pid in sorted(plan.course_paper_ids):
+        facts = plan.papers[pid].facts
+        names.extend([*facts.methods, *facts.datasets])
+    return PlanSheet(
+        topic=plan.slug,
+        topic_name=plan.topic.raw_query,
+        library=plan.library,
+        existing={k: list(d.prerequisites) for k, d in sorted(plan.drafts.items())},
+        themes=plan.themes,
+        foundations=plan.foundation_titles,
+        names=sorted(set(names), key=str.casefold),
+    )
+
+
+def _apply_plan(plan: _Plan, settings: Settings, outcome: PlanOutcome) -> None:
+    """The planned outline replaces the empty one: planned lessons with a file use it (with the
+    planner's cleaned prerequisites), the others are to be written; then step 3's order check.
+    A topic lesson file the planned outline leaves out is listed in `plan_problems` (as an
+    unavailable prerequisite is in A4.4); a library file left out is not, the library is shared."""
+    keys = outcome.outline.keys()
+    plan_drafts_before = list(plan.drafts)
+    drafts: dict[str, DraftLesson] = {}
+    for key in keys:
+        draft = plan.drafts.get(key)
+        if draft is None:
+            continue
+        cleaned = list(outcome.entries[key].prerequisites)
+        if cleaned != list(draft.prerequisites):
+            draft = draft.model_copy(update={"prerequisites": cleaned})
+        drafts[key] = draft
+    plan.drafts = drafts
+    plan.entries = {k: outcome.entries[k] for k in keys if k not in drafts}
+    prerequisites = {k: list(outcome.entries[k].prerequisites) for k in keys}
+    plan.outline, reordered, plan.problems = _order(
+        settings, plan.library, outcome.outline, drafts, prerequisites
+    )
+    omitted = sorted(k for k in plan_drafts_before if not _is_library(k) and k not in keys)
+    plan.problems = plan.problems + [
+        f"{k}: lesson file left out of the planned outline (omitted)" for k in omitted
+    ]
+    plan.reordered = outcome.reordered or reordered
+    plan.spine = cover_spine(plan.outline)
+
+
+def _ref(c: Candidate) -> str:
+    if c.passage_id is not None:
+        return f"p{c.passage_id}"
+    return f"a:{c.paper_id}:{c.start}"
+
+
+def _brief(plan: _Plan, world: _Retrieval, key: str) -> LessonBrief:
+    """What the writer sees for one lesson (`app.learn.writer` module docstring)."""
+    entry = plan.entries[key]
+    concepts = plan.library.by_slug()
+    labels = tuple(concepts[c].label for c in entry.concept_ids if c in concepts)
+    query = " ".join(part for part in (entry.title, entry.aim, *labels) if part).strip() or key
+    research = world.hybrid.course(query, plan.course_paper_ids)
+    reference = world.hybrid.reference(query)
+
+    def describe(prereq: str) -> Prerequisite:
+        node = prereq if "/" in prereq else LIBRARY_PREFIX + prereq
+        if node in plan.entries:
+            return Prerequisite(prereq, plan.entries[node].title, plan.entries[node].aim)
+        if node in plan.drafts:
+            return Prerequisite(prereq, plan.drafts[node].title, "")
+        concept = concepts.get(node.removeprefix(LIBRARY_PREFIX))
+        return Prerequisite(prereq, concept.label if concept else prereq, "")
+
+    return LessonBrief(
+        key=key,
+        title=entry.title,
+        aim=entry.aim,
+        concept_ids=entry.concept_ids,
+        concept_labels=labels,
+        prerequisites=tuple(describe(p) for p in entry.prerequisites),
+        research=tuple(
+            PacketItem(_ref(c), c.paper_id or "", c.passage_id, c.text, c.start, c.end)
+            for c in research
+            if c.paper_id is not None
+        ),
+        reference=tuple(
+            PacketItem(f"r{c.passage_id}", c.paper_id or "", c.passage_id, c.text)
+            for c in reference
+            if c.passage_id is not None
+        ),
+    )
+
+
+def _renew(session: Session, jobs: JobRepository, job_id: UUID, progress: float) -> None:
+    """Reload the job (`JobAbandoned` / `LeaseLost` if it is not ours to run any more) and
+    renew its lease with its progress, before a request."""
+    job = jobs.ensure_running(job_id)
+    jobs.update_progress(job, max(min(progress, 1.0), job.progress))
+    session.commit()
+
+
+def _requests_by_purpose(session: Session, job_id: UUID) -> dict[str, int]:
+    out: Counter[str] = Counter(
+        session.scalars(select(LLMCall.purpose).where(LLMCall.job_id == job_id)).all()
+    )
+    return dict(sorted(out.items()))
+
+
+def _still_running(jobs: JobRepository, job_id: UUID) -> bool:
+    job = jobs.get(job_id)
+    return job is not None and job.status is JobStatus.RUNNING
+
+
+@dataclass(frozen=True)
+class _Built:
+    loaded: LoadedCourse
+    stored: list[str]
+    reused: list[str]
+    logs: dict[str, list[LogEntry]]
+    written: list[str]
+    unwritten: list[str]
+    events: list[str]
+    outline_source: str
+    long_passages: int
+
+
+async def build_course_async(
+    topic: str,
+    session: Session,
+    *,
+    settings: Settings,
+    client_factory: Callable[[Settings], Provider] | None,
+    embedder: Embedder,
+    now: datetime,
+) -> CourseBuildReport:
+    """`build_course` for a running event loop (module docstring, "The model path")."""
+    if client_factory is None:
+        return _build_development(topic, session, settings=settings, embedder=embedder, now=now)
+    started = time.monotonic()
+    try:
+        plan = _read(topic, session, settings, with_client=True)
+        models = _models(client_factory(settings), settings)
+        ids = _model_identities(models, settings, embedder.model_name)
+        inputs = course_inputs(plan, embedder.model_name, ids=ids)
+        current = CourseRepository(session).current_for_topic(
+            plan.topic.id, format=COURSE_FORMAT_A4
+        )
+        if current is not None and current.inputs == inputs:
+            return _reused_report(settings, session, plan, current, started)
+        policy = BudgetPolicy.from_settings(settings)  # no USD_TO_INR: fails before a job
+        for identity in _identities_in_use(plan, models):
+            worst_case_usd(identity, 1, 1)  # UnknownModelPrice before any job (as stages.py)
+        world = _build_retrieval(plan, embedder)  # every document vector, before any write
+        topic_id = plan.topic.id
+        session.rollback()  # end the read transaction
+    except BaseException:
+        session.rollback()
+        raise
+
+    jobs = JobRepository(session)
+    if abandoned := jobs.fail_stale(topic_id=topic_id):
+        session.commit()
+        log.warning("stale_jobs_reaped", topic=plan.slug, job_ids=[str(j.id) for j in abandoned])
+    job = jobs.create(topic_id)
+    jobs.start(job)
+    session.commit()
+    job_id = job.id
+    try:
+        built = await _run_with_client(
+            session, job_id, plan, world, models, ids, policy, settings, embedder, inputs, now
+        )
+    except asyncio.CancelledError:
+        session.rollback()
+        if _still_running(jobs, job_id):
+            jobs.cancel(jobs.ensure_running(job_id))
+            session.commit()
+        raise
+    except Exception as exc:
+        session.rollback()
+        # A reaped job is already `failed`; recording another failure would hide `exc`.
+        if _still_running(jobs, job_id):
+            jobs.fail(jobs.ensure_running(job_id), type(exc).__name__, str(exc))
+            session.commit()
+        log.warning("course2_failed", topic=plan.slug, job_id=str(job_id), error=str(exc))
+        raise
+
+    out = _write_file(settings, plan.slug, built.loaded)
+    log.info(
+        "course2_built",
+        topic=plan.slug,
+        version=built.loaded.version,
+        job_id=str(job_id),
+        lessons_stored=len(built.stored),
+        lessons_reused=len(built.reused),
+        written=len(built.written),
+        unwritten=len(built.unwritten),
+    )
+    return CourseBuildReport(
+        slug=plan.slug,
+        course_id=built.loaded.course_id,
+        version=built.loaded.version,
+        reused=False,
+        document=built.loaded.document,
+        lessons=built.loaded.lessons,
+        verification_log=[e for k in plan.keys for e in built.logs[k]],
+        requests=_requests_by_purpose(session, job_id),
+        lessons_stored=built.stored,
+        lessons_reused=built.reused,
+        reordered=plan.reordered,
+        plan_problems=plan.problems,
+        reference_papers=plan.reference_ids,
+        reference_missing=sorted(set(plan.allow.reviewed) - set(plan.reference_ids)),
+        long_passages=built.long_passages,
+        out_path=out,
+        seconds=time.monotonic() - started,
+        job_id=job_id,
+        outline_source=built.outline_source,
+        written=built.written,
+        unwritten=built.unwritten,
+        events=built.events,
+    )
+
+
+async def _run_with_client(
+    session: Session,
+    job_id: UUID,
+    plan: _Plan,
+    world: _Retrieval,
+    models: _Models,
+    ids: Mapping[str, Any],
+    policy: BudgetPolicy,
+    settings: Settings,
+    embedder: Embedder,
+    inputs: Mapping[str, Any],
+    now: datetime,
+) -> _Built:
+    """Steps 1 to 4 of "The model path"; commits only the job's progress until the one
+    transaction that stores the course and completes the job."""
+    jobs = JobRepository(session)
+    job = jobs.ensure_running(job_id)
+    jobs.enter_stage(job, JobStage.COURSE, progress=0.0)
+    session.commit()
+    ledger = DatabaseLedger(session, job, policy, purposes=COURSE_PURPOSES)
+    client = LLMClient(models.provider, ledger, concurrency=settings.llm_concurrency)
+    plan_p, lesson_p, check_p = models.prompts
+    effort, max_tokens = settings.course_effort, settings.course_max_tokens
+    events: list[str] = []
+    planner_log: dict[str, list[LogEntry]] = {}
+    outline_source = "file"
+
+    # 1. Plan.
+    if plan.planned:
+        _renew(session, jobs, job_id, 0.0)
+        planner = Planner(
+            client,
+            plan_p,
+            model=settings.course_planner_model,
+            effort=effort,
+            max_tokens=max_tokens,
+        )
+        outcome = await planner.plan(_plan_sheet(plan))
+        events.extend(f"{e.call}: {e.kind}" for e in outcome.events)
+        _apply_plan(plan, settings, outcome)
+        for removed in outcome.log:
+            planner_log.setdefault(removed.lesson_key, []).append(removed)
+        outline_source = outcome.source
+
+    # 2. Write every lesson without a file.
+    writer = Writer(
+        client, lesson_p, model=settings.course_writer_model, effort=effort, max_tokens=max_tokens
+    )
+    steps = max(1, len(plan.missing) + len(plan.keys))
+    written: dict[str, DraftLesson | None] = {}
+    briefs: dict[str, str] = {}
+    for n, key in enumerate(plan.missing):
+        brief = _brief(plan, world, key)
+        briefs[key] = hashlib.sha256(render_brief(brief).encode("utf-8")).hexdigest()
+        _renew(session, jobs, job_id, 0.1 + 0.8 * n / steps)
+        result = await writer.write(brief, prerequisites=plan.entries[key].prerequisites)
+        events.extend(f"{e.call} {key}: {e.kind}" for e in result.events)
+        written[key] = result.draft
+
+    # 3. Verify, check and cap, library lessons first, then topic lessons.
+    checker = Checker(
+        client, check_p, model=settings.course_checker_model, effort=effort, max_tokens=max_tokens
+    )
+    drafts: dict[str, DraftLesson] = dict(plan.drafts)
+    drafts.update({k: d for k, d in written.items() if d is not None})
+    short = declared_short_names(drafts.values())
+    passages = _all_passages(plan)
+    lessons_repo = LessonRepository(session)
+    counts: Counter[str] = Counter()
+    docs: dict[str, LessonDocument] = {}
+    logs: dict[str, list[LogEntry]] = {}
+    lesson_inputs: dict[str, dict[str, Any]] = {}
+    reuse: dict[str, int] = {}
+    order = [k for k in plan.keys if _is_library(k)] + [k for k in plan.keys if not _is_library(k)]
+    for n, key in enumerate(order):
+        library = _is_library(key)
+        draft = drafts.get(key)
+        own_log = planner_log.get(key, [])
+        extra: dict[str, Any] = {
+            "plan_log": [e.model_dump(mode="json") for e in own_log],
+            "draft_sha256": None if draft is None else _digest(draft.model_dump(mode="json")),
+        }
+        if key in briefs:
+            extra["brief_sha256"] = briefs[key]
+        if draft is None:
+            extra["unwritten"] = True
+        lesson_inputs[key] = _lesson_inputs(
+            plan,
+            key,
+            embedder.model_name,
+            short_names=sorted(short),
+            quotes_before=None if library else {p: c for p, c in counts.items() if c},
+            ids=ids,
+            draft=draft,
+            extra=extra,
+        )
+        existing = lessons_repo.find_by_inputs(key, lesson_inputs[key])
+        if existing is not None:
+            docs[key] = LessonDocument.model_validate(existing.document)
+            logs[key] = [LogEntry.model_validate(e) for e in existing.verification_log]
+            reuse[key] = existing.id
+            counts.update(_doc_quote_counts(docs[key], passages))
+            continue
+        latest = lessons_repo.latest(key)
+        version = 1 if latest is None else latest.version + 1
+        if draft is None:
+            entry = plan.entries[key]
+            docs[key] = unwritten_lesson(
+                key=key,
+                title=entry.title,
+                version=version,
+                writer=models.writer,
+                shared=library,
+                concept_ids=entry.concept_ids,
+                prerequisites=entry.prerequisites,
+            )
+            logs[key] = list(own_log)
+            continue
+        scope = _library_scope(plan, draft) if library else _topic_scope(plan, draft, short)
+        lesson = verify_lesson(draft, scope, world.hybrid, ranker=world.ranker)
+        lesson.log[:0] = own_log
+        _renew(session, jobs, job_id, 0.1 + 0.8 * (len(plan.missing) + n) / steps)
+        checked = await checker.check(lesson)
+        events.extend(f"check {key}: {e.kind}" for e in checked.events)
+        # Exactly once per lesson: the checker's outcome, or None after a fallback (C2).
+        apply_checks(
+            lesson,
+            checked.outcome,
+            allow_listed_sources=plan.allowed_sources,
+            passages=scope.passages,
+        )
+        apply_lesson_cap(lesson)
+        if not library:
+            apply_course_cap([lesson], dict(counts))
+        counts.update(lesson.quote_counts())
+        docs[key] = assemble_lesson(lesson, version=version, shared=library)
+        logs[key] = lesson.log
+
+    # 4. Assemble, persist and complete the job in one transaction.
+    checked_any = any(d.support_state in ("checked", "partly_checked") for d in docs.values())
+    course = assemble_course(
+        plan.slug, plan.spine, docs, checker=models.checker if checked_any else None
+    )
+    job = jobs.ensure_running(job_id)
+    loaded, stored = _persist(
+        session,
+        plan,
+        docs=docs,
+        logs=logs,
+        lesson_inputs=lesson_inputs,
+        reuse=reuse,
+        drift_check=False,
+        course=course,
+        inputs=inputs,
+        now=now,
+    )
+    job = jobs.ensure_running(job_id)
+    usage = LLMCallRepository(session).usage_for_job(job_id)
+    unwritten = [k for k in plan.keys if not docs[k].written]
+    jobs.update_progress(
+        job,
+        checkpoint={
+            "course": {
+                "course_id": loaded.course_id,
+                "version": loaded.version,
+                "outline": outline_source,
+                "stored": stored,
+                "written": [k for k in plan.missing if written.get(k) is not None],
+                "unwritten": unwritten,
+                "events": events,
+            }
+        },
+    )
+    jobs.complete(job, cost_inr=usage.cost_inr)
+    session.commit()
+    return _Built(
+        loaded=loaded,
+        stored=stored,
+        reused=[k for k in plan.keys if k in reuse],
+        logs=logs,
+        written=[k for k in plan.missing if written.get(k) is not None],
+        unwritten=unwritten,
+        events=events,
+        outline_source=outline_source,
+        long_passages=world.long_passages,
     )

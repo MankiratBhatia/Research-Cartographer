@@ -34,6 +34,18 @@ LABEL_PROMPT_VERSION = LABEL_V1
 # Phase 6: the cited overview over the overview fact sheet (plan section 12.3).
 OVERVIEW_V1 = "overview_v1"
 OVERVIEW_PROMPT_VERSION = OVERVIEW_V1
+# Learning step A4.5 (docs/PHASE_8_LEARNING_A4_PLAN.md section 7): deep extraction over a
+# paper's passages, the course planner, the lesson writer and the support checker. The
+# deep extraction version is part of the deep insight cache key; the other three are part of
+# the course's and each lesson's re-run key.
+DEEP_EXTRACT_V1 = "deep_extract_v1"
+DEEP_EXTRACT_PROMPT_VERSION = DEEP_EXTRACT_V1
+PLAN_V1 = "plan_v1"
+PLAN_PROMPT_VERSION = PLAN_V1
+LESSON_V1 = "lesson_v1"
+LESSON_PROMPT_VERSION = LESSON_V1
+CHECK_V1 = "check_v1"
+CHECK_PROMPT_VERSION = CHECK_V1
 
 # Version -> sha256 of the file's text (newlines normalised to "\n").
 PINNED_DIGESTS: dict[str, str] = {
@@ -42,6 +54,10 @@ PINNED_DIGESTS: dict[str, str] = {
     EXTRACT_V3: "2495a5e13db57539eb2abbf9aaa268339a7324b14c13add24fa76d11539b8a24",
     LABEL_V1: "655a41f625050829ac1fa96116946df72bbd775bfa260b521cd6fde7ea7470cf",
     OVERVIEW_V1: "c5235920b898a9844acd4b8a3a20996c6f768b99de836476d96c92d8a8384071",
+    DEEP_EXTRACT_V1: "e54cc9c07e276a1a8f5eae67e6fe2bf26a4817922df233765b8315778b3d1020",
+    PLAN_V1: "fd8e3a287028913821bc3d10b2c83d22762e010cd969416699054d94768ffedf",
+    LESSON_V1: "e4f183d0c42de7f6116d5d119af504cbecf82757652acf01e26dfa7ec2428a03",
+    CHECK_V1: "c1964f869b5bd477077b81ee89593eaff0f493d80a32d2d4b119d710e32eb2fa",
 }
 
 
@@ -95,3 +111,27 @@ def label_prompt() -> Prompt:
 def overview_prompt() -> Prompt:
     """The current overview prompt, loaded and verified once per process."""
     return load_prompt(OVERVIEW_PROMPT_VERSION)
+
+
+@lru_cache
+def deep_extract_prompt() -> Prompt:
+    """The current deep extraction prompt, loaded and verified once per process."""
+    return load_prompt(DEEP_EXTRACT_PROMPT_VERSION)
+
+
+@lru_cache
+def plan_prompt() -> Prompt:
+    """The current course planner prompt, loaded and verified once per process."""
+    return load_prompt(PLAN_PROMPT_VERSION)
+
+
+@lru_cache
+def lesson_prompt() -> Prompt:
+    """The current lesson writer prompt, loaded and verified once per process."""
+    return load_prompt(LESSON_PROMPT_VERSION)
+
+
+@lru_cache
+def check_prompt() -> Prompt:
+    """The current support checker prompt, loaded and verified once per process."""
+    return load_prompt(CHECK_PROMPT_VERSION)

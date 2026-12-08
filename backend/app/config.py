@@ -110,6 +110,25 @@ class Settings(BaseSettings):
     # plan's value, never validated: frozen by the Phase 6 protocol, not to be tuned.
     open_problem_threshold: float = Field(default=0.82, gt=0.0, le=1.0)
 
+    # ---- Learning courses, the model side (step A4.5) ----
+    # No live use in Development Mode: in A4 the course stage is wired only with no client or
+    # the refusing stand-in, and the deep extraction stage has no command. Sonnet 5.5 is not
+    # priced (`app/llm/pricing.py`), so a live request with it is refused before it is sent;
+    # its price is added in A7, before any paid step (plan section 29.3).
+    # Deep extraction over a paper's full text (`deep_extract_v1`, `app/extraction/deep.py`).
+    deep_extraction_model: str = "claude-haiku-5-5"
+    deep_extraction_effort: Literal["low", "medium", "high"] = "low"
+    deep_extraction_max_tokens: int = Field(default=8192, ge=1)
+    # UTF-8 bytes of passage text one deep extraction request may carry (the rest of the
+    # paper is not sent; the stored document says how many passages were).
+    deep_extraction_max_input_bytes: int = Field(default=60_000, ge=1000)
+    # The course planner (`plan_v1`), lesson writer (`lesson_v1`) and checker (`check_v1`).
+    course_planner_model: str = "claude-sonnet-5-5"
+    course_writer_model: str = "claude-sonnet-5-5"
+    course_checker_model: str = "claude-haiku-5-5"
+    course_effort: Literal["low", "medium", "high"] = "medium"
+    course_max_tokens: int = Field(default=8192, ge=1)
+
     # ---- API and worker (Phase 7) ----
     # Run the pipeline worker inside the API process (its own thread and event loop). Off by
     # default: every job the worker runs calls the LLM provider and spends money, so neither
@@ -168,7 +187,15 @@ class Settings(BaseSettings):
     max_cost_inr_per_job: float = Field(default=25.0, ge=0.0)
     cache_ttl_days: int = Field(default=1, ge=0)
 
-    @field_validator("extraction_model", "landscape_model", "narrative_model")
+    @field_validator(
+        "extraction_model",
+        "landscape_model",
+        "narrative_model",
+        "deep_extraction_model",
+        "course_planner_model",
+        "course_writer_model",
+        "course_checker_model",
+    )
     @classmethod
     def _no_free_model_prefix(cls, value: str) -> str:
         """`fixture/` and `offline/` name the zero-cost ledger identities of the fixture and
