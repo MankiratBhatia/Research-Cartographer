@@ -33,7 +33,6 @@ from app.ml.bm25 import tokenize
 from app.ml.embedder import Embedder
 from app.pipeline import course_build
 from app.pipeline.course_build import (
-    ClientNotSupported,
     CourseBuildError,
     CourseNotReady,
     CourseReloadMismatch,
@@ -772,15 +771,6 @@ def test_map_papers_without_text_are_not_ready(
     with pytest.raises(NoCoursePapers):
         run(stored, db_engine, data)
 
-    assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
-
-
-def test_a_client_is_refused_until_a4_5(stored: Session, db_engine: Engine, data: Path) -> None:
-    def factory(settings: Settings) -> Any:
-        raise AssertionError("never called")
-
-    with pytest.raises(ClientNotSupported):
-        run(stored, db_engine, data, client_factory=factory)
     assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
 
 

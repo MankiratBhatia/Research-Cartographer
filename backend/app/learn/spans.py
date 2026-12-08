@@ -17,6 +17,20 @@
 - **Length**: at most `QUOTE_MAX_CHARS` characters after whitespace normalisation.
 - **Span search** (`candidate_spans`, contract 5.4): start positions that meet the start rule, in
   order; for each, the shortest span that meets the end rule. No sentence splitter is used.
+- **Locating a model's quote** (`locate_quote`, A4.5): a model names a quote, never offsets. The
+  offsets are those of the first occurrence (in text order) of the whitespace-normalised quote
+  in the whitespace-normalised text, mapped back to the stored text, so `quote_matches` holds
+  for them; with `whole_sentences=True`, the first occurrence that also meets the whole-sentence
+  rule. Nothing is matched loosely: case, punctuation and every other character must be equal.
+- **Prompt copies** (`prompt_copy`, A4.5; contract policy row P-1): the copy of untrusted text
+  (passages, titles, sentences) put in a model prompt, never shown or stored: every whitespace
+  character becomes a space, other control and format characters (Unicode Cc, Cf) are removed,
+  an opening or closing tag of one of the prompt's own data tags (`<passage`, `</passage`, ...,
+  any case, spaces allowed after `<`) is defused with a space after `<`, a run of three or more
+  `<` or `>` becomes one (no text can pose as a `<<<BEGIN ...>>>` marker), whitespace runs
+  collapse and the ends are stripped; then the copy is cut at `cap` code points. Whitespace
+  changes cannot hide a quote (matching is whitespace-normalised); a quote that spans a
+  defused tag is not found in the stored text and is dropped.
 
 Deep extraction (A4.5) shares these rules, so this module imports only the standard library.
 
@@ -37,6 +51,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _START_BEFORE = re.compile(r"[.?!:;][\"')\]]?\s+\Z")
 _END = re.compile(r"[.?!][\"')\]]?\Z")
 _SENTENCE_END = frozenset(".?!")
+_MARKER_RUNS = re.compile(r"<{3,}|>{3,}")
 
 
 def normalise_ws(text: str) -> str:
@@ -117,3 +132,60 @@ def candidate_spans(text: str, lo: int = 0, hi: int | None = None) -> Iterator[t
             end = end_of_window
         if end is not None and ends_sentence(text, start, end):
             yield start, end
+
+
+def _normalised_with_map(text: str) -> tuple[str, list[int]]:
+    """`normalise_ws(text)` and, per character of it, its index in `text`."""
+    out: list[str] = []
+    index: list[int] = []
+    pending_space: int | None = None
+    for i, char in enumerate(text):
+        if char.isspace():
+            if out and pending_space is None:
+                pending_space = i
+            continue
+        if pending_space is not None:
+            out.append(" ")
+            index.append(pending_space)
+            pending_space = None
+        out.append(char)
+        index.append(i)
+    return "".join(out), index
+
+
+def locate_quote(quote: str, text: str, *, whole_sentences: bool = False) -> tuple[int, int] | None:
+    """`(char_start, char_end)` of `quote` in `text` (module docstring), or None."""
+    wanted = normalise_ws(quote)
+    if not wanted:
+        return None
+    flat, index = _normalised_with_map(text)
+    at = flat.find(wanted)
+    while at != -1:
+        start = index[at]
+        end = index[at + len(wanted) - 1] + 1
+        if not whole_sentences or is_whole_sentences(text, start, end):
+            return start, end
+        at = flat.find(wanted, at + 1)
+    return None
+
+
+def prompt_copy(text: str | None, cap: int, *, tags: tuple[str, ...]) -> str:
+    """The prompt copy of untrusted text (module docstring), at most `cap` code points."""
+    if not text:
+        return ""
+    chars: list[str] = []
+    for char in text:
+        if char.isspace():
+            chars.append(" ")
+        elif unicodedata.category(char) not in ("Cc", "Cf"):
+            chars.append(char)
+    value = _MARKER_RUNS.sub(lambda m: m.group(0)[0], "".join(chars))
+    if tags:
+        names = "|".join(re.escape(t) for t in sorted(tags, key=len, reverse=True))
+        value = re.sub(
+            rf"<(\s*/?\s*)(?=(?:{names})\b)",
+            lambda m: "< " + m.group(1).strip(),
+            value,
+            flags=re.IGNORECASE,
+        )
+    return normalise_ws(value)[:cap].rstrip()

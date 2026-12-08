@@ -94,3 +94,21 @@ def test_usd_to_inr_loads_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("USD_TO_INR", "84.5")
     get_settings.cache_clear()
     assert get_settings().usd_to_inr == 84.5
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "deep_extraction_model",
+        "course_planner_model",
+        "course_writer_model",
+        "course_checker_model",
+    ],
+)
+@pytest.mark.parametrize("prefix", ["fixture/", "offline/"])
+def test_each_a4_5_model_field_refuses_a_free_prefix(field: str, prefix: str) -> None:
+    """A4.5's model fields name ledger identities priced at 0 if they carry a free prefix: each
+    must be listed in `Settings._no_free_model_prefix`."""
+    with pytest.raises(ValidationError, match="may not start with"):
+        Settings(_env_file=None, **{field: f"{prefix}claude-haiku-5-5"})  # type: ignore[call-arg]
+    assert getattr(Settings(_env_file=None, **{field: "m"}), field) == "m"  # type: ignore[call-arg]

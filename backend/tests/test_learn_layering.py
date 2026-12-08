@@ -9,6 +9,8 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
 ALLOWED_APP = ("app.learn", "app.ml.bm25", "app.storage.models")
+# A4.5 (learning plan A4 section 3.1): the three model call sites may also import `app.llm`.
+MODEL_CALL_SITES = {"planner.py", "writer.py", "checker.py"}
 ALLOWED_OTHER = {
     "__future__",
     "collections",
@@ -44,7 +46,13 @@ def test_the_learning_layer_imports_only_what_it_may() -> None:
     assert len(files) >= 5  # the check sees the package
     offenders = {
         f.name: sorted(
-            m for m in imports(f) if not (m.startswith(ALLOWED_APP) or m in ALLOWED_OTHER)
+            m
+            for m in imports(f)
+            if not (
+                m.startswith(ALLOWED_APP)
+                or m in ALLOWED_OTHER
+                or (f.name in MODEL_CALL_SITES and m.startswith("app.llm."))
+            )
         )
         for f in files
     }

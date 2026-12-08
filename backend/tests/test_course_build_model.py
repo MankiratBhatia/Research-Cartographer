@@ -1,0 +1,613 @@
+"""Learning step A4.5: the course stage's model path (`build_course` with a `client_factory`).
+
+The world is the A4.4 one (`tests/test_course_build.py`: topic `rag`, papers P1 to P4, the
+survey P3 on the reference allow-list). The providers are the refusing stand-in
+(`OfflineProvider`), a scripted provider (`tests/learn_a4_model.Scripted`, ledger identity
+`fixture/<model>`) and `FixtureProvider` replays: no network and no real model request.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+from sqlalchemy import Engine, select, update
+from sqlalchemy.orm import Session
+
+from app.config import Settings
+from app.learn import verify as verify_module
+from app.llm.pricing import UnknownModelPrice
+from app.llm.prompts.registry import CHECK_PROMPT_VERSION
+from app.llm.providers.fixtures import FixtureProvider
+from app.llm.providers.offline import OfflineProvider
+from app.llm.types import FatalProviderError, LLMConfigError, LLMRequest
+from app.pipeline import course_build
+from app.pipeline.course_build import (
+    CourseBuildError,
+    CourseBuildReport,
+    InvalidLessonFile,
+    build_course,
+)
+from app.storage.models import (
+    ClaimLabel,
+    ClaimSupport,
+    Course,
+    Job,
+    JobStage,
+    JobStatus,
+    Lesson,
+    LLMCall,
+    SupportMethod,
+    SupportVerdict,
+)
+from app.storage.repositories import ClaimRecord, JobAbandoned, SupportRecord
+from tests.learn_a4_model import (
+    Scripted,
+    block,
+    fatal,
+    invalid,
+    lesson_reply,
+    plan_reply,
+    refusal,
+)
+from tests.test_course_build import NOW, embedder, footprint, out_path, seed, write_files
+
+REFERENCE = "Cosine similarity measures the angle between two vectors."
+CHECK_MODEL = "claude-haiku-5-5"
+
+
+@pytest.fixture
+def data(tmp_path: Path) -> Path:
+    folder = tmp_path / "data"
+    write_files(folder)
+    return folder
+
+
+@pytest.fixture
+def stored(db_session: Session, data: Path) -> Session:
+    seed(db_session)
+    return db_session
+
+
+def settings_for(engine: Engine, data: Path, **overrides: Any) -> Settings:
+    values: dict[str, Any] = {
+        "_env_file": None,
+        "database_url": engine.url.render_as_string(hide_password=False),
+        "data_dir": data,
+        "usd_to_inr": 90.0,
+    }
+    values.update(overrides)
+    return Settings(**values)
+
+
+def run(
+    session: Session, engine: Engine, data: Path, provider: Any, **overrides: Any
+) -> CourseBuildReport:
+    return build_course(
+        "rag",
+        session,
+        settings=settings_for(engine, data, **overrides),
+        client_factory=lambda _: provider,
+        embedder=embedder(),
+        now=NOW,
+    )
+
+
+def calls(session: Session) -> list[LLMCall]:
+    return list(session.scalars(select(LLMCall).order_by(LLMCall.id)))
+
+
+def jobs(session: Session) -> list[Job]:
+    return list(session.scalars(select(Job)))
+
+
+_SENTENCE = re.compile(r"^SENTENCE (\d+):", re.MULTILINE)
+_CLAIM = re.compile(r"^CLAIM (\d+):", re.MULTILINE)
+
+
+def check_answer(user: str) -> dict[str, Any]:
+    """A checker reply: `supports` with the reference passage 301 for every sentence offered it,
+    `no_relevant_passage` for the others; every claim is stated."""
+    sentences = []
+    chunks = re.split(r"(?m)^(?=SENTENCE \d+:|CLAIM \d+:)", user)
+    for chunk in chunks:
+        found = _SENTENCE.match(chunk)
+        if not found:
+            continue
+        has_301 = "\n  PASSAGE 301:" in chunk
+        sentences.append(
+            {
+                "sentence": int(found.group(1)),
+                "verdict": "supports" if has_301 else "no_relevant_passage",
+                "passage_id": 301 if has_301 else None,
+                "reference_quote": REFERENCE if has_301 else None,
+            }
+        )
+    claims = [{"claim": int(n), "states_it": True} for n in _CLAIM.findall(user)]
+    return {"sentences": sentences, "claims": claims}
+
+
+def by_purpose(plan: Any = None, lesson: Any = None, check: Any = check_answer) -> Scripted:
+    """A scripted provider answering by purpose. `plan` and `lesson` are an answer or a function
+    of the request; `check` is a function of the request's user text."""
+
+    def answer(request: LLMRequest) -> Any:
+        if request.purpose == "check":
+            return check(request.user)
+        handler = plan if request.purpose.startswith("plan") else lesson
+        if handler is None:
+            raise AssertionError(f"unexpected {request.purpose} request")
+        return handler(request) if callable(handler) else handler
+
+    return Scripted(answer)
+
+
+# ------------------------------------------------------------------- the refusing stand-in
+def test_the_refusing_stand_in_builds_a_course_with_no_check_under_one_job(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    report = run(stored, db_engine, data, OfflineProvider())
+
+    (job,) = jobs(stored)
+    assert report.job_id == job.id and job.status is JobStatus.COMPLETE
+    assert job.checkpoint["course"]["course_id"] == report.course_id
+    rows = calls(stored)
+    assert rows and all(c.purpose == "check" and c.job_id == job.id for c in rows)
+    assert all(c.model == f"offline/{CHECK_MODEL}" and c.paper_id is None for c in rows)
+    assert {c.subject_key for c in rows} <= {f"check:{k}" for k in report.document.lessons}
+    assert len({c.subject_key for c in rows}) == len(rows)  # one call per lesson, no retry
+    assert report.requests == {"check": len(rows)}
+    assert {d.support_state for d in report.lessons.values()} <= {"not_checked", "none"}
+    assert report.document.coverage.checker is None
+    assert report.outline_source == "file" and report.written == report.unwritten == []
+    assert all(e.startswith("check ") and e.endswith(": unusable") for e in report.events)
+    assert out_path(data).exists()
+
+
+def test_an_unchanged_rerun_reuses_the_course_with_no_job_and_no_request(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    first = run(stored, db_engine, data, OfflineProvider())
+    before = (len(jobs(stored)), len(calls(stored)), footprint(stored))
+
+    again = run(stored, db_engine, data, OfflineProvider())
+
+    assert again.reused and again.course_id == first.course_id and again.job_id is None
+    assert (len(jobs(stored)), len(calls(stored)), footprint(stored)) == before
+
+
+def test_another_checker_identity_is_a_new_course_version(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    first = run(stored, db_engine, data, OfflineProvider())
+    second = run(stored, db_engine, data, OfflineProvider(), course_checker_model="other-model")
+    assert not second.reused and second.version == first.version + 1
+
+
+def test_without_usd_to_inr_nothing_starts(stored: Session, db_engine: Engine, data: Path) -> None:
+    with pytest.raises(LLMConfigError):
+        run(stored, db_engine, data, OfflineProvider(), usd_to_inr=None)
+    assert jobs(stored) == [] and calls(stored) == []
+    assert footprint(stored)[0] == 0
+
+
+# ------------------------------------------------------------------------ checker verdicts
+def test_a_supports_verdict_on_the_reference_passage_is_stored(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    provider = by_purpose()
+
+    report = run(stored, db_engine, data, provider)
+
+    assert report.document.coverage.checker == f"fixture/{CHECK_MODEL}"
+    assert {r.fixture_key for r in provider.requests} == {c.subject_key for c in calls(stored)}
+    supports = stored.scalars(
+        select(ClaimSupport).where(ClaimSupport.method == SupportMethod.MODEL_CHECK)
+    ).all()
+    assert supports and {(s.verdict, s.passage_id) for s in supports} == {
+        (SupportVerdict.SUPPORTS, 301)
+    }
+    assert any(d.support_state in ("checked", "partly_checked") for d in report.lessons.values())
+
+
+def test_apply_checks_runs_exactly_once_per_checked_lesson(
+    stored: Session, db_engine: Engine, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: Counter[str] = Counter()
+    original = verify_module.apply_checks
+
+    def spy(lesson: Any, outcome: Any, **kwargs: Any) -> None:
+        seen[lesson.draft.key] += 1
+        original(lesson, outcome, **kwargs)
+
+    monkeypatch.setattr(course_build, "apply_checks", spy)
+
+    report = run(stored, db_engine, data, by_purpose())
+
+    assert set(seen) == set(report.lessons) and set(seen.values()) == {1}
+
+
+def test_the_stage_refuses_a_model_check_row_it_may_not_store(
+    stored: Session, db_engine: Engine, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`_check_support_rows` runs on the model path's rows: a `does_not_support` record (which
+    the verifier never produces) stops the build, nothing of the course is stored and the job
+    fails."""
+    original = course_build.claim_records
+
+    def forged(doc: Any) -> list[ClaimRecord]:
+        out = original(doc)
+        for i, claim in enumerate(out):
+            if claim.label is ClaimLabel.TEACHING:
+                out[i] = ClaimRecord(
+                    block_id=claim.block_id,
+                    idx=claim.idx,
+                    label=claim.label,
+                    text=claim.text,
+                    supports=(
+                        SupportRecord(
+                            method=SupportMethod.MODEL_CHECK,
+                            passage_id=301,
+                            verdict=SupportVerdict.DOES_NOT_SUPPORT,
+                        ),
+                    ),
+                )
+                break
+        return out
+
+    monkeypatch.setattr(course_build, "claim_records", forged)
+
+    with pytest.raises(CourseBuildError, match="refusing to store"):
+        run(stored, db_engine, data, by_purpose())
+
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "CourseBuildError"
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+    assert calls(stored)  # the requests already sent stay recorded
+
+
+def test_a_fixture_replay_keyed_by_subject_reproduces_the_scripted_course(
+    stored: Session, db_engine: Engine, data: Path, tmp_path: Path
+) -> None:
+    scripted = by_purpose()
+    first = run(stored, db_engine, data, scripted)
+    folder = tmp_path / "fixtures" / CHECK_PROMPT_VERSION
+    folder.mkdir(parents=True)
+    for request in scripted.requests:
+        assert request.fixture_key is not None
+        name = request.fixture_key.replace("/", "_") + ".json"
+        (folder / name).write_text(
+            json.dumps({"responses": [{"output": check_answer(request.user)}]}), encoding="utf-8"
+        )
+
+    replay = run(stored, db_engine, data, FixtureProvider(tmp_path / "fixtures"))
+
+    assert not replay.reused and replay.version == first.version + 1
+    assert {k: d.support_state for k, d in replay.lessons.items()} == {
+        k: d.support_state for k, d in first.lessons.items()
+    }
+    assert {k: [b.model_dump() for b in d.blocks] for k, d in replay.lessons.items()} == {
+        k: [b.model_dump() for b in d.blocks] for k, d in first.lessons.items()
+    }
+
+
+def test_an_exhausted_budget_gives_no_verdict_for_the_rest(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    provider = by_purpose()
+
+    report = run(stored, db_engine, data, provider, max_llm_requests_per_job=1)
+
+    assert len(provider.requests) == 1 and len(calls(stored)) == 1
+    assert any(e.endswith(": budget") for e in report.events)
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.COMPLETE
+    states = Counter(d.support_state for d in report.lessons.values())
+    assert states["not_checked"] >= 1
+
+
+# ---------------------------------------------------------------------- CS15: fatal errors
+def test_a_fatal_error_while_checking_fails_the_job_and_stores_nothing(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    with pytest.raises(FatalProviderError):
+        run(stored, db_engine, data, by_purpose(check=lambda user: fatal()))
+
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.stage is JobStage.COURSE
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+    assert [c.purpose for c in calls(stored)] == ["check"]
+
+
+def test_a_fatal_error_while_writing_fails_the_job_and_stores_nothing(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    (data / "courses" / "rag" / "lessons" / "metrics.yaml").unlink()
+
+    with pytest.raises(FatalProviderError):
+        run(stored, db_engine, data, by_purpose(lesson=lambda r: fatal()))
+
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED
+    assert footprint(stored)[:4] == (0, 0, 0, 0)
+    (call,) = calls(stored)
+    assert (call.purpose, call.subject_key) == ("lesson", "lesson:rag/metrics")
+
+
+def test_a_reaped_job_keeps_its_outcome_and_nothing_is_stored(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    def reap(user: str) -> dict[str, Any]:
+        with Session(db_engine) as other:  # another worker reaps the job mid-run
+            other.execute(update(Job).values(status=JobStatus.FAILED, error_message="reaped"))
+            other.commit()
+        return check_answer(user)
+
+    with pytest.raises(JobAbandoned):
+        run(stored, db_engine, data, by_purpose(check=reap))
+
+    (job,) = jobs(stored)
+    stored.refresh(job)
+    assert job.status is JobStatus.FAILED and job.error_message == "reaped"
+    assert footprint(stored)[:4] == (0, 0, 0, 0)
+
+
+# ------------------------------------------------------------------ the planner and writer
+def _written_lesson(request: LLMRequest) -> Any:
+    if "\nkey: rag/blank\n" in request.user:
+        return invalid()
+    return lesson_reply(
+        "Search basics",
+        block("prose", sentences=["A search engine ranks documents for a query."]),
+    )
+
+
+PLAN = plan_reply(
+    {
+        "p01": [
+            ("library/vectors", "Vectors", ["vectors"], []),
+            ("rag/intro", "Intro", [], []),
+        ],
+        "p05": [
+            ("library/bm25", "Keyword search", ["bm25"], ["library/vectors"]),
+            ("rag/new", "Search basics", [], ["rag/intro", "ghost"]),
+            ("rag/blank", "Blank", [], []),
+        ],
+    }
+)
+
+
+def test_with_no_outline_file_the_planner_decides_and_the_writer_writes(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    provider = by_purpose(plan=PLAN, lesson=_written_lesson)
+
+    report = run(stored, db_engine, data, provider)
+
+    assert report.outline_source == "model"
+    omitted = [p for p in report.plan_problems if p.endswith("(omitted)")]
+    assert omitted == [
+        "rag/chunking: lesson file left out of the planned outline (omitted)",
+        "rag/metrics: lesson file left out of the planned outline (omitted)",
+    ]
+    assert not any(e.rule == "omitted" for e in report.verification_log)  # not a log rule
+    assert [p.lessons for p in report.document.outline if p.lessons] == [
+        ["library/vectors", "rag/intro"],
+        ["library/bm25", "rag/new", "rag/blank"],
+    ]
+    assert report.written == ["rag/new"] and report.unwritten == ["rag/blank"]
+    assert report.lessons["rag/new"].written and report.lessons["rag/new"].writer == (
+        "fixture/claude-sonnet-5-5"
+    )
+    assert not report.lessons["rag/blank"].written
+    assert ("rag/new", "ghost", "unknown_prerequisite") in {
+        (e.lesson_key, e.original, e.rule) for e in report.verification_log
+    }
+    keys = Counter((c.purpose, c.subject_key) for c in calls(stored))
+    assert keys[("plan", "plan:rag")] == 1
+    assert keys[("lesson", "lesson:rag/new")] == 1
+    assert keys[("lesson", "lesson:rag/blank")] == 1
+    assert keys[("lesson_repair", "lesson:rag/blank")] == 1
+    stored_keys = set(stored.scalars(select(Lesson.key)))
+    assert {"rag/new", "rag/blank"} <= stored_keys and "rag/chunking" not in stored_keys
+
+
+def test_the_refusing_stand_in_plans_the_fallback_outline_and_leaves_lessons_unwritten(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+
+    report = run(stored, db_engine, data, OfflineProvider())
+
+    assert report.outline_source == "fallback"
+    assert not any(p.endswith("(omitted)") for p in report.plan_problems)
+    keys = [k for p in report.document.outline for k in p.lessons]
+    assert set(keys) == {
+        "library/vectors",
+        "library/cosine-similarity",
+        "library/chunking",
+        "library/bm25",
+        "library/rank-fusion",
+        "rag/chunking",
+        "rag/intro",
+        "rag/metrics",
+    }
+    # rag/intro and rag/metrics (no concept) go to p04, rag/chunking (technique) to p05; the
+    # reorder then moves rag/metrics' prerequisites (rag/chunking, library/bm25) before it.
+    parts = {p.part: p.lessons for p in report.document.outline if p.lessons}
+    assert parts == {
+        "p02": ["library/vectors", "library/cosine-similarity"],
+        "p04": ["rag/intro", "library/bm25", "rag/chunking", "rag/metrics"],
+        "p05": ["library/chunking", "library/rank-fusion"],
+    }
+    for key in ("rag/chunking", "rag/intro", "rag/metrics"):
+        assert report.lessons[key].written and report.lessons[key].writer == "development session"
+    assert set(report.unwritten) == set(keys) - {
+        "library/vectors",
+        "library/bm25",
+        "rag/chunking",
+        "rag/intro",
+        "rag/metrics",
+    }
+    assert report.document.coverage.unwritten == len(report.unwritten)
+    purposes = Counter(c.purpose for c in calls(stored))
+    assert purposes["plan"] == 1 and purposes["plan_retry"] == 1
+    assert purposes["lesson"] == len(report.unwritten)  # a refusal is not repaired
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.COMPLETE
+
+
+def test_a_refused_plan_retry_and_refusals_are_events(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    provider = by_purpose(plan=refusal(), lesson=lambda r: refusal(), check=lambda u: refusal())
+    report = run(stored, db_engine, data, provider)
+    assert "plan: unusable" in report.events and "plan_retry: unusable" in report.events
+    assert any(e.startswith("lesson library/") for e in report.events)
+    assert footprint(stored)[0] == 1  # one course row
+    assert stored.scalar(select(Course.id)) == report.course_id
+
+
+# ------------------------------------------------------------ the re-run key and pricing
+@pytest.mark.parametrize("which", ["plan_prompt", "lesson_prompt", "check_prompt"])
+@pytest.mark.parametrize("change", ["version", "sha256"])
+def test_a_changed_prompt_version_or_hash_gives_a_new_course_version(
+    stored: Session,
+    db_engine: Engine,
+    data: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    which: str,
+    change: str,
+) -> None:
+    first = run(stored, db_engine, data, OfflineProvider())
+    original = getattr(course_build, which)()
+    changed = replace(
+        original,
+        **({"version": original.version + "_x"} if change == "version" else {"sha256": "0" * 64}),
+    )
+    monkeypatch.setattr(course_build, which, lambda: changed)
+
+    second = run(stored, db_engine, data, OfflineProvider())
+
+    assert not second.reused and second.version == first.version + 1
+    assert second.job_id is not None and second.job_id != first.job_id
+
+
+class _RealIdentity:
+    """A provider whose ledger identity is the configured model itself (as a live provider's
+    is); it must never be sent anything."""
+
+    name = "real-identity"
+
+    def __init__(self, *, refuse: bool = False) -> None:
+        self.refuse = refuse
+        self.requests: list[LLMRequest] = []
+
+    def ledger_model(self, model: str) -> str:
+        return model
+
+    async def send(self, request: LLMRequest) -> Any:
+        self.requests.append(request)
+        if not self.refuse:
+            raise AssertionError("the price probe must not send a request")
+        return refusal()  # a local stand-in: nothing leaves the process
+
+
+@pytest.mark.parametrize(
+    ("planned", "field"),
+    [
+        (False, "course_checker_model"),
+        (True, "course_planner_model"),
+        (True, "course_writer_model"),
+    ],
+)
+def test_an_unpriced_model_in_use_fails_before_any_job(
+    stored: Session, db_engine: Engine, data: Path, planned: bool, field: str
+) -> None:
+    if planned:
+        (data / "courses" / "rag" / "outline.yaml").unlink()
+    priced = {
+        "course_planner_model": "claude-haiku-5-5",
+        "course_writer_model": "claude-haiku-5-5",
+        "course_checker_model": "claude-haiku-5-5",
+    }
+
+    with pytest.raises(UnknownModelPrice):
+        run(stored, db_engine, data, _RealIdentity(), **{**priced, field: "unpriced-model"})
+
+    assert jobs(stored) == [] and calls(stored) == []
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+
+
+def test_a_model_the_build_cannot_use_is_not_probed(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """With an outline file and every lesson file present, neither planner nor writer can be
+    called, so an unpriced planner or writer model does not stop the build."""
+    provider = _RealIdentity(refuse=True)
+    report = run(
+        stored,
+        db_engine,
+        data,
+        provider,
+        course_planner_model="unpriced-model",
+        course_writer_model="unpriced-model",
+        course_checker_model="claude-haiku-5-5",
+    )
+    assert report.job_id is not None and report.written == report.unwritten == []
+    assert provider.requests and {r.purpose for r in provider.requests} == {"check"}
+    assert {c.model for c in calls(stored)} == {"claude-haiku-5-5"}
+
+
+def test_a_topic_file_naming_a_lesson_the_plan_left_out_fails_before_any_writing(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """rag/chunking's file needs rag/intro; a planned outline without rag/intro makes that
+    prerequisite name neither a lesson of the outline nor a library slug: `InvalidLessonFile`
+    after the plan step, before any lesson request."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    plan = plan_reply(
+        {
+            "p01": [("library/vectors", "Vectors", ["vectors"], [])],
+            "p05": [("rag/chunking", "Chunking", ["chunking"], ["library/vectors"])],
+        }
+    )
+    provider = by_purpose(plan=plan)
+
+    with pytest.raises(InvalidLessonFile) as raised:
+        run(stored, db_engine, data, provider)
+
+    assert raised.value.detail == (
+        "rag/chunking: prerequisite(s) rag/intro name neither a lesson of the planned outline "
+        "nor a library concept slug"
+    )
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "InvalidLessonFile"
+    assert job.error_message == InvalidLessonFile.message  # the fixed sentence
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+    assert [(c.purpose, c.subject_key) for c in calls(stored)] == [("plan", "plan:rag")]
+    assert [r.purpose for r in provider.requests] == ["plan"]
+
+
+def test_a_planned_topic_file_with_known_prerequisites_is_used(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """The same rule accepts a prerequisite given as a bare library slug (`vectors`) or as a
+    lesson key of the planned outline (`rag/intro`)."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    plan = plan_reply(
+        {
+            "p01": [("rag/intro", "Intro", [], [])],
+            "p05": [("rag/chunking", "Chunking", ["chunking"], [])],
+        }
+    )
+    report = run(stored, db_engine, data, by_purpose(plan=plan))
+    assert report.outline_source == "model" and report.written == []
+    assert report.lessons["rag/chunking"].prerequisites == ["vectors", "rag/intro"]
