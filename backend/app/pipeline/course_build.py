@@ -121,7 +121,11 @@ requests, `MAX_COST_INR_PER_JOB`). Every request is an `llm_calls` row with its 
 1. **Plan** (no outline file): `Planner.plan`; the planned lessons with a file use the file
    (with the planner's cleaned prerequisites), the rest are written. Its `unknown_prerequisite`
    and `prerequisite_cycle` entries go to the dependant lesson's log. A topic lesson file the
-   planned outline leaves out is listed in the report's `plan_problems` ("omitted").
+   planned outline leaves out is listed in the report's `plan_problems` ("omitted"); the
+   fallback outline leaves none out. A topic lesson file in the planned outline that names a
+   prerequisite which is neither a lesson key of that outline nor a library concept slug fails
+   the build with `InvalidLessonFile` right after this step, before any lesson is written (the
+   job fails, nothing is stored, the plan requests already sent stay recorded).
 2. **Write** each lesson without a file (`Writer.write`, outline order). A lesson the writer
    could not write is stored unwritten and marked (CS18).
 3. **Verify, check, cap** each lesson, library lessons first, then topic lessons, each in
@@ -223,6 +227,7 @@ from app.learn.outline import (
 from app.learn.planner import (
     PURPOSE_PLAN,
     PURPOSE_PLAN_RETRY,
+    LessonFileInfo,
     PlannedEntry,
     Planner,
     PlanOutcome,
@@ -1454,6 +1459,11 @@ def _plan_sheet(plan: _Plan) -> PlanSheet:
         topic_name=plan.topic.raw_query,
         library=plan.library,
         existing={k: list(d.prerequisites) for k, d in sorted(plan.drafts.items())},
+        files={
+            k: LessonFileInfo(title=d.title, concept_ids=tuple(d.concept_ids))
+            for k, d in sorted(plan.drafts.items())
+            if not _is_library(k)
+        },
         themes=plan.themes,
         foundations=plan.foundation_titles,
         names=sorted(set(names), key=str.casefold),
@@ -1463,9 +1473,22 @@ def _plan_sheet(plan: _Plan) -> PlanSheet:
 def _apply_plan(plan: _Plan, settings: Settings, outcome: PlanOutcome) -> None:
     """The planned outline replaces the empty one: planned lessons with a file use it (with the
     planner's cleaned prerequisites), the others are to be written; then step 3's order check.
+    First, a topic lesson file in the outline whose prerequisite is neither a key of the planned
+    outline nor a library slug raises `InvalidLessonFile` (before any lesson is written).
     A topic lesson file the planned outline leaves out is listed in `plan_problems` (as an
     unavailable prerequisite is in A4.4); a library file left out is not, the library is shared."""
     keys = outcome.outline.keys()
+    slugs = plan.library.slugs()
+    for key in keys:  # a topic lesson file's prerequisites must name the planned outline
+        draft = plan.drafts.get(key)
+        if draft is None or _is_library(key):
+            continue
+        unknown = [p for p in draft.prerequisites if p not in keys and p not in slugs]
+        if unknown:
+            raise InvalidLessonFile(
+                f"{key}: prerequisite(s) {', '.join(unknown)} name neither a lesson of the "
+                "planned outline nor a library concept slug"
+            )
     plan_drafts_before = list(plan.drafts)
     drafts: dict[str, DraftLesson] = {}
     for key in keys:

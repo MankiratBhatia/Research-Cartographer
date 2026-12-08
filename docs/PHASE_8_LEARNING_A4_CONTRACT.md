@@ -5,7 +5,8 @@ recommended", decision A4-2, with A4-4 option (a)). A change from here on is a n
 deviation row (below). **Clarified on 2026-12-07** (owner, "approve the nine contract
 clarifications"): section 12, found while building A4.3 and approved before any scored step; the
 version stays `contract_v1`. **Clarified again on 2026-12-07** (owner, "Approve as built"): section
-13, found while building A4.4.
+13, found while building A4.4. **And on 2026-12-08** (owner, "Approve as recommended"): section 14,
+found while building A4.5.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -579,3 +580,35 @@ in the build's plan problems as unavailable.
 the date (UTC) of `papers.updated_at`, which ingestion sets each time the paper is seen. A later
 re-ingest therefore changes the date and, through the paper's fingerprint, gives the lessons that
 use the paper new versions.
+
+## 14. Clarifications of 2026-12-08 (A4.5)
+
+Found by the A4.5 build and its reviews, approved by the owner on 2026-12-08 ("Approve as
+recommended"), before any scored step and not because of a result. The protocol's deviation log
+(section 22) carries a matching row. Where this section and an earlier section differ, this section
+holds.
+
+**C14. The planner's fallback outline.** When there is no outline file and the planner gives no
+usable plan, the outline is built by code:
+1. Every library concept becomes `library/<slug>` (title its label, concepts `[slug]`), placed by
+   its kind: foundation `p02`, technique `p05`, architecture `p06`, evaluation `p07`, application
+   `p13`; concepts are taken in the library's topological order, ties by slug.
+2. Every topic lesson file of the topic is kept, with its title and concept ids, placed by the kind
+   of its **first** concept id with the same table. A file with no concept id, or whose first
+   concept id is not a library slug, goes to `p04`.
+3. Within a part: library lessons first, in library order, then topic lessons by key.
+4. A lesson with a file keeps the file's prerequisites; a library concept with no file keeps its
+   library prerequisites. Then unknown prerequisites are dropped and logged, cycles are broken
+   (C3) and the deterministic reorder runs, which may move a lesson to an earlier part.
+
+A fallback outline leaves out no topic lesson file. When a model-planned outline leaves one out,
+the build lists it in its plan problems as omitted (not a verification-log rule).
+
+**C15. A topic lesson file with an unknown prerequisite in a planned outline (CC2).** When the
+outline comes from the planner, each topic lesson file in it is checked right after planning and
+before any lesson is written: every prerequisite it names must be a lesson key of the planned
+outline or a bare library concept slug (a `library/<slug>` key must itself be in the outline). If
+one is not, the build raises `InvalidLessonFile` (CC2's error, with the lesson key and the
+prerequisites in its detail): the job is failed, nothing of the course is stored, no file is
+written, and the plan requests already sent stay recorded. This is the one CC2 error raised after a
+request; every other CC2 error is still raised before any job, request, row or file.

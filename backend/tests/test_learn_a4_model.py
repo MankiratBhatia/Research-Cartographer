@@ -27,6 +27,7 @@ from app.learn.curriculum import Library, load_library
 from app.learn.planner import (
     PURPOSE_PLAN,
     PURPOSE_PLAN_RETRY,
+    LessonFileInfo,
     Planner,
     PlanReply,
     PlanSheet,
@@ -221,6 +222,44 @@ def test_the_fallback_outline_places_concepts_by_kind_in_library_order() -> None
     }
     assert outcome.entries["library/rank-fusion"].prerequisites == ("bm25", "cosine-similarity")
     assert outcome.entries["library/vectors"].title == "Vectors and similarity"
+
+
+def test_the_fallback_outline_keeps_every_topic_lesson_file() -> None:
+    """Topic files go to the part of their first concept's kind (`chunking`: technique, p05);
+    with no concept or an unknown first concept to p04; library lessons come first in a part,
+    then topic lessons by key; file prerequisites are kept; then the reorder."""
+    existing = {
+        "rag/chunking": ["vectors"],
+        "rag/intro": [],
+        "rag/zz": [],
+        "rag/aa": [],
+        "library/vectors": [],
+    }
+    files = {
+        "rag/chunking": LessonFileInfo("Chunking", ("chunking", "bm25")),
+        "rag/intro": LessonFileInfo("Intro", ()),
+        "rag/zz": LessonFileInfo("Zed", ("not-a-slug",)),
+        "rag/aa": LessonFileInfo("Aa", ()),
+    }
+
+    outcome = fallback_outline(library(), topic="rag", existing=existing, files=files)
+
+    assert outcome.outline.parts == {
+        "p02": ["library/vectors", "library/cosine-similarity"],
+        "p04": ["rag/aa", "rag/intro", "rag/zz"],
+        "p05": ["library/chunking", "library/bm25", "library/rank-fusion", "rag/chunking"],
+    }
+    assert not outcome.reordered and outcome.log == []
+    assert outcome.entries["rag/chunking"].prerequisites == ("vectors",)
+    assert outcome.entries["rag/chunking"].title == "Chunking"
+    assert outcome.entries["rag/zz"].concept_ids == ("not-a-slug",)
+
+
+async def test_the_planner_fallback_receives_the_sheet_files() -> None:
+    files = {"rag/intro": LessonFileInfo("Intro", ())}
+    p, _ = planner(Scripted(queue(transport())))
+    outcome = await p.plan(sheet(existing={"rag/intro": []}, files=files))
+    assert outcome.source == "fallback" and "rag/intro" in outcome.outline.parts["p04"]
 
 
 async def test_a_refusal_is_retried_once_then_a_usable_plan_is_used() -> None:

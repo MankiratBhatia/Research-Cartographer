@@ -34,19 +34,30 @@ reply (invalid, truncated or refused) also gets the one retry, with feedback nam
 reply, the **fallback**: the deterministic outline. Anything else (a fatal provider error, a
 stopped job, a fixture error, cancellation) propagates.
 
-**Fallback** (`fallback_outline`): every library concept, as its shared lesson
-`library/<slug>`, in the library's topological order (ties by slug), placed in a spine part by
-its kind (foundation p02, technique p05, architecture p06, evaluation p07, application p13),
-then `outline.reorder` so a prerequisite in a later part moves earlier. Title = the concept's
-label; prerequisites = its library prerequisites; aim empty. Lesson files of the topic are not
-added.
+**Fallback** (`fallback_outline`): the deterministic outline, built from
+
+- every library concept, as its shared lesson `library/<slug>` (title the concept's label,
+  concepts `[slug]`, aim empty), placed in a spine part by the concept's kind (`KIND_PART`:
+  foundation p02, technique p05, architecture p06, evaluation p07, application p13); and
+- every existing topic lesson file of the topic (`PlanSheet.files`; title and concepts the
+  file's, aim empty), placed by the kind of its FIRST concept id through the same table; a file
+  with no concept id, or whose first concept id is not a library slug, goes to
+  `DEFAULT_TOPIC_PART` (p04, "How it works, step by step").
+
+Within a part: library lessons first, in the library's topological order (ties by slug), then
+topic lessons by key. Prerequisites: a lesson with a file keeps the file's (`PlanSheet.existing`,
+step 1), a library concept without a file has its library prerequisites; then steps 2 and 3,
+and `outline.reorder` so a prerequisite in a later part (or later in its part) moves earlier.
+No topic lesson file is left out of a fallback outline.
 
 # contract: plan section 7 names the fallback "the deterministic outline from the library's
-# topological order and the spine" without a rule for placing a concept in a part; the kind
-# table above is this module's reading.
-# contract: CC1's unknown-prerequisite rule is applied to the whole planned outline, so a topic
-# lesson file whose prerequisite names a topic lesson the planner left out loses that edge,
-# logged the same way.
+# topological order and the spine" without a rule for placing a lesson in a part; the kind table
+# above (owner-approved, 2026-12-08) is this module's reading, applied to library concepts and,
+# by their first concept, to the topic's lesson files, with p04 as the default part.
+# contract: CC1's unknown-prerequisite rule (step 2) drops and logs a prerequisite the MODEL
+# proposed. A topic lesson FILE in a planned outline whose prerequisite is neither a lesson key of
+# that outline nor a library slug is refused by the stage (`InvalidLessonFile`, owner-approved
+# 2026-12-08), so step 2 never decides for a file lesson that reaches storage.
 
 Dependency rule: `app.learn.*`, `app.llm.*`, the standard library and Pydantic (one of the three
 `app.learn` modules that may import `app.llm`, plan section 3.1).
@@ -98,6 +109,7 @@ KIND_PART: dict[str, str] = {
     "evaluation": "p07",
     "application": "p13",
 }
+DEFAULT_TOPIC_PART = "p04"  # a topic lesson file with no (known) first concept
 _CAP_NAME = 120
 _CAP_LINE = 200
 _MAX_SHEET_ITEMS = 40
@@ -134,11 +146,20 @@ class PlanReply(_Strict):
 
 # ------------------------------------------------------------------------------ input
 @dataclass(frozen=True)
+class LessonFileInfo:
+    """What the fallback needs of an existing topic lesson file (never shown to the model)."""
+
+    title: str
+    concept_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class PlanSheet:
     topic: str  # the topic's slug: the prefix of its lesson keys
     topic_name: str
     library: Library
     existing: Mapping[str, Sequence[str]]  # lesson file key -> its prerequisites
+    files: Mapping[str, LessonFileInfo] = field(default_factory=dict)  # topic lesson files
     themes: Sequence[str] = ()
     foundations: Sequence[str] = ()
     names: Sequence[str] = ()
@@ -354,8 +375,23 @@ def _reordered(candidate: _Candidate) -> tuple[Outline, bool]:
     return reorder(candidate.outline, prerequisites), True
 
 
-def fallback_outline(library: Library, *, topic: str) -> PlanOutcome:
-    """The deterministic outline (module docstring)."""
+def _part_of_file(info: LessonFileInfo, library: Library) -> str:
+    concepts = library.by_slug()
+    first = info.concept_ids[0] if info.concept_ids else None
+    if first is None or first not in concepts:
+        return DEFAULT_TOPIC_PART
+    return KIND_PART[concepts[first].kind]
+
+
+def fallback_outline(
+    library: Library,
+    *,
+    topic: str,
+    existing: Mapping[str, Sequence[str]] | None = None,
+    files: Mapping[str, LessonFileInfo] | None = None,
+) -> PlanOutcome:
+    """The deterministic outline (module docstring). `existing` maps every lesson file's key to
+    its prerequisites; `files` holds the topic's lesson files (keys not under `library/`)."""
     concepts = library.by_slug()
     parts: dict[str, list[PlannedEntry]] = {}
     for slug in library.order():
@@ -369,8 +405,21 @@ def fallback_outline(library: Library, *, topic: str) -> PlanOutcome:
                 aim="",
             )
         )
+    for key in sorted(files or {}):
+        if key.startswith(LIBRARY_PREFIX):
+            continue
+        info = (files or {})[key]
+        parts.setdefault(_part_of_file(info, library), []).append(
+            PlannedEntry(
+                key=key,
+                title=info.title,
+                concept_ids=tuple(info.concept_ids),
+                prerequisites=tuple((existing or {}).get(key, ())),
+                aim="",
+            )
+        )
     ordered = {pid: parts[pid] for pid in PART_IDS if pid in parts}
-    candidate = _settle(ordered, topic=topic, library=library, existing={})
+    candidate = _settle(ordered, topic=topic, library=library, existing=existing or {})
     outline, moved = _reordered(candidate)
     return PlanOutcome(
         outline=outline,
@@ -497,7 +546,9 @@ class Planner:
         return PlanOutcome(outline, first.entries, first.log, "model", moved, True, events)
 
     def _fallback(self, sheet: PlanSheet, events: list[PlanEvent]) -> PlanOutcome:
-        outcome = fallback_outline(sheet.library, topic=sheet.topic)
+        outcome = fallback_outline(
+            sheet.library, topic=sheet.topic, existing=sheet.existing, files=sheet.files
+        )
         return PlanOutcome(
             outcome.outline,
             outcome.entries,

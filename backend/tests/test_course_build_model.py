@@ -27,7 +27,12 @@ from app.llm.providers.fixtures import FixtureProvider
 from app.llm.providers.offline import OfflineProvider
 from app.llm.types import FatalProviderError, LLMConfigError, LLMRequest
 from app.pipeline import course_build
-from app.pipeline.course_build import CourseBuildError, CourseBuildReport, build_course
+from app.pipeline.course_build import (
+    CourseBuildError,
+    CourseBuildReport,
+    InvalidLessonFile,
+    build_course,
+)
 from app.storage.models import (
     ClaimLabel,
     ClaimSupport,
@@ -421,11 +426,7 @@ def test_the_refusing_stand_in_plans_the_fallback_outline_and_leaves_lessons_unw
     report = run(stored, db_engine, data, OfflineProvider())
 
     assert report.outline_source == "fallback"
-    assert sorted(p.split(":")[0] for p in report.plan_problems if p.endswith("(omitted)")) == [
-        "rag/chunking",
-        "rag/intro",
-        "rag/metrics",
-    ]
+    assert not any(p.endswith("(omitted)") for p in report.plan_problems)
     keys = [k for p in report.document.outline for k in p.lessons]
     assert set(keys) == {
         "library/vectors",
@@ -433,8 +434,27 @@ def test_the_refusing_stand_in_plans_the_fallback_outline_and_leaves_lessons_unw
         "library/chunking",
         "library/bm25",
         "library/rank-fusion",
+        "rag/chunking",
+        "rag/intro",
+        "rag/metrics",
     }
-    assert set(report.unwritten) == set(keys) - {"library/vectors", "library/bm25"}
+    # rag/intro and rag/metrics (no concept) go to p04, rag/chunking (technique) to p05; the
+    # reorder then moves rag/metrics' prerequisites (rag/chunking, library/bm25) before it.
+    parts = {p.part: p.lessons for p in report.document.outline if p.lessons}
+    assert parts == {
+        "p02": ["library/vectors", "library/cosine-similarity"],
+        "p04": ["rag/intro", "library/bm25", "rag/chunking", "rag/metrics"],
+        "p05": ["library/chunking", "library/rank-fusion"],
+    }
+    for key in ("rag/chunking", "rag/intro", "rag/metrics"):
+        assert report.lessons[key].written and report.lessons[key].writer == "development session"
+    assert set(report.unwritten) == set(keys) - {
+        "library/vectors",
+        "library/bm25",
+        "rag/chunking",
+        "rag/intro",
+        "rag/metrics",
+    }
     assert report.document.coverage.unwritten == len(report.unwritten)
     purposes = Counter(c.purpose for c in calls(stored))
     assert purposes["plan"] == 1 and purposes["plan_retry"] == 1
@@ -544,3 +564,50 @@ def test_a_model_the_build_cannot_use_is_not_probed(
     assert report.job_id is not None and report.written == report.unwritten == []
     assert provider.requests and {r.purpose for r in provider.requests} == {"check"}
     assert {c.model for c in calls(stored)} == {"claude-haiku-5-5"}
+
+
+def test_a_topic_file_naming_a_lesson_the_plan_left_out_fails_before_any_writing(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """rag/chunking's file needs rag/intro; a planned outline without rag/intro makes that
+    prerequisite name neither a lesson of the outline nor a library slug: `InvalidLessonFile`
+    after the plan step, before any lesson request."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    plan = plan_reply(
+        {
+            "p01": [("library/vectors", "Vectors", ["vectors"], [])],
+            "p05": [("rag/chunking", "Chunking", ["chunking"], ["library/vectors"])],
+        }
+    )
+    provider = by_purpose(plan=plan)
+
+    with pytest.raises(InvalidLessonFile) as raised:
+        run(stored, db_engine, data, provider)
+
+    assert raised.value.detail == (
+        "rag/chunking: prerequisite(s) rag/intro name neither a lesson of the planned outline "
+        "nor a library concept slug"
+    )
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "InvalidLessonFile"
+    assert job.error_message == InvalidLessonFile.message  # the fixed sentence
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+    assert [(c.purpose, c.subject_key) for c in calls(stored)] == [("plan", "plan:rag")]
+    assert [r.purpose for r in provider.requests] == ["plan"]
+
+
+def test_a_planned_topic_file_with_known_prerequisites_is_used(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """The same rule accepts a prerequisite given as a bare library slug (`vectors`) or as a
+    lesson key of the planned outline (`rag/intro`)."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    plan = plan_reply(
+        {
+            "p01": [("rag/intro", "Intro", [], [])],
+            "p05": [("rag/chunking", "Chunking", ["chunking"], [])],
+        }
+    )
+    report = run(stored, db_engine, data, by_purpose(plan=plan))
+    assert report.outline_source == "model" and report.written == []
+    assert report.lessons["rag/chunking"].prerequisites == ["vectors", "rag/intro"]
