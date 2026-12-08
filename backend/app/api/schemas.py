@@ -1,10 +1,11 @@
 """Response and request models of the HTTP API (plan sections 6.3 and 14.1).
 
 The landscape document and the graph are served in their own contract models
-(`app.landscape.dto`, `app.graph.dto`); this module holds the rest. Every model here is what
-the OpenAPI schema (and so the generated frontend types) describes.
+(`app.landscape.dto`, `app.graph.dto`), and so are the A4 course and its lessons
+(`app.learn.blocks`, `contract_v1` section 3); this module holds the rest. Every model here is
+what the OpenAPI schema (and so the generated frontend types) describes.
 
-Layering: api; Pydantic and the two contract DTO modules only.
+Layering: api; Pydantic and the contract DTO modules only.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.landscape.dto import LandscapePaperDTO
+from app.learn.blocks import CourseDocument, Layer
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -182,3 +184,94 @@ class PaperDetailDTO(_Model):
         "for a stale insight."
     )
     insights: list[InsightRefDTO] = Field(description="Every insight stored for the paper.")
+
+
+# ------------------------------------------------------------- courses (learning A4.6)
+class CourseOutlineDTO(_Model):
+    """`GET /api/courses/{slug}`: the topic's current course as stored and reloaded."""
+
+    slug: str = Field(description="The topic's slug.")
+    version: int = Field(description="The course's version (counted per topic).")
+    course: CourseDocument = Field(
+        description=(
+            "The course document exactly as reloaded from its rows (`contract_v1` section "
+            "3.2): the outline by spine part, every lesson's summary, the coverage statement "
+            "and `version_hash`. The verification log is never served."
+        )
+    )
+    lesson_layers: dict[str, list[Layer]] = Field(
+        description=(
+            "Per lesson key, the layers its shown blocks use, in the order core, deeper, "
+            "under_the_hood (read from the reloaded lessons; nothing is rebuilt)."
+        )
+    )
+
+
+class ConceptCourseUseDTO(_Model):
+    topic: str = Field(description="The slug of a topic whose current course uses the concept.")
+    lessons: list[str] = Field(
+        description="That course's lesson keys that teach the concept, in course order."
+    )
+
+
+class ConceptDTO(_Model):
+    """`GET /api/concepts/{slug}`: an entry of the concept library."""
+
+    slug: str
+    label: str
+    aliases: list[str]
+    kind: str = Field(description="foundation, technique, architecture, evaluation or application.")
+    level: int = Field(ge=1, le=3, description="1 beginner, 2 intermediate, 3 advanced.")
+    prerequisites: list[str] = Field(
+        description="The slugs of the library concepts it directly requires."
+    )
+    lesson: str | None = Field(
+        description=(
+            "`library/<slug>`, the shared lesson that teaches it, when a current course shows "
+            "that lesson; else null."
+        )
+    )
+    courses: list[ConceptCourseUseDTO] = Field(
+        description="The current courses with a lesson that teaches it, by topic slug."
+    )
+
+
+class PassageLessonRefDTO(_Model):
+    topic: str = Field(description="The slug of the course's topic.")
+    key: str = Field(description="The lesson key.")
+    version: int = Field(description="The lesson version.")
+    block_id: str
+
+
+class PassageQuoteDTO(_Model):
+    kind: Literal["research", "reference"] = Field(
+        description=(
+            "`research`: a Research block's quote; `reference`: the quote a Teaching "
+            "sentence's support record shows."
+        )
+    )
+    quote: str = Field(description="The quote exactly as the lesson shows it.")
+    char_start: int = Field(description="Offset into the stored passage text.")
+    char_end: int
+    shown_in: list[PassageLessonRefDTO]
+
+
+class PassageQuotesDTO(_Model):
+    """`GET /api/papers/{arxiv_id}/passages/{passage_id}`: what current lessons show of one
+    passage of a paper's full text: its section path and the quotes, never anything else of
+    the passage (sources policy section 3: quotes only)."""
+
+    paper_id: str
+    passage_id: int
+    section_path: str
+    quotes: list[PassageQuoteDTO] = Field(
+        description=(
+            "Each distinct quote span a current lesson shows, by offset (at least one: a "
+            "passage no current lesson quotes is 404)."
+        )
+    )
+    cited_by: list[PassageLessonRefDTO] = Field(
+        description=(
+            "Every block of a current lesson whose quote of the passage is served in `quotes`."
+        )
+    )

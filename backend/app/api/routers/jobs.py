@@ -5,9 +5,10 @@ stored message is shown only when the orchestrator wrote it (its `error_type` is
 code, and its message is that code's sentence plus counted facts); jobs failed by the CLI or
 by recovery store other text, which is never shown.
 
-Only jobs of the landscape pipeline are served. A job at a course stage (`deep_extract`,
-`course`, migration 0008) answers 404 like an unknown job: the API's stage values are the
-landscape pipeline's, and serving course jobs is learning step A4.6's decision.
+Only jobs of the landscape pipeline are served (`app.api.job_kinds.is_landscape_job`). A course
+or deep-extraction job (migration 0008) answers 404 like an unknown job, whatever its status,
+a completed one included: the API never creates them, and its stage values are the landscape
+pipeline's (learning step A4.6).
 
 Layering: api.
 """
@@ -23,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CANCEL_KEY, cancel_token_hash, get_session
 from app.api.errors import PIPELINE_TITLES, RETRY_SECONDS, ApiError, ApiErrorCode, problems
+from app.api.job_kinds import is_landscape_job
 from app.api.schemas import JobErrorDTO, JobStatusDTO, StageValue
 from app.pipeline.errors import MESSAGES, PipelineErrorCode, code_for_error_type
 from app.pipeline.landscape import CHECKPOINT as MAP_CHECKPOINT
@@ -91,7 +93,7 @@ def status_of(session: Session, job: Job) -> JobStatusDTO:
 
 def _get(session: Session, job_id: UUID) -> Job:
     job = JobRepository(session).get(job_id)
-    if job is None or job.stage not in _LANDSCAPE_STAGES:
+    if job is None or job.stage not in _LANDSCAPE_STAGES or not is_landscape_job(job):
         raise ApiError(ApiErrorCode.JOB_NOT_FOUND, 404)
     return job
 

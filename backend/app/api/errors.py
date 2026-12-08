@@ -53,6 +53,12 @@ class ApiErrorCode(enum.StrEnum):
     INSIGHT_NOT_FOUND = "INSIGHT_NOT_FOUND"
     COURSE_NOT_FOUND = "COURSE_NOT_FOUND"
     COURSE_UNAVAILABLE = "COURSE_UNAVAILABLE"
+    CURRICULUM_COURSE_NOT_FOUND = "CURRICULUM_COURSE_NOT_FOUND"
+    CURRICULUM_COURSE_UNAVAILABLE = "CURRICULUM_COURSE_UNAVAILABLE"
+    LESSON_NOT_FOUND = "LESSON_NOT_FOUND"
+    CONCEPT_NOT_FOUND = "CONCEPT_NOT_FOUND"
+    PASSAGE_NOT_FOUND = "PASSAGE_NOT_FOUND"
+    TOPIC_BUSY = "TOPIC_BUSY"
     RATE_LIMITED = "RATE_LIMITED"
     CANCEL_FORBIDDEN = "CANCEL_FORBIDDEN"
     NEW_JOBS_DISABLED = "NEW_JOBS_DISABLED"
@@ -103,6 +109,30 @@ _API: dict[ApiErrorCode, tuple[str, str]] = {
     ApiErrorCode.COURSE_UNAVAILABLE: (
         "Course unavailable",
         "This course was stored in an older format; it must be built again.",
+    ),
+    ApiErrorCode.CURRICULUM_COURSE_NOT_FOUND: (
+        "Course not found",
+        "No course of lessons has been built for this topic.",
+    ),
+    ApiErrorCode.CURRICULUM_COURSE_UNAVAILABLE: (
+        "Course unavailable",
+        "This course can no longer be loaded as it was built; it must be built again.",
+    ),
+    ApiErrorCode.LESSON_NOT_FOUND: (
+        "Lesson not found",
+        "This course has no lesson with this key.",
+    ),
+    ApiErrorCode.CONCEPT_NOT_FOUND: (
+        "Concept not found",
+        "There is no library concept with this name.",
+    ),
+    ApiErrorCode.PASSAGE_NOT_FOUND: (
+        "Passage not found",
+        "No current lesson quotes this passage of this paper.",
+    ),
+    ApiErrorCode.TOPIC_BUSY: (
+        "Topic busy",
+        "This topic is busy with another kind of build; try again when it has finished.",
     ),
     ApiErrorCode.RATE_LIMITED: (
         "Too many landscape requests",

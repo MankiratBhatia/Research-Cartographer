@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/concepts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A library concept: prerequisites, its lesson and the courses that use it */
+        get: operations["get_concept_api_concepts__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A topic's course: outline, lesson summaries and coverage */
+        get: operations["get_course_outline_api_courses__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/courses/{slug}/lessons/{scope}/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One lesson of a topic's course (its key is `{scope}/{lesson_id}`) */
+        get: operations["get_lesson_api_courses__slug__lessons__scope___lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -148,6 +199,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/papers/{arxiv_id}/passages/{passage_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What current lessons quote of one passage of a paper's full text */
+        get: operations["get_passage_api_papers__arxiv_id__passages__passage_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics": {
         parameters: {
             query?: never;
@@ -218,6 +286,72 @@ export interface components {
             k_before_merge: number;
             /** Silhouette */
             silhouette: number;
+        };
+        /** ComputeRecord */
+        ComputeRecord: {
+            /**
+             * Function
+             * @enum {string}
+             */
+            function: "dot" | "norm" | "cosine" | "bm25" | "rrf" | "recall_at_k" | "precision_at_k" | "reciprocal_rank" | "ndcg_at_k" | "chunk_spans" | "softmax" | "attention_weights";
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /** Outputs */
+            outputs: unknown;
+            /** Precision */
+            precision: number;
+        };
+        /** ConceptCourseUseDTO */
+        ConceptCourseUseDTO: {
+            /**
+             * Lessons
+             * @description That course's lesson keys that teach the concept, in course order.
+             */
+            lessons: string[];
+            /**
+             * Topic
+             * @description The slug of a topic whose current course uses the concept.
+             */
+            topic: string;
+        };
+        /**
+         * ConceptDTO
+         * @description `GET /api/concepts/{slug}`: an entry of the concept library.
+         */
+        ConceptDTO: {
+            /** Aliases */
+            aliases: string[];
+            /**
+             * Courses
+             * @description The current courses with a lesson that teaches it, by topic slug.
+             */
+            courses: components["schemas"]["ConceptCourseUseDTO"][];
+            /**
+             * Kind
+             * @description foundation, technique, architecture, evaluation or application.
+             */
+            kind: string;
+            /** Label */
+            label: string;
+            /**
+             * Lesson
+             * @description `library/<slug>`, the shared lesson that teaches it, when a current course shows that lesson; else null.
+             */
+            lesson: string | null;
+            /**
+             * Level
+             * @description 1 beginner, 2 intermediate, 3 advanced.
+             */
+            level: number;
+            /**
+             * Prerequisites
+             * @description The slugs of the library concepts it directly requires.
+             */
+            prerequisites: string[];
+            /** Slug */
+            slug: string;
         };
         /** ConceptEvidenceDTO */
         ConceptEvidenceDTO: {
@@ -306,6 +440,74 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CourseDocument */
+        CourseDocument: {
+            /** Contract Version */
+            contract_version: string;
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Format
+             * @default 2
+             * @constant
+             */
+            format: 2;
+            /** Lessons */
+            lessons: {
+                [key: string]: components["schemas"]["LessonSummary"];
+            };
+            /** Outline */
+            outline: components["schemas"]["OutlinePart"][];
+            /** Topic */
+            topic: string;
+            /** Version Hash */
+            version_hash?: string | null;
+        };
+        /**
+         * CourseOutlineDTO
+         * @description `GET /api/courses/{slug}`: the topic's current course as stored and reloaded.
+         */
+        CourseOutlineDTO: {
+            /** @description The course document exactly as reloaded from its rows (`contract_v1` section 3.2): the outline by spine part, every lesson's summary, the coverage statement and `version_hash`. The verification log is never served. */
+            course: components["schemas"]["CourseDocument"];
+            /**
+             * Lesson Layers
+             * @description Per lesson key, the layers its shown blocks use, in the order core, deeper, under_the_hood (read from the reloaded lessons; nothing is rebuilt).
+             */
+            lesson_layers: {
+                [key: string]: ("core" | "deeper" | "under_the_hood")[];
+            };
+            /**
+             * Slug
+             * @description The topic's slug.
+             */
+            slug: string;
+            /**
+             * Version
+             * @description The course's version (counted per topic).
+             */
+            version: number;
+        };
+        /** Coverage */
+        Coverage: {
+            /** Checker */
+            checker: string | null;
+            /** Lessons */
+            lessons: number;
+            /** Needs Review */
+            needs_review: number;
+            /** Part Gaps */
+            part_gaps: number;
+            /** Shared */
+            shared: number;
+            /** Unwritten */
+            unwritten: number;
+            /** Writer Checker Same */
+            writer_checker_same: boolean;
+            /** Writers */
+            writers: string[];
+            /** Written */
+            written: number;
+        };
         /** CreateLandscapeRequest */
         CreateLandscapeRequest: {
             /**
@@ -332,6 +534,15 @@ export interface components {
              * @description The diagram in words, for readers who cannot see it.
              */
             description: string;
+        };
+        /** DiagramEdge */
+        DiagramEdge: {
+            /** From */
+            from: string;
+            /** Text */
+            text?: string | null;
+            /** To */
+            to: string;
         };
         /** DiagramNodeDTO */
         DiagramNodeDTO: {
@@ -367,6 +578,28 @@ export interface components {
              * @description Where the quote was found (title or abstract).
              */
             source: string;
+        };
+        /** Footer */
+        Footer: {
+            /** About Unverified */
+            about_unverified: number;
+            /** Computed Examples */
+            computed_examples: number;
+            /** Papers */
+            papers: number;
+            /** Quotes */
+            quotes: number;
+            /** Referenced Share */
+            referenced_share: number | null;
+            /**
+             * Review State
+             * @enum {string}
+             */
+            review_state: "reviewed" | "not_reviewed";
+            /** Teaching Referenced */
+            teaching_referenced: number;
+            /** Teaching Standard */
+            teaching_standard: number;
         };
         /** GapDTO */
         GapDTO: {
@@ -820,6 +1053,69 @@ export interface components {
             title: string;
             try_it: components["schemas"]["TryItDTO"] | null;
         };
+        /** LessonDocument */
+        LessonDocument: {
+            /** Blocks */
+            blocks: (components["schemas"]["ShownProse"] | components["schemas"]["ShownSteps"] | components["schemas"]["ShownComparison"] | components["schemas"]["ShownDiagram"] | components["schemas"]["ShownCheck"] | components["schemas"]["ShownMisconception"] | components["schemas"]["ShownCode"] | components["schemas"]["ShownWidget"] | components["schemas"]["ShownExample"] | components["schemas"]["ShownComputed"] | components["schemas"]["ShownResearch"] | components["schemas"]["ShownMetadata"] | components["schemas"]["ShownGap"])[];
+            /** Concept Ids */
+            concept_ids: string[];
+            footer: components["schemas"]["Footer"];
+            /** Key */
+            key: string;
+            /** Needs Review */
+            needs_review: boolean;
+            /** Needs Review Reasons */
+            needs_review_reasons: ("standard_share" | "no_core_teaching" | "many_dropped")[];
+            /** Prerequisites */
+            prerequisites: string[];
+            /** Review */
+            review: number | null;
+            /** Shared */
+            shared: boolean;
+            /**
+             * Support State
+             * @enum {string}
+             */
+            support_state: "checked" | "partly_checked" | "not_checked" | "none";
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+            /** Writer */
+            writer: string;
+            /** Written */
+            written: boolean;
+        };
+        /** LessonSummary */
+        LessonSummary: {
+            /** Concept Ids */
+            concept_ids: string[];
+            /** Key */
+            key: string;
+            /** Needs Review */
+            needs_review: boolean;
+            /** Needs Review Reasons */
+            needs_review_reasons: ("standard_share" | "no_core_teaching" | "many_dropped")[];
+            /** Prerequisites */
+            prerequisites: string[];
+            /** Review */
+            review: number | null;
+            /** Shared */
+            shared: boolean;
+            /**
+             * Support State
+             * @enum {string}
+             */
+            support_state: "checked" | "partly_checked" | "not_checked" | "none";
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+            /** Writer */
+            writer: string;
+            /** Written */
+            written: boolean;
+        };
         /** LevelDTO */
         LevelDTO: {
             /** Background */
@@ -842,6 +1138,22 @@ export interface components {
              */
             level: "beginner" | "intermediate" | "technical";
         };
+        /** MetadataRecord */
+        MetadataRecord: {
+            /** Fetched On */
+            fetched_on: string | null;
+            /** Field */
+            field: string;
+            /** Record Key */
+            record_key: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "arxiv" | "openalex";
+            /** Value */
+            value: string;
+        };
         /** OpenProblemDTO */
         OpenProblemDTO: {
             /** Frequency */
@@ -853,6 +1165,17 @@ export interface components {
             representative: components["schemas"]["ProblemMemberDTO"];
             /** Text */
             text: string;
+        };
+        /** OutlinePart */
+        OutlinePart: {
+            /** Gap */
+            gap: string | null;
+            /** Lessons */
+            lessons: string[];
+            /** Part */
+            part: string;
+            /** Title */
+            title: string;
         };
         /** PaperDTO */
         PaperDTO: {
@@ -908,6 +1231,73 @@ export interface components {
              * @description Papers matching the filters, before paging.
              */
             total: number;
+        };
+        /** PassageLessonRefDTO */
+        PassageLessonRefDTO: {
+            /** Block Id */
+            block_id: string;
+            /**
+             * Key
+             * @description The lesson key.
+             */
+            key: string;
+            /**
+             * Topic
+             * @description The slug of the course's topic.
+             */
+            topic: string;
+            /**
+             * Version
+             * @description The lesson version.
+             */
+            version: number;
+        };
+        /** PassageQuoteDTO */
+        PassageQuoteDTO: {
+            /** Char End */
+            char_end: number;
+            /**
+             * Char Start
+             * @description Offset into the stored passage text.
+             */
+            char_start: number;
+            /**
+             * Kind
+             * @description `research`: a Research block's quote; `reference`: the quote a Teaching sentence's support record shows.
+             * @enum {string}
+             */
+            kind: "research" | "reference";
+            /**
+             * Quote
+             * @description The quote exactly as the lesson shows it.
+             */
+            quote: string;
+            /** Shown In */
+            shown_in: components["schemas"]["PassageLessonRefDTO"][];
+        };
+        /**
+         * PassageQuotesDTO
+         * @description `GET /api/papers/{arxiv_id}/passages/{passage_id}`: what current lessons show of one
+         *     passage of a paper's full text: its section path and the quotes, never anything else of
+         *     the passage (sources policy section 3: quotes only).
+         */
+        PassageQuotesDTO: {
+            /**
+             * Cited By
+             * @description Every block of a current lesson whose quote of the passage is served in `quotes`.
+             */
+            cited_by: components["schemas"]["PassageLessonRefDTO"][];
+            /** Paper Id */
+            paper_id: string;
+            /** Passage Id */
+            passage_id: number;
+            /**
+             * Quotes
+             * @description Each distinct quote span a current lesson shows, by offset (at least one: a passage no current lesson quotes is 404).
+             */
+            quotes: components["schemas"]["PassageQuoteDTO"][];
+            /** Section Path */
+            section_path: string;
         };
         /** PrimerInfoDTO */
         PrimerInfoDTO: {
@@ -1037,6 +1427,384 @@ export interface components {
             /** Year */
             year: number | null;
         };
+        /** ShownCheck */
+        ShownCheck: {
+            /** Answer */
+            answer: string | null;
+            /**
+             * Check Kind
+             * @enum {string}
+             */
+            check_kind: "recall" | "apply" | "predict";
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "check";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Question */
+            question: string | null;
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownCode */
+        ShownCode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "code";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Lines */
+            lines: string[];
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownComparison */
+        ShownComparison: {
+            /** Header */
+            header: (string | null)[];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "comparison";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Rows */
+            rows: (string | null)[][];
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /**
+         * ShownComputed
+         * @description `paper_ids` in rank order, computed by the injected ranker, never written.
+         */
+        ShownComputed: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "computed";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Paper Ids */
+            paper_ids: string[];
+            /** Query */
+            query: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "bm25" | "cosine" | "rrf";
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownDiagram */
+        ShownDiagram: {
+            /**
+             * Diagram Type
+             * @enum {string}
+             */
+            diagram_type: "flow" | "sequence" | "architecture" | "timeline";
+            /** Edges */
+            edges: components["schemas"]["DiagramEdge"][];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "diagram";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Nodes */
+            nodes: components["schemas"]["ShownNode"][];
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownExample */
+        ShownExample: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "example";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Records */
+            records: components["schemas"]["ComputeRecord"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownGap */
+        ShownGap: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "gap";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownMetadata */
+        ShownMetadata: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "metadata";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Records */
+            records: components["schemas"]["MetadataRecord"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownMisconception */
+        ShownMisconception: {
+            /** Belief */
+            belief: string | null;
+            /** Correction */
+            correction: string | null;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "misconception";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownNode */
+        ShownNode: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string | null;
+        };
+        /** ShownProse */
+        ShownProse: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "prose";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownResearch */
+        ShownResearch: {
+            /** Abstract */
+            abstract: boolean;
+            /** Abstract Sha256 */
+            abstract_sha256: string | null;
+            /** Char End */
+            char_end: number;
+            /** Char Start */
+            char_start: number;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "research";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Paper Id */
+            paper_id: string;
+            /** Passage Id */
+            passage_id: number | null;
+            /** Quote */
+            quote: string;
+            /** Sentences */
+            sentences: string[];
+            /** Short Name */
+            short_name: string | null;
+            /** Source Id */
+            source_id: number | null;
+        };
+        /** ShownSteps */
+        ShownSteps: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "steps";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Sentence Support */
+            sentence_support?: components["schemas"]["TeachingSupport"][];
+            /** Sentences */
+            sentences: string[];
+        };
+        /** ShownWidget */
+        ShownWidget: {
+            /** Id */
+            id: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "widget";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "teaching" | "research" | "metadata" | "example" | "computed" | "gap" | "about";
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "core" | "deeper" | "under_the_hood";
+            /** Sentences */
+            sentences: string[];
+            /**
+             * Widget
+             * @enum {string}
+             */
+            widget: "cosine-playground" | "bm25-explorer" | "chunk-splitter" | "rank-fusion" | "hybrid-walkthrough" | "rerank-demo" | "metrics-calculator";
+        };
         /** SupportDTO */
         SupportDTO: {
             /** Paper Id */
@@ -1045,6 +1813,44 @@ export interface components {
             source_insight_ids: number[];
             /** Target Insight Ids */
             target_insight_ids: number[];
+        };
+        /**
+         * SupportRecord
+         * @description A Teaching·referenced sentence's support: the checker found the passage supports it.
+         */
+        SupportRecord: {
+            /** Char End */
+            char_end?: number | null;
+            /** Char Start */
+            char_start?: number | null;
+            /**
+             * Method
+             * @default model_check
+             * @constant
+             */
+            method: "model_check";
+            /** Passage Id */
+            passage_id: number;
+            /** Reference Quote */
+            reference_quote?: string | null;
+            /**
+             * Verdict
+             * @default supports
+             * @constant
+             */
+            verdict: "supports";
+        };
+        /** TeachingSupport */
+        TeachingSupport: {
+            /**
+             * Support
+             * @enum {string}
+             */
+            support: "referenced" | "standard";
+            /** Support Checked */
+            support_checked: boolean;
+            /** Support Records */
+            support_records?: components["schemas"]["SupportRecord"][];
         };
         /** ThemeDTO */
         ThemeDTO: {
@@ -1179,6 +1985,158 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_concept_api_concepts__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_course_outline_api_courses__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic's slug. */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseOutlineDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_lesson_api_courses__slug__lessons__scope___lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic's slug. */
+                slug: string;
+                /** @description `library` for a shared library lesson, else the topic's slug. */
+                scope: string;
+                /** @description A library concept's slug, or the topic lesson's id. */
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDocument"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -1333,6 +2291,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
                 };
             };
             /** @description Unprocessable Entity */
@@ -1611,6 +2579,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaperDetailDTO"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_passage_api_papers__arxiv_id__passages__passage_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description An arXiv id. */
+                arxiv_id: string;
+                passage_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassageQuotesDTO"];
                 };
             };
             /** @description Not Found */

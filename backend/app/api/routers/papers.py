@@ -9,6 +9,14 @@ text, so a stale insight is never the default and, when asked for, comes with no
 `insights` lists them all, so a client can switch. Graph edges and open
 problems name the insight they come from (`evidence_insight_id`, `insight_id`).
 
+`GET /api/papers/{arxiv_id}/passages/{passage_id}` (learning step A4.6) serves one passage of
+the paper's full text only as far as a current A4 lesson shows it: its section path and the
+quote spans current lessons show, never the rest of the passage (sources policy section 3,
+`app.api.course_reads.passage_view`). A passage no current lesson quotes (one cited only by a
+support record without a quote included), another paper's passage and an unknown one are the
+same 404. Its route is declared before the paper's, whose
+`{arxiv_id:path}` would otherwise take the whole address.
+
 Layering: api.
 """
 
@@ -17,12 +25,20 @@ from __future__ import annotations
 import re
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.orm import Session
 
+from app.api.course_reads import passage_view
 from app.api.deps import get_session
 from app.api.errors import ApiError, ApiErrorCode, problems
-from app.api.schemas import EvidenceDTO, InsightDTO, InsightRefDTO, PaperDetailDTO, PaperDTO
+from app.api.schemas import (
+    EvidenceDTO,
+    InsightDTO,
+    InsightRefDTO,
+    PaperDetailDTO,
+    PaperDTO,
+    PassageQuotesDTO,
+)
 from app.storage.models import Insight, InsightStatus, Paper
 from app.storage.repositories import InsightRepository, insight_source_hash
 
@@ -92,6 +108,26 @@ def _choose(insights: list[Insight], insight_id: int | None, current_hash: str) 
         if row.status is InsightStatus.OK:
             return row
     return current[0] if current else None
+
+
+@router.get(
+    "/{arxiv_id:path}/passages/{passage_id}",
+    response_model=PassageQuotesDTO,
+    summary="What current lessons quote of one passage of a paper's full text",
+    responses=problems(404, 422),
+)
+def get_passage(
+    arxiv_id: Annotated[
+        str,
+        Path(max_length=40, pattern=f"^(?:{ARXIV_ID.pattern})$", description="An arXiv id."),
+    ],
+    passage_id: Annotated[int, Path(ge=1, le=2**31 - 1)],
+    session: SessionDep,
+) -> PassageQuotesDTO:
+    view = passage_view(session, arxiv_id, passage_id)
+    if view is None:
+        raise ApiError(ApiErrorCode.PASSAGE_NOT_FOUND, 404)
+    return view
 
 
 @router.get(

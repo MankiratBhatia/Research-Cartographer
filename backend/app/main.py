@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api.deps import Limits, RateLimiter
 from app.api.errors import install_error_handlers
-from app.api.routers import health, jobs, landscapes, papers, topics
+from app.api.routers import concepts, courses, health, jobs, landscapes, papers, topics
 from app.config import Settings, get_settings
 from app.logging_conf import configure_logging, get_logger
 from app.storage.db import make_engine, make_session_factory
@@ -103,6 +103,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(jobs.router)
     app.include_router(papers.router)
     app.include_router(topics.router)
+    app.include_router(courses.router)
+    app.include_router(concepts.router)
 
     return app
 
