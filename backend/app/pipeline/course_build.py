@@ -356,6 +356,14 @@ class InvalidReferenceList(CourseNotReady):
     message = "The reference allow-list is invalid."
 
 
+class ReservedTopicSlug(CourseNotReady):
+    """Contract section 15, C16: lesson keys are `library/<concept>` or `<topic slug>/<id>`, so
+    a topic whose slug is `library` would make its lessons indistinguishable from library
+    lessons. It is refused before anything is read."""
+
+    message = "This topic name is reserved for the shared concept library."
+
+
 class CourseBuildError(Exception):
     """The build failed after the not-ready checks; nothing was stored."""
 
@@ -551,6 +559,8 @@ def _read(
 ) -> _Plan:
     """Steps 1 to 3 of the module docstring: reads only, raises `CourseNotReady`."""
     slug = expand_topic(topic_text).slug
+    if slug == LIBRARY_PREFIX.rstrip("/"):
+        raise ReservedTopicSlug(f"topic slug {slug!r} is reserved")
     topic = TopicRepository(session).get_by_slug(slug)
     if topic is None:
         raise NoLandscape(f"topic {slug!r} is not stored")

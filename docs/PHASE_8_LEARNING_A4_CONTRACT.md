@@ -6,7 +6,7 @@ deviation row (below). **Clarified on 2026-12-07** (owner, "approve the nine con
 clarifications"): section 12, found while building A4.3 and approved before any scored step; the
 version stays `contract_v1`. **Clarified again on 2026-12-07** (owner, "Approve as built"): section
 13, found while building A4.4. **And on 2026-12-08** (owner, "Approve as recommended"): section 14,
-found while building A4.5.
+found while building A4.5; and section 15 (owner, "Yes, refuse it"), found while reviewing A4.6.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -612,3 +612,19 @@ one is not, the build raises `InvalidLessonFile` (CC2's error, with the lesson k
 prerequisites in its detail): the job is failed, nothing of the course is stored, no file is
 written, and the plan requests already sent stay recorded. This is the one CC2 error raised after a
 request; every other CC2 error is still raised before any job, request, row or file.
+
+## 15. Clarification of 2026-12-08 (A4.6 review)
+
+Found by the A4.6 review, approved by the owner on 2026-12-08 ("Yes, refuse it"), before any scored
+step and not because of a result. The protocol's deviation log (section 22) carries a matching row.
+
+**C16. The topic slug `library` is reserved (CC2, C10).** Lesson keys are `library/<concept>` or
+`<topic slug>/<id>`, so a topic slugged `library` would have lesson keys indistinguishable from
+library lessons. CC2's table gains a subclass of `CourseNotReady`:
+
+| Error | When |
+|---|---|
+| `ReservedTopicSlug` | The topic's slug is `library` |
+
+It is raised first, before the topic is looked up and before any job, request, row or file, on
+every path (with or without a client).

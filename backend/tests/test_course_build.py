@@ -44,6 +44,7 @@ from app.pipeline.course_build import (
     NoCoursePapers,
     NoLandscape,
     NoOutline,
+    ReservedTopicSlug,
     build_course,
     course_file_object,
     load_course_v2,
@@ -754,6 +755,17 @@ def test_no_landscape_and_unknown_topic_are_not_ready(
     stored.commit()
     with pytest.raises(NoLandscape):
         run(stored, db_engine, data)
+    assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
+
+
+def test_a_topic_slugged_library_is_refused_before_anything_is_read(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """Contract C16: `library/<id>` keys would be ambiguous, so the slug is reserved."""
+    for text in ("library", "Library", "  LIBRARY "):
+        with pytest.raises(ReservedTopicSlug) as raised:
+            run(stored, db_engine, data, topic=text)
+        assert str(raised.value) == ReservedTopicSlug.message
     assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
 
 
