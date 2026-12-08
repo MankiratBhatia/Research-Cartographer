@@ -293,6 +293,8 @@ from app.storage.models import (
     Topic,
 )
 from app.storage.repositories import (
+    JOB_KIND_COURSE,
+    JOB_KIND_KEY,
     ClaimRecord,
     CourseRepository,
     JobRepository,
@@ -1637,7 +1639,9 @@ async def build_course_async(
     if abandoned := jobs.fail_stale(topic_id=topic_id):
         session.commit()
         log.warning("stale_jobs_reaped", topic=plan.slug, job_ids=[str(j.id) for j in abandoned])
-    job = jobs.create(topic_id)
+    # The kind marker is in the job's first commit, so the API never takes it for a landscape
+    # job (`app.api.job_kinds`), even before it enters stage `course`.
+    job = jobs.create(topic_id, checkpoint={JOB_KIND_KEY: JOB_KIND_COURSE})
     jobs.start(job)
     session.commit()
     job_id = job.id

@@ -100,6 +100,146 @@
         "title": "ClusteringDTO",
         "type": "object"
       },
+      "ComputeRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "function": {
+            "enum": [
+              "dot",
+              "norm",
+              "cosine",
+              "bm25",
+              "rrf",
+              "recall_at_k",
+              "precision_at_k",
+              "reciprocal_rank",
+              "ndcg_at_k",
+              "chunk_spans",
+              "softmax",
+              "attention_weights"
+            ],
+            "title": "Function",
+            "type": "string"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "outputs": {
+            "title": "Outputs"
+          },
+          "precision": {
+            "title": "Precision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "function",
+          "inputs",
+          "outputs",
+          "precision"
+        ],
+        "title": "ComputeRecord",
+        "type": "object"
+      },
+      "ConceptCourseUseDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "lessons": {
+            "description": "That course's lesson keys that teach the concept, in course order.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "topic": {
+            "description": "The slug of a topic whose current course uses the concept.",
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "lessons"
+        ],
+        "title": "ConceptCourseUseDTO",
+        "type": "object"
+      },
+      "ConceptDTO": {
+        "additionalProperties": false,
+        "description": "`GET /api/concepts/{slug}`: an entry of the concept library.",
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "courses": {
+            "description": "The current courses with a lesson that teaches it, by topic slug.",
+            "items": {
+              "$ref": "#/components/schemas/ConceptCourseUseDTO"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "kind": {
+            "description": "foundation, technique, architecture, evaluation or application.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`library/<slug>`, the shared lesson that teaches it, when a current course shows that lesson; else null.",
+            "title": "Lesson"
+          },
+          "level": {
+            "description": "1 beginner, 2 intermediate, 3 advanced.",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "prerequisites": {
+            "description": "The slugs of the library concepts it directly requires.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "label",
+          "aliases",
+          "kind",
+          "level",
+          "prerequisites",
+          "lesson",
+          "courses"
+        ],
+        "title": "ConceptDTO",
+        "type": "object"
+      },
       "ConceptEvidenceDTO": {
         "additionalProperties": false,
         "properties": {
@@ -316,6 +456,170 @@
         "title": "CourseDTO",
         "type": "object"
       },
+      "CourseDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "format": {
+            "const": 2,
+            "default": 2,
+            "title": "Format",
+            "type": "integer"
+          },
+          "lessons": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LessonSummary"
+            },
+            "title": "Lessons",
+            "type": "object"
+          },
+          "outline": {
+            "items": {
+              "$ref": "#/components/schemas/OutlinePart"
+            },
+            "title": "Outline",
+            "type": "array"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "version_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Hash"
+          }
+        },
+        "required": [
+          "topic",
+          "contract_version",
+          "outline",
+          "lessons",
+          "coverage"
+        ],
+        "title": "CourseDocument",
+        "type": "object"
+      },
+      "CourseOutlineDTO": {
+        "additionalProperties": false,
+        "description": "`GET /api/courses/{slug}`: the topic's current course as stored and reloaded.",
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/CourseDocument",
+            "description": "The course document exactly as reloaded from its rows (`contract_v1` section 3.2): the outline by spine part, every lesson's summary, the coverage statement and `version_hash`. The verification log is never served."
+          },
+          "lesson_layers": {
+            "additionalProperties": {
+              "items": {
+                "enum": [
+                  "core",
+                  "deeper",
+                  "under_the_hood"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Per lesson key, the layers its shown blocks use, in the order core, deeper, under_the_hood (read from the reloaded lessons; nothing is rebuilt).",
+            "title": "Lesson Layers",
+            "type": "object"
+          },
+          "slug": {
+            "description": "The topic's slug.",
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "description": "The course's version (counted per topic).",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "course",
+          "lesson_layers"
+        ],
+        "title": "CourseOutlineDTO",
+        "type": "object"
+      },
+      "Coverage": {
+        "additionalProperties": false,
+        "properties": {
+          "checker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checker"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "needs_review": {
+            "title": "Needs Review",
+            "type": "integer"
+          },
+          "part_gaps": {
+            "title": "Part Gaps",
+            "type": "integer"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "integer"
+          },
+          "unwritten": {
+            "title": "Unwritten",
+            "type": "integer"
+          },
+          "writer_checker_same": {
+            "title": "Writer Checker Same",
+            "type": "boolean"
+          },
+          "writers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Writers",
+            "type": "array"
+          },
+          "written": {
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lessons",
+          "written",
+          "unwritten",
+          "shared",
+          "part_gaps",
+          "needs_review",
+          "writers",
+          "checker",
+          "writer_checker_same"
+        ],
+        "title": "Coverage",
+        "type": "object"
+      },
       "CreateLandscapeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -364,6 +668,36 @@
           "columns"
         ],
         "title": "DiagramDTO",
+        "type": "object"
+      },
+      "DiagramEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "DiagramEdge",
         "type": "object"
       },
       "DiagramNodeDTO": {
@@ -447,6 +781,66 @@
           "match_score"
         ],
         "title": "EvidenceDTO",
+        "type": "object"
+      },
+      "Footer": {
+        "additionalProperties": false,
+        "properties": {
+          "about_unverified": {
+            "title": "About Unverified",
+            "type": "integer"
+          },
+          "computed_examples": {
+            "title": "Computed Examples",
+            "type": "integer"
+          },
+          "papers": {
+            "title": "Papers",
+            "type": "integer"
+          },
+          "quotes": {
+            "title": "Quotes",
+            "type": "integer"
+          },
+          "referenced_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced Share"
+          },
+          "review_state": {
+            "enum": [
+              "reviewed",
+              "not_reviewed"
+            ],
+            "title": "Review State",
+            "type": "string"
+          },
+          "teaching_referenced": {
+            "title": "Teaching Referenced",
+            "type": "integer"
+          },
+          "teaching_standard": {
+            "title": "Teaching Standard",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "papers",
+          "quotes",
+          "computed_examples",
+          "teaching_referenced",
+          "teaching_standard",
+          "about_unverified",
+          "referenced_share",
+          "review_state"
+        ],
+        "title": "Footer",
         "type": "object"
       },
       "GapDTO": {
@@ -1640,6 +2034,268 @@
         "title": "LessonDTO",
         "type": "object"
       },
+      "LessonDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "check": "#/components/schemas/ShownCheck",
+                  "code": "#/components/schemas/ShownCode",
+                  "comparison": "#/components/schemas/ShownComparison",
+                  "computed": "#/components/schemas/ShownComputed",
+                  "diagram": "#/components/schemas/ShownDiagram",
+                  "example": "#/components/schemas/ShownExample",
+                  "gap": "#/components/schemas/ShownGap",
+                  "metadata": "#/components/schemas/ShownMetadata",
+                  "misconception": "#/components/schemas/ShownMisconception",
+                  "prose": "#/components/schemas/ShownProse",
+                  "research": "#/components/schemas/ShownResearch",
+                  "steps": "#/components/schemas/ShownSteps",
+                  "widget": "#/components/schemas/ShownWidget"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ShownProse"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownSteps"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownComparison"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownDiagram"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownCheck"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownMisconception"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownCode"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownWidget"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownExample"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownComputed"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownResearch"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownMetadata"
+                },
+                {
+                  "$ref": "#/components/schemas/ShownGap"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "concept_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concept Ids",
+            "type": "array"
+          },
+          "footer": {
+            "$ref": "#/components/schemas/Footer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "needs_review": {
+            "title": "Needs Review",
+            "type": "boolean"
+          },
+          "needs_review_reasons": {
+            "items": {
+              "enum": [
+                "standard_share",
+                "no_core_teaching",
+                "many_dropped"
+              ],
+              "type": "string"
+            },
+            "title": "Needs Review Reasons",
+            "type": "array"
+          },
+          "prerequisites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "support_state": {
+            "enum": [
+              "checked",
+              "partly_checked",
+              "not_checked",
+              "none"
+            ],
+            "title": "Support State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "writer": {
+            "title": "Writer",
+            "type": "string"
+          },
+          "written": {
+            "title": "Written",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "title",
+          "concept_ids",
+          "prerequisites",
+          "shared",
+          "writer",
+          "written",
+          "needs_review",
+          "needs_review_reasons",
+          "support_state",
+          "review",
+          "blocks",
+          "footer"
+        ],
+        "title": "LessonDocument",
+        "type": "object"
+      },
+      "LessonSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "concept_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concept Ids",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "needs_review": {
+            "title": "Needs Review",
+            "type": "boolean"
+          },
+          "needs_review_reasons": {
+            "items": {
+              "enum": [
+                "standard_share",
+                "no_core_teaching",
+                "many_dropped"
+              ],
+              "type": "string"
+            },
+            "title": "Needs Review Reasons",
+            "type": "array"
+          },
+          "prerequisites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "support_state": {
+            "enum": [
+              "checked",
+              "partly_checked",
+              "not_checked",
+              "none"
+            ],
+            "title": "Support State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "writer": {
+            "title": "Writer",
+            "type": "string"
+          },
+          "written": {
+            "title": "Written",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "title",
+          "concept_ids",
+          "prerequisites",
+          "shared",
+          "writer",
+          "written",
+          "needs_review",
+          "needs_review_reasons",
+          "support_state",
+          "review"
+        ],
+        "title": "LessonSummary",
+        "type": "object"
+      },
       "LevelDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1690,6 +2346,52 @@
         "title": "LevelDTO",
         "type": "object"
       },
+      "MetadataRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "fetched_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched On"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "record_key": {
+            "title": "Record Key",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "arxiv",
+              "openalex"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "record_key",
+          "field",
+          "value",
+          "fetched_on"
+        ],
+        "title": "MetadataRecord",
+        "type": "object"
+      },
       "OpenProblemDTO": {
         "additionalProperties": false,
         "properties": {
@@ -1724,6 +2426,45 @@
           "members"
         ],
         "title": "OpenProblemDTO",
+        "type": "object"
+      },
+      "OutlinePart": {
+        "additionalProperties": false,
+        "properties": {
+          "gap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap"
+          },
+          "lessons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "part": {
+            "title": "Part",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "title",
+          "lessons",
+          "gap"
+        ],
+        "title": "OutlinePart",
         "type": "object"
       },
       "PaperDTO": {
@@ -1913,6 +2654,125 @@
           "items"
         ],
         "title": "PapersPage",
+        "type": "object"
+      },
+      "PassageLessonRefDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "title": "Block Id",
+            "type": "string"
+          },
+          "key": {
+            "description": "The lesson key.",
+            "title": "Key",
+            "type": "string"
+          },
+          "topic": {
+            "description": "The slug of the course's topic.",
+            "title": "Topic",
+            "type": "string"
+          },
+          "version": {
+            "description": "The lesson version.",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "key",
+          "version",
+          "block_id"
+        ],
+        "title": "PassageLessonRefDTO",
+        "type": "object"
+      },
+      "PassageQuoteDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "char_end": {
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "description": "Offset into the stored passage text.",
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "`research`: a Research block's quote; `reference`: the quote a Teaching sentence's support record shows.",
+            "enum": [
+              "research",
+              "reference"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The quote exactly as the lesson shows it.",
+            "title": "Quote",
+            "type": "string"
+          },
+          "shown_in": {
+            "items": {
+              "$ref": "#/components/schemas/PassageLessonRefDTO"
+            },
+            "title": "Shown In",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "quote",
+          "char_start",
+          "char_end",
+          "shown_in"
+        ],
+        "title": "PassageQuoteDTO",
+        "type": "object"
+      },
+      "PassageQuotesDTO": {
+        "additionalProperties": false,
+        "description": "`GET /api/papers/{arxiv_id}/passages/{passage_id}`: what current lessons show of one\npassage of a paper's full text: its section path and the quotes, never anything else of\nthe passage (sources policy section 3: quotes only).",
+        "properties": {
+          "cited_by": {
+            "description": "Every block of a current lesson whose quote of the passage is served in `quotes`.",
+            "items": {
+              "$ref": "#/components/schemas/PassageLessonRefDTO"
+            },
+            "title": "Cited By",
+            "type": "array"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "passage_id": {
+            "title": "Passage Id",
+            "type": "integer"
+          },
+          "quotes": {
+            "description": "Each distinct quote span a current lesson shows, by offset (at least one: a passage no current lesson quotes is 404).",
+            "items": {
+              "$ref": "#/components/schemas/PassageQuoteDTO"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "section_path": {
+            "title": "Section Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paper_id",
+          "passage_id",
+          "section_path",
+          "quotes",
+          "cited_by"
+        ],
+        "title": "PassageQuotesDTO",
         "type": "object"
       },
       "PrimerInfoDTO": {
@@ -2157,6 +3017,1016 @@
         "title": "SentenceEvidenceDTO",
         "type": "object"
       },
+      "ShownCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "check_kind": {
+            "enum": [
+              "recall",
+              "apply",
+              "predict"
+            ],
+            "title": "Check Kind",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "check",
+            "default": "check",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "question",
+          "answer",
+          "check_kind"
+        ],
+        "title": "ShownCheck",
+        "type": "object"
+      },
+      "ShownCode": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "code",
+            "default": "code",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "lines"
+        ],
+        "title": "ShownCode",
+        "type": "object"
+      },
+      "ShownComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "header": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Header",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "comparison",
+            "default": "comparison",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "header",
+          "rows"
+        ],
+        "title": "ShownComparison",
+        "type": "object"
+      },
+      "ShownComputed": {
+        "additionalProperties": false,
+        "description": "`paper_ids` in rank order, computed by the injected ranker, never written.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "computed",
+            "default": "computed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "paper_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Paper Ids",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "bm25",
+              "cosine",
+              "rrf"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "rule",
+          "query",
+          "paper_ids"
+        ],
+        "title": "ShownComputed",
+        "type": "object"
+      },
+      "ShownDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "diagram_type": {
+            "enum": [
+              "flow",
+              "sequence",
+              "architecture",
+              "timeline"
+            ],
+            "title": "Diagram Type",
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/DiagramEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "diagram",
+            "default": "diagram",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ShownNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "diagram_type",
+          "nodes",
+          "edges"
+        ],
+        "title": "ShownDiagram",
+        "type": "object"
+      },
+      "ShownExample": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "example",
+            "default": "example",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ComputeRecord"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "records"
+        ],
+        "title": "ShownExample",
+        "type": "object"
+      },
+      "ShownGap": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "gap",
+            "default": "gap",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences"
+        ],
+        "title": "ShownGap",
+        "type": "object"
+      },
+      "ShownMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "metadata",
+            "default": "metadata",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/MetadataRecord"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "records"
+        ],
+        "title": "ShownMetadata",
+        "type": "object"
+      },
+      "ShownMisconception": {
+        "additionalProperties": false,
+        "properties": {
+          "belief": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belief"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "misconception",
+            "default": "misconception",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "belief",
+          "correction"
+        ],
+        "title": "ShownMisconception",
+        "type": "object"
+      },
+      "ShownNode": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "ShownNode",
+        "type": "object"
+      },
+      "ShownProse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "prose",
+            "default": "prose",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences"
+        ],
+        "title": "ShownProse",
+        "type": "object"
+      },
+      "ShownResearch": {
+        "additionalProperties": false,
+        "properties": {
+          "abstract": {
+            "title": "Abstract",
+            "type": "boolean"
+          },
+          "abstract_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstract Sha256"
+          },
+          "char_end": {
+            "title": "Char End",
+            "type": "integer"
+          },
+          "char_start": {
+            "title": "Char Start",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "research",
+            "default": "research",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "paper_id": {
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "passage_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage Id"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "paper_id",
+          "quote",
+          "short_name",
+          "abstract",
+          "passage_id",
+          "source_id",
+          "abstract_sha256",
+          "char_start",
+          "char_end"
+        ],
+        "title": "ShownResearch",
+        "type": "object"
+      },
+      "ShownSteps": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "steps",
+            "default": "steps",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentence_support": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingSupport"
+            },
+            "title": "Sentence Support",
+            "type": "array"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences"
+        ],
+        "title": "ShownSteps",
+        "type": "object"
+      },
+      "ShownWidget": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "kind": {
+            "const": "widget",
+            "default": "widget",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "teaching",
+              "research",
+              "metadata",
+              "example",
+              "computed",
+              "gap",
+              "about"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "core",
+              "deeper",
+              "under_the_hood"
+            ],
+            "title": "Layer",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "widget": {
+            "enum": [
+              "cosine-playground",
+              "bm25-explorer",
+              "chunk-splitter",
+              "rank-fusion",
+              "hybrid-walkthrough",
+              "rerank-demo",
+              "metrics-calculator"
+            ],
+            "title": "Widget",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "label",
+          "sentences",
+          "widget",
+          "inputs"
+        ],
+        "title": "ShownWidget",
+        "type": "object"
+      },
       "SupportDTO": {
         "additionalProperties": false,
         "properties": {
@@ -2185,6 +4055,96 @@
           "target_insight_ids"
         ],
         "title": "SupportDTO",
+        "type": "object"
+      },
+      "SupportRecord": {
+        "additionalProperties": false,
+        "description": "A Teaching·referenced sentence's support: the checker found the passage supports it.",
+        "properties": {
+          "char_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char End"
+          },
+          "char_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Char Start"
+          },
+          "method": {
+            "const": "model_check",
+            "default": "model_check",
+            "title": "Method",
+            "type": "string"
+          },
+          "passage_id": {
+            "title": "Passage Id",
+            "type": "integer"
+          },
+          "reference_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Quote"
+          },
+          "verdict": {
+            "const": "supports",
+            "default": "supports",
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passage_id"
+        ],
+        "title": "SupportRecord",
+        "type": "object"
+      },
+      "TeachingSupport": {
+        "additionalProperties": false,
+        "properties": {
+          "support": {
+            "enum": [
+              "referenced",
+              "standard"
+            ],
+            "title": "Support",
+            "type": "string"
+          },
+          "support_checked": {
+            "title": "Support Checked",
+            "type": "boolean"
+          },
+          "support_records": {
+            "items": {
+              "$ref": "#/components/schemas/SupportRecord"
+            },
+            "title": "Support Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "support",
+          "support_checked"
+        ],
+        "title": "TeachingSupport",
         "type": "object"
       },
       "ThemeDTO": {
@@ -2543,6 +4503,231 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/concepts/{slug}": {
+      "get": {
+        "operationId": "get_concept_api_concepts__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 81,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,80}$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "A library concept: prerequisites, its lesson and the courses that use it",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/api/courses/{slug}": {
+      "get": {
+        "operationId": "get_course_outline_api_courses__slug__get",
+        "parameters": [
+          {
+            "description": "The topic's slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "The topic's slug.",
+              "maxLength": 1000,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOutlineDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "A topic's course: outline, lesson summaries and coverage",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/api/courses/{slug}/lessons/{scope}/{lesson_id}": {
+      "get": {
+        "operationId": "get_lesson_api_courses__slug__lessons__scope___lesson_id__get",
+        "parameters": [
+          {
+            "description": "The topic's slug.",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "description": "The topic's slug.",
+              "maxLength": 1000,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`library` for a shared library lesson, else the topic's slug.",
+            "in": "path",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "description": "`library` for a shared library lesson, else the topic's slug.",
+              "maxLength": 1000,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A library concept's slug, or the topic lesson's id.",
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "description": "A library concept's slug, or the topic lesson's id.",
+              "maxLength": 81,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,80}$",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "One lesson of a topic's course (its key is `{scope}/{lesson_id}`)",
+        "tags": [
+          "courses"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "description": "Return process liveness, subsystem readiness and the generation switch's state.",
@@ -2750,6 +4935,17 @@
               }
             },
             "description": "A job builds it; poll the job."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {
@@ -3275,6 +5471,75 @@
           }
         },
         "summary": "A paper with its insight and evidence spans",
+        "tags": [
+          "papers"
+        ]
+      }
+    },
+    "/api/papers/{arxiv_id}/passages/{passage_id}": {
+      "get": {
+        "operationId": "get_passage_api_papers__arxiv_id__passages__passage_id__get",
+        "parameters": [
+          {
+            "description": "An arXiv id.",
+            "in": "path",
+            "name": "arxiv_id",
+            "required": true,
+            "schema": {
+              "description": "An arXiv id.",
+              "maxLength": 40,
+              "pattern": "^(?:(\\d{4}\\.\\d{4,5}|[a-z][a-z\\-]*(\\.[A-Z]{2})?/\\d{7}))$",
+              "title": "Arxiv Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "passage_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Passage Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassageQuotesDTO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "What current lessons quote of one passage of a paper's full text",
         "tags": [
           "papers"
         ]

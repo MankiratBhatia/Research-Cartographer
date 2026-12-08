@@ -83,6 +83,8 @@ from app.storage.models import (
     SourceKind,
 )
 from app.storage.repositories import (
+    JOB_KIND_DEEP_EXTRACT,
+    JOB_KIND_KEY,
     DeepInsightRepository,
     JobRepository,
     LandscapeRepository,
@@ -219,7 +221,8 @@ async def deep_extract_topic(
     if abandoned := jobs.fail_stale(topic_id=topic_id):
         session.commit()
         log.warning("stale_jobs_reaped", topic=slug, job_ids=[str(j.id) for j in abandoned])
-    job = jobs.create(topic_id)
+    # The kind marker is in the job's first commit (`app.api.job_kinds`), before its stage.
+    job = jobs.create(topic_id, checkpoint={JOB_KIND_KEY: JOB_KIND_DEEP_EXTRACT})
     jobs.start(job)
     session.commit()
     job_id = job.id

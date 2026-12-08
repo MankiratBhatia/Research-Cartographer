@@ -6,7 +6,9 @@
    `force_refresh`;
 2. a topic with a job in flight (queued or running) answers 202 with that job (`joined`),
    with or without `force_refresh`: two jobs for one topic never run at once (the partial
-   unique index on active jobs is the guarantee);
+   unique index on active jobs is the guarantee). A job in flight of another kind (a course or
+   deep-extraction job, `app.api.job_kinds`) is never joined: the request is refused with 409
+   `TOPIC_BUSY` (learning step A4.6), before the generation switch, as a join would be;
 3. otherwise a new job is queued with the request in its checkpoint (`JobRequest`), and the
    worker runs it. Only this path is rate limited, since only it spends money.
 
@@ -38,6 +40,7 @@ from app.api.deps import (
     get_settings_dep,
 )
 from app.api.errors import RATE_LIMITED_OVERALL_DETAIL, ApiError, ApiErrorCode, problems
+from app.api.job_kinds import is_landscape_job
 from app.api.readiness import generation_status
 from app.api.schemas import CreateLandscapeRequest, JobAccepted, LandscapeCached, PapersPage
 from app.config import Settings
@@ -109,7 +112,7 @@ def _reloadable(session: Session, row: Landscape) -> bool:
     responses={
         200: {"model": LandscapeCached, "description": "A current landscape exists."},
         202: {"model": JobAccepted, "description": "A job builds it; poll the job."},
-        **problems(422, 429, 503),
+        **problems(409, 422, 429, 503),
     },
 )
 def create_landscape(
@@ -143,6 +146,9 @@ def create_landscape(
 
     jobs = JobRepository(session)
     if (active := jobs.find_active_for_topic(topic.id)) is not None:
+        if not is_landscape_job(active):
+            session.rollback()
+            raise ApiError(ApiErrorCode.TOPIC_BUSY, 409)
         session.commit()
         return _accepted(active, expanded.slug, joined=True, response=request_response)
 
@@ -173,6 +179,9 @@ def create_landscape(
         session.commit()
     except ActiveJobExists as exc:  # another request queued it a moment ago
         limits.refund(address)
+        if not is_landscape_job(exc.job):  # or another kind of build started first
+            session.rollback()
+            raise ApiError(ApiErrorCode.TOPIC_BUSY, 409) from None
         session.commit()
         return _accepted(exc.job, expanded.slug, joined=True, response=request_response)
     except BaseException:

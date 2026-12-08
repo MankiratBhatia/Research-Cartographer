@@ -548,6 +548,12 @@ ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
 # progress point (one long network call) calls `renew_lease` itself.
 JOB_LEASE = timedelta(minutes=20)
 ABANDONED = "Abandoned"  # `error_type` recorded on jobs reaped by `fail_stale`
+# Checkpoint key naming a job's kind when it is not the landscape pipeline's: the course and
+# deep-extraction stages create their jobs with it (`JOB_KIND_COURSE`, `JOB_KIND_DEEP_EXTRACT`),
+# so the row says what it is from its first commit (learning step A4.6).
+JOB_KIND_KEY = "job_kind"
+JOB_KIND_COURSE = "course"
+JOB_KIND_DEEP_EXTRACT = "deep_extract"
 
 _ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.QUEUED: frozenset({JobStatus.RUNNING, JobStatus.CANCELLED, JobStatus.FAILED}),
@@ -2030,6 +2036,15 @@ class CourseRepository:
             Course.topic_id == topic_id, Course.format == format, Course.is_current.is_(True)
         )
         return self._s.scalar(stmt)
+
+    def all_current(self, *, format: int = COURSE_FORMAT_B0) -> list[Course]:
+        """The current course of `format` of every topic that has one, by topic id."""
+        stmt = (
+            select(Course)
+            .where(Course.format == format, Course.is_current.is_(True))
+            .order_by(Course.topic_id)
+        )
+        return list(self._s.scalars(stmt))
 
     def next_version(self, topic_id: int, *, format: int = COURSE_FORMAT_B0) -> int:
         latest = self._s.scalar(
