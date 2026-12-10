@@ -544,6 +544,41 @@ async def test_nothing_to_extract_and_a_missing_rate_fail_before_any_job(
     assert db_session.scalars(select(Job)).all() == [] and calls(db_session) == []
 
 
+class _RealIdentity:
+    """A provider whose ledger identity is the configured model itself (as a live provider's
+    is); it must never be sent anything."""
+
+    name = "real-identity"
+
+    def __init__(self) -> None:
+        self.requests: list[LLMRequest] = []
+
+    def ledger_model(self, model: str) -> str:
+        return model
+
+    async def send(self, request: LLMRequest) -> Any:
+        self.requests.append(request)
+        raise AssertionError("the price probe must not send a request")
+
+
+async def test_an_unpriced_model_fails_before_any_job(
+    db_session: Session, db_engine: Engine
+) -> None:
+    """The deep-extraction model is price-probed before the job (as `course_build` and
+    `stages.py`): an unpriced one raises `UnknownModelPrice` with no job, request or row."""
+    from app.llm.pricing import UnknownModelPrice
+
+    seed(db_session)
+    provider = _RealIdentity()
+
+    with pytest.raises(UnknownModelPrice):
+        await run_stage(db_session, db_engine, provider, deep_extraction_model="unpriced-model")
+
+    assert provider.requests == []
+    assert db_session.scalars(select(Job)).all() == [] and calls(db_session) == []
+    assert db_session.scalars(select(DeepInsight)).all() == []
+
+
 def test_deep_extraction_keeps_its_import_rule() -> None:
     """`app/extraction/deep.py` may import `app.extraction.*`, `app.llm.*`, `app.config` and
     `app.learn.spans` (its only `app.learn` module); never storage or the pipeline."""

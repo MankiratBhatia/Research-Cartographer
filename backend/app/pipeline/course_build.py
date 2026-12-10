@@ -71,16 +71,17 @@ fails: no other verdict is ever stored); a Teaching·standard sentence, a widget
 `about` sentence and a gap none.
 
 **Re-run keys.** The course's (`inputs`): the stage, contract, verifier, assembly, compute,
-retrieval and abstract-splitter versions; the outline's and every lesson file's sha256; the
-library's sha256; prompts (none), writer, checker and provider identities; the embedding
-model; the landscape (id, version, the graph job its build read); the foundation rows; a
-fingerprint of every paper read (title, abstract hash, authors, insight and deep-insight rows
-and the names taken from them, stored sources and passages, metadata); the topic alias table's
-sha256 and the exempt names; the allow-list's sha256 and the reference papers. A library
-lesson's: its file, the library, the versions and identities, the embedding model, the papers
-it cites (fingerprints) and the reference sources. A topic lesson's: the same plus the topic's
-course papers, the course's declared short names, the exemptions and the per-paper quote
-counts the course cap starts from for it (the library lessons and the earlier topic lessons).
+retrieval, abstract-splitter and quote-rule (`spans.SPAN_RULES_VERSION`, C17 (h)) versions; the
+outline's and every lesson file's sha256; the library's sha256; prompts (none), writer, checker
+and provider identities; the embedding model; the landscape (id, version, the graph job its
+build read); the foundation rows; a fingerprint of every paper read (title, abstract hash,
+authors, insight and deep-insight rows and the names taken from them, stored sources and
+passages, metadata); the topic alias table's sha256 and the exempt names; the allow-list's
+sha256 and the reference papers. A library lesson's: its file, the library, the versions and
+identities, the embedding model, the papers it cites (fingerprints) and the reference sources. A
+topic lesson's: the same plus the topic's course papers, the course's declared short names, the
+exemptions and the per-paper quote counts the course cap starts from for it (the library lessons
+and the earlier topic lessons).
 
 # contract: CC2 lists five errors; `InvalidOutline` (the outline file fails to load or names a
 # key of the wrong shape) and `InvalidReferenceList` (a malformed `arxiv` section) are two more
@@ -97,9 +98,10 @@ the re-run check is read first, with these differences:
 
 - No outline file: every lesson file present (`curriculum/lessons/*.yaml`, the topic's
   `lessons/*.yaml`) is loaded and validated now (a library file's prerequisites must be library
-  concepts, C12; a topic file's must be a lesson file's key or a library slug or key; a cycle
-  among them is `InvalidLessonFile`, C11), and all of them are in the re-run key; the planner
-  decides which are used.
+  concepts, C12; a cycle among the files is `InvalidLessonFile`, C11), and all of them are in
+  the re-run key; the planner decides which are used. A topic file's prerequisites are not
+  checked against the files present: they are checked against the planned outline right after
+  planning (C15, step 1 below), so a file may need a lesson the writer is to write.
 - An outline lesson without a file is written by the writer. Its outline entry is the library
   concept's (title its label, concepts `[slug]`, prerequisites its library prerequisites) for
   `library/<slug>`, else the bare lesson id as title with no concept or prerequisite.
@@ -119,8 +121,12 @@ requests, `MAX_COST_INR_PER_JOB`). Every request is an `llm_calls` row with its 
 `subject_key` (`plan:<slug>`, `lesson:<key>`, `check:<key>`). In order:
 
 1. **Plan** (no outline file): `Planner.plan`; the planned lessons with a file use the file
-   (with the planner's cleaned prerequisites), the rest are written. Its `unknown_prerequisite`
-   and `prerequisite_cycle` entries go to the dependant lesson's log. A topic lesson file the
+   exactly as written, whatever the plan holds (C11; so a shared library lesson never depends
+   on a course: C12, D-3, CS17), the rest are written. Its `unknown_prerequisite` and
+   `prerequisite_cycle` entries go to the dependant lesson's log (never a file's: the planner
+   removes only model-proposed edges).
+   A library file's prerequisite whose lesson is neither planned nor a file is listed in
+   `plan_problems` as unavailable (C12). A topic lesson file the
    planned outline leaves out is listed in the report's `plan_problems` ("omitted"); the
    fallback outline leaves none out. A topic lesson file in the planned outline that names a
    prerequisite which is neither a lesson key of that outline nor a library concept slug fails
@@ -241,6 +247,7 @@ from app.learn.retrieve import (
     Retriever,
 )
 from app.learn.sentences import INDEX_VERSION, split_sentences
+from app.learn.spans import SPAN_RULES_VERSION
 from app.learn.verify import (
     VERIFY_VERSION,
     PassageFacts,
@@ -485,7 +492,12 @@ def _is_library(key: str) -> bool:
 def _lesson_path(settings: Settings, slug: str, library: Library, key: str) -> Path:
     if _is_library(key):
         concept = key.removeprefix(LIBRARY_PREFIX)
-        if not SLUG.match(concept) or concept not in library.slugs():
+        if not SLUG.match(concept):  # the key's shape (C10, C17 (c)): the outline is invalid
+            raise InvalidOutline(
+                f"lesson key {key!r}: expected 'library/<concept slug>' (lowercase letters, "
+                "digits and '-')"
+            )
+        if concept not in library.slugs():  # well formed, but no such library concept
             raise InvalidLessonFile(f"{key}: no library concept {concept!r}")
         return library_lesson_file(settings, concept)
     prefix, _, lesson_id = key.partition("/")
@@ -600,13 +612,14 @@ def _read(
             continue
         drafts[key], shas[key] = _load(path, key)
     library_keys = {LIBRARY_PREFIX + s for s in library.slugs()}
-    topic_keys: Sequence[str] | set[str] = keys if not planned else set(drafts) | library_keys
     for key, draft in drafts.items():
         try:
-            if _is_library(key):
+            if _is_library(key):  # C12: library concepts only, on both paths
                 check_prerequisites(draft, lesson_keys=library_keys, library_slugs=library.slugs())
-            else:
-                check_prerequisites(draft, lesson_keys=topic_keys, library_slugs=library.slugs())
+            elif not planned:  # the outline is known: CP18 for written files, at load
+                check_prerequisites(draft, lesson_keys=keys, library_slugs=library.slugs())
+            # Planned: a topic file's prerequisites are checked against the planned outline
+            # right after planning (C15, `_apply_plan`), never against the files present.
         except LessonFileError as exc:
             raise InvalidLessonFile(str(exc)) from exc
     prerequisites = {k: list(d.prerequisites) for k, d in drafts.items()}
@@ -715,6 +728,7 @@ def _versions() -> dict[str, str]:
         "compute": COMPUTE_VERSION,
         "retrieve": RETRIEVE_VERSION,
         "abstract_split": INDEX_VERSION,
+        "spans": SPAN_RULES_VERSION,
     }
 
 
@@ -1483,8 +1497,10 @@ def _plan_sheet(plan: _Plan) -> PlanSheet:
 
 
 def _apply_plan(plan: _Plan, settings: Settings, outcome: PlanOutcome) -> None:
-    """The planned outline replaces the empty one: planned lessons with a file use it (with the
-    planner's cleaned prerequisites), the others are to be written; then step 3's order check.
+    """The planned outline replaces the empty one: planned lessons with a file use it exactly as
+    written (C11, C12, D-3; a change by the plan raises `CourseBuildError`), the others are
+    to be written; then step 3's order check, whose `unavailable` problems include a library
+    file's prerequisite the plan left out with no lesson file.
     First, a topic lesson file in the outline whose prerequisite is neither a key of the planned
     outline nor a library slug raises `InvalidLessonFile` (before any lesson is written).
     A topic lesson file the planned outline leaves out is listed in `plan_problems` (as an
@@ -1507,9 +1523,9 @@ def _apply_plan(plan: _Plan, settings: Settings, outcome: PlanOutcome) -> None:
         draft = plan.drafts.get(key)
         if draft is None:
             continue
-        cleaned = list(outcome.entries[key].prerequisites)
-        if cleaned != list(draft.prerequisites):
-            draft = draft.model_copy(update={"prerequisites": cleaned})
+        # A lesson file is used as written, whatever the plan (C11, C12, D-3).
+        if list(outcome.entries[key].prerequisites) != list(dict.fromkeys(draft.prerequisites)):
+            raise CourseBuildError(f"{key}: the plan changed a lesson file's prerequisites")
         drafts[key] = draft
     plan.drafts = drafts
     plan.entries = {k: outcome.entries[k] for k in keys if k not in drafts}

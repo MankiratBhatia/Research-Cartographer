@@ -16,11 +16,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.learn import verify as verify_module
+from app.learn.assemble import lesson_bytes
 from app.llm.pricing import UnknownModelPrice
 from app.llm.prompts.registry import CHECK_PROMPT_VERSION
 from app.llm.providers.fixtures import FixtureProvider
@@ -44,8 +46,10 @@ from app.storage.models import (
     LLMCall,
     SupportMethod,
     SupportVerdict,
+    Topic,
 )
 from app.storage.repositories import ClaimRecord, JobAbandoned, SupportRecord
+from tests import learn_a4_world as world
 from tests.learn_a4_model import (
     Scripted,
     block,
@@ -55,7 +59,15 @@ from tests.learn_a4_model import (
     plan_reply,
     refusal,
 )
-from tests.test_course_build import NOW, embedder, footprint, out_path, seed, write_files
+from tests.test_course_build import (
+    NOW,
+    _add_landscape,
+    embedder,
+    footprint,
+    out_path,
+    seed,
+    write_files,
+)
 
 REFERENCE = "Cosine similarity measures the angle between two vectors."
 CHECK_MODEL = "claude-haiku-5-5"
@@ -611,3 +623,212 @@ def test_a_planned_topic_file_with_known_prerequisites_is_used(
     report = run(stored, db_engine, data, by_purpose(plan=plan))
     assert report.outline_source == "model" and report.written == []
     assert report.lessons["rag/chunking"].prerequisites == ["vectors", "rag/intro"]
+
+
+# ------------------------------------------------- a library lesson in two plans (CS17)
+def test_a_library_file_is_the_same_lesson_whatever_the_plan(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C12, D-3, CS17: a library lesson file's prerequisites are used as written, never cleaned
+    for a course's plan. library/bm25 needs library/cosine-similarity (no lesson file). The
+    rag plan includes cosine-similarity (written by the writer; refused, so unwritten), the
+    second topic's plan leaves it out: there the prerequisite is an `unavailable` plan
+    problem, not an `unknown_prerequisite` drop, and library/bm25 is the same stored version,
+    byte-identical, with no log entry of either plan."""
+    bm25 = data / "curriculum" / "lessons" / "bm25.yaml"
+    raw = yaml.safe_load(bm25.read_text(encoding="utf-8"))
+    raw["prerequisites"] = ["library/cosine-similarity"]
+    bm25.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    with_cosine = plan_reply(
+        {
+            "p02": [("library/cosine-similarity", "Cosine similarity", ["cosine-similarity"], [])],
+            "p05": [("library/bm25", "Keyword search", ["bm25"], [])],
+        }
+    )
+    rag = run(stored, db_engine, data, by_purpose(plan=with_cosine, lesson=lambda r: refusal()))
+
+    topic = Topic(slug="dense-retrieval", raw_query="dense retrieval", expanded_queries=["dr"])
+    stored.add(topic)
+    stored.flush()
+    _add_landscape(stored, topic, [world.P1])
+    stored.commit()
+    without_cosine = plan_reply({"p05": [("library/bm25", "Keyword search", ["bm25"], [])]})
+    dense = build_course(
+        "dense retrieval",
+        stored,
+        settings=settings_for(db_engine, data),
+        client_factory=lambda _: by_purpose(plan=without_cosine),
+        embedder=embedder(),
+        now=NOW,
+    )
+
+    assert rag.outline_source == dense.outline_source == "model"
+    assert "library/cosine-similarity" in rag.lessons
+    assert "library/cosine-similarity" not in dense.lessons
+    assert lesson_bytes(rag.lessons["library/bm25"]) == lesson_bytes(dense.lessons["library/bm25"])
+    assert rag.lessons["library/bm25"].prerequisites == ["library/cosine-similarity"]
+    assert dense.lessons["library/bm25"].prerequisites == ["library/cosine-similarity"]
+    assert "library/bm25" in dense.lessons_reused
+    assert stored.scalars(select(Lesson.version).where(Lesson.key == "library/bm25")).all() == [1]
+    assert "library/bm25 needs library/cosine-similarity (unavailable)" in dense.plan_problems
+    assert not any(p.startswith("library/bm25") for p in rag.plan_problems)
+    for report in (rag, dense):
+        assert not any(
+            e.lesson_key == "library/bm25"
+            and e.rule in ("unknown_prerequisite", "prerequisite_cycle")
+            for e in report.verification_log
+        )
+    row = stored.scalar(select(Lesson).where(Lesson.key == "library/bm25"))
+    assert row is not None
+    assert not any(e["rule"] == "unknown_prerequisite" for e in row.verification_log)
+    assert row.inputs["plan_log"] == []
+
+
+# ------------------------------------- a topic file needing a lesson to be written (C15)
+def _intro_needs_missing(data: Path) -> None:
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    intro = data / "courses" / "rag" / "lessons" / "intro.yaml"
+    raw = yaml.safe_load(intro.read_text(encoding="utf-8"))
+    raw["prerequisites"] = ["rag/missing"]
+    intro.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+
+def test_a_planned_topic_file_may_need_a_lesson_the_plan_includes(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C15: on the planned path a topic file's prerequisite is checked against the planned
+    outline, not the files present. rag/intro needs rag/missing (no file); the plan includes
+    it, so the build goes on and the writer path runs (refused: stored unwritten)."""
+    _intro_needs_missing(data)
+    plan = plan_reply(
+        {
+            "p01": [("rag/missing", "Missing", [], [])],
+            "p02": [("rag/intro", "Intro", [], [])],
+        }
+    )
+    provider = by_purpose(plan=plan, lesson=lambda r: refusal(), check=lambda u: refusal())
+
+    report = run(stored, db_engine, data, provider)
+
+    assert report.outline_source == "model"
+    assert report.unwritten == ["rag/missing"] and not report.lessons["rag/missing"].written
+    assert report.lessons["rag/intro"].prerequisites == ["rag/missing"]
+    assert report.lessons["rag/intro"].written
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.COMPLETE
+    assert {"rag/missing", "rag/intro"} <= set(stored.scalars(select(Lesson.key)))
+
+
+def test_a_planned_topic_file_needing_a_lesson_the_plan_leaves_out_fails_after_planning(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C15: the same file with a plan that leaves rag/missing out: `InvalidLessonFile` right
+    after planning, one failed job, the plan request recorded and nothing else, nothing
+    stored, no file."""
+    _intro_needs_missing(data)
+    plan = plan_reply({"p02": [("rag/intro", "Intro", [], [])]})
+    provider = by_purpose(plan=plan)
+
+    with pytest.raises(InvalidLessonFile) as raised:
+        run(stored, db_engine, data, provider)
+
+    assert raised.value.detail == (
+        "rag/intro: prerequisite(s) rag/missing name neither a lesson of the planned outline "
+        "nor a library concept slug"
+    )
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "InvalidLessonFile"
+    assert [(c.purpose, c.subject_key) for c in calls(stored)] == [("plan", "plan:rag")]
+    assert [r.purpose for r in provider.requests] == ["plan"]
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+
+
+def test_with_an_outline_file_an_unknown_topic_prerequisite_is_refused_at_load(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """The outline-file path is unchanged: the outline is known at load, so a topic file
+    naming a lesson outside it is `InvalidLessonFile` before any job or request."""
+    intro = data / "courses" / "rag" / "lessons" / "intro.yaml"
+    raw = yaml.safe_load(intro.read_text(encoding="utf-8"))
+    raw["prerequisites"] = ["rag/missing"]
+    intro.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+    with pytest.raises(InvalidLessonFile):
+        run(stored, db_engine, data, OfflineProvider())
+
+    assert jobs(stored) == [] and calls(stored) == []
+
+
+def test_a_model_edge_closing_a_cycle_with_a_topic_file_is_the_one_removed(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C11 through the stage: the plan's rag/missing needs rag/intro, whose file needs
+    rag/missing. The model edge is removed and logged on rag/missing; rag/intro is used as
+    written, with no log entry for the plan."""
+    _intro_needs_missing(data)
+    plan = plan_reply(
+        {
+            "p01": [("rag/missing", "Missing", [], ["rag/intro"])],
+            "p02": [("rag/intro", "Intro", [], [])],
+        }
+    )
+    provider = by_purpose(plan=plan, lesson=lambda r: refusal(), check=lambda u: refusal())
+
+    report = run(stored, db_engine, data, provider)
+
+    assert report.lessons["rag/intro"].prerequisites == ["rag/missing"]
+    assert report.lessons["rag/missing"].prerequisites == []
+    cycles = [e for e in report.verification_log if e.rule == "prerequisite_cycle"]
+    assert [(e.lesson_key, e.original) for e in cycles] == [
+        ("rag/missing", "rag/missing -> rag/intro")
+    ]
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.COMPLETE
+
+
+def test_a_cycle_among_library_files_on_the_planned_path_is_refused_before_any_job(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C11, C12: library/vectors' file needs bm25 and library/bm25's file needs vectors: a
+    cycle among written files is `InvalidLessonFile` at load, before any job or request."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    vectors = data / "curriculum" / "lessons" / "vectors.yaml"
+    raw = yaml.safe_load(vectors.read_text(encoding="utf-8"))
+    raw["prerequisites"] = ["library/bm25"]
+    vectors.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    provider = by_purpose(plan=PLAN)
+
+    with pytest.raises(InvalidLessonFile) as raised:
+        run(stored, db_engine, data, provider)
+
+    assert "prerequisite cycle" in raised.value.detail
+    assert jobs(stored) == [] and calls(stored) == [] and provider.requests == []
+    assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not out_path(data).exists()
+
+
+def test_a_plan_that_changes_a_file_s_prerequisites_fails_the_job_and_stores_nothing(
+    stored: Session, db_engine: Engine, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The guard in `_apply_plan`: a lesson file is used as written. A planner outcome that
+    changed a file's prerequisites (impossible by construction; forced here) raises
+    `CourseBuildError`: the job fails and nothing of the course is stored."""
+    (data / "courses" / "rag" / "outline.yaml").unlink()
+    original = course_build.Planner.plan
+
+    async def tampered(self: Any, sheet: Any) -> Any:
+        outcome = await original(self, sheet)
+        entry = outcome.entries["library/bm25"]
+        entries = {**outcome.entries, "library/bm25": replace(entry, prerequisites=())}
+        return replace(outcome, entries=entries)
+
+    monkeypatch.setattr(course_build.Planner, "plan", tampered)
+    provider = by_purpose(plan=PLAN, lesson=lambda r: refusal(), check=lambda u: refusal())
+
+    with pytest.raises(CourseBuildError):
+        run(stored, db_engine, data, provider)
+
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "CourseBuildError"
+    assert [c.purpose for c in calls(stored)] == ["plan"]
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
