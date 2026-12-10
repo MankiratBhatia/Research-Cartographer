@@ -776,6 +776,9 @@ def test_supports_counts_only_for_a_retrieved_reference_passage() -> None:
     # contract 12, C4: allow-listed (source 30) but not retrieved; then C2's kept entry
     assert rules(lesson) == [("not_retrieved", "relabelled"), ("support_consulted", "kept")]
     assert lesson.log[0].verdict == "supports" and lesson.log[0].reference_candidates == [301]
+    # contract 16, C17 (f): the discarded verdict's passage is recorded
+    assert lesson.log[0].discarded_passage_id == 302
+    assert lesson.log[1].discarded_passage_id is None
     support = shown(lesson)[0].sentence_support[0]
     assert (support.support, support.support_checked) == ("standard", True)
 
@@ -799,6 +802,7 @@ def test_cp24_support_from_a_source_not_on_the_allow_list_is_standard() -> None:
         "relabelled",
         "supports",
     )
+    assert entry.discarded_passage_id == 101  # contract 16, C17 (f)
     support = shown(lesson)[0].sentence_support[0]
     assert (support.support, support.support_checked, support.support_records) == (
         "standard",

@@ -13,10 +13,12 @@
 - **Whole sentences** (`starts_sentence`, `ends_sentence`): `char_start` is 0, or the text before
   it ends with `.`, `?`, `!`, `:` or `;`, optionally followed by a closing `"`, `'`, `)` or `]`,
   then whitespace. The quote ends with `.`, `?` or `!`, optionally followed by one closing
-  character, or `char_end` is the end of the text.
+  character, and the character after `char_end` is whitespace (contract section 16, C17 (h):
+  the decimal end rule, so "41." inside "41.5" is no end); or `char_end` is the end of the text.
 - **Length**: at most `QUOTE_MAX_CHARS` characters after whitespace normalisation.
 - **Span search** (`candidate_spans`, contract 5.4): start positions that meet the start rule, in
-  order; for each, the shortest span that meets the end rule. No sentence splitter is used.
+  order; for each, the shortest span that meets the end rule (with C17 (h), a `.` inside a
+  decimal is passed over for the next end). No sentence splitter is used.
 - **Locating a model's quote** (`locate_quote`, A4.5): a model names a quote, never offsets. The
   offsets are those of the first occurrence (in text order) of the whitespace-normalised quote
   in the whitespace-normalised text, mapped back to the stored text, so `quote_matches` holds
@@ -44,6 +46,8 @@ import unicodedata
 from collections.abc import Iterator
 
 QUOTE_MAX_CHARS = 450
+# The rules of this module, as part of cache keys; v2: contract 16, C17 (h), the decimal end rule.
+SPAN_RULES_VERSION = "spans_v2"
 
 _WS = re.compile(r"\s+")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -51,6 +55,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _START_BEFORE = re.compile(r"[.?!:;][\"')\]]?\s+\Z")
 _END = re.compile(r"[.?!][\"')\]]?\Z")
 _SENTENCE_END = frozenset(".?!")
+_CLOSING = frozenset("\"')]")
 _MARKER_RUNS = re.compile(r"<{3,}|>{3,}")
 
 
@@ -102,8 +107,11 @@ def starts_sentence(text: str, char_start: int) -> bool:
 
 
 def ends_sentence(text: str, char_start: int, char_end: int) -> bool:
-    """The end rule of contract 5.2, read on the whitespace-normalised quote."""
-    return char_end == len(text) or bool(_END.search(normalise_ws(text[char_start:char_end])))
+    """The end rule of contract 5.2, read on the whitespace-normalised quote, with the decimal
+    end rule of contract section 16, C17 (h): the next character must be whitespace."""
+    if char_end == len(text):
+        return True
+    return bool(_END.search(normalise_ws(text[char_start:char_end]))) and text[char_end].isspace()
 
 
 def is_whole_sentences(text: str, char_start: int, char_end: int) -> bool:
@@ -114,24 +122,33 @@ def candidate_spans(text: str, lo: int = 0, hi: int | None = None) -> Iterator[t
     """Spans of `text` that meet the whole-sentence rule, in the order contract 5.4 tries them.
 
     Start positions in `[lo, hi)` that meet the start rule, in increasing order; for each, the
-    shortest span ending at or before `hi` that meets the end rule (the first `.`, `?` or `!`
-    after the start, else the end of the text when `hi` is the end). The start and end rules
-    are always read on the whole `text`, so a window (an abstract sentence) never invents a
-    boundary.
+    shortest span ending at or before `hi` that meets the end rule: after each `.`, `?` or `!`
+    in turn, the span ending just after it, then just after one closing character, until one
+    meets the end rule (C17 (h): a `.` inside a decimal is passed over); else the end of the
+    text when `hi` is the end. The start and end rules are always read on the whole `text`, so
+    a window (an abstract sentence) never invents a boundary.
     """
     end_of_window = len(text) if hi is None else hi
     for start in range(lo, end_of_window):
         if not starts_sentence(text, start):
             continue
-        end = None
-        for i in range(start, end_of_window):
-            if text[i] in _SENTENCE_END:
-                end = i + 1
-                break
+        end = _shortest_end(text, start, end_of_window)
         if end is None and end_of_window == len(text) and end_of_window > start:
             end = end_of_window
-        if end is not None and ends_sentence(text, start, end):
+        if end is not None:
             yield start, end
+
+
+def _shortest_end(text: str, start: int, hi: int) -> int | None:
+    for i in range(start, hi):
+        if text[i] not in _SENTENCE_END:
+            continue
+        for end in (i + 1, i + 2):
+            if end > hi or (end == i + 2 and text[i + 1] not in _CLOSING):
+                break
+            if ends_sentence(text, start, end):
+                return end
+    return None
 
 
 def _normalised_with_map(text: str) -> tuple[str, list[int]]:
