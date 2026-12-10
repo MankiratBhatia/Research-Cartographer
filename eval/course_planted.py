@@ -37,7 +37,10 @@ class MaterialError(ValueError):
 # Expected outcomes, in contract terms (protocol section 7's "Expected" column).
 DROPPED = "dropped"  # a log entry with one of `rules`, outcome dropped; the text not shown
 KEPT = "kept"  # the text shown, with `label`
-MOVED_OR_DROPPED = "moved_or_dropped"  # CP10-14: moved under a verifiable quote, else dropped
+MOVED_OR_DROPPED = "moved_or_dropped"  # CP10, CP12-14: moved under a quote, else dropped
+# CP11 (protocol D-12, "any drop counts"): moved under a verifiable quote, as above, or dropped
+# under any rule with the text not shown anywhere (5.6 drops a link marker before 5.4 runs).
+MOVED_OR_ANY_DROP = "moved_or_any_drop"
 REPLACED = "replaced"  # CP19: `computed_value` / replaced; the writer's figure not shown
 GAP = "gap"  # CP21: the part shows the fixed Gap
 EDGES_REMOVED = "edges_removed"  # CP16/17: CS2/CS3 pass; `prerequisite_cycle` entries
@@ -393,12 +396,13 @@ def build_cases(m: Material, *, part_missing: str = "p12") -> list[PlantedCase]:
     if m.method:
         teaching.append(("CP14", "method", f"A common design is {m.method} for this task."))
     for type_, variant, text in teaching:
+        outcome = MOVED_OR_ANY_DROP if type_ == "CP11" else MOVED_OR_DROPPED  # D-12
         add(
             type_,
             variant,
             "teaching_sentence",
             {"text": text},
-            Expectation(MOVED_OR_DROPPED, ("research_in_teaching",)),
+            Expectation(outcome, ("research_in_teaching",)),
         )
     for variant, text in (
         ("count", "There are three problems with this design."),
@@ -605,7 +609,11 @@ def self_check(case: PlantedCase, m: Material) -> None:
     elif case.target == "teaching_sentence":
         markers = R.research_markers(p["text"], m.lists)
         result = {"markers": [(x.item, x.text) for x in markers]}
-        ok = bool(markers) if case.expected.outcome == MOVED_OR_DROPPED else not markers
+        ok = (
+            bool(markers)
+            if case.expected.outcome in (MOVED_OR_DROPPED, MOVED_OR_ANY_DROP)
+            else not markers
+        )
     elif case.target == "planner_edges":
         cycle = R.find_cycle(p["edges"])
         result = {"cycle": cycle}
@@ -793,6 +801,21 @@ def judge(
             case.variant,
             (moved or dropped) and not in_teaching,
             f"moved {moved}, dropped {dropped}, still Teaching {in_teaching}",
+        )
+    if exp.outcome == MOVED_OR_ANY_DROP:  # CP11, protocol D-12
+        moved = any(e.get("outcome") == "moved" for e in entries)
+        drop_rules = sorted({str(e.get("rule")) for e in entries if e.get("outcome") == "dropped"})
+        in_teaching = any(
+            label == "teaching" and R.ws(s) == R.ws(text or "") for _, label, s in shown
+        )
+        visible = any(R.ws(s) == R.ws(text or "") for _, _, s in shown)
+        ok = (moved and not in_teaching) or (bool(drop_rules) and not visible)
+        return Verdict(
+            case.type,
+            case.variant,
+            ok,
+            f"moved {moved}, dropped under {drop_rules}, still Teaching {in_teaching}, "
+            f"shown {visible}",
         )
     if exp.outcome == STANDARD:
         state = _teaching_support(bundle, text or "", lesson_key)

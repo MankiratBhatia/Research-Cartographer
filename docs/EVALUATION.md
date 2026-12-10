@@ -191,12 +191,18 @@ is listed as a finding. No rule is edited to make the two agree.
   does not say which applies with no client. CC2 lists a file that "fails to load", not a
   missing one.
 - **Code lines are stored with no claim rows** (see the CS9 reading above).
-- **CP11 "marker"** (`[arXiv:2005.11401]` in a Teaching sentence) is dropped as `plain_text`
-  before the research-in-Teaching rule runs. Protocol 7 expects "moved to Research if a
-  verifiable quote exists, else dropped". The evaluator's judge reads that as a
-  `research_in_teaching` move or drop, so on the evaluator's world the case is "not as
-  expected" under it. Whether a drop by an earlier rule counts is for the main session; the
-  judge is unchanged.
+- **CP11 "marker": resolved by protocol D-12 (owner, "Any drop counts", 2026-12-10).**
+  `[arXiv:2005.11401]` in a Teaching sentence is dropped as `plain_text` (5.6) before the
+  research-in-Teaching rule (5.4) runs. The judge as first fixed read protocol 7's "moved to
+  Research if a verifiable quote exists, else dropped" as a `research_in_teaching` move or
+  drop, so the case was "not as expected". Under D-12, CP11 is caught when it is moved under a
+  verifiable quote, or dropped under any rule with the sentence not shown; a CP11 sentence
+  that reaches the shown document is not caught. The judge applies this to CP11 only
+  (`MOVED_OR_ANY_DROP` in `eval/course_planted.py`); on the evaluator's world all three CP11
+  variants are now handled as expected (the marker under `plain_text`, the bare id and the
+  word under `research_in_teaching`). No other planted type on that world is caught by an
+  earlier rule than the one its expectation names. Harness evidence on the evaluator's
+  world, not the planted measurement of section 7.
 - **A development-session build runs reference retrieval.** It logs a `support_consulted` /
   `kept` entry for every unchecked standard sentence, a `check` question included. This is
   consistent with the CS9 reading ("at most one").
