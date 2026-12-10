@@ -567,3 +567,31 @@ def test_deep_extraction_keeps_its_import_rule() -> None:
             ("app.extraction.", "app.llm.")
         ), module
         assert not module.startswith(("app.storage", "app.pipeline", "app.sources")), module
+
+
+def test_input_key_carries_the_quote_rules_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Contract 16, C17 (h): a result grounded under older quote rules is not reused."""
+    import app.pipeline.deep_extract as stage
+
+    sent = [PassageInput(id="1", section="Intro", text="A sentence.")]
+    current = input_key("abc", sent)
+    monkeypatch.setattr(stage, "SPAN_RULES_VERSION", "spans_v1")
+    assert input_key("abc", sent) != current
+
+
+def test_a_decimal_cut_quote_is_a_boundary_failure() -> None:
+    """Contract 16, C17 (h): "41." inside "41.5" is no sentence end, so a deep item quoting up
+    to it is dropped with `quote_boundary`, and the whole sentence is located instead."""
+    from app.extraction.deep import DeepItemOut, _span
+
+    text = "The model reached 41.5 exact match. It was fast."
+    by_id = {"p": PassageInput(id="p", section="Results", text=text)}
+    cut = DeepItemOut(text="It reached 41.", quote="The model reached 41.", passage_id="p")
+    assert _span(cut, cut.text, by_id) == (None, "quote_boundary")
+    whole = DeepItemOut(
+        text="It reached 41.5 exact match.",
+        quote="The model reached 41.5 exact match.",
+        passage_id="p",
+    )
+    core, rule = _span(whole, whole.text, by_id)
+    assert rule is None and core is not None

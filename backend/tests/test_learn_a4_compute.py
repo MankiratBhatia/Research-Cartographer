@@ -218,3 +218,21 @@ def test_decimal_end_rule() -> None:
     # a window: the rule reads the whole text, so a sentence cut at "41." is no end there
     assert list(spans.candidate_spans(text, 0, text.index("41.") + 3)) == []
     assert spans.SPAN_RULES_VERSION == "spans_v2"
+
+
+def test_locate_quote_prefers_a_whole_sentence_match_past_a_decimal() -> None:
+    """Contract 16, C17 (e), (h): the first occurrence that meets the whole-sentence rule wins."""
+    text = "Scores: 41.5 here. Then 41. Done."
+    first = text.index("41.")
+    second = text.index("41.", first + 1)
+    assert spans.locate_quote("41.", text) == (first, first + 3)
+    assert spans.locate_quote("41.", text, whole_sentences=True) is None  # "Then 41." starts mid
+    assert spans.locate_quote("Then 41.", text, whole_sentences=True) == (second - 5, second + 3)
+    end = 'He said "done."'
+    assert spans.ends_sentence(end, 0, len(end))  # a closing character at the end of the text
+
+
+def test_verifier_version_names_the_c17_rules() -> None:
+    from app.learn.verify import VERIFY_VERSION
+
+    assert VERIFY_VERSION == "verify_v2"
