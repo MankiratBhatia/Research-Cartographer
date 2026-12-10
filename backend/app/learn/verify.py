@@ -141,7 +141,7 @@ from app.learn.blocks import (
 from app.learn.compute import ComputeError, evaluate, flatten_numbers, round_outputs
 from app.learn.retrieve import Candidate
 
-VERIFY_VERSION = "verify_v1"
+VERIFY_VERSION = "verify_v2"  # v2: contract 16, C17 (f) discarded_passage_id, (h) decimal end rule
 TOP = 5
 COPIED_RUN = 8
 MIN_NAME_CHARS = 3
@@ -1268,6 +1268,7 @@ def _apply_verdicts(
                             outcome="relabelled",
                             verdict=check.verdict,
                             reference_candidates=refs,
+                            discarded_passage_id=check.passage_id,
                         )
                     )
                     slot.support = TeachingSupport(support="standard", support_checked=True)
