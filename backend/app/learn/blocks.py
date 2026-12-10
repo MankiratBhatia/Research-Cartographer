@@ -688,8 +688,11 @@ class LogEntry(_Strict):
     `"abstract:<paper id>:<start>:<end>"`. `candidates` are the course-paper candidates (the
     move of 5.4, copied wording), `reference_candidates` the reference candidates (copied
     wording, the support check, and a kept standard sentence's `support_consulted` entry,
-    contract 12, C2). `moved_to` names the Research block a moved sentence went to. A removed
-    cyclic prerequisite (`prerequisite_cycle`, contract 12, C3) has an empty `block_id`.
+    contract 12, C2). `moved_to` names the Research block a moved sentence went to.
+    `discarded_passage_id` (contract 16, C17 (f)) is set on a `not_retrieved` or
+    `not_allow_listed` entry to the passage id the checker's discarded `supports` verdict
+    named. A removed cyclic prerequisite (`prerequisite_cycle`, contract 12, C3) has an empty
+    `block_id`.
 
     # contract: section 4 asks for "the passage ids retrieved"; with two candidate lists (5.5)
     # they are recorded in two fields, and abstract sentences by the string form above.
@@ -704,6 +707,7 @@ class LogEntry(_Strict):
     candidates: list[int | str] | None = None
     reference_candidates: list[int | str] | None = None
     moved_to: str | None = None
+    discarded_passage_id: int | None = None
 
 
 class Footer(_Strict):

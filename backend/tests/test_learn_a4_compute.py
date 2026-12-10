@@ -196,3 +196,25 @@ def test_candidate_spans_follow_the_declared_order() -> None:
     assert list(spans.candidate_spans(text)) == [(0, 8), (9, 20), (21, 25)]
     # a window limits the starts and the end
     assert list(spans.candidate_spans(text, 9, 20)) == [(9, 20)]
+
+
+def test_decimal_end_rule() -> None:
+    """Contract 16, C17 (h): a quote's end must be followed by whitespace or end the text, so
+    the `.` inside a decimal is no end and the 5.4 search passes over it."""
+    text = "It reached 41.5 exact match. Then it stopped."
+    first = text.index("exact match.") + len("exact match.")
+    assert not spans.ends_sentence(text, 0, text.index("41.") + 3)
+    assert not spans.is_whole_sentences(text, 0, text.index("41.") + 3)
+    assert spans.is_whole_sentences(text, 0, first)
+    assert list(spans.candidate_spans(text)) == [(0, first), (first + 1, len(text))]
+    # a closing character after the stop: the span takes it when the stop alone is no end
+    closed = "Scores rose (to 3.2.) Then fell."
+    end = closed.index(")") + 1
+    assert not spans.ends_sentence(closed, 0, end - 1)
+    assert spans.ends_sentence(closed, 0, end)
+    assert next(iter(spans.candidate_spans(closed))) == (0, end)
+    # the end of the text needs no whitespace after it
+    assert spans.ends_sentence("Version 2.0", 0, len("Version 2.0"))
+    # a window: the rule reads the whole text, so a sentence cut at "41." is no end there
+    assert list(spans.candidate_spans(text, 0, text.index("41.") + 3)) == []
+    assert spans.SPAN_RULES_VERSION == "spans_v2"

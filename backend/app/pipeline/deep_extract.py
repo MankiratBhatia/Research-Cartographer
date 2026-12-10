@@ -11,8 +11,9 @@ none of its course papers has stored full text.
 
 **Cache** (`deep_insights`, `DeepInsightRepository`): keyed by paper, prompt version and model
 (the client's ledger identity, so a fixture or stand-in result never enters the real model's
-key), reusable while its input key is unchanged: the sha256 of the source's sha256 and the ids
-of the passages the byte budget selects (`input_key`). A changed full text, or a changed
+key), reusable while its input key is unchanged: the sha256 of the quote rules' version
+(`spans.SPAN_RULES_VERSION`), the source's sha256 and the ids of the passages the byte budget
+selects (`input_key`). A changed full text, a change to the quote rules, or a changed
 `deep_extraction_max_input_bytes` that sends other passages, makes the row stale and the paper
 is extracted again (the new row replaces it). The Phase 4 rules (decision D4):
 
@@ -66,6 +67,7 @@ from app.extraction.deep import (
     deep_extract,
     select_passages,
 )
+from app.learn.spans import SPAN_RULES_VERSION
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy
 from app.llm.prompts.registry import Prompt, deep_extract_prompt
@@ -175,8 +177,10 @@ def _course_papers(session: Session, slug: str) -> tuple[int, list[_FullText]]:
 
 
 def input_key(source_sha256: str, sent: Sequence[PassageInput]) -> str:
-    """The cache's input key (module docstring): the source's sha256 and the selected passages."""
-    data = source_sha256 + "\n" + "\n".join(p.id for p in sent)
+    """The cache's input key (module docstring): the quote rules' version (contract 16, C17 (h):
+    a result grounded under older rules is extracted again), the source's sha256 and the
+    selected passages."""
+    data = SPAN_RULES_VERSION + "\n" + source_sha256 + "\n" + "\n".join(p.id for p in sent)
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
