@@ -15,13 +15,16 @@ section 8; Verified (other papers) once run, which needs paid step V).
   value equals that relation's score (after removing `%` and whitespace, compared at the gold's
   number of decimals); recall is the share of gold relations with a score matched in all four
   fields by some finding (task ignored).
-- **CV3**: every kept quote passes the quote match against the rebuilt passage text.
+- **CV3**: every kept quote passes the quote match against the rebuilt passage text, at its
+  declared offsets (C17 (e)).
 - **Sample**: 50 documents, `random.Random(20261205)`, from the documents not in Phase 4's 150
   (ids from `data/eval/runs/scirex-2/record.json`), in the recorded random order.
 
-Reading (the deep insight's shape is not declared beyond CC8): items are taken from findings'
-`method`, `dataset` and `metric` fields; a `task` name field is not declared, so CV1 for tasks
-is **not measured** unless the contract declares one.
+C17 (e) declares the result document (protocol D-10): kept findings under `findings`, each with
+`statement`, `quote`, `passage_id`, `section`, `char_start`, `char_end`, `method`, `dataset`,
+`metric`, `value` and `condition`. CV1 reads `method`, `dataset` and `metric`; there is **no task
+field**, so CV1 for tasks is reported **not measured** (`cv1_tasks_not_measured`). CV3 reads the
+declared offsets: the quote must match the passage text at `[char_start, char_end)`.
 """
 
 from __future__ import annotations
@@ -157,6 +160,22 @@ def draw_sample(all_ids: Iterable[str], phase4_ids: Iterable[str], n: int = SAMP
 # ---------------------------------------------------------------- extracted items
 
 
+CV1_TASKS_NOT_MEASURED = (
+    "not measured: the deep insight declares no task field (contract C17 (e), protocol D-10);"
+    " adding one needs a new prompt version, outside A4"
+)
+
+
+def cv1_tasks_not_measured() -> dict[str, Any]:
+    """CV1 for tasks, reported as section 3 requires for a need the contract cannot meet."""
+    return {
+        "measure": "CV1",
+        "field": "task",
+        "verdict": "not measured",
+        "reason": CV1_TASKS_NOT_MEASURED,
+    }
+
+
 @dataclass(frozen=True)
 class Finding:
     method: str | None
@@ -165,6 +184,8 @@ class Finding:
     value: str | None
     quote: str | None = None
     passage_id: str | None = None
+    char_start: int | None = None
+    char_end: int | None = None
 
 
 @dataclass(frozen=True)
@@ -184,6 +205,10 @@ def findings_from(document: Mapping[str, Any]) -> list[Finding]:
             value = item.get(name)
             return str(value) if value not in (None, "") else None
 
+        def offset(name: str, item: Mapping[str, Any] = item) -> int | None:
+            value = item.get(name)
+            return value if isinstance(value, int) and not isinstance(value, bool) else None
+
         out.append(
             Finding(
                 text("method"),
@@ -192,6 +217,8 @@ def findings_from(document: Mapping[str, Any]) -> list[Finding]:
                 text("value"),
                 text("quote"),
                 text("passage_id"),
+                offset("char_start"),
+                offset("char_end"),
             )
         )
     return out
@@ -342,14 +369,14 @@ def score_results(
 
 
 def span_valid(finding: Finding, doc: FullDocument) -> bool:
-    """A kept quote lies inside its passage (whitespace-normalised containment, since the
-    finding carries a passage id but no declared offsets)."""
-    if not finding.quote:
+    """A kept quote passes protocol 4's quote match against its passage at its declared
+    offsets (C17 (e): `char_start`, `char_end`). A finding without offsets fails."""
+    if not finding.quote or finding.char_start is None or finding.char_end is None:
         return False
     passage = next((p for p in doc.passages if p.id == finding.passage_id), None)
     if passage is None:
         return False
-    return R.ws(finding.quote) in R.ws(passage.text)
+    return R.quote_matches(finding.quote, passage.text, finding.char_start, finding.char_end)
 
 
 def all_levels() -> tuple[Level, ...]:

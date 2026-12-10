@@ -4,7 +4,8 @@
     python -m eval.course_run register --snapshot PATH [--yes]                # sha256 record
     python -m eval.course_run structural --snapshot PATH --data-dir DIR \\
         --topic SLUG --run-id ID [--yes]                                     # CS1-CS14, zero spend
-    python -m eval.course_run planted --snapshot PATH --topic SLUG [--yes]    # refuses (formats)
+    python -m eval.course_run planted --snapshot PATH --data-dir DIR --topic SLUG \\
+        --run-id ID [--yes]                                                   # CP1-CP32, zero spend
     python -m eval.course_run draw-sample --database PATH --data-dir DIR --topic SLUG \\
         --structural-run ID [--structural-run ID ...] --freeze-hash HASH [--yes]  # 9.2.2, once
     python -m eval.course_run complete-sheet [--yes]                          # 9.2.4, once
@@ -57,9 +58,18 @@ from eval.course_checks import (  # noqa: E402
     library_lesson_files,
     run_document_checks,
 )
+from eval.course_encoder import FileEncoder  # noqa: E402
 from eval.course_ledger import SPEND_PATH, CoursesLedger  # noqa: E402
-from eval.course_planted import MISSING_FORMATS  # noqa: E402
-from eval.course_providers import ClientFactory, refusing_factory  # noqa: E402
+from eval.course_planted import build_cases, material_from, summarise  # noqa: E402
+from eval.course_planted_serve import Served, serve_all, write_group  # noqa: E402
+from eval.course_providers import (  # noqa: E402
+    ClientFactory,
+    FaultProvider,
+    ScriptedOrRefusing,
+    fault_factory,
+    refusing_factory,
+    scripted_or_refusing_factory,
+)
 from eval.course_sample import (  # noqa: E402
     SheetError,
     declare_complete,
@@ -83,6 +93,7 @@ from eval.topic_runner import EvalSafetyError, git_state, safe_database_url  # n
 SAMPLE_DIR = COURSES_ROOT / "sample"
 SCIREX_DIR = COURSES_ROOT / "scirex"
 STRUCTURAL_DIR = COURSES_ROOT / "structural"
+PLANTED_DIR = COURSES_ROOT / "planted"
 PROMPTS = ("deep_extract_v1", "plan_v1", "lesson_v1", "check_v1")
 # The courses ledger the commands read (module-level so tests can point it at a temporary
 # courses root; the commands never write it).
@@ -231,7 +242,7 @@ def cmd_structural(
                     library_files=library_lesson_files(files),
                     model_build=False,
                 )
-                results.extend(run_document_checks(bundle))
+                results.extend(run_document_checks(bundle, embedder=embedder))
                 results.append(cs14_reload(out_path(_settings(database, files), topic), facts))
                 builds["a"]["course_hash"] = course_hash(current["document"], facts)
                 builds["a"]["lessons"] = len(lessons_of(current["document"], facts))
@@ -259,6 +270,113 @@ def cmd_structural(
         ),
     }
     run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "result.json").write_text(
+        json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8"
+    )
+    return payload
+
+
+def planted_factory(group: str, fixtures: Path) -> ClientFactory | None:
+    """The client a planted group is built with (`eval.course_planted_serve`): none for lesson
+    files alone; fault providers for CP28 and CP29; otherwise the scripted replies where
+    written and a refusal for every other request. No request leaves the process."""
+    if group in ("files", "bad_file"):
+        return None
+    if group == "provider:CP28":
+        return fault_factory(FaultProvider(transport=["lesson", "lesson_repair"]))
+    if group == "provider:CP29":
+        return fault_factory(FaultProvider(fatal=["lesson"]))
+    return scripted_or_refusing_factory(ScriptedOrRefusing(fixtures))
+
+
+def cmd_planted(
+    snapshot: Path,
+    data_dir: Path,
+    topic: str,
+    run_id: str,
+    *,
+    stage: Stage,
+    embedder: Any,
+    now: datetime,
+) -> dict[str, Any]:
+    """Protocol section 7 at zero spend: build every planted case of `topic`'s material
+    (`eval.course_planted`) through CC1, one fresh working copy of the snapshot per group, with
+    `data_dir` copied without the topic's own course files (the group's inputs replace them),
+    and judge each case in its own lesson. Writes `planted/<run-id>/result.json`."""
+    _inside(snapshot)
+    _inside(data_dir)
+    run_dir = _inside(PLANTED_DIR / run_id)
+    if run_dir.exists():
+        raise RunRefused(f"{run_dir} exists: a run is never overwritten")
+    facts_db = run_dir / "facts.db"
+    working_copy(snapshot, facts_db, root=COURSES_ROOT)
+    with Session(make_engine(_settings(facts_db, data_dir).database_url)) as session:
+        facts = load_facts(session, topic, data_dir=data_dir)
+    material = material_from(facts)
+    cases = build_cases(material)
+    skip = {Path("courses") / topic, Path("out")}
+    counter = iter(range(10_000))
+    builds: dict[str, Any] = {}
+
+    def ignore(folder: str, names: list[str]) -> set[str]:
+        rel = Path(folder).resolve().relative_to(data_dir.resolve())
+        return {n for n in names if rel / n in skip}
+
+    def build_group(group: str, served: list[Served]) -> tuple[Any, str | None]:
+        here = run_dir / f"{next(counter):02d}-{group.replace(':', '-')}"
+        database = here / "course.db"
+        working_copy(snapshot, database, root=COURSES_ROOT)
+        files = here / "data"
+        shutil.copytree(data_dir, files, ignore=ignore)
+        write_group(group, served, FileEncoder(files, here / "fixtures"), topic, facts, material)
+        factory = planted_factory(group, here / "fixtures")
+        outcome, session = build_once(stage, topic, database, files, factory, embedder, now)
+        try:
+            builds[group] = {"error": outcome.error_name, "cases": len(served)}
+            if outcome.error is not None:
+                return None, outcome.error_name
+            built = load_facts(session, topic, data_dir=files)
+            current = built.current_course()
+            if current is None:
+                return None, None
+            bundle = bundle_from_facts(
+                current["document"],
+                built,
+                extra_log=outcome.log,
+                library_files=library_lesson_files(files),
+                model_build=factory is not None,
+            )
+            return bundle, None
+        finally:
+            session.close()
+
+    results = serve_all(cases, topic, build_group)
+    verdicts = [v for _, v in results]
+    payload = {
+        "label": "planted errors, zero spend (Diagnostic of the safety net; protocol section 7)",
+        "topic": topic,
+        "material": {"paper_id": material.paper_id, "passage_id": material.passage_id},
+        "builds": builds,
+        "cases": [
+            {
+                "type": v.type,
+                "variant": v.variant,
+                "group": s.group,
+                "lesson_key": s.lesson_key,
+                "handled": v.handled,
+                "detail": v.detail,
+            }
+            for s, v in results
+        ],
+        "summary": summarise(verdicts),
+        "self_check_failures": [
+            {"type": c.type, "variant": c.variant} for c in cases if not c.self_check_ok
+        ],
+        "system_record": {
+            **system_record(_settings(facts_db, data_dir), snapshot=snapshot),
+            "provider": "per group: none, fault stand-in, or scripted replies else refusal",
+        },
+    }
     (run_dir / "result.json").write_text(
         json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8"
     )
@@ -385,7 +503,11 @@ def _plan(command: str, args: argparse.Namespace) -> str:
             f"written to {STRUCTURAL_DIR / args.run_id}"
         )
     elif command == "planted":
-        lines.append("planted errors CP1-CP32: refused, " + MISSING_FORMATS)
+        lines.append(
+            f"planted errors CP1-CP32 of {args.topic} from {args.snapshot}: one zero-spend build"
+            " per group (no client, the refusing stand-in, fault providers or scripted replies"
+            f" written by the evaluator), written to {PLANTED_DIR / args.run_id}"
+        )
     elif command == "draw-sample":
         lines.append(
             f"draw 6 lessons of the frozen {args.topic} course into {SAMPLE_DIR} (once), after"
@@ -415,7 +537,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     structural.add_argument("--run-id", required=True)
     planted = sub.add_parser("planted")
     planted.add_argument("--snapshot", type=Path, required=True)
+    planted.add_argument("--data-dir", type=Path, required=True)
     planted.add_argument("--topic", required=True)
+    planted.add_argument("--run-id", required=True)
     draw = sub.add_parser("draw-sample")
     draw.add_argument("--database", type=Path, required=True)
     draw.add_argument("--data-dir", type=Path, required=True)
@@ -451,7 +575,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             for check in result["checks"]:
                 print(f"{check['id']:<5} {check['verdict']:<5} {check['title']}")
         elif args.command == "planted":
-            raise RunRefused(MISSING_FORMATS)
+            result = cmd_planted(
+                args.snapshot,
+                args.data_dir,
+                args.topic,
+                args.run_id,
+                stage=bind_stage(),
+                embedder=_embedder(),
+                now=datetime.now(UTC),
+            )
+            for type_, row in sorted(result["summary"].items(), key=lambda r: int(r[0][2:])):
+                print(f"{type_:<5} {row['as_expected']}/{row['judged']} judged of {row['cases']}")
         elif args.command == "draw-sample":
             drawn = cmd_draw_sample(
                 args.database,

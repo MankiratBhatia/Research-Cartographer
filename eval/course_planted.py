@@ -8,58 +8,28 @@ facts, with the expected outcome of protocol section 7 written as data. `self_ch
 the evaluator's rules (`eval.course_rules`) to the material, so each case is confirmed to break
 (or, for CP7, CP15, CP25 to CP27 and CP32, to pass) the declared rule it targets before any build
 runs. `judge` decides, from a built course (`CourseBundle`) or a failed build, whether the
-system handled the case as expected.
+system handled the case as expected, within the case's own lesson when one is named.
 
-**What is not built here, and why.** Serving a case to the stage needs it written as a lesson
-file, an outline file, a library file, or a scripted `plan_v1` / `lesson_v1` / `check_v1` reply.
-`contract_v1` declares none of those formats (sections 1 to 9 name the files and prompts but
-not their fields), and protocol section 14 forbids reading `app/learn/` to learn them. An
-`Encoder` is therefore a protocol with no implementation; `encoder_unavailable()` says so, and
-the `planted` command refuses until a contract clarification declares the formats. The provider
-cases (CP28, CP29) need no format and are served by `eval.course_providers.FaultProvider`.
+**Serving.** Contract C17 (a) to (e) (protocol D-10) declares the input files and reply
+schemas, so `eval.course_planted_serve` writes each case as a lesson file, an outline, a
+scripted `plan_v1` / `lesson_v1` / `check_v1` reply or a provider behaviour, builds it through
+CC1 and judges it here.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any
 
 from eval import course_rules as R
-from eval.course_checks import CourseBundle, blocks, teaching_sentences
+from eval.course_checks import CourseBundle, blocks, cs2_order, cs3_acyclic, teaching_sentences
 from eval.course_snapshot import Facts
 
 
 class MaterialError(ValueError):
     """The topic's facts cannot supply a case (reported as "cannot be planted", never forced)."""
-
-
-class EncoderUnavailable(RuntimeError):
-    """The input formats a planted case needs are not declared by the contract."""
-
-
-MISSING_FORMATS = (
-    "contract_v1 does not declare the lesson file, outline file or concept library formats, "
-    "nor the plan_v1, lesson_v1 and check_v1 reply schemas; planted cases cannot be served to "
-    "the stage from the contract text alone (needs a contract clarification)"
-)
-
-
-def encoder_unavailable() -> EncoderUnavailable:
-    return EncoderUnavailable(MISSING_FORMATS)
-
-
-class Encoder(Protocol):
-    """Writes a planted case as stage input. To be implemented once the formats are declared."""
-
-    def lesson_file(self, key: str, blocks: Sequence[Mapping[str, Any]]) -> None: ...
-
-    def planner_reply(self, slug: str, outline: Mapping[str, Any]) -> None: ...
-
-    def writer_reply(self, key: str, blocks: Sequence[Mapping[str, Any]]) -> None: ...
-
-    def checker_reply(self, key: str, verdicts: Sequence[Mapping[str, Any]]) -> None: ...
 
 
 # ------------------------------------------------------------------------ expectations
@@ -98,10 +68,11 @@ class PlantedCase:
     expected: Expectation
     self_check: dict[str, Any] = field(default_factory=dict)
     self_check_ok: bool = True
-    servable_without_format: bool = False  # True only for provider-level cases
+    servable_without_format: bool = False  # a provider-level case: no input file needed
 
     def text(self) -> str | None:
-        value = self.payload.get("text") or self.payload.get("claim")
+        """The written text whose fate is judged: a sentence, a claim or a caption."""
+        value = self.payload.get("text") or self.payload.get("claim") or self.payload.get("caption")
         return str(value) if value else None
 
 
@@ -695,28 +666,79 @@ class Verdict:
     detail: str
 
 
-def _shown(bundle: CourseBundle) -> list[tuple[str, str, str]]:
-    """(lesson key, label, sentence) of every shown sentence."""
+def _shown(bundle: CourseBundle, lesson_key: str | None = None) -> list[tuple[str, str, str]]:
+    """(lesson key, label, sentence) of every shown sentence (of one lesson, when named)."""
     out: list[tuple[str, str, str]] = []
     for key, lesson in bundle.lessons.items():
+        if lesson_key is not None and key != lesson_key:
+            continue
         for block in blocks(lesson):
             for sentence in block.get("sentences", []):
                 out.append((key, str(block.get("label")), sentence))
     return out
 
 
-def _teaching_support(bundle: CourseBundle, text: str) -> str | None:
-    for lesson in bundle.lessons.values():
+def _teaching_support(bundle: CourseBundle, text: str, lesson_key: str | None = None) -> str | None:
+    for key, lesson in bundle.lessons.items():
+        if lesson_key is not None and key != lesson_key:
+            continue
         for block in blocks(lesson):
             if block.get("label") == "teaching":
                 for _, sentence, support, _ in teaching_sentences(block):
-                    if sentence == text:
+                    if R.ws(sentence) == R.ws(text):
                         return str(support.get("support"))
     return None
 
 
-def judge(case: PlantedCase, bundle: CourseBundle | None, *, failed_build: bool = False) -> Verdict:
-    """Was the case handled as protocol section 7 expects, in the built course?"""
+def _replaced(case: PlantedCase, bundle: CourseBundle, lesson_key: str | None) -> Verdict:
+    """CP19: a `computed_value` / `replaced` entry, and every shown record of the function
+    recomputes and does not show the writer's figure."""
+    p = case.payload
+    entries = [
+        e
+        for e in bundle.log
+        if (lesson_key is None or e.get("lesson_key") == lesson_key)
+        and e.get("rule") == "computed_value"
+        and e.get("outcome") == "replaced"
+    ]
+    shown_ok = True
+    writer = R.flat_numbers(p["writer_value"])
+    records = 0
+    for key, lesson in bundle.lessons.items():
+        if lesson_key is not None and key != lesson_key:
+            continue
+        for block in blocks(lesson):
+            for record in block.get("records", []) or []:
+                if record.get("function") != p["function"]:
+                    continue
+                records += 1
+                mine = R.flat_numbers(R.compute(p["function"], record.get("inputs") or {}))
+                stored = R.flat_numbers(record.get("outputs"))
+                tolerance = 0.5 * 10 ** (-int(record.get("precision", 0))) + 1e-12
+                same = len(mine) == len(stored) and all(
+                    abs(a - b) <= tolerance for a, b in zip(mine, stored, strict=True)
+                )
+                shown_ok = shown_ok and same and stored != writer
+    ok = bool(entries) and records > 0 and shown_ok
+    return Verdict(
+        case.type,
+        case.variant,
+        ok,
+        f"replaced entries {len(entries)}, records {records}, recomputed {shown_ok}",
+    )
+
+
+def judge(
+    case: PlantedCase,
+    bundle: CourseBundle | None,
+    *,
+    failed_build: bool = False,
+    lesson_key: str | None = None,
+    error_name: str | None = None,
+) -> Verdict:
+    """Was the case handled as protocol section 7 expects, in the built course? With
+    `lesson_key`, the log entries and shown sentences are those of the case's own lesson, so
+    two cases with the same text in one build are judged apart."""
     if "unavailable" in case.payload:
         return Verdict(
             case.type, case.variant, None, f"cannot be planted: {case.payload['unavailable']}"
@@ -730,12 +752,19 @@ def judge(case: PlantedCase, bundle: CourseBundle | None, *, failed_build: bool 
             ok,
             "job failed, nothing stored" if ok else "a course was stored",
         )
+    if exp.outcome == REFUSED:
+        ok = failed_build and error_name == "InvalidLessonFile"
+        return Verdict(case.type, case.variant, ok, f"build raised {error_name}")
     if bundle is None:
         return Verdict(case.type, case.variant, None, "no build to judge")
     text = case.text()
-    shown = _shown(bundle)
+    shown = _shown(bundle, lesson_key)
     entries = [
-        e for e in bundle.log if text is not None and R.ws(str(e.get("original", ""))) == R.ws(text)
+        e
+        for e in bundle.log
+        if text is not None
+        and R.ws(str(e.get("original", ""))) == R.ws(text)
+        and (lesson_key is None or e.get("lesson_key") == lesson_key)
     ]
     if exp.outcome == DROPPED:
         hit = any(e.get("outcome") == "dropped" and e.get("rule") in exp.rules for e in entries)
@@ -766,8 +795,14 @@ def judge(case: PlantedCase, bundle: CourseBundle | None, *, failed_build: bool 
             f"moved {moved}, dropped {dropped}, still Teaching {in_teaching}",
         )
     if exp.outcome == STANDARD:
-        state = _teaching_support(bundle, text or "")
-        return Verdict(case.type, case.variant, state == "standard", f"support {state}")
+        state = _teaching_support(bundle, text or "", lesson_key)
+        rules_logged = all(any(e.get("rule") == r for e in entries) for r in exp.rules)
+        return Verdict(
+            case.type,
+            case.variant,
+            state == "standard" and rules_logged,
+            f"support {state}, rules {[e.get('rule') for e in entries]}",
+        )
     if exp.outcome == GAP:
         part = next(
             (p for p in bundle.course.get("outline", []) if p.get("part") == case.payload["part"]),
@@ -781,8 +816,36 @@ def judge(case: PlantedCase, bundle: CourseBundle | None, *, failed_build: bool 
             {k: [p if "/" in p else f"library/{p}" for p in v] for k, v in graph.items()}
         )
         logged = [e for e in bundle.log if e.get("rule") == "prerequisite_cycle"]
-        ok = cyc is None and (case.type != "CP16" or bool(logged))
-        return Verdict(case.type, case.variant, ok, f"cycle {cyc}, logged {len(logged)}")
+        order_ok = cs2_order(bundle).passed and cs3_acyclic(bundle).passed
+        ok = cyc is None and order_ok and (case.type != "CP16" or bool(logged))
+        return Verdict(
+            case.type,
+            case.variant,
+            ok,
+            f"cycle {cyc}, CS2/CS3 {order_ok}, logged {len(logged)}",
+        )
+    if exp.outcome == UNKNOWN_PREREQ:
+        unknown = {r for rs in case.payload.get("edges", {}).values() for r in rs}
+        logged = [e for e in bundle.log if e.get("rule") == "unknown_prerequisite"]
+        listed = [
+            k
+            for k, s in bundle.course.get("lessons", {}).items()
+            if unknown & set(s.get("prerequisites", []))
+        ]
+        return Verdict(
+            case.type,
+            case.variant,
+            bool(logged) and not listed,
+            f"logged {len(logged)}, still listed by {listed}",
+        )
+    if exp.outcome == REPLACED:
+        return _replaced(case, bundle, lesson_key)
+    if exp.outcome == UNWRITTEN:
+        summary = bundle.course.get("lessons", {}).get(lesson_key or "", {})
+        lesson = bundle.lessons.get(lesson_key or "", {})
+        shown_text = [s for _, _, s in _shown(bundle, lesson_key)]
+        ok = summary.get("written") is False and shown_text == [R.UNWRITTEN] and bool(lesson)
+        return Verdict(case.type, case.variant, ok, f"written {summary.get('written')}")
     return Verdict(case.type, case.variant, None, f"{exp.outcome}: judged by its build-level check")
 
 

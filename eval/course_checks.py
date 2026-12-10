@@ -13,6 +13,7 @@ the evaluator does not duplicate.
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -43,7 +44,7 @@ CHECK_TITLES: Mapping[str, str] = {
     "CS17": "Library reuse",
     "CS18": "Unwritten lessons are marked",
     # Checks against the retrieval candidates recorded in the verification log (D-5, D-6 C2,
-    # C4). They need the log's candidate field, which `contract_v1` does not name yet.
+    # C4), read from the fields C17 (f) declares (D-10). RC4 stays "not measured".
     "RC1": "Recorded candidates: count and identity (D-5, C2)",
     "RC2": "Copied wording against the recorded candidates (5.5)",
     "RC3": "Moves and research drops against the recorded candidates (5.4)",
@@ -88,47 +89,109 @@ def _result(check: str, findings: R.Findings, **counts: Any) -> CheckResult:
 
 # -------------------------------------------------------------- recorded candidates (C17)
 
-C17_CANDIDATES = "not measurable: awaiting contract clarification C17 (candidate field name)"
-
-
-class NotMeasurable(Exception):
-    """A check that cannot be computed from what the contract declares."""
+RC4_NOT_MEASURED = (
+    "not measured: a referenced sentence has no verification-log entry, so whether its support"
+    " passage was among its retrieved candidates is not checkable from the log (contract C17 (f),"
+    " protocol D-10; the stage enforces it through `not_retrieved`)"
+)
+# C17 (f): the retrieval fields a log entry may carry. A field the rule does not use is null.
+RETRIEVAL_FIELDS: tuple[str, ...] = (
+    "candidates",
+    "reference_candidates",
+    "moved_to",
+    "discarded_passage_id",
+)
+_ABSTRACT_ID = re.compile(r"abstract:(?P<paper>.+):(?P<start>\d+):(?P<end>\d+)")
 
 
 @dataclass(frozen=True)
 class Candidate:
-    """One retrieved candidate as recorded in a log entry, resolved to stored text.
-    `passage_id` is the stored passage (None for an abstract sentence of a course paper);
-    `text` is None when the recorded id cannot be resolved."""
+    """One retrieved candidate as recorded in a log entry, resolved to stored text (C17 (f)).
+
+    `id` is the recorded id as a string. A passage candidate has `passage_id` and `text` the
+    stored passage text. An abstract-sentence candidate (`abstract:<paper id>:<start>:<end>`)
+    has `span` (its sentence's offsets) and `text` the **whole** stored abstract: the move of
+    5.4 searches inside the span with the boundary rules reading the whole abstract, and copied
+    wording (5.5) reads the whole abstract. `text` is None when the id cannot be resolved."""
 
     id: str
     text: str | None
     paper_id: str | None
     passage_id: int | None = None
+    span: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
 class LoggedRetrieval:
-    """What a log entry records about retrieval (contract section 4, C2, C4): the reference
-    candidates and the course-paper candidates in rank order (None: the entry lists none),
-    and for a `not_retrieved` / `not_allow_listed` entry the passage whose `supports`
-    verdict was discarded."""
+    """What a log entry records about retrieval (C17 (f)): the reference candidates and the
+    course-paper candidates in rank order (None: the field is null or absent), the Research
+    block a moved sentence went to, and the passage a discarded `supports` verdict named.
+    `problems` lists fields of the wrong type."""
 
     reference: tuple[Candidate, ...] | None = None
     course: tuple[Candidate, ...] | None = None
     discarded_passage_id: int | None = None
+    moved_to: str | None = None
+    present: frozenset[str] = frozenset()
+    problems: tuple[str, ...] = ()
 
 
 CandidateAccessor = Callable[[Mapping[str, Any], Facts], LoggedRetrieval]
 
 
-def pending_candidates(entry: Mapping[str, Any], facts: Facts) -> LoggedRetrieval:
-    """THE declared accessor for the log's candidate fields. `contract_v1` section 4 says the
-    entry "lists the passage ids retrieved, in rank order" but names no field, no id format
-    for an abstract-sentence candidate, no split between reference and course-paper lists and
-    no field for a discarded verdict's passage. Until C17 declares them every RC check is
-    "not measured"; this is the one place to replace when it does."""
-    raise NotMeasurable(C17_CANDIDATES)
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def resolve_candidate(raw: Any, facts: Facts) -> Candidate:
+    """A recorded candidate id (C17 (f)): an integer is a stored passage; a string
+    `abstract:<paper id>:<start>:<end>` is an abstract sentence with offsets into
+    `papers.abstract`. Anything else, or an id naming nothing stored, is unresolved."""
+    if _is_int(raw):
+        return passage_candidate(int(raw), facts)
+    if isinstance(raw, str):
+        match = _ABSTRACT_ID.fullmatch(raw)
+        if match is not None:
+            paper = facts.papers.get(match["paper"])
+            start, end = int(match["start"]), int(match["end"])
+            if paper is not None and 0 <= start < end <= len(paper.abstract):
+                return Candidate(raw, paper.abstract, paper.id, None, (start, end))
+            return Candidate(raw, None, match["paper"], None, (start, end))
+    return Candidate(str(raw), None, None)
+
+
+def recorded_candidates(entry: Mapping[str, Any], facts: Facts) -> LoggedRetrieval:
+    """THE declared accessor (C17 (f)): `candidates` (course-paper candidates),
+    `reference_candidates`, `moved_to` and `discarded_passage_id`. An absent field is read as
+    null (C17 (f): "a field the rule does not use is null")."""
+    problems: list[str] = []
+    present = frozenset(f for f in RETRIEVAL_FIELDS if entry.get(f) is not None)
+
+    def listed(name: str) -> tuple[Candidate, ...] | None:
+        value = entry.get(name)
+        if value is None:
+            return None
+        if not isinstance(value, list):
+            problems.append(f"`{name}` is not a list")
+            return None
+        return tuple(resolve_candidate(raw, facts) for raw in value)
+
+    discarded = entry.get("discarded_passage_id")
+    if discarded is not None and not _is_int(discarded):
+        problems.append("`discarded_passage_id` is not an integer")
+        discarded = None
+    moved_to = entry.get("moved_to")
+    if moved_to is not None and not isinstance(moved_to, str):
+        problems.append("`moved_to` is not a block id")
+        moved_to = None
+    return LoggedRetrieval(
+        reference=listed("reference_candidates"),
+        course=listed("candidates"),
+        discarded_passage_id=discarded,
+        moved_to=moved_to,
+        present=present,
+        problems=tuple(problems),
+    )
 
 
 def passage_candidate(passage_id: int, facts: Facts) -> Candidate:
@@ -156,7 +219,7 @@ class CourseBundle:
     facts: Facts
     library_files: set[str] = field(default_factory=set)
     model_build: bool = False
-    candidates: CandidateAccessor = pending_candidates
+    candidates: CandidateAccessor = recorded_candidates
 
     def outline_keys(self) -> list[str]:
         return [key for part in self.course.get("outline", []) for key in part.get("lessons", [])]
@@ -382,6 +445,12 @@ def _quote_text(
 
 
 def cs4_span(bundle: CourseBundle) -> CheckResult:
+    """Every Research quote: its source rules (D-2), protocol 4's quote match at its offsets
+    against the stored text, the 450-character cap and the plain-text rule for the shown
+    quote. C17 (h): the shown quote is the whitespace-normalised stored `quote`; a full-text
+    quote is compared with its stored passage, an abstract quote with `papers.abstract` only.
+    Whole sentences (5.2 with (h)) and the per-paper caps are diagnostics here (protocol CS4
+    has no whole-sentence condition: D-10)."""
     f = R.Findings()
     claims = 0
     extras: list[str] = []
@@ -396,7 +465,7 @@ def cs4_span(bundle: CourseBundle) -> CheckResult:
             where = f"{key}#{block.get('id')}"
             text = _quote_text(bundle, block, f, where)
             quote = str(block.get("quote", ""))
-            start, end = int(block.get("char_start", -1)), int(block.get("char_end", -1))
+            start, end = (int(block.get("char_start", -1)), int(block.get("char_end", -1)))
             if text is not None:
                 if not R.quote_matches(quote, text, start, end):
                     f.fail(f"{where}: quote does not match the stored text at [{start}, {end})")
@@ -416,9 +485,9 @@ def cs4_span(bundle: CourseBundle) -> CheckResult:
         if n > R.QUOTES_PER_PAPER_COURSE:
             extras.append(f"course: {n} full-text quotes of {paper} (cap 12, contract 5.2)")
     f.notes.append(
-        "the shown quote is the display rule applied to the stored quote (whitespace "
-        "normalisation only); the document holds the stored quote, so a served copy is "
-        "compared only where one is supplied"
+        "C17 (h): the shown quote is the whitespace-normalised stored quote of the document;"
+        " full-text quotes are checked against the stored passage, abstract quotes against"
+        " papers.abstract only (no served copy exists); the passages endpoint is not read"
     )
     f.notes.extend(f"contract 5.2 (diagnostic): {e}" for e in extras)
     return _result("CS4", f, claims=claims, contract_5_2_diagnostics=len(extras))
@@ -492,8 +561,6 @@ def cs6_no_research(bundle: CourseBundle) -> CheckResult:
 
 # ----------------------------------------------------------------------------- CS7
 
-Ranker = Callable[[str, str, Sequence[str]], list[str]]  # (rule, query, paper ids) -> top ids
-
 
 def _output_match(stored: Any, mine: Any, precision: int) -> bool:
     a, b = sorted(R.flat_numbers(stored)), sorted(R.flat_numbers(mine))
@@ -503,17 +570,17 @@ def _output_match(stored: Any, mine: Any, precision: int) -> bool:
     return all(abs(x - y) <= tolerance for x, y in zip(a, b, strict=True))
 
 
-def cs7_computed(bundle: CourseBundle, ranker: Ranker | None = None) -> CheckResult:
+def cs7_computed(bundle: CourseBundle, *, embedder: R.RankingEmbedder | None = None) -> CheckResult:
     """Example blocks: each record recomputes (not refused; stored outputs equal the
     evaluator's at the declared precision); every number token of a caption is an input or an
     output within half a unit of its last decimal. Computed blocks: no number token in the
-    sentences or the query; at most 5 paper ids, all course papers; with an injected `ranker`
-    the order is recomputed (C4). Widgets: caption numbers are inputs only (3.1)."""
+    sentences or the query; the paper ids are exactly the top min(5, n) of the evaluator's own
+    ranking (C4, C17 (g)) over the lesson's stored course papers (n of them): `bm25` always,
+    `cosine` and `rrf` with the build's embedder (else noted as not recomputed). Widgets:
+    caption numbers are inputs only (3.1)."""
     f = R.Findings()
     numbers = 0
-    course_papers = set(bundle.facts.map_paper_ids) | set(bundle.facts.foundation_paper_ids)
-    for lesson in bundle.lessons.values():
-        course_papers |= set(cited_papers(lesson))
+    recomputed = not_recomputed = 0
     for key in bundle.outline_keys():
         for block in blocks(bundle.lessons.get(key, {})):
             where = f"{key}#{block.get('id')}"
@@ -558,26 +625,42 @@ def cs7_computed(bundle: CourseBundle, ranker: Ranker | None = None) -> CheckRes
                 if R.number_tokens(str(block.get("query", ""))):
                     f.fail(f"{where}: computed block query has a number")
                 ids = [str(p) for p in block.get("paper_ids", [])]
-                if block.get("rule") not in R.COMPUTED_RULES:
-                    f.fail(f"{where}: rule {block.get('rule')!r} not in the closed set")
-                if len(ids) > R.RETRIEVAL_TOP or not ids:
-                    f.fail(f"{where}: {len(ids)} paper ids (1 to 5 expected)")
-                if set(ids) - course_papers:
-                    f.fail(
-                        f"{where}: paper ids outside the course papers"
-                        f" {sorted(set(ids) - course_papers)}"
-                    )
-                if ranker is not None:
-                    mine_ids = ranker(
-                        str(block.get("rule")), str(block.get("query", "")), sorted(course_papers)
-                    )
-                    if mine_ids[: R.RETRIEVAL_TOP] != ids:
-                        f.notes.append(
-                            f"{where}: evaluator ranking {mine_ids[:5]} differs from {ids}"
+                rule = str(block.get("rule"))
+                if rule not in R.COMPUTED_RULES:
+                    f.fail(f"{where}: rule {rule!r} not in the closed set")
+                    continue
+                ranked = {
+                    p: (bundle.facts.papers[p].title, bundle.facts.papers[p].abstract)
+                    for p in course_papers(bundle, key)
+                    if p in bundle.facts.papers
+                }
+                if not ranked:
+                    f.fail(f"{where}: shown with an empty ranking (C4: the block is dropped)")
+                    continue
+                mine = R.computed_ranking(rule, str(block.get("query", "")), ranked, embedder)
+                if mine is None:
+                    not_recomputed += 1
+                    if set(ids) - set(ranked) or len(ids) != min(R.RETRIEVAL_TOP, len(ranked)):
+                        f.fail(
+                            f"{where}: paper ids {ids} are not min(5, n) of the {len(ranked)}"
+                            " stored course papers"
                         )
-    if ranker is None:
-        f.notes.append("computed-block rankings not recomputed (no ranker injected)")
-    return _result("CS7", f, number_tokens=numbers)
+                    continue
+                recomputed += 1
+                if mine[: R.RETRIEVAL_TOP] != ids:
+                    f.fail(f"{where}: shows {ids}, the evaluator's {rule} ranking is {mine[:5]}")
+    if not_recomputed:
+        f.notes.append(
+            f"{not_recomputed} cosine/rrf block(s) not recomputed: no embedder supplied"
+            " (membership and count checked only)"
+        )
+    return _result(
+        "CS7",
+        f,
+        number_tokens=numbers,
+        rankings_recomputed=recomputed,
+        rankings_not_recomputed=not_recomputed,
+    )
 
 
 # ----------------------------------------------------------------------------- CS8
@@ -744,7 +827,7 @@ def cs9_labels(bundle: CourseBundle) -> CheckResult:
     retrieval ran, so at most one entry is allowed. Every `kept` entry must name a sentence
     shown as standard in its lesson."""
     f = R.Findings()
-    counted_rows = 0
+    counted_rows = code_without_rows = 0
     for key in bundle.outline_keys():
         lesson = bundle.lessons.get(key)
         if lesson is None:
@@ -861,7 +944,12 @@ def cs9_labels(bundle: CourseBundle) -> CheckResult:
                 rows = sorted(by_block.pop(str(block.get("id")), []))
                 units = list(block.get("sentences", []))
                 if block.get("kind") == "code" and not units:
+                    # Reading (contract_v1 does not say whether code lines are claim rows,
+                    # CD10): a code block's rows are either its lines or absent.
                     units = list(block.get("lines", []))
+                    if not rows and units:
+                        code_without_rows += 1
+                        units = []
                 if [t for _, _, t in rows] != units:
                     f.fail(
                         f"{key}#{block.get('id')}: stored claim rows differ from"
@@ -890,7 +978,12 @@ def cs9_labels(bundle: CourseBundle) -> CheckResult:
     for name, value in mine_cov.items():
         if name in coverage and coverage[name] != value:
             f.fail(f"coverage {name} is {coverage[name]}, evaluator counts {value}")
-    return _result("CS9", f, claim_rows=counted_rows)
+    if code_without_rows:
+        f.notes.append(
+            f"code blocks with no claim rows: {code_without_rows} (contract_v1 does not say"
+            " whether code lines are claim rows; both forms accepted)"
+        )
+    return _result("CS9", f, claim_rows=counted_rows, code_blocks_without_rows=code_without_rows)
 
 
 # ---------------------------------------------------------------------------- CS10
@@ -1089,20 +1182,20 @@ def cs18_unwritten(bundle: CourseBundle) -> CheckResult:
     return _result("CS18", f, unwritten=unwritten)
 
 
-# ------------------------------------------------------------- RC1 to RC5 (D-5, C2, C4)
+# ------------------------------------------------------------- RC1 to RC5 (D-5, C2, C4, C17)
 
-# The rules that consult retrieval (contract section 4) and the candidate list each entry
-# must carry: the move of 5.4 (course-paper candidates), the support check of 5.8 and C2
-# (reference candidates), copied wording of 5.5 (both are checked; at least one recorded).
-CONSULTING_RULES: Mapping[str, str] = {
-    "research_in_teaching": "course",
-    "copied_wording": "either",
-    "checker_not_supported": "reference",
-    "checker_contradicted": "reference",
-    "not_allow_listed": "reference",
-    "not_retrieved": "reference",
-    "support_consulted": "reference",
+# C17 (f)'s table: the candidate lists each consulting rule records. `research_in_teaching`
+# on a `code` line records nothing (no retrieval runs; a code line is never moved).
+CONSULTING_RULES: Mapping[str, tuple[str, ...]] = {
+    "research_in_teaching": ("candidates",),
+    "copied_wording": ("candidates", "reference_candidates"),
+    "support_consulted": ("reference_candidates",),
+    "checker_not_supported": ("reference_candidates",),
+    "checker_contradicted": ("reference_candidates",),
+    "not_retrieved": ("reference_candidates",),
+    "not_allow_listed": ("reference_candidates",),
 }
+DISCARDING_RULES = frozenset({"not_retrieved", "not_allow_listed"})
 
 Logged = list[tuple[dict[str, Any], LoggedRetrieval]]
 
@@ -1112,11 +1205,7 @@ def _not_measured(check: str, reason: str) -> CheckResult:
 
 
 def _logged(bundle: CourseBundle) -> Logged:
-    """Every consulting entry with what it records. Raises NotMeasurable while the candidate
-    field is undeclared (also when the log has no consulting entry: a vacuous pass would
-    hide the gap)."""
-    if bundle.candidates is pending_candidates:
-        raise NotMeasurable(C17_CANDIDATES)
+    """Every consulting entry with what it records (C17 (f))."""
     return [
         (entry, bundle.candidates(entry, bundle.facts))
         for entry in bundle.log
@@ -1128,11 +1217,7 @@ def _candidate_check(
     check: str, body: Callable[[CourseBundle, Logged], CheckResult]
 ) -> Callable[[CourseBundle], CheckResult]:
     def run(bundle: CourseBundle) -> CheckResult:
-        try:
-            logged = _logged(bundle)
-        except NotMeasurable as exc:
-            return _not_measured(check, str(exc))
-        return body(bundle, logged)
+        return body(bundle, _logged(bundle))
 
     run.__name__ = f"{check.lower()}_{body.__name__.lstrip('_')}"
     run.__doc__ = body.__doc__
@@ -1141,7 +1226,10 @@ def _candidate_check(
 
 def course_papers(bundle: CourseBundle, key: str) -> set[str]:
     """Contract 5.4: a topic lesson's course papers are the map and foundation papers plus the
-    papers its Research blocks cite; a library lesson's, only the papers it cites."""
+    papers its Research blocks cite; a library lesson's, only the papers it cites.
+
+    Reading: "the papers its Research blocks cite" are those of the shown Research blocks (a
+    dropped block's paper is not recorded in the document or the log)."""
     cited = set(cited_papers(bundle.lessons.get(key, {})))
     if is_library(key):
         return cited
@@ -1162,76 +1250,129 @@ def _allow_listed_passage_count(facts: Facts) -> int:
     )
 
 
-def _course_passage_count(bundle: CourseBundle, key: str) -> int:
+def course_scope(bundle: CourseBundle, key: str) -> tuple[set[int], set[tuple[str, int, int]]]:
+    """C17 (f)'s course-paper scope of a lesson: the stored passages of its course papers, and
+    the `split_v1` sentences of their stored abstracts as `(paper id, start, end)`."""
     papers = course_papers(bundle, key)
     facts = bundle.facts
-    return sum(
-        1
+    passages = {
+        p.id
         for p in facts.passages.values()
         if (src := facts.sources.get(p.source_id)) is not None and src.paper_id in papers
-    )
+    }
+    sentences = {
+        (pid, start, end)
+        for pid in papers
+        if pid in facts.papers
+        for start, end in R.split_v1(facts.papers[pid].abstract)
+    }
+    return passages, sentences
 
 
 def _where(entry: Mapping[str, Any]) -> str:
     return f"{entry.get('lesson_key')} {entry.get('rule')} {entry.get('original')!r}"
 
 
+def _code_line(bundle: CourseBundle, entry: Mapping[str, Any]) -> bool | None:
+    """Whether a `research_in_teaching` entry is on a `code` line: its block's kind, when the
+    block is still shown; None when the block is not in the document."""
+    lesson = bundle.lessons.get(str(entry.get("lesson_key")))
+    block = _block_by_id(lesson, entry.get("block_id")) if lesson is not None else None
+    return None if block is None else block.get("kind") == "code"
+
+
+def _expected_fields(
+    bundle: CourseBundle, entry: Mapping[str, Any], got: LoggedRetrieval
+) -> set[str] | None:
+    """The retrieval fields C17 (f) has `entry` carry; None when it cannot be told (a
+    `research_in_teaching` entry whose block is no longer shown and which records nothing)."""
+    rule = str(entry.get("rule"))
+    if rule not in CONSULTING_RULES:
+        return set()
+    fields = set(CONSULTING_RULES[rule])
+    if rule == "research_in_teaching":
+        code = _code_line(bundle, entry)
+        if code is None and not got.present:
+            return None
+        if code:
+            return set()
+        if entry.get("outcome") == "moved":
+            fields.add("moved_to")
+    if rule in DISCARDING_RULES:
+        fields.add("discarded_passage_id")
+    return fields
+
+
 def _count_and_identity(bundle: CourseBundle, logged: Logged) -> CheckResult:
-    """Each consulting entry lists the candidates its rule needs; ids are distinct; a
-    reference list has exactly min(5, number of allow-listed passages) stored passages of
-    allow-listed sources; a course-paper list has at most 5 candidates of the lesson's
-    course papers, each resolvable, and at least min(5, number of stored course-paper
-    passages). Reading: the course-paper candidates also include abstract sentences, whose
-    split is not declared, so the evaluator checks a lower bound there, never a narrower
-    exact count (CD10)."""
+    """C17 (f) on every log entry: it carries exactly the retrieval fields its rule records
+    (others null); each list has exactly min(5, n) distinct ids, n the size of its scope; a
+    reference candidate is a stored passage of a counted reference entry; a course-paper
+    candidate is a stored passage of one of the lesson's course papers, or a `split_v1`
+    sentence of one of their stored abstracts (`abstract:<paper id>:<start>:<end>`)."""
     f = R.Findings()
     facts = bundle.facts
     n_reference = _allow_listed_passage_count(facts)
-    for entry, got in logged:
+    scopes: dict[str, tuple[set[int], set[tuple[str, int, int]]]] = {}
+    consulting = undecided = 0
+    for entry in bundle.log:
+        got = bundle.candidates(entry, facts)
         where = _where(entry)
+        for problem in got.problems:
+            f.fail(f"{where}: {problem}")
+        expected = _expected_fields(bundle, entry, got)
+        if expected is None:
+            undecided += 1
+            f.notes.append(f"{where}: block not shown and nothing recorded (code line or not)")
+            continue
+        if entry.get("rule") in CONSULTING_RULES:
+            consulting += 1
+        for name in sorted(expected - got.present):
+            f.fail(f"{where}: `{name}` is not recorded")
+        for name in sorted(got.present - expected):
+            f.fail(f"{where}: `{name}` is recorded, but the rule does not use it (must be null)")
         key = str(entry.get("lesson_key"))
-        need = CONSULTING_RULES[str(entry.get("rule"))]
-        if need == "reference" and got.reference is None:
-            f.fail(f"{where}: lists no reference candidates")
-        if need == "course" and got.course is None:
-            f.fail(f"{where}: lists no course-paper candidates")
-        if need == "either" and got.reference is None and got.course is None:
-            f.fail(f"{where}: lists no candidates")
         if got.reference is not None:
             ids = [c.id for c in got.reference]
             if len(set(ids)) != len(ids):
                 f.fail(f"{where}: repeated reference candidate ids {ids}")
-            expected = min(R.RETRIEVAL_TOP, n_reference)
-            if len(ids) != expected:
-                f.fail(f"{where}: {len(ids)} reference candidates, expected min(5, n) = {expected}")
+            want = min(R.RETRIEVAL_TOP, n_reference)
+            if len(ids) != want:
+                f.fail(f"{where}: {len(ids)} reference candidates, expected min(5, n) = {want}")
             for c in got.reference:
                 paper = _passage_paper(facts, c.passage_id)
                 if paper is None:
                     f.fail(f"{where}: reference candidate {c.id} is not a stored passage")
                 elif paper not in facts.allow_listed_papers:
-                    f.fail(f"{where}: reference candidate {c.id} is not of an allow-listed source")
+                    f.fail(f"{where}: reference candidate {c.id} is not of a counted reference")
         if got.course is not None:
+            if key not in scopes:
+                scopes[key] = course_scope(bundle, key)
+            passages, sentences = scopes[key]
             ids = [c.id for c in got.course]
             if len(set(ids)) != len(ids):
                 f.fail(f"{where}: repeated course-paper candidate ids {ids}")
-            if len(ids) > R.RETRIEVAL_TOP:
-                f.fail(f"{where}: {len(ids)} course-paper candidates, more than 5")
-            lower = min(R.RETRIEVAL_TOP, _course_passage_count(bundle, key))
-            if len(ids) < lower:
-                f.fail(f"{where}: {len(ids)} course-paper candidates, at least {lower} expected")
-            papers = course_papers(bundle, key)
+            want = min(R.RETRIEVAL_TOP, len(passages) + len(sentences))
+            if len(ids) != want:
+                f.fail(f"{where}: {len(ids)} course-paper candidates, expected min(5, n) = {want}")
             for c in got.course:
                 if c.text is None:
                     f.fail(f"{where}: course-paper candidate {c.id} cannot be resolved")
-                if c.paper_id not in papers:
-                    f.fail(f"{where}: candidate {c.id} is not of a course paper of {key}")
-                if c.passage_id is not None and _passage_paper(facts, c.passage_id) != c.paper_id:
-                    f.fail(f"{where}: candidate {c.id} is not a stored passage of {c.paper_id}")
-    f.notes.append(
-        "course-paper lists are checked against a lower bound: abstract-sentence candidates"
-        " are not counted by the evaluator (their split is undeclared)"
+                elif c.passage_id is not None:
+                    if c.passage_id not in passages:
+                        f.fail(f"{where}: passage {c.id} is not of a course paper of {key}")
+                elif c.span is None or (str(c.paper_id), *c.span) not in sentences:
+                    f.fail(
+                        f"{where}: {c.id} is not a split_v1 sentence of a course paper's abstract"
+                    )
+    if undecided:
+        f.notes.append(f"entries whose code-line status cannot be told: {undecided}")
+    return _result(
+        "RC1",
+        f,
+        entries=len(bundle.log),
+        consulting_entries=consulting,
+        reference_candidates_scope=n_reference,
     )
-    return _result("RC1", f, entries=len(logged), reference_candidates_expected=n_reference)
 
 
 def _by_sentence(
@@ -1250,11 +1391,15 @@ def _texts(got: LoggedRetrieval) -> list[Candidate]:
 
 
 def _copied_wording(bundle: CourseBundle, logged: Logged) -> CheckResult:
-    """Contract 5.5 against the recorded candidates: no shown Teaching sentence shares 8 or
-    more consecutive words with any candidate recorded for it, and every `copied_wording`
-    drop shares such a run with one of its recorded candidates. A shown sentence with no
-    entry carrying candidates (a referenced sentence, an unchecked standard one) cannot be
-    checked from the log; they are counted, not failed (declared approximation of 5.5)."""
+    """Contract 5.5 against the recorded candidates, where an entry records the lists it
+    needs (C17 (f), known limit): no shown Teaching sentence shares 8 or more consecutive
+    words with any candidate recorded for it (in practice its reference candidates, from its
+    `support_consulted`, `not_retrieved` or `not_allow_listed` entry), and every
+    `copied_wording` drop shares such a run with one of its recorded candidates (an abstract
+    candidate's text is the whole stored abstract). A shown sentence with no entry recording
+    candidates (a referenced sentence, an unchecked standard one) and a shown sentence's
+    course-paper candidates (never recorded for it) cannot be checked from the log; they are
+    counted, not failed."""
     f = R.Findings()
     by_sentence = _by_sentence(logged)
     checked = unchecked = 0
@@ -1279,14 +1424,20 @@ def _copied_wording(bundle: CourseBundle, logged: Logged) -> CheckResult:
                             f"{key}#{block.get('id')}[{i}]: shares {' '.join(run)!r} with"
                             f" recorded candidate {c.id}"
                         )
+    drops = 0
     for entry, got in logged:
         if entry.get("rule") != "copied_wording":
             continue
+        drops += 1
         original = str(entry.get("original", ""))
         if not any(R.shared_run(original, str(c.text)) for c in _texts(got)):
             f.fail(f"{_where(entry)}: dropped, but shares no 8-word run with a recorded candidate")
     f.notes.append(f"shown Teaching sentences with no recorded candidates: {unchecked}")
-    return _result("RC2", f, checked=checked, not_checkable=unchecked)
+    f.notes.append(
+        "known limit (C17 (f), D-10): a shown sentence's course-paper candidates are not recorded,"
+        " so its copied wording against course papers is not checked"
+    )
+    return _result("RC2", f, checked=checked, not_checkable=unchecked, copied_wording_drops=drops)
 
 
 def _block_by_id(lesson: Mapping[str, Any], block_id: Any) -> dict[str, Any] | None:
@@ -1296,11 +1447,12 @@ def _block_by_id(lesson: Mapping[str, Any], block_id: Any) -> dict[str, Any] | N
 def _quote_from(
     sentence: str, candidates: Sequence[Candidate], lists: R.ResearchLists
 ) -> tuple[Candidate, int, int] | None:
-    """Contract 5.4: the top 5 course-paper candidates in rank order; the first passing span."""
+    """Contract 5.4: the top 5 course-paper candidates in rank order; the first passing span
+    (inside an abstract candidate's sentence, boundaries read over the whole abstract)."""
     for c in candidates[: R.RETRIEVAL_TOP]:
         if c.text is None:
             continue
-        span = R.find_quote(sentence, c.text, lists)
+        span = R.find_quote(sentence, c.text, lists, within=c.span)
         if span is not None:
             return c, span[0], span[1]
     return None
@@ -1308,27 +1460,24 @@ def _quote_from(
 
 def _shows_quote(block: Mapping[str, Any], found: tuple[Candidate, int, int]) -> bool:
     c, start, end = found
-    quote = R.ws(str(block.get("quote", "")))
-    if quote != R.ws(str(c.text)[start:end]):
+    if R.ws(str(block.get("quote", ""))) != R.ws(str(c.text)[start:end]):
         return False
+    same_offsets = (
+        _offset(block.get("char_start")) == start and _offset(block.get("char_end")) == end
+    )
     if c.passage_id is not None:
-        return (
-            block.get("passage_id") == c.passage_id
-            and _offset(block.get("char_start")) == start
-            and _offset(block.get("char_end")) == end
-        )
-    # An abstract-sentence candidate: its offsets' base is undeclared, so only the paper,
-    # the abstract flag and the quote text are compared (never a narrower reading, CD10).
-    return bool(block.get("abstract")) and block.get("paper_id") == c.paper_id
+        return block.get("passage_id") == c.passage_id and same_offsets
+    return bool(block.get("abstract")) and block.get("paper_id") == c.paper_id and same_offsets
 
 
 def _moves(bundle: CourseBundle, logged: Logged) -> CheckResult:
-    """Contract 5.4 against the recorded course-paper candidates. A `research_in_teaching`
-    entry with outcome `moved`: some recorded candidate yields a quote, and the sentence is
-    shown as a Research claim whose passage and quote are the first passing span over the
-    candidates in rank order (so the Research block's passage is among the candidates). With
-    outcome `dropped`: no recorded candidate yields a quote, or the sentence was a code line
-    (which is never moved)."""
+    """Contract 5.4 against the recorded course-paper candidates (C17 (f)). A
+    `research_in_teaching` entry with outcome `moved`: some recorded candidate yields a quote,
+    and the Research block named by `moved_to` shows the sentence under the first passing span
+    over the candidates in rank order (same passage or abstract, same offsets). With outcome
+    `dropped`: no recorded candidate yields a quote, or the entry is on a code line (never
+    moved). A moved claim a later rule dropped (an entry for the same sentence, outcome
+    `dropped`) need not be shown."""
     f = R.Findings()
     moved = dropped = 0
     for entry, got in logged:
@@ -1340,8 +1489,9 @@ def _moves(bundle: CourseBundle, logged: Logged) -> CheckResult:
             f.fail(f"{where}: no lesson document")
             continue
         original = str(entry.get("original", ""))
-        source = _block_by_id(lesson, entry.get("block_id"))
-        is_code = source is not None and source.get("kind") == "code"
+        is_code = _code_line(bundle, entry) is True or (
+            _code_line(bundle, entry) is None and got.course is None
+        )
         found = (
             None if is_code else _quote_from(original, got.course or (), scope_lists(bundle, key))
         )
@@ -1354,15 +1504,29 @@ def _moves(bundle: CourseBundle, logged: Logged) -> CheckResult:
             if found is None:
                 f.fail(f"{where}: moved, but no recorded candidate yields a quote")
                 continue
-            shown = [
-                b
-                for b in blocks(lesson)
-                if b.get("kind") == "research"
-                and R.ws(original) in [R.ws(str(x)) for x in b.get("sentences", [])]
-            ]
-            if not shown:
-                f.fail(f"{where}: moved sentence is not shown as a Research claim")
-            elif not any(_shows_quote(b, found) for b in shown):
+            target = _block_by_id(lesson, got.moved_to) if got.moved_to else None
+            later_drop = any(
+                e is not entry
+                and e.get("lesson_key") == key
+                and e.get("outcome") == "dropped"
+                and R.ws(str(e.get("original", ""))) == R.ws(original)
+                for e in bundle.log
+            )
+            if target is None:
+                if later_drop:
+                    f.notes.append(f"{where}: moved, then dropped by a later rule")
+                else:
+                    f.fail(f"{where}: `moved_to` {got.moved_to!r} names no shown block")
+                continue
+            claims = [R.ws(str(x)) for x in target.get("sentences", [])]
+            if target.get("kind") != "research":
+                f.fail(f"{where}: `moved_to` {got.moved_to!r} is not a Research block")
+            elif R.ws(original) not in claims:
+                if later_drop:
+                    f.notes.append(f"{where}: moved, then dropped by a later rule")
+                else:
+                    f.fail(f"{where}: moved sentence is not a claim of block {got.moved_to}")
+            elif not _shows_quote(target, found):
                 c, start, end = found
                 f.fail(
                     f"{where}: shown quote is not the first passing span over the recorded"
@@ -1378,53 +1542,26 @@ def _moves(bundle: CourseBundle, logged: Logged) -> CheckResult:
     return _result("RC3", f, moved=moved, dropped=dropped)
 
 
-def _referenced_in_candidates(bundle: CourseBundle, logged: Logged) -> CheckResult:
-    """A referenced sentence's support passage is among the reference candidates recorded for
-    it. C2 logs candidates only for kept standard sentences, so a referenced sentence usually
-    has none; such sentences are counted in a note, not failed."""
-    f = R.Findings()
-    by_sentence = _by_sentence(logged)
-    checked = not_logged = 0
-    for key in bundle.outline_keys():
-        lesson = bundle.lessons.get(key)
-        if lesson is None:
-            continue
-        for block in blocks(lesson):
-            if block.get("label") != "teaching":
-                continue
-            for i, sentence, support, _ in teaching_sentences(block):
-                if support.get("support") != "referenced":
-                    continue
-                recorded = [
-                    c.passage_id
-                    for _, got in by_sentence.get((key, R.ws(sentence)), [])
-                    for c in got.reference or ()
-                ]
-                if not recorded:
-                    not_logged += 1
-                    continue
-                checked += 1
-                for record in support.get("support_records", []) or []:
-                    if record.get("passage_id") not in recorded:
-                        f.fail(
-                            f"{key}#{block.get('id')}[{i}]: support passage"
-                            f" {record.get('passage_id')} is not among the recorded candidates"
-                        )
-    f.notes.append(f"referenced sentences with no recorded candidates: {not_logged}")
-    return _result("RC4", f, checked=checked, not_logged=not_logged)
+def rc4_referenced(bundle: CourseBundle) -> CheckResult:
+    """A referenced sentence's support passage is among its candidates: not measurable from
+    the log (C17 (f), D-10), so always "not measured"."""
+    return _not_measured("RC4", RC4_NOT_MEASURED)
 
 
 def _discarded_passages(bundle: CourseBundle, logged: Logged) -> CheckResult:
-    """C4 and 5.8: a `not_retrieved` entry's discarded passage is a stored passage of an
-    allow-listed source that is not among the sentence's recorded reference candidates; a
-    `not_allow_listed` entry's discarded passage is not of an allow-listed source. (That the
-    sentence is shown standard, checked, with its `kept` entry is CS9.)"""
+    """C4 and 5.8 from `discarded_passage_id` (C17 (f)): a `not_retrieved` entry's discarded
+    passage is a stored passage of a counted reference entry that is not among the sentence's
+    recorded reference candidates; a `not_allow_listed` entry's discarded passage is not of a
+    counted reference entry. (That the sentence is shown standard, checked, with its `kept`
+    entry is CS9.)"""
     f = R.Findings()
     facts = bundle.facts
+    entries = 0
     for entry, got in logged:
         rule = entry.get("rule")
-        if rule not in ("not_retrieved", "not_allow_listed"):
+        if rule not in DISCARDING_RULES:
             continue
+        entries += 1
         where = _where(entry)
         passage = got.discarded_passage_id
         if passage is None:
@@ -1440,13 +1577,16 @@ def _discarded_passages(bundle: CourseBundle, logged: Logged) -> CheckResult:
                 f.fail(f"{where}: passage {passage} was among the recorded candidates")
         elif allow_listed:
             f.fail(f"{where}: passage {passage} is of an allow-listed source")
-    return _result("RC5", f)
+    return _result("RC5", f, entries=entries)
 
 
-rc1_count = _candidate_check("RC1", _count_and_identity)
+def rc1_count(bundle: CourseBundle) -> CheckResult:
+    return _count_and_identity(bundle, _logged(bundle))
+
+
+rc1_count.__doc__ = _count_and_identity.__doc__
 rc2_copied_wording = _candidate_check("RC2", _copied_wording)
 rc3_moves = _candidate_check("RC3", _moves)
-rc4_referenced = _candidate_check("RC4", _referenced_in_candidates)
 rc5_discarded = _candidate_check("RC5", _discarded_passages)
 
 RETRIEVAL_CHECKS: tuple[Callable[[CourseBundle], CheckResult], ...] = (
@@ -1474,7 +1614,16 @@ DOCUMENT_CHECKS: tuple[Callable[[CourseBundle], CheckResult], ...] = (
 )
 
 
-def run_document_checks(bundle: CourseBundle) -> list[CheckResult]:
-    """CS1 to CS11, CS18, then RC1 to RC5 (each "not measured" until C17 names the log's
-    candidate field)."""
-    return [check(bundle) for check in (*DOCUMENT_CHECKS, *RETRIEVAL_CHECKS)]
+def run_document_checks(
+    bundle: CourseBundle, *, embedder: R.RankingEmbedder | None = None
+) -> list[CheckResult]:
+    """CS1 to CS11, CS18, then RC1 to RC5 (RC4 is "not measured": C17 (f)). `embedder` is the
+    one the build was given: with it, CS7 recomputes `cosine` and `rrf` rankings too (C17 (g));
+    `bm25` rankings are always recomputed."""
+    out: list[CheckResult] = []
+    for check in (*DOCUMENT_CHECKS, *RETRIEVAL_CHECKS):
+        if check is cs7_computed:
+            out.append(cs7_computed(bundle, embedder=embedder))
+        else:
+            out.append(check(bundle))
+    return out

@@ -246,9 +246,9 @@ def test_scirex_full_text_loader_and_matchers() -> None:
         ("SQuAD", "Material"),
         ("Accuracy", "Metric"),
     }
-    good = X.Finding(
-        "FooNet", "SQuAD", "accuracy", "73.90%", "FooNet reaches 73.9 accuracy on SQuAD .", "d1:1"
-    )
+    quote = "FooNet reaches 73.9 accuracy on SQuAD ."
+    at = doc.passages[1].text.index(quote)
+    good = X.Finding("FooNet", "SQuAD", "accuracy", "73.90%", quote, "d1:1", at, at + len(quote))
     wrong = X.Finding("FooNet", "SQuAD", "accuracy", "74.1", None, None)
     outside = X.Finding("BarNet", "SQuAD", "accuracy", "50", None, None)
     score = X.score_results([(doc, [good, wrong, outside])])
@@ -259,6 +259,33 @@ def test_scirex_full_text_loader_and_matchers() -> None:
     confused = X.score_names([(doc, [X.NameItem("dataset", "FooNet")])], "dataset", "primary")
     assert confused.confusion == {"Method": 1}
     assert X.span_valid(good, doc) and not X.span_valid(wrong, doc)
+    shifted = X.Finding(
+        *[getattr(good, f) for f in ("method", "dataset", "metric", "value")],
+        quote,
+        "d1:1",
+        at + 1,
+        at + 1 + len(quote),
+    )
+    assert not X.span_valid(shifted, doc)  # C17 (e): the declared offsets are checked
+    no_offsets = X.Finding("FooNet", "SQuAD", "accuracy", "73.9", quote, "d1:1")
+    assert not X.span_valid(no_offsets, doc)
+    parsed = X.findings_from(
+        {
+            "findings": [
+                {
+                    "method": "FooNet",
+                    "quote": quote,
+                    "passage_id": "d1:1",
+                    "char_start": at,
+                    "char_end": at + len(quote),
+                    "task": "QA",
+                }
+            ]
+        }
+    )
+    assert (parsed[0].char_start, parsed[0].char_end) == (at, at + len(quote))
+    assert X.cv1_tasks_not_measured()["verdict"] == "not measured"
+    assert "C17 (e)" in X.cv1_tasks_not_measured()["reason"]
     assert X.values_equal("73.94", "73.9") and not X.values_equal("73.96", "73.9")
 
 
@@ -667,10 +694,13 @@ def test_commands_print_a_plan_and_do_nothing_without_yes(
     assert "zero-spend" in capsys.readouterr().out
     assert run.main(["ledger"]) == 0
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    assert run.main(["planted", "--snapshot", "x.db", "--topic", "t", "--yes"]) == 1
-    assert "not declare" in capsys.readouterr().err
+    planted = ["planted", "--snapshot", "x.db", "--data-dir", "d", "--topic", "t", "--run-id", "p"]
+    assert run.main(planted) == 2
+    assert "planted errors CP1-CP32" in capsys.readouterr().out
+    assert run.main([*planted, "--yes"]) == 1  # x.db is outside the courses root
+    assert "outside" in capsys.readouterr().err
     monkeypatch.delenv("HF_HUB_OFFLINE")
-    assert run.main(["planted", "--snapshot", "x.db", "--topic", "t", "--yes"]) == 1
+    assert run.main([*planted, "--yes"]) == 1
     assert "HF_HUB_OFFLINE" in capsys.readouterr().err
 
 

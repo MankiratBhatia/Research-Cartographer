@@ -8,9 +8,10 @@
   `fatal` raise a non-retryable provider error (CS15, CP29) and those in `transport` a
   retryable server error every time (CP28). Format-free: it never needs a reply schema.
 - `scripted_factory`: `FixtureProvider` over a directory of scripted replies, written with
-  `write_script` (keyed by `fixture_key` = `subject_key`, CC7). Reply **content** for
-  `plan_v1`, `lesson_v1` and `check_v1` is not declared by `contract_v1`; see
-  `eval.course_planted` for what that blocks.
+  `write_script` (keyed by `fixture_key` = `subject_key`, CC7). Reply content follows C17 (e)
+  (`eval.course_encoder` writes it).
+- `ScriptedOrRefusing`: replays a script where one exists for the request, refuses otherwise
+  (planted builds script only what their case needs).
 - `CourseRequestLog` / `LoggingProvider`: every request's purpose, prompt version, subject key,
   input size and `max_tokens`, around any provider. No price is looked up here (the course
   models are not all priced yet; the courses ledger prices admissions, `eval.course_ledger`).
@@ -40,8 +41,10 @@ __all__ = [
     "FaultProvider",
     "LoggingProvider",
     "fault_factory",
+    "ScriptedOrRefusing",
     "refusing_factory",
     "scripted_factory",
+    "scripted_or_refusing_factory",
     "write_script",
 ]
 
@@ -89,6 +92,38 @@ def fault_factory(provider: FaultProvider) -> ClientFactory:
 def scripted_factory(directory: Path) -> ClientFactory:
     def make(settings: Settings) -> Provider:
         return FixtureProvider(directory)
+
+    return make
+
+
+class ScriptedOrRefusing:
+    """Replays a scripted reply (`FixtureProvider`, CC7 fixture keys) where a script exists
+    for the request, and refuses like the zero-spend stand-in otherwise. So a planted build
+    scripts only the requests its case needs (a plan, one lesson, one check) and every other
+    request is refused, as in a zero-spend build. Recorded at a known 0 (`fixture/<model>`)."""
+
+    name = "scripted-or-refusing"
+
+    def __init__(self, directory: Path) -> None:
+        self._fixtures = FixtureProvider(directory)
+        self.scripted: list[str] = []
+        self.refused: list[str] = []
+
+    def ledger_model(self, model: str) -> str:
+        return self._fixtures.ledger_model(model)
+
+    async def send(self, request: LLMRequest) -> ProviderReply:
+        key = request.paper_id if request.paper_id is not None else request.fixture_key
+        if key is not None and self._fixtures.path_for(request).is_file():
+            self.scripted.append(f"{request.purpose}:{key}")
+            return await self._fixtures.send(request)
+        self.refused.append(f"{request.purpose}:{key}")
+        return ProviderReply("", "refusal", TokenUsage(0, 0))
+
+
+def scripted_or_refusing_factory(provider: ScriptedOrRefusing) -> ClientFactory:
+    def make(settings: Settings) -> Provider:
+        return provider
 
     return make
 

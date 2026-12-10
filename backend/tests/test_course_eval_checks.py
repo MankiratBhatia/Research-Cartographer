@@ -12,7 +12,7 @@ from eval import course_checks as C
 from eval import course_rules as R
 from eval.course_checks import CourseBundle
 
-from tests.course_eval_world import PAPER_A, PAPER_REF, REF_PASSAGE, SLUG, good_world
+from tests.course_eval_world import PAPER_A, PAPER_B, PAPER_REF, REF_PASSAGE, SLUG, good_world
 
 INTRO = f"{SLUG}/intro"
 
@@ -29,8 +29,8 @@ def test_every_check_passes_on_the_good_course() -> None:
     cs = {f"CS{i}" for i in (*range(1, 12), 18)}
     rc = {f"RC{i}" for i in range(1, 6)}
     assert {r.id for r in results} == cs | rc
-    assert {r.id for r in results if r.verdict == "pass"} == cs
-    assert {r.id for r in results if r.verdict == "not measured"} == rc  # awaiting C17
+    assert {r.id for r in results if r.verdict == "pass"} == cs | rc - {"RC4"}
+    assert {r.id for r in results if r.verdict == "not measured"} == {"RC4"}  # C17 (f)
     cs1 = next(r for r in results if r.id == "CS1")
     assert len(cs1.counts["gap_only_parts"]) == 11
 
@@ -185,10 +185,45 @@ def test_cs7_computed_numbers() -> None:
     _fails(C.cs7_computed, bundle)
 
 
-def test_cs7_injected_ranker_is_diagnostic() -> None:
+def test_cs7_recomputes_bm25_rankings() -> None:
+    """C4 with C17 (g): BM25 over the lesson's stored course papers, top min(5, n)."""
     bundle, _ = good_world()
-    result = C.cs7_computed(bundle, ranker=lambda rule, query, ids: list(reversed(ids)))
-    assert result.passed and any("differs" in n for n in result.notes)
+    result = C.cs7_computed(bundle)
+    assert result.passed and result.counts["rankings_recomputed"] == 1
+    _block(bundle, INTRO, "b9")["paper_ids"] = [PAPER_B, PAPER_A]
+    assert any("ranking is" in f for f in _fails(C.cs7_computed, bundle))
+    bundle, _ = good_world()
+    _block(bundle, INTRO, "b9")["paper_ids"] = [PAPER_A]  # a written list never limits them
+    assert any("ranking is" in f for f in _fails(C.cs7_computed, bundle))
+    bundle, _ = good_world()
+    _block(bundle, INTRO, "b9")["query"] = "hybrid ranking"
+    assert any("ranking is" in f for f in _fails(C.cs7_computed, bundle))
+    _block(bundle, INTRO, "b9")["paper_ids"] = [PAPER_B, PAPER_A]
+    assert C.cs7_computed(bundle).passed
+
+
+class _FirstLetterEmbedder:
+    def encode(self, texts: list[str], is_query: bool = False) -> list[list[float]]:
+        if is_query:
+            return [[1.0, 0.0]]
+        return [[0.9, 0.1] if t.startswith("H") else [0.1, 0.9] for t in texts]
+
+
+def test_cs7_cosine_needs_the_embedder() -> None:
+    bundle, _ = good_world()
+    block = _block(bundle, INTRO, "b9")
+    block["rule"] = "cosine"
+    without = C.cs7_computed(bundle)
+    assert without.passed and without.counts["rankings_not_recomputed"] == 1
+    assert any("no embedder" in n for n in without.notes)
+    # TITLE_B starts with "H": the embedder puts PAPER_B first.
+    assert any(
+        "ranking is" in f for f in C.cs7_computed(bundle, embedder=_FirstLetterEmbedder()).failures
+    )
+    block["paper_ids"] = [PAPER_B, PAPER_A]
+    assert C.cs7_computed(bundle, embedder=_FirstLetterEmbedder()).passed
+    block["paper_ids"] = [PAPER_B, PAPER_REF]  # outside the course papers
+    assert any("not min(5, n)" in f for f in _fails(C.cs7_computed, bundle))
 
 
 @pytest.mark.parametrize(

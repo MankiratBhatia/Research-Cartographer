@@ -1,6 +1,6 @@
 """The evaluator's own rules for courses (docs/EVALUATION_PROTOCOL_COURSES.md, section 4;
 `docs/PHASE_8_LEARNING_A4_CONTRACT.md`, `contract_v1`, sections 3, 5 and 6 with clarifications
-C1 to C16).
+C1 to C17).
 
 Written from the protocol and contract text only. Nothing here imports or copies application
 code (protocol section 14): no `app.learn`, no course stage. Where the text leaves a choice open,
@@ -10,7 +10,10 @@ a finding to list, never a reason to edit either side (protocol section 4, CD10)
 Contents:
 - normalisation: whitespace (4), the storage normaliser (4, contract 5.1), copied-wording words;
 - number tokens, percentages, years;
-- quotes: match, length, whole-sentence boundaries, display (contract 5.2);
+- quotes: match, length, whole-sentence boundaries with C17 (h)'s decimal end rule, display
+  (contract 5.2), locating a quote (C17 (e));
+- abstract sentences, `split_v1` (C17 (f));
+- computed rankings: the declared document, tokeniser, BM25, cosine and RRF (C4, C17 (g));
 - "adds nothing" for Research claims (5.3): numbers, name tokens, comparatives, short names;
 - research markers in Teaching (5.4), with the lists passed in;
 - copied wording (5.5);
@@ -29,9 +32,10 @@ import json
 import math
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 # ---------------------------------------------------------------- closed sets (contract 3.1)
 
@@ -266,13 +270,19 @@ def quote_matches(quote: str, text: str, start: int, end: int) -> bool:
 
 
 def boundary_ok(text: str, start: int, end: int) -> bool:
-    """Whole sentences (5.2). Start: offset 0, or the text before it ends with `.?!:;`, an
-    optional closing `"')]`, then whitespace. End: the quote (slice, whitespace-normalised)
-    ends with `.?!` and an optional closing mark, or `end` is the end of the text."""
+    """Whole sentences (5.2, with C17 (h)'s decimal end rule). Start: offset 0, or the text
+    before it ends with `.?!:;`, an optional closing `"')]`, then whitespace. End: `end` is
+    the end of the text, or the quote (slice, whitespace-normalised) ends with `.?!` and an
+    optional closing mark **and** the next character, `text[end]`, is whitespace (C17 (h):
+    "reached 41." inside "reached 41.5 exact match." is not an end).
+
+    Reading of (h): "the next character" is the character at `char_end` itself, so a slice
+    that carries trailing whitespace ("41. " before "5") is judged by what follows it, never by
+    its own last character."""
     if not (0 <= start < end <= len(text)):
         return False
     start_ok = start == 0 or bool(_START_BEFORE.search(text[:start]))
-    end_ok = end == len(text) or bool(_END.search(ws(text[start:end])))
+    end_ok = end == len(text) or (bool(_END.search(ws(text[start:end]))) and text[end].isspace())
     return start_ok and end_ok
 
 
@@ -1079,16 +1089,24 @@ class Findings:
         self.failures.append(message)
 
 
-def find_quote(sentence: str, text: str, lists: ResearchLists) -> tuple[int, int] | None:
-    """Contract 5.4's search for a quote for a Teaching sentence in one candidate passage:
-    start positions that meet 5.2's start rule, in order; for each, the shortest span that
-    meets the end rule; the first span for which the sentence, as a claim, passes 5.2 (match,
-    length, whole sentences, plain text) and 5.3 is the quote. No sentence splitter."""
+def find_quote(
+    sentence: str, text: str, lists: ResearchLists, *, within: tuple[int, int] | None = None
+) -> tuple[int, int] | None:
+    """Contract 5.4's search for a quote for a Teaching sentence in one candidate: start
+    positions that meet 5.2's start rule, in order; for each, the shortest span that meets the
+    end rule (with C17 (h)'s decimal end rule); the first span for which the sentence, as a
+    claim, passes 5.2 (match, length, whole sentences, plain text) and 5.3 is the quote. No
+    sentence splitter.
+
+    `within`: an abstract-sentence candidate (C17 (f)). Its spans lie inside its sentence
+    `[start, end)`, while the boundary rules read the whole abstract (`text`): "the end of the
+    text" is the end of the abstract."""
+    low, high = within if within is not None else (0, len(text))
     starts = [0] + [m.end() for m in re.finditer(r"[.?!:;][\"')\]]?\s+", text)]
     for start in sorted(set(starts)):
-        if start >= len(text):
+        if start < low or start >= high:
             continue
-        for end in range(start + 1, len(text) + 1):
+        for end in range(start + 1, high + 1):
             if not boundary_ok(text, start, end):
                 continue
             span = text[start:end]
@@ -1096,3 +1114,208 @@ def find_quote(sentence: str, text: str, lists: ResearchLists) -> tuple[int, int
                 return start, end
             break  # only the shortest span per start
     return None
+
+
+def locate_quote(quote: str, text: str) -> tuple[int, int] | None:
+    """C17 (e), "Locating a quote": the whitespace-normalised quote is searched in the
+    whitespace-normalised stored text, and each match is mapped back to stored offsets; the
+    first match that meets 5.2's whole-sentence rule (with (h)) is preferred, else the first
+    match. None when the quote is not found (the stage then gives offsets 0 and 0)."""
+    needle = ws(quote)
+    if not needle:
+        return None
+    chars: list[str] = []
+    origin: list[int] = []  # stored offset of each normalised character
+    for i, match in enumerate(re.finditer(r"\S+", text)):
+        if i:
+            chars.append(" ")
+            origin.append(match.start() - 1)
+        chars.extend(match.group(0))
+        origin.extend(range(match.start(), match.end()))
+    haystack = "".join(chars)
+    found: list[tuple[int, int]] = []
+    at = haystack.find(needle)
+    while at != -1:
+        found.append((origin[at], origin[at + len(needle) - 1] + 1))
+        at = haystack.find(needle, at + 1)
+    if not found:
+        return None
+    return next((s for s in found if boundary_ok(text, *s)), found[0])
+
+
+# ------------------------------------------------- abstract sentences (C17 (f), split_v1)
+
+SPLIT_ABBREVIATIONS: frozenset[str] = frozenset(
+    {
+        "e.g.",
+        "i.e.",
+        "al.",
+        "vs.",
+        "cf.",
+        "fig.",
+        "figs.",
+        "eq.",
+        "eqs.",
+        "sec.",
+        "no.",
+        "etc.",
+        "approx.",
+        "resp.",
+        "ref.",
+        "refs.",
+        "inc.",
+        "ltd.",
+    }
+)
+_SPLIT_BOUNDARY = re.compile(r"[.?!][\"')\]]*(\s+)")
+
+
+def _abbreviation_before(text: str, dot: int) -> bool:
+    """split_v1: the word before a `.` is the run of non-whitespace characters ending with it,
+    leading opening brackets and quotes stripped; it blocks a boundary when it is a listed
+    abbreviation (lower case) or a single letter followed by `.`."""
+    start = dot
+    while start > 0 and not text[start - 1].isspace():
+        start -= 1
+    word = text[start : dot + 1].lstrip("\"'([")
+    return word.lower() in SPLIT_ABBREVIATIONS or (len(word) == 2 and word[0].isalpha())
+
+
+def split_v1(text: str) -> list[tuple[int, int]]:
+    """C17 (f)'s abstract sentence split, as `(start, end)` offsets into `text` of each trimmed,
+    non-empty sentence. A boundary is `.`, `?` or `!`, then closing marks, then whitespace,
+    then (optionally an opening `"'([`) a capital letter or a digit; a sentence ends after the
+    closing marks and the next starts after the whitespace.
+
+    Readings: "any closing" marks is zero or more of them; "a capital letter" is a character
+    for which `str.isupper()` holds and "a digit" one for which `str.isdigit()` holds; "a
+    single letter" is one character for which `str.isalpha()` holds."""
+    spans: list[tuple[int, int]] = []
+    begin = 0
+    for match in _SPLIT_BOUNDARY.finditer(text):
+        after = match.end()
+        if after < len(text) and text[after] in "\"'([":
+            after += 1
+        if after >= len(text) or not (text[after].isupper() or text[after].isdigit()):
+            continue
+        if text[match.start()] == "." and _abbreviation_before(text, match.start()):
+            continue
+        spans.append((begin, match.start(1)))
+        begin = match.end(1)
+    spans.append((begin, len(text)))
+    out: list[tuple[int, int]] = []
+    for start, end in spans:
+        piece = text[start:end]
+        stripped = piece.strip()
+        if not stripped:
+            continue
+        lead = len(piece) - len(piece.lstrip())
+        out.append((start + lead, start + lead + len(stripped)))
+    return out
+
+
+# --------------------------------------------- computed rankings (C4, C17 (g))
+
+# A copy of `backend/app/ml/bm25.py`'s `_STOPWORDS` (C17 (g) declares that list; the file is a
+# Phase 3 module outside protocol section 14's closed set). Pinned equal by a test, so the
+# evaluator's tokeniser is its own code with the declared data.
+_STOPWORD_TEXT = (
+    "a about above after again against all also an and any are as at based be because been "
+    "before being below between both but by can could did do does doing down during each few "
+    "for from further had has have having he her here hers him his how i if in into is it its "
+    "itself just me more most my no nor not of off on once only or other our ours out over own "
+    "same she should so some such than that the their theirs them then there these they this "
+    "those through to too under until up use used using very via was we were what when where "
+    "which while who whom why will with would you your yours"
+)
+BM25_STOPWORDS: frozenset[str] = frozenset(_STOPWORD_TEXT.split())
+_BM25_TOKEN = re.compile(r"[^\W_]+(?:-[^\W_]+)*")
+
+
+def bm25_tokens(text: str) -> list[str]:
+    """C17 (g)'s tokeniser: NFKC, case-folded; tokens are maximal runs of letters and digits
+    joined by single hyphens; a hyphenated token is kept whole and as its parts; stop words
+    removed."""
+    folded = unicodedata.normalize("NFKC", text).casefold()
+    tokens: list[str] = []
+    for match in _BM25_TOKEN.findall(folded):
+        parts = match.split("-")
+        pieces = [match, *parts] if len(parts) > 1 else [match]
+        tokens.extend(p for p in pieces if p not in BM25_STOPWORDS)
+    return tokens
+
+
+def ranking_document(title: str, abstract: str) -> str:
+    """C17 (g): exactly `<title stripped>. <abstract stripped>`; with no stored abstract,
+    `<title stripped>. ` (the trailing space kept)."""
+    return f"{title.strip()}. {abstract.strip()}"
+
+
+def bm25_ranking_scores(query: str, documents: Sequence[str]) -> list[float]:
+    """Section 6's BM25 (k1 1.5, b 0.75, idf ln(1 + (N - n + 0.5)/(n + 0.5))) over `documents`
+    alone, with the query's tokens taken as a set (first-appearance order, for a fixed
+    summation order)."""
+    bags = [Counter(bm25_tokens(d)) for d in documents]
+    n_docs = len(bags)
+    if not n_docs:
+        return []
+    lengths = [sum(b.values()) for b in bags]
+    avgdl = sum(lengths) / n_docs
+    df: Counter[str] = Counter()
+    for bag in bags:
+        df.update(bag.keys())
+    scores = [0.0] * n_docs
+    for term in dict.fromkeys(bm25_tokens(query)):
+        n_t = df.get(term, 0)
+        if not n_t:
+            continue
+        idf = math.log(1.0 + (n_docs - n_t + 0.5) / (n_t + 0.5))
+        for i, bag in enumerate(bags):
+            f = bag.get(term, 0)
+            if f:
+                norm = 1.0 - BM25_B + BM25_B * (lengths[i] / avgdl)
+                scores[i] += idf * f * (BM25_K1 + 1.0) / (f + BM25_K1 * norm)
+    return scores
+
+
+def _ranked(ids: Sequence[str], scores: Sequence[float]) -> list[str]:
+    """Score descending; every tie to the smaller paper id compared as strings (C17 (g))."""
+    return [i for _, i in sorted(zip(scores, ids, strict=True), key=lambda p: (-p[0], p[1]))]
+
+
+class RankingEmbedder(Protocol):
+    def encode(self, texts: Sequence[str], is_query: bool = False) -> Any: ...
+
+
+def computed_ranking(
+    rule: str,
+    query: str,
+    papers: Mapping[str, tuple[str, str]],
+    embedder: RankingEmbedder | None = None,
+) -> list[str] | None:
+    """C4 with C17 (g): the full ranking of `papers` (paper id -> (title, abstract), the
+    lesson's stored course papers) for `rule`. `bm25` needs no embedder; `cosine` ranks by the
+    dot product of `encode([query], is_query=True)` with each `encode([document])`; `rrf`
+    fuses the two full rankings with `1/(60 + rank)`, ranks from 1. None when the rule needs an
+    embedder and none is given. Reading: each list ranks every ranked paper (a zero score
+    included) and the fusion reads the two full lists; the block shows the top 5."""
+    ids = sorted(papers)
+    documents = [ranking_document(*papers[i]) for i in ids]
+    if rule == "bm25":
+        return _ranked(ids, bm25_ranking_scores(query, documents))
+    if embedder is None or rule not in ("cosine", "rrf"):
+        return None
+    q = [float(x) for x in list(embedder.encode([query], is_query=True)[0])]
+    cosine: list[float] = []
+    for document in documents:
+        d = [float(x) for x in list(embedder.encode([document])[0])]
+        cosine.append(math.fsum(a * b for a, b in zip(q, d, strict=True)))
+    by_cosine = _ranked(ids, cosine)
+    if rule == "cosine":
+        return by_cosine
+    by_bm25 = _ranked(ids, bm25_ranking_scores(query, documents))
+    fused = {
+        i: 1.0 / (RRF_K + by_bm25.index(i) + 1) + 1.0 / (RRF_K + by_cosine.index(i) + 1)
+        for i in ids
+    }
+    return _ranked(ids, [fused[i] for i in ids])

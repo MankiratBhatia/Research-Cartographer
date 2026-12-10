@@ -7,30 +7,36 @@ the closeout documents. This file reports no figures.
 ## Courses (protocol `docs/EVALUATION_PROTOCOL_COURSES.md`, step 3; built in A4.E)
 
 The harness is written from the protocol and from `docs/PHASE_8_LEARNING_A4_CONTRACT.md`
-(`contract_v1`, clarifications C1 to C16) only. It does not import or read `app/learn/`, the
+(`contract_v1`, clarifications C1 to C17) only. It does not import or read `app/learn/`, the
 course stages, deep extraction or their tests (protocol section 14). It reaches the application
 only through:
 
 - `build_course` (CC1), imported in exactly one place: `eval.course_builds.bind_stage`;
-- the storage models, which it uses to read a database;
-- the generic `app.llm` providers (`OfflineProvider`, `FixtureProvider`) and `app.llm.pricing`.
+- the storage models, which it uses to read a database and to seed its own fixture world;
+- the generic `app.llm` providers (`OfflineProvider`, `FixtureProvider`) and `app.llm.pricing`;
+- `app.ml.embedder.Embedder`, the type CC1 declares for `embedder`, used only as the container
+  for the evaluator's own offline hashing backend (`eval.course_encoder.hash_embedder`).
 
-It recognises errors by their class names. Lesson and course documents are read in the shapes
-published in `docs/api/openapi.json`.
+`backend/app/ml/bm25.py` (a Phase 3 module outside the closed set, C17 (g)) is read, never
+imported by `eval/`: its stop-word list is copied, and a test pins the copy and the evaluator's
+own tokeniser equal to it. Errors are recognised by their class names. Lesson and course
+documents are read in the shapes published in `docs/api/openapi.json`.
 
 | Protocol step 3 item | Module | Tests |
 |---|---|---|
 | Snapshot reader; stored facts; before/after state | `eval/course_snapshot.py` | `test_course_eval_harness.py` (snapshots, `load_facts`) |
-| Refusing and scripted providers; fault injection | `eval/course_providers.py` | `test_course_eval_harness.py` (providers) |
-| The evaluator's rules (section 4; contract sections 5 and 6) | `eval/course_rules.py` | `test_course_eval_rules.py` |
-| CS1–CS11, CS18 (document checks) | `eval/course_checks.py` | `test_course_eval_checks.py` |
-| RC1–RC5 (rules checked against the recorded retrieval candidates: D-5, C2, C4) | `eval/course_checks.py` | `test_course_eval_retrieval.py` (test-only accessor) |
-| CS12–CS17 (build checks), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (real CC1, CS16) |
+| Refusing, fault, scripted and scripted-or-refusing providers | `eval/course_providers.py` | `test_course_eval_harness.py`, `test_course_eval_builds.py` |
+| The evaluator's rules (section 4; contract sections 5 and 6; C17 (e)-(h)) | `eval/course_rules.py` | `test_course_eval_rules.py` |
+| Input files, reply schemas, fixture world, offline embedder (C17 (a)-(e)) | `eval/course_encoder.py` | `test_course_eval_builds.py` |
+| CS1–CS11, CS18 (document checks) | `eval/course_checks.py` | `test_course_eval_checks.py`, `test_course_eval_builds.py` (real build) |
+| RC1–RC5 (rules checked against the recorded retrieval candidates: D-5, C2, C4, C17 (f)) | `eval/course_checks.py` | `test_course_eval_retrieval.py`, `test_course_eval_builds.py` (real build) |
+| CS12–CS17 (build checks), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (CS16), `test_course_eval_builds.py` (CS12–CS15, CS17 on real builds) |
 | Planted-error builder CP1–CP32, self-check, judge | `eval/course_planted.py` | `test_course_eval_harness.py` (planted) |
+| Serving planted cases to the stage (C17 (a)-(e)) | `eval/course_planted_serve.py` | `test_course_eval_planted_builds.py` (the `planted` command on real builds) |
 | Sampler, score sheets, blinding and unblinding, 9.2.5, 9.2.6 and 11.4 rules | `eval/course_sample.py` | `test_course_eval_harness.py` (sample, sheets, recommendation) |
 | SciREX full-text loader and CV1–CV3 matchers | `eval/course_scirex.py` | `test_course_eval_harness.py` (SciREX, synthetic documents) |
 | Courses ledger, `data/eval/courses/spend.json` | `eval/course_ledger.py` | `test_course_eval_harness.py` (ledger) |
-| Commands | `eval/course_run.py` | `test_course_eval_harness.py` (commands) |
+| Commands | `eval/course_run.py` | `test_course_eval_harness.py` (commands), `test_course_eval_planted_builds.py` |
 
 ### Commands
 
@@ -39,10 +45,18 @@ published in `docs/api/openapi.json`.
 - Every command except `ledger` prints its plan and does nothing without `--yes`.
 - Every command needs `HF_HUB_OFFLINE=1`, writes only under `data/eval/courses/` and refuses
   `data/app.db`.
-- No command sends a model request. Builds use the refusing stand-in.
+- No command sends a model request off the machine. `structural` builds use the refusing
+  stand-in. `planted` builds use no client, fault providers, or replies the evaluator scripted
+  (C17 (e)) with a refusal for every other request; all are recorded at a known 0.
+- A build with a client needs `USD_TO_INR` in the settings (the stage prices the per-job cap in
+  INR even when every request costs a known 0). The commands do not invent a rate.
 - There is no paid command. The paid steps P-A, V, P-B and K belong to A7, and each needs the
   owner's separate approval. Before any of them can run, the ledger and a recording provider
   have to be wired.
+- `planted --snapshot PATH --data-dir DIR --topic SLUG --run-id ID` builds every planted case
+  of the topic's material, one fresh working copy of the snapshot per group, with `DIR` copied
+  without `courses/<topic>/` and `out/` (the group's inputs replace them). It writes
+  `planted/<run-id>/result.json` and never overwrites a run.
 - `draw-sample`, `complete-sheet` and `scirex-sample` each run once.
 - `draw-sample` refuses before the freeze (9.2.1). It takes `--structural-run` (one or more
   run ids under `data/eval/courses/structural/`) and `--freeze-hash`. Every check except CS19
@@ -50,8 +64,10 @@ published in `docs/api/openapi.json`.
   is not a pass. The runs must have built the freeze hash, and the course drawn from must
   have that hash by the evaluator's rule. It records both the evaluator's hash, which seeds
   the draw, and the course's stored `version_hash` in `sample/freeze.json`. Its `--data-dir`
-  must be under the courses root. No command produces CS15–CS17 results yet, and RC1–RC5 are
-  "not measured" until C17. So today the gate cannot be passed, which is intended.
+  must be under the courses root.
+- **The gate cannot be passed today, and that needs a decision.** `structural` does not produce
+  CS15–CS17 (they run on real builds only in the tests, from the evaluator's own world), and
+  RC4 is "not measured" permanently under D-10. The gate requires both. It is not changed here.
 
 ### Readings fixed by the evaluator where the text is open
 
@@ -74,9 +90,17 @@ is listed as a finding. No rule is edited to make the two agree.
 - **Blinding letters** come from the operating system's random source, so they cannot be
   recomputed. The read order is seeded (`"20261205:read"`).
 - **Quotes and the plain-text rule (5.6).** The rule applies to the displayed quote: the
-  whitespace-normalised stored quote of 5.2. A stored line break inside a quote is kept
-  (CP7). CS4, CS8, the reference quote in CS9 and the 5.4 move search all use this one
+  whitespace-normalised stored quote of 5.2 (C17 (h)). A stored line break inside a quote is
+  kept (CP7). CS4, CS8, the reference quote in CS9 and the 5.4 move search all use this one
   reading.
+- **The decimal end rule (C17 (h)).** "The next character" is the character at `char_end`. So a
+  slice carrying trailing whitespace is judged by what follows it, not by its own last
+  character. It applies in `boundary_ok`, so the quote checks, `find_quote`, the planted
+  material and the reference quotes all follow it. Protocol 4's quote match (CS4, CV3) has no
+  whole-sentence condition and is unchanged.
+- **`split_v1` (C17 (f)).** "Any closing" marks means zero or more. "A capital letter" is a
+  character for which `str.isupper()` holds, and "a digit" one for which `str.isdigit()` holds.
+  "A single letter" is one character for which `str.isalpha()` holds.
 - **arXiv identifiers (5.4 item 1).** The pattern is `\d{4}\.\d{4,5}(v\d+)?`, exactly as
   written, with no lookarounds added.
 - **CS2 availability (C12).** A library lesson outside the outline counts as available only
@@ -92,66 +116,81 @@ is listed as a finding. No rule is edited to make the two agree.
   - Every `kept` entry must name a sentence shown as standard.
   - A `not_retrieved` or `not_allow_listed` sentence must be shown as standard and checked,
     with its `kept` entry.
-- **CS17.** A request of any kind that names a shared library lesson fails CS17: lesson,
-  check, or a repair. The CC7 subject is `<kind>:<key>`.
+- **CS9 claim rows of code blocks.** `contract_v1` does not say whether code lines are claim
+  rows. A code block's rows may be its lines or absent; both are accepted (CD10) and the
+  number of code blocks with no rows is noted.
+- **CS7 computed rankings (C4, C17 (g)).** Each list ranks every stored course paper of the
+  lesson, a zero score included, and RRF fuses the two full lists; the block shows the top
+  min(5, n). A shown block whose list differs fails. `bm25` is always recomputed. `cosine` and
+  `rrf` are recomputed with the embedder the build was given (the `structural` command passes
+  it), and are otherwise noted as not recomputed. The cosine score is the exactly rounded sum
+  of products of the vectors' values (`math.fsum`), so a near-tie the stage resolves in float32
+  could in principle order differently; it would show as a failure with both lists.
+- **Course papers (5.4).** "The papers its Research blocks cite" are those of the shown Research
+  blocks. A dropped block's paper is recorded neither in the document nor in the log.
+- **The retrieval fields (C17 (f)).**
+  - An absent field is read as null.
+  - A list is required wherever the table records it, even when its scope is empty: a library
+    lesson that cites no paper has an empty course-paper list.
+  - Every log entry is checked for fields its rule does not use (they must be null).
+  - A `research_in_teaching` entry whose block is no longer shown and which records nothing
+    cannot be told apart from a code line; it is noted, not failed.
+- **RC1.** Course-paper lists have exactly min(5, n) ids, n being the stored passages of the
+  lesson's course papers plus the `split_v1` sentences of their stored abstracts. Reference
+  lists have exactly min(5, counted reference passages).
+- **RC3.** The Research block a moved sentence went to is the one `moved_to` names. A moved
+  claim that a later rule dropped (an entry for the same sentence with outcome `dropped`) need
+  not be shown; it is noted.
+- **CV1 to CV3 (C17 (e)).** Names come from the kept findings' `method`, `dataset` and `metric`.
+  CV3's offsets are read as offsets into the passage text of the finding's `passage_id`.
+- **`check_v1` replies.** `sentence` and `claim` are the request's numbers, from 1 (C17 (e):
+  "one verdict per sentence number").
 - **11.4 cost tie.** "Equal c_m (to ₹0.01)" means within ₹0.01 of the lowest c_m. Within that
   group the arm with the higher Q wins, then the higher A, then the cheaper list price.
   Rounding is not used, because it could split two costs that are ₹0.002 apart.
-- **RC1 course-paper count.** Course-paper candidates also include abstract sentences, and
-  their split is undeclared. So the count is checked against a lower bound:
-  min(5, stored course-paper passages) ≤ n ≤ 5. The reference list must be exactly
-  min(5, allow-listed passages).
-- **RC2 and RC4 coverage.** C2 records candidates only for kept standard sentences. So a
-  referenced sentence, or an unchecked standard one, usually has no recorded candidates. Such
-  sentences are counted in the notes, not failed. This follows from 5.5's declared
-  approximation.
-- **Deep insight names.** The method, dataset and metric names come from `findings[]`. No task
-  field is declared.
 
-### Not buildable from the contract text alone (needs a contract clarification)
+### Not measured, or not built, and why
 
-- **The input formats.** `contract_v1` does not declare the formats of the concept library,
-  outline and lesson files, nor the `plan_v1`, `lesson_v1`, `check_v1` and `deep_extract_v1`
-  reply schemas. The following therefore cannot yet be served to the stage:
-  - the planted cases, except the provider faults of CP28 and CP29;
-  - a course that builds successfully from the evaluator's own fixtures, which CS12–CS15 and
-    CS17 on real builds need.
-  The checks and the judge are built and tested on synthetic documents and a stub of CC1.
-- **CV1 for tasks.** The deep insight declares no task field.
-- **Computed-block rankings (C4)** can be recomputed only with a declared tokeniser and
-  document text. Until then they are a diagnostic, through an injected ranker.
-- **RC1–RC5: every rule checked against the recorded retrieval candidates.** D-5 and C2 say the
-  log lists the retrieved passage ids, but they name no field for them. RC1–RC5 are built and
-  tested through a test-only accessor. They run behind one declared accessor,
-  `eval.course_checks.pending_candidates`, and report "not measured: awaiting contract
-  clarification C17 (candidate field name)" until C17 names the field. The not-measured
-  checks are:
-  - RC1: each consulting entry lists exactly min(5, n) reference ids, at most 5 course-paper
-    ids, and distinct ids of the right sources;
-  - RC2: copied wording (5.5) of shown Teaching sentences and of `copied_wording` drops,
-    checked against the recorded candidates with `shared_run`;
-  - RC3: a moved sentence's Research passage and quote are the first passing span over the
-    candidates in rank order (`find_quote`), and a dropped `research_in_teaching` sentence has
-    no candidate that yields a quote;
-  - RC4: a referenced sentence's support passage is among its recorded candidates;
-  - RC5: C4's `not_retrieved` (an allow-listed passage that is not among the candidates) and
-    `not_allow_listed` (a passage that is not allow-listed). This needs the discarded verdict's
-    passage, which is not declared either.
+- **RC4** (a referenced sentence's support passage is among its candidates) is **not measured**:
+  a referenced sentence has no log entry (C17 (f), D-10). The stage enforces it through
+  `not_retrieved`.
+- **CV1 for tasks** is **not measured**: the deep insight declares no task field (C17 (e), D-10).
+  `eval.course_scirex.cv1_tasks_not_measured()` reports it.
+- **RC2 is partial, a declared known limit.** Copied wording is checked only where an entry
+  records the lists. A shown sentence's course-paper candidates are never recorded, so its
+  copied wording against course papers is not checked. Its reference candidates are checked
+  through its `support_consulted` entry.
+- **CS4's served copy.** The passages endpoint is not read, so CS4 compares full-text quotes
+  with the stored passage only (C17 (h) allows the comparison, it does not require it).
+- **Planted cases not served:** CP28 "budget" (it needs a per-job budget that stops the second
+  lesson, a setting the contract does not fix) and CP30 (a review record, step A5). CP14 is
+  planted only where a course paper has a stored method name.
+- **CS15–CS17 in a command.** They run on real builds in the tests, from the evaluator's own
+  world. `structural` does not run them on a development snapshot. CS15 needs a lesson that has
+  to be written, CS17 a second topic, and neither is in a snapshot as given.
 
-  CS9's "exactly one `kept` entry" does not need the candidate field, so it is measured now.
-- **CS4's "shown quote equals".** The document stores only the stored quote, so this needs a
-  served copy (for example the passages endpoint).
+### Observations on the contract text and the stage (findings, no rule changed)
 
-### Observations on the contract text (findings, no rule changed)
-
-- **Decimals in the 5.4 move search.** For each start, 5.4 takes the shortest span that
-  meets 5.2's end rule, and the quote may end at any `.`. A passage sentence that holds a
-  decimal ("reached 41.5 exact match.") therefore ends early at "41.". That span fails 5.3 for
-  a claim stating 41.5, so the sentence can never be the quote from its own start. The
-  evaluator applies 5.4 as written (`course_rules.find_quote`).
+- **Decimals in the 5.4 move search: resolved by D-10 (C17 (h)).** A passage sentence holding a
+  decimal ("reached 41.5 exact match.") is now its own quote. The evaluator's tests show it
+  (`test_find_quote_takes_the_shortest_span_per_start`, `test_rc3_decimal_sentence_is_its_own_quote`).
 - **5.3 is a code check (C5).** A claim with no number, name or comparative passes against
   any whole sentence. The first candidate in rank order then gives the quote, whatever it
   says.
+- **An outline key with no lesson file, in a build with no client,** raises
+  `InvalidLessonFile`. With a client it is written, or shown unwritten (CS18). The contract
+  does not say which applies with no client. CC2 lists a file that "fails to load", not a
+  missing one.
+- **Code lines are stored with no claim rows** (see the CS9 reading above).
+- **CP11 "marker"** (`[arXiv:2005.11401]` in a Teaching sentence) is dropped as `plain_text`
+  before the research-in-Teaching rule runs. Protocol 7 expects "moved to Research if a
+  verifiable quote exists, else dropped". The evaluator's judge reads that as a
+  `research_in_teaching` move or drop, so on the evaluator's world the case is "not as
+  expected" under it. Whether a drop by an earlier rule counts is for the main session; the
+  judge is unchanged.
+- **A development-session build runs reference retrieval.** It logs a `support_consulted` /
+  `kept` entry for every unchecked standard sentence, a `check` question included. This is
+  consistent with the CS9 reading ("at most one").
 
 ### For A7: start rules not enforced by code
 
