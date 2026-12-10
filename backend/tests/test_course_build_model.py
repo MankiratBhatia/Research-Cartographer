@@ -60,10 +60,13 @@ from tests.learn_a4_model import (
     refusal,
 )
 from tests.test_course_build import (
+    LIBRARY_QUOTERS,
     NOW,
     _add_landscape,
+    _lesson_quoting,
     embedder,
     footprint,
+    library_quotes,
     out_path,
     seed,
     write_files,
@@ -831,4 +834,139 @@ def test_a_plan_that_changes_a_file_s_prerequisites_fails_the_job_and_stores_not
     (job,) = jobs(stored)
     assert job.status is JobStatus.FAILED and job.error_type == "CourseBuildError"
     assert [c.purpose for c in calls(stored)] == ["plan"]
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+
+
+def test_library_lessons_over_the_course_cap_fail_the_job_and_store_nothing(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18 on the model path: after the library lessons (checked first) and before any topic
+    lesson, `LibraryQuoteCap` fails the job; the checker requests already sent stay recorded
+    and nothing of the course is stored, no file written."""
+    library_quotes(data, bm25=3)
+
+    with pytest.raises(course_build.LibraryQuoteCap):
+        run(stored, db_engine, data, OfflineProvider())
+
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "LibraryQuoteCap"
+    rows = calls(stored)
+    assert rows and {c.subject_key for c in rows} <= {
+        f"check:library/{s}"
+        for s in ("vectors", "bm25", "cosine-similarity", "chunking", "rank-fusion")
+    }
+    assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()
+
+
+def _outline(data: Path, parts: dict[str, list[str]]) -> None:
+    (data / "courses" / "rag" / "outline.yaml").write_text(
+        yaml.safe_dump({"topic": "rag", "parts": parts}, sort_keys=False), encoding="utf-8"
+    )
+
+
+LIBRARY_ORDER = [
+    "library/vectors",
+    *(f"library/{s}" for s in LIBRARY_QUOTERS),
+    "library/bm25",
+]
+
+
+def test_shown_reference_sentences_count_toward_the_library_cap(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18 counts reference quotes too. cosine-similarity, chunking and rank-fusion each quote
+    the survey P3 (passage 301) three times in Research blocks: 9. The checker supports every
+    Teaching sentence with passage 301, so library/vectors shows 2 reference quotes of P3 and
+    library/bm25 3 (pinned below): 14, refused. With the refusing checker (no reference quote)
+    the same files hold 9 and build."""
+    lessons = data / "curriculum" / "lessons"
+    for slug in LIBRARY_QUOTERS:
+        _lesson_quoting(lessons / f"{slug}.yaml", f"library/{slug}", 3, passage_id=301)
+    _outline(data, {"p01": LIBRARY_ORDER, "p04": ["rag/intro"]})
+
+    built = run(stored, db_engine, data, OfflineProvider())
+    passages = world.PASSAGES
+    assert [
+        course_build._doc_quote_counts(built.lessons[k], passages)[world.P3] for k in LIBRARY_ORDER
+    ] == [0, 3, 3, 3, 0]
+
+    with pytest.raises(course_build.LibraryQuoteCap) as raised:
+        run(stored, db_engine, data, by_purpose())
+
+    assert str(raised.value) == (
+        f"paper {world.P3}: 14 full-text quotes (at most 12) in " + ", ".join(LIBRARY_ORDER)
+    )
+    failed = [j for j in jobs(stored) if j.status is JobStatus.FAILED]
+    assert [j.error_type for j in failed] == ["LibraryQuoteCap"]
+    assert footprint(stored)[0] == 1  # only the first (refusing-checker) course
+
+
+def test_reused_library_lessons_count_toward_the_library_cap(
+    stored: Session, db_engine: Engine, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The model path counts a reused library lesson by `_doc_quote_counts`: equal to what
+    `quote_counts` gave when it was verified, and enough on its own to refuse a course.
+
+    1. A course with four of the five P4-quoting library lessons (10 quotes) builds, and the
+       counts the cap check saw are recorded (every lesson verified).
+    2. A changed topic lesson rebuilds with every library lesson reused: the counts are the same.
+    3. Adding library/bm25 (one new lesson, 3 quotes) makes 13: refused, with the four reused
+       lessons counted from their stored documents (only bm25 is checked)."""
+    library_quotes(data, bm25=3)
+    four = [k for k in LIBRARY_ORDER if k != "library/bm25"]
+    _outline(data, {"p01": four, "p04": ["rag/intro"]})
+    seen: list[dict[str, dict[str, int]]] = []
+    original = course_build._check_library_cap
+
+    def spy(keys: Any, per_lesson: Any) -> None:
+        seen.append({k: dict(per_lesson[k]) for k in keys})
+        original(keys, per_lesson)
+
+    monkeypatch.setattr(course_build, "_check_library_cap", spy)
+    provider = by_purpose()
+
+    first = run(stored, db_engine, data, provider)
+    assert first.lessons_reused == [] and seen[-1]["library/cosine-similarity"][world.P4] == 3
+    assert sum(c.get(world.P4, 0) for c in seen[-1].values()) == 10
+
+    intro = data / "courses" / "rag" / "lessons" / "intro.yaml"
+    raw = yaml.safe_load(intro.read_text(encoding="utf-8"))
+    raw["title"] = "What retrieval adds"
+    intro.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    second = run(stored, db_engine, data, provider)
+    assert set(second.lessons_reused) == set(four)
+    assert seen[-1] == seen[-2]  # `_doc_quote_counts` of the stored docs == `quote_counts`
+
+    _outline(data, {"p01": LIBRARY_ORDER, "p04": ["rag/intro"]})
+    before = footprint(stored)
+    with pytest.raises(course_build.LibraryQuoteCap) as raised:
+        run(stored, db_engine, data, provider)
+
+    assert str(raised.value).startswith(f"paper {world.P4}: 13 full-text quotes")
+    job = max(jobs(stored), key=lambda j: j.created_at)
+    assert job.status is JobStatus.FAILED and job.error_type == "LibraryQuoteCap"
+    checked = {c.subject_key for c in calls(stored) if c.job_id == job.id}
+    assert checked == {"check:library/bm25"}  # the four others were reused, not checked
+    assert footprint(stored)[:4] == before[:4] and not any(
+        k == "library/bm25" for k in stored.scalars(select(Lesson.key))
+    )
+
+
+def test_a_course_of_library_lessons_only_over_the_cap_is_refused_after_the_loop(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18 with no topic lesson: the check after the last lesson refuses the course; the job
+    fails and nothing is stored."""
+    library_quotes(data, bm25=3)
+    _outline(data, {"p01": LIBRARY_ORDER})
+
+    with pytest.raises(course_build.LibraryQuoteCap) as raised:
+        run(stored, db_engine, data, OfflineProvider())
+
+    assert str(raised.value) == (
+        f"paper {world.P4}: 13 full-text quotes (at most 12) in " + ", ".join(LIBRARY_ORDER)
+    )
+    (job,) = jobs(stored)
+    assert job.status is JobStatus.FAILED and job.error_type == "LibraryQuoteCap"
+    assert {c.subject_key for c in calls(stored)} <= {f"check:{k}" for k in LIBRARY_ORDER}
     assert footprint(stored)[:4] == (0, 0, 0, 0) and not out_path(data).exists()

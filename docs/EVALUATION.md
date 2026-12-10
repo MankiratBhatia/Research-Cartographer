@@ -30,7 +30,7 @@ documents are read in the shapes published in `docs/api/openapi.json`.
 | Input files, reply schemas, fixture world, offline embedder (C17 (a)-(e)) | `eval/course_encoder.py` | `test_course_eval_builds.py` |
 | CS1–CS11, CS18 (document checks) | `eval/course_checks.py` | `test_course_eval_checks.py`, `test_course_eval_builds.py` (real build) |
 | RC1–RC5 (rules checked against the recorded retrieval candidates: D-5, C2, C4, C17 (f)) | `eval/course_checks.py` | `test_course_eval_retrieval.py`, `test_course_eval_builds.py` (real build) |
-| CS12–CS17 (build checks), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (CS16, every declared not-ready error and C15), `test_course_eval_builds.py` (CS12–CS15, CS17 on real builds) |
+| CS12–CS17 (build checks), C18's refusal (D-13), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (CS16, every declared not-ready error and C15), `test_course_eval_builds.py` (CS12–CS15, CS17 and C18 on real builds) |
 | Planted-error builder CP1–CP32, self-check, judge | `eval/course_planted.py` | `test_course_eval_harness.py` (planted) |
 | Serving planted cases to the stage (C17 (a)-(e)) | `eval/course_planted_serve.py` | `test_course_eval_planted_builds.py` (the `planted` command on real builds) |
 | Sampler, score sheets, blinding and unblinding, 9.2.5, 9.2.6 and 11.4 rules | `eval/course_sample.py` | `test_course_eval_harness.py` (sample, sheets, recommendation) |
@@ -157,6 +157,16 @@ is listed as a finding. No rule is edited to make the two agree.
 - **11.4 cost tie.** "Equal c_m (to ₹0.01)" means within ₹0.01 of the lowest c_m. Within that
   group the arm with the higher Q wins, then the higher A, then the cheaper list price.
   Rounding is not used, because it could split two costs that are ₹0.002 apart.
+
+- **C18, the course cap for library lessons (protocol D-13).** A course whose library lessons
+  together hold more than 12 full-text quotes of one paper is refused with `LibraryQuoteCap`
+  (a `CourseBuildError`, after verification, not a not-ready error): nothing of the course
+  stored, no file; no job without a client, one failed job with one.
+  `course_builds.c18_library_quote_cap` checks that on real builds
+  (`test_course_eval_builds.py`: 13 quotes of one paper across five library lessons are
+  refused with and without a client; 12 build, with every library quote kept). The per-paper
+  caps themselves stay a CS4 diagnostic (`contract_5_2_diagnostics`), whose course count
+  includes library lessons; it counts Research quotes only, not shown reference sentences.
 
 ### Not measured, or not built, and why
 

@@ -235,4 +235,4 @@ def test_locate_quote_prefers_a_whole_sentence_match_past_a_decimal() -> None:
 def test_verifier_version_names_the_c17_rules() -> None:
     from app.learn.verify import VERIFY_VERSION
 
-    assert VERIFY_VERSION == "verify_v2"
+    assert VERIFY_VERSION == "verify_v3"

@@ -45,7 +45,10 @@ persistence and reload below:
    papers, its own short names, no exemption; contract 5.4, D-3), a topic lesson in the
    topic's; `apply_checks` exactly once per lesson, with None (no checker: every Teaching
    sentence "standard, not checked", A4-4), then the lesson cap, then the course cap over the
-   topic lessons in outline order, the library lessons' quotes counted first.
+   topic lessons in outline order, the library lessons' quotes counted first. Before the course
+   cap, if the library lessons together quote one paper more than 12 times, `LibraryQuoteCap`
+   (contract 17, C18: a `CourseBuildError`, nothing stored, no file; a library lesson is never
+   changed).
 6. **Lessons by inputs** (CS17): a lesson's re-run key is its own (below). A stored version
    with equal inputs is reused, never written again; a library lesson is thereby shared by
    every course that uses it. The document built now must equal the stored one, byte for byte
@@ -139,8 +142,10 @@ requests, `MAX_COST_INR_PER_JOB`). Every request is an `llm_calls` row with its 
    check, since its checker verdicts cannot be replayed without one); otherwise the code checks,
    then ONE checker call (`Checker.check`), then `apply_checks` exactly once with its outcome
    (None after a fallback), then the lesson cap and, for a topic lesson, the course cap with the
-   running per-paper counts. A topic lesson's `quotes_before` is those counts, as in the
-   development path.
+   running per-paper counts. After the last library lesson and before the first topic lesson,
+   the library quotes (verified or reused) are checked against the course cap: over 12 for one
+   paper raises `LibraryQuoteCap` (C18), which fails the job with nothing stored. A topic
+   lesson's `quotes_before` is those counts, as in the development path.
 4. **Assemble and persist** as above, in ONE transaction with the job's completion (its
    checkpoint `course` names the course row and what was written); the reload self-check rolls
    everything back on a mismatch.
@@ -249,6 +254,7 @@ from app.learn.retrieve import (
 from app.learn.sentences import INDEX_VERSION, split_sentences
 from app.learn.spans import SPAN_RULES_VERSION
 from app.learn.verify import (
+    COURSE_QUOTE_CAP,
     VERIFY_VERSION,
     PassageFacts,
     VerifiedLesson,
@@ -257,6 +263,7 @@ from app.learn.verify import (
     apply_course_cap,
     apply_lesson_cap,
     declared_short_names,
+    library_cap_excess,
     verify_lesson,
 )
 from app.learn.writer import (
@@ -383,6 +390,14 @@ class LessonDrift(CourseBuildError):
 
 class CourseReloadMismatch(CourseBuildError):
     """The stored rows do not reload to the course built (CC6); the build was rolled back."""
+
+
+class LibraryQuoteCap(CourseBuildError):
+    """Contract 17, C18: the course's library lessons (each within its own cap of 3) together
+    quote one paper more than 12 times. No topic lesson can absorb the excess and a library
+    lesson is never changed per course (CS17), so the course is refused: nothing is stored and
+    no file is written (on the model path the job fails, the requests sent stay recorded). The
+    detail names each such paper and the library lessons quoting it, in outline order."""
 
 
 class CourseFileNotWritten(CourseBuildError):
@@ -981,10 +996,12 @@ def _verify(
         )
         apply_lesson_cap(lesson)
         verified[key] = lesson
+    library_keys = [k for k in plan.keys if _is_library(k)]
+    library_counts = {k: verified[k].quote_counts() for k in library_keys}
+    _check_library_cap(library_keys, library_counts)  # C18, before anything is stored
     counts: Counter[str] = Counter()
-    for key in plan.keys:
-        if _is_library(key):
-            counts.update(verified[key].quote_counts())
+    for key in library_keys:
+        counts.update(library_counts[key])
     topic_keys = [k for k in plan.keys if not _is_library(k)]
     apply_course_cap([verified[k] for k in topic_keys], dict(counts))
     before: dict[str, dict[str, int]] = {}
@@ -992,6 +1009,24 @@ def _verify(
         before[key] = {p: n for p, n in counts.items() if n}
         counts.update(verified[key].quote_counts())
     return verified, before, short
+
+
+def _check_library_cap(keys: Sequence[str], per_lesson: Mapping[str, Mapping[str, int]]) -> None:
+    """C18: raise `LibraryQuoteCap` when the library lessons' full-text quotes of one paper
+    together exceed the course cap. `keys` are the course's library lessons in outline order,
+    `per_lesson` their quote counts (after each lesson's own cap). Changes nothing."""
+    totals: Counter[str] = Counter()
+    for key in keys:
+        totals.update(per_lesson.get(key, {}))
+    excess = library_cap_excess(totals)
+    if excess:
+        raise LibraryQuoteCap(
+            "; ".join(
+                f"paper {pid}: {totals[pid]} full-text quotes (at most {COURSE_QUOTE_CAP}) in "
+                + ", ".join(k for k in keys if per_lesson.get(k, {}).get(pid))
+                for pid in excess
+            )
+        )
 
 
 # ------------------------------------------------------------------------ claim rows
@@ -1790,8 +1825,12 @@ async def _run_with_client(
     logs: dict[str, list[LogEntry]] = {}
     lesson_inputs: dict[str, dict[str, Any]] = {}
     reuse: dict[str, int] = {}
-    order = [k for k in plan.keys if _is_library(k)] + [k for k in plan.keys if not _is_library(k)]
+    library_order = [k for k in plan.keys if _is_library(k)]
+    order = library_order + [k for k in plan.keys if not _is_library(k)]
+    library_quotes: dict[str, Counter[str]] = {}
     for n, key in enumerate(order):
+        if n == len(library_order):  # every library lesson done, no topic lesson verified yet
+            _check_library_cap(library_order, library_quotes)  # C18: fails the job
         library = _is_library(key)
         draft = drafts.get(key)
         own_log = planner_log.get(key, [])
@@ -1818,7 +1857,10 @@ async def _run_with_client(
             docs[key] = LessonDocument.model_validate(existing.document)
             logs[key] = [LogEntry.model_validate(e) for e in existing.verification_log]
             reuse[key] = existing.id
-            counts.update(_doc_quote_counts(docs[key], passages))
+            quoted = _doc_quote_counts(docs[key], passages)
+            if library:
+                library_quotes[key] = quoted
+            counts.update(quoted)
             continue
         latest = lessons_repo.latest(key)
         version = 1 if latest is None else latest.version + 1
@@ -1849,11 +1891,15 @@ async def _run_with_client(
             passages=scope.passages,
         )
         apply_lesson_cap(lesson)
-        if not library:
+        if library:
+            library_quotes[key] = lesson.quote_counts()
+        else:
             apply_course_cap([lesson], dict(counts))
         counts.update(lesson.quote_counts())
         docs[key] = assemble_lesson(lesson, version=version, shared=library)
         logs[key] = lesson.log
+    if len(order) == len(library_order):  # a course of library lessons only
+        _check_library_cap(library_order, library_quotes)
 
     # 4. Assemble, persist and complete the job in one transaction.
     checked_any = any(d.support_state in ("checked", "partly_checked") for d in docs.values())

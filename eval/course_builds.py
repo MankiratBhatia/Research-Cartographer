@@ -1,5 +1,5 @@
-"""Build-level structural checks CS12 to CS17 (protocol section 6.1), and the one place the
-evaluator reaches the course stage (contract CC1).
+"""Build-level structural checks CS12 to CS17 (protocol section 6.1) and C18's refusal (protocol
+D-13), and the one place the evaluator reaches the course stage (contract CC1).
 
 `bind_stage` imports `build_course` from `app.pipeline.course_build` (plan section 3.3 names
 the module; the contract declares the signature) and nothing else of the stage. Errors are
@@ -302,6 +302,50 @@ def cs16_not_ready(
     if dict(tree_after) != dict(tree_before):
         changed = sorted(set(tree_after.items()) ^ set(tree_before.items()))
         result.failures.append(f"{case.name}: files changed {changed[:5]}")
+    result.passed = not result.failures
+    return result
+
+
+# ----------------------------------------------------------------------------- C18
+
+LIBRARY_QUOTE_CAP = "LibraryQuoteCap"
+
+
+def c18_library_quote_cap(
+    outcome: BuildOutcome,
+    before: DbState,
+    after: DbState,
+    tree_before: Mapping[str, str],
+    tree_after: Mapping[str, str],
+    *,
+    with_client: bool,
+    new_purposes: Iterable[str] = (),
+) -> CheckResult:
+    """Contract C18 (protocol D-13): a course whose library lessons together hold more than
+    12 full-text quotes of one paper is refused with `LibraryQuoteCap` (a `CourseBuildError`,
+    not a `CourseNotReady`, raised after the library lessons are verified). Nothing of the
+    course is stored and no file is written. With no client (the development-session path)
+    there is no job, so the database is unchanged; with a client the one new job fails and
+    the requests already sent are recorded (as C15)."""
+    result = CheckResult(
+        "C18", True, counts={"raised": outcome.error_name, "with_client": with_client}
+    )
+    if outcome.error_name != LIBRARY_QUOTE_CAP:
+        result.failures.append(f"raised {outcome.error_name}, expected {LIBRARY_QUOTE_CAP}")
+    if with_client:
+        new_jobs = [j for j in after.jobs if j[0] not in {b[0] for b in before.jobs}]
+        if len(new_jobs) != 1 or new_jobs[0][2] != "failed":
+            result.failures.append(f"expected one failed job, got {new_jobs}")
+        if after.llm_calls - before.llm_calls != len(list(new_purposes)):
+            result.failures.append("ledger rows and logged requests disagree")
+        same = (after.courses, after.lessons, after.claims, after.supports)
+        if same != (before.courses, before.lessons, before.claims, before.supports):
+            result.failures.append("course, lesson, claim or support rows stored")
+    elif after != before:
+        result.failures.append(f"the database changed ({before} -> {after})")
+    if dict(tree_after) != dict(tree_before):
+        changed = sorted(set(tree_after.items()) ^ set(tree_before.items()))
+        result.failures.append(f"files changed {changed[:5]}")
     result.passed = not result.failures
     return result
 

@@ -2,8 +2,8 @@
 
 Date: 2026-12-10. Branch `phase-8-a4-7-record` (from `origin/main` 6a512ef). Plan:
 `docs/PHASE_8_LEARNING_A4_PLAN.md`. Scoring contract: `docs/PHASE_8_LEARNING_A4_CONTRACT.md`
-(`contract_v1` with clarifications C1–C17). Protocol: `docs/EVALUATION_PROTOCOL_COURSES.md`
-(deviation rows D-1 to D-12).
+(`contract_v1` with clarifications C1–C18). Protocol: `docs/EVALUATION_PROTOCOL_COURSES.md`
+(deviation rows D-1 to D-13).
 
 **Status: built, zero spend.** Steps A4.2 to A4.6 and A4.E are merged; A4.7 (this record, both
 final reviews and their fixes) closes the step. No model request was sent at any point: every
@@ -22,6 +22,7 @@ concept library, outline and lesson files are A5's work.
 | A4.5 go-ahead; section 14 (C14, C15) | "Merged, start A4.5"; "Approve as recommended", 2026-12-08 |
 | A4.6 go-ahead; section 15 (C16) | "Merged, start A4.6"; "Yes, refuse it", 2026-12-08 |
 | A4.E go-ahead | "Merged, start A4.E", 2026-12-08 |
+| Section 17 (C18): library quotes count toward the course cap | "Yes, count them"; "Approve and build", 2026-12-10 |
 | Section 16 (C17) | "Yes, draft C17", 2026-12-08; "Approve and build", 2026-12-10 |
 | Protocol D-11 (sampling gate) and its extension to 9.2.7 | "Yes, log a deviation"; "Yes, align it", 2026-12-10 |
 | Protocol D-12 (CP11) | "Any drop counts", 2026-12-10 |
@@ -44,12 +45,12 @@ concept library, outline and lesson files are A5's work.
 ## 3. Decisions and deviations
 
 - **Contract clarifications** (all before any scored step, none because of a result): C1–C9
-  (section 12), C10–C13 (section 13), C14–C15 (section 14), C16 (section 15), C17 (section 16).
+  (section 12), C10–C13 (section 13), C14–C15 (section 14), C16 (section 15), C17 (section 16), C18 (section 17).
   The version stays `contract_v1`.
 - **Protocol deviation rows:** D-1..D-5 (with the contract), D-6..D-10 (one per clarification
   section), D-11 (the sampling gate and the A5 acceptance require the checks a stored build can
   compute; RC4, CS15–CS17 and CS19 are reported "not measured"), D-12 (CP11 is caught by any
-  drop that keeps the text from the reader).
+  drop that keeps the text from the reader), D-13 (C18).
 - **Settled by the main session:** a landscape request on a topic with a running course or
   deep-extraction job gives 409 instead of joining it; `/api/jobs` gives 404 for those jobs; the
   passage endpoint serves only quote spans a current lesson shows; the deep-extraction cache key
@@ -103,11 +104,13 @@ Both reviewers passed A4 with notes and no blocking finding. The invariant revie
    /api/papers/{id}/passages/{n}`, `/api/concepts/{slug}` and the lesson endpoint reload every
    current course; reads are not rate-limited. Bounded by the number of owner-built courses; the
    same pattern as `/graph` and `/papers`. Phase 9: a cache or an index of cited passages.
-3. **The 12-quotes-per-paper course cap applies to topic lessons only** (security review). Many
-   shared library lessons could together show more than 12 quotes or reference sentences of one
-   allow-listed paper, against `docs/SOURCES_POLICY.md` P-2 ("count toward the per-paper caps").
-   This is the documented contract reading (5.2, D-3). Decision for the owner before A5 writes
-   library lessons.
+3. **Library quotes and the 12-quotes-per-paper course cap** (security review): **decided and
+   built in A4.7.** The owner chose to count them ("Yes, count them"), then approved C18
+   ("Approve and build", 2026-12-10): a course whose library lessons together hold more than 12
+   full-text quotes of one paper is refused with `LibraryQuoteCap`, nothing stored, and no
+   library lesson is changed (CS17). The verifier is `verify_v3`; protocol row D-13. The
+   evaluator counts Research quotes only, not shown reference sentences, and reports the caps as
+   a CS4 diagnostic, not a failure.
 4. **Library lessons with no file in a planned outline** take the model's prerequisites, which
    are not held to C12's library-only rule, and the writer writes them per course (not
    byte-identical across courses). This is part of the owner's A7 deferral (draft cache) and
@@ -123,7 +126,7 @@ Both reviewers passed A4 with notes and no blocking finding. The invariant revie
 
 ## 6. Checks
 
-`make check-all` on the final A4.7 tree, 2026-12-10: exit 0. Backend 3,430 tests passed (ruff,
+`make check-all` on the final A4.7 tree, 2026-12-10: exit 0. Backend 3,440 tests passed (ruff,
 format, mypy clean); frontend 712 tests passed; the bundle check passed (no secret, strict CSP, no
 inline script). The OpenAPI file is current (A4.7 changes no endpoint). No paid or live command
 was run.
@@ -131,7 +134,7 @@ was run.
 ## 7. Not done, and next
 
 - **A5** (the RAG course written in development sessions, the concept library and the freeze):
-  needs the owner's go-ahead. Before it: item 3 above (library quotes and P-2) and the `.gitignore`
+  needs the owner's go-ahead. Before it: the `.gitignore`
   exceptions for `data/curriculum/` and `data/courses/`.
 - **Before A7** (any paid run): item 1 (titles), item 4 (writer-written library lessons), the
   draft cache (owner's deferral), Sonnet prices in `pricing.py` (planner and writer default to the

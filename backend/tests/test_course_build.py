@@ -41,6 +41,7 @@ from app.pipeline.course_build import (
     InvalidOutline,
     InvalidReferenceList,
     LessonDrift,
+    LibraryQuoteCap,
     NoCoursePapers,
     NoLandscape,
     NoOutline,
@@ -1337,3 +1338,127 @@ def test_the_cli_reports_late_failures_in_one_fixed_line(
     captured = capsys.readouterr()
     assert captured.err == getattr(cli, message) + "\n" and captured.out == ""
     assert "Traceback" not in captured.err
+
+
+# ------------------------------------------------ library quotes and the course cap (C18)
+ANGLE = world.PASSAGE_TEXTS[401][2]  # P4's one full-text sentence
+
+
+def _quote_block(n: int, passage_id: int = 401) -> dict[str, Any]:
+    """A Research block quoting the first sentence of `passage_id`, claiming it verbatim."""
+    paper, _, text = world.PASSAGE_TEXTS[passage_id]
+    quote = text.split(". ")[0].rstrip(".") + "."
+    return {
+        "id": f"q{n}",
+        "layer": "deeper",
+        "label": "research",
+        "kind": "research",
+        "paper_id": paper,
+        "passage_id": passage_id,
+        "char_start": 0,
+        "char_end": len(quote),
+        "quote": quote,
+        "sentences": [quote],
+    }
+
+
+def _lesson_quoting(path: Path, key: str, quotes: int, passage_id: int = 401) -> None:
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "key": key,
+                "title": "Angles between vectors",
+                "writer": "development session",
+                "blocks": [
+                    {
+                        "id": "idea",
+                        "layer": "core",
+                        "label": "teaching",
+                        "kind": "prose",
+                        "sentences": ["Two arrows can point in nearly the same way."],
+                    },
+                    *(_quote_block(n, passage_id) for n in range(quotes)),
+                ],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+LIBRARY_QUOTERS = ("cosine-similarity", "chunking", "rank-fusion")
+
+
+def library_quotes(data: Path, *, bm25: int) -> None:
+    """Five library lessons quoting P4: library/vectors once (its file), cosine-similarity,
+    chunking and rank-fusion three times each and library/bm25 `bm25` times (`9 + 1 + bm25`
+    in all, each lesson within its cap of 3), plus a topic lesson rag/angles quoting P4 twice."""
+    lessons = data / "curriculum" / "lessons"
+    for slug in LIBRARY_QUOTERS:
+        _lesson_quoting(lessons / f"{slug}.yaml", f"library/{slug}", 3)
+    raw = yaml.safe_load((lessons / "bm25.yaml").read_text(encoding="utf-8"))
+    raw["blocks"] = [b for b in raw["blocks"] if b["kind"] != "research"] + [
+        _quote_block(n) for n in range(bm25)
+    ]
+    (lessons / "bm25.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    _lesson_quoting(data / "courses" / "rag" / "lessons" / "angles.yaml", "rag/angles", 2)
+    outline = data / "courses" / "rag" / "outline.yaml"
+    raw = yaml.safe_load(outline.read_text(encoding="utf-8"))
+    raw["parts"]["p02"] = [f"library/{s}" for s in LIBRARY_QUOTERS]
+    raw["parts"]["p07"].append("rag/angles")
+    outline.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+
+def test_library_lessons_over_the_course_cap_refuse_the_course(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18: the library lessons together quote P4 13 times (none over its own cap of 3): no
+    topic lesson can absorb that, so `LibraryQuoteCap` before anything is stored or written."""
+    library_quotes(data, bm25=3)
+
+    with pytest.raises(LibraryQuoteCap) as raised:
+        run(stored, db_engine, data)
+
+    assert str(raised.value) == (
+        f"paper {world.P4}: 13 full-text quotes (at most 12) in library/vectors, "
+        "library/cosine-similarity, library/chunking, library/rank-fusion, library/bm25"
+    )
+    assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
+
+
+def test_library_lessons_at_the_course_cap_leave_no_room_for_topic_quotes(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18 and 5.2: exactly 12 library quotes of P4 build; every topic quote of P4 is dropped
+    by `quote_cap` and every library lesson keeps all of its quotes."""
+    library_quotes(data, bm25=2)
+
+    report = run(stored, db_engine, data)
+
+    def quotes(key: str) -> int:
+        return sum(
+            1
+            for b in report.lessons[key].blocks
+            if b.kind == "research" and b.paper_id == world.P4 and b.passage_id == 401
+        )
+
+    library = ["library/vectors", "library/bm25", *(f"library/{s}" for s in LIBRARY_QUOTERS)]
+    assert [quotes(k) for k in library] == [1, 2, 3, 3, 3]
+    assert quotes("rag/angles") == 0
+    capped = [
+        e for e in report.verification_log if e.lesson_key == "rag/angles" and e.rule == "quote_cap"
+    ]
+    assert len(capped) == 2
+    assert not any(
+        e.rule == "quote_cap"
+        for e in report.verification_log
+        if e.lesson_key.startswith("library/")
+    )
+
+
+def test_verify_lesson_version_names_c18() -> None:
+    from app.learn.verify import VERIFY_VERSION, library_cap_excess
+
+    assert VERIFY_VERSION == "verify_v3"
+    assert course_build._versions()["verify"] == "verify_v3"
+    assert library_cap_excess({"a": 12, "b": 13, "c": 20}) == ["b", "c"]
