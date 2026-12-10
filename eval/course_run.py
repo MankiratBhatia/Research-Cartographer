@@ -26,7 +26,7 @@ import json
 import os
 import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -99,11 +99,35 @@ PROMPTS = ("deep_extract_v1", "plan_v1", "lesson_v1", "check_v1")
 # courses root; the commands never write it).
 LEDGER_PATH = SPEND_PATH
 LEDGER_ROOT = COURSES_ROOT
-# 9.2.1: "every structural check of 6.1 passes". CS19 is an application test (section 6.1),
-# outside the evaluator's results; every other check, RC1 to RC5 included, must be present
-# in the named structural results with verdict `pass` ("not measured" is not a pass).
+# 9.2.1 as narrowed by protocol D-11 (2026-12-10): the gate requires the verdict `pass` from
+# every check the frozen course's structural runs can compute; "not measured" is not a pass.
+# Five checks cannot be computed there. They are excluded from the gate and recorded as "not
+# measured" beside the sample (`sample/freeze.json`), never as a pass.
+FREEZE_DECISION = "D-11"
+FREEZE_EXCLUDED: Mapping[str, str] = {
+    "RC4": (
+        "a referenced sentence has no verification-log entry, so its support passage cannot be"
+        " checked against its candidates (contract C17 (f), protocol D-10)"
+    ),
+    "CS15": (
+        "needs a fatal provider error injected during lesson writing and during checking;"
+        " structural runs refuse every request, so it runs only on the evaluator's fixture world"
+    ),
+    "CS16": (
+        "needs builds from inputs made not ready on purpose; a frozen course's snapshot is"
+        " ready, so it runs only on the evaluator's fixture worlds"
+    ),
+    "CS17": (
+        "needs two courses built from one snapshot sharing a library lesson; a structural run"
+        " builds one course, so it runs only on the evaluator's fixture world"
+    ),
+    "CS19": "an application test (tests/test_llm_call_sites.py, protocol 6.1)",
+}
 FREEZE_CHECKS = tuple(
-    sorted((c for c in CHECK_TITLES if c != "CS19"), key=lambda c: (c[:2], int(c[2:])))
+    sorted(
+        (c for c in CHECK_TITLES if c not in FREEZE_EXCLUDED),
+        key=lambda c: (c[:2], int(c[2:])),
+    )
 )
 
 
@@ -387,10 +411,13 @@ def freeze_gate(
     structural_runs: Sequence[str], topic: str, freeze_hash: str
 ) -> tuple[list[str], dict[str, Any]]:
     """9.2.1: nothing is read before the freeze, and the freeze is "every structural check of
-    6.1 passes and its course version hash is recorded". Reads the named structural results
-    under the courses root; returns (problems, record). Each run must be for `topic`; every
-    check of FREEZE_CHECKS must appear with verdict `pass`, and none may fail or be "not
-    measured"; every run that built a course must have built the frozen hash."""
+    6.1 passes and its course version hash is recorded", the gate's checks narrowed by D-11.
+    Reads the named structural results under the courses root; returns (problems, record).
+    Each run must be for `topic`; every check of FREEZE_CHECKS must appear with verdict
+    `pass`, and none may fail or be "not measured"; a check excluded by D-11 is recorded as
+    "not measured" with its reason, and a recorded `fail` of one still refuses (a fail is
+    never set aside); any other check a run reports must pass; every run that built a course
+    must have built the frozen hash."""
     problems: list[str] = []
     verdicts: dict[str, list[str]] = {}
     hashes: set[str] = set()
@@ -413,14 +440,32 @@ def freeze_gate(
             problems.append(f"{check_id}: no result in the named structural runs")
         elif any(v != "pass" for v in got):
             problems.append(f"{check_id}: verdicts {got}")
-    for extra in sorted(set(verdicts) - set(FREEZE_CHECKS)):
+    for check_id in FREEZE_EXCLUDED:
+        if "fail" in verdicts.get(check_id, []):
+            problems.append(f"{check_id}: verdicts {verdicts[check_id]}")
+    for extra in sorted(set(verdicts) - set(FREEZE_CHECKS) - set(FREEZE_EXCLUDED)):
         if any(v != "pass" for v in verdicts[extra]):
             problems.append(f"{extra}: verdicts {verdicts[extra]}")
     if not hashes:
         problems.append("no named structural run recorded a course hash")
     elif hashes != {freeze_hash}:
         problems.append(f"structural runs built {sorted(hashes)}, the freeze hash is {freeze_hash}")
-    record = {"structural_runs": list(structural_runs), "freeze_hash": freeze_hash}
+    record = {
+        "structural_runs": list(structural_runs),
+        "freeze_hash": freeze_hash,
+        "gate_decision": FREEZE_DECISION,
+        "required_checks": list(FREEZE_CHECKS),
+        "not_measured": [
+            {
+                "id": check_id,
+                "verdict": "not measured",
+                "decision": FREEZE_DECISION,
+                "reason": reason,
+                "verdicts_in_runs": verdicts.get(check_id, []),
+            }
+            for check_id, reason in FREEZE_EXCLUDED.items()
+        ],
+    }
     return problems, record
 
 
@@ -434,8 +479,9 @@ def cmd_draw_sample(
 ) -> dict[str, Any]:
     """9.2.2: draw from the frozen course in an evaluation database; write the draw, then the
     pre-filled score sheet. Refuses to draw twice, and refuses before the freeze (9.2.1): the
-    named structural runs must pass every check and have built the recorded freeze hash, and
-    the course drawn from must have that hash by the evaluator's rule. Records both the
+    named structural runs must pass every check the gate requires (D-11) and have built the
+    recorded freeze hash, and the course drawn from must have that hash by the evaluator's
+    rule. `sample/freeze.json` lists the checks D-11 excludes as "not measured". Records both the
     evaluator's hash (which seeds the draw) and the course's stored `version_hash`."""
     _inside(database)
     _inside(data_dir)
@@ -512,6 +558,10 @@ def _plan(command: str, args: argparse.Namespace) -> str:
         lines.append(
             f"draw 6 lessons of the frozen {args.topic} course into {SAMPLE_DIR} (once), after"
             f" checking structural runs {args.structural_runs} and freeze hash {args.freeze_hash}"
+        )
+        lines.append(
+            f"gate ({FREEZE_DECISION}): {', '.join(FREEZE_CHECKS)} must pass;"
+            f" {', '.join(FREEZE_EXCLUDED)} are recorded as not measured"
         )
     elif command == "complete-sheet":
         lines.append(f"declare {SAMPLE_DIR / 'scores.csv'} complete and record its sha256 (once)")

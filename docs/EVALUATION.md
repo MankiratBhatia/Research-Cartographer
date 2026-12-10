@@ -58,16 +58,25 @@ documents are read in the shapes published in `docs/api/openapi.json`.
   without `courses/<topic>/` and `out/` (the group's inputs replace them). It writes
   `planted/<run-id>/result.json` and never overwrites a run.
 - `draw-sample`, `complete-sheet` and `scirex-sample` each run once.
-- `draw-sample` refuses before the freeze (9.2.1). It takes `--structural-run` (one or more
-  run ids under `data/eval/courses/structural/`) and `--freeze-hash`. Every check except CS19
-  (an application test) must appear in those results with the verdict `pass`. "Not measured"
-  is not a pass. The runs must have built the freeze hash, and the course drawn from must
-  have that hash by the evaluator's rule. It records both the evaluator's hash, which seeds
-  the draw, and the course's stored `version_hash` in `sample/freeze.json`. Its `--data-dir`
-  must be under the courses root.
-- **The gate cannot be passed today, and that needs a decision.** `structural` does not produce
-  CS15–CS17 (they run on real builds only in the tests, from the evaluator's own world), and
-  RC4 is "not measured" permanently under D-10. The gate requires both. It is not changed here.
+- `draw-sample` refuses before the freeze (9.2.1, with the gate's checks narrowed by D-11 on
+  2026-12-10). It takes `--structural-run` (one or more run ids under
+  `data/eval/courses/structural/`) and `--freeze-hash`. Every check the structural runs can
+  compute (CS1–CS14, CS18, RC1–RC3 and RC5) must appear in those results with the verdict
+  `pass`; a `fail`, a missing result or "not measured" for any of them refuses. "Not measured"
+  is not a pass. Five checks are excluded from the gate under D-11 and recorded as "not
+  measured", with their reasons and the D-11 reference, in `sample/freeze.json`: RC4 (a
+  referenced sentence has no log entry, D-10), CS15–CS17 (they run only on builds of the
+  evaluator's own fixture worlds, not on a stored snapshot; those results are harness
+  evidence, never results on the frozen course) and CS19 (an application test). A recorded
+  `fail` of an excluded check still refuses. The runs must have built the freeze hash, and the
+  course drawn from must have that hash by the evaluator's rule. It records both the
+  evaluator's hash, which seeds the draw, and the course's stored `version_hash` in
+  `sample/freeze.json`. Its `--data-dir` must be under the courses root.
+- **Before D-11 the gate could not be passed.** `structural` does not produce CS15–CS17, and
+  RC4 is "not measured" permanently under D-10, while the gate required a `pass` from both.
+  The owner decided on 2026-12-10 to log a deviation (protocol D-11) narrowing the gate to the
+  checks the structural runs can compute. No target, frozen constant or check definition
+  changed.
 
 ### Readings fixed by the evaluator where the text is open
 

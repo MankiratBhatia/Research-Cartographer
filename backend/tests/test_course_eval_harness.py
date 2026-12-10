@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 from eval import course_builds as B
+from eval import course_checks as C
 from eval import course_planted as P
 from eval import course_rules as R
 from eval import course_run as run
@@ -620,23 +621,49 @@ def _all_pass() -> dict[str, str]:
 
 
 def test_freeze_gate(hermetic_courses_root: Path) -> None:
-    assert "CS19" not in run.FREEZE_CHECKS and "RC1" in run.FREEZE_CHECKS
-    _structural(hermetic_courses_root, "ok", _all_pass(), "h1")
-    assert run.freeze_gate(["ok"], "retrieval-qa", "h1")[0] == []
+    # D-11: the gate requires every check the structural runs can compute; RC4, CS15 to CS17
+    # and CS19 are excluded and recorded as "not measured".
+    assert set(run.FREEZE_EXCLUDED) == {"RC4", "CS15", "CS16", "CS17", "CS19"}
+    assert not set(run.FREEZE_EXCLUDED) & set(run.FREEZE_CHECKS)
+    assert {"CS1", "CS12", "CS13", "CS14", "CS18", "RC1", "RC2", "RC3", "RC5"} <= set(
+        run.FREEZE_CHECKS
+    )
+    assert set(run.FREEZE_CHECKS) | set(run.FREEZE_EXCLUDED) == set(C.CHECK_TITLES) | {"CS19"}
+    # As built: the required checks pass, RC4 is reported "not measured", CS15 to CS17 absent.
+    as_built = {**_all_pass(), "RC4": "not measured"}
+    _structural(hermetic_courses_root, "ok", as_built, "h1")
+    problems, record = run.freeze_gate(["ok"], "retrieval-qa", "h1")
+    assert problems == []
+    assert record["gate_decision"] == "D-11"
+    assert record["required_checks"] == list(run.FREEZE_CHECKS)
+    excluded = {e["id"]: e for e in record["not_measured"]}
+    assert set(excluded) == set(run.FREEZE_EXCLUDED)
+    assert all(
+        e["verdict"] == "not measured" and e["decision"] == "D-11" for e in excluded.values()
+    )
+    assert excluded["RC4"]["verdicts_in_runs"] == ["not measured"]
+    assert excluded["CS15"]["verdicts_in_runs"] == []
     assert run.freeze_gate(["ok"], "retrieval-qa", "h2")[0]  # another hash
     assert run.freeze_gate(["ok"], "other", "h1")[0]  # another topic
     assert run.freeze_gate(["missing"], "retrieval-qa", "h1")[0]
+    # A required check "not measured", failing or missing still refuses.
     pending = {**_all_pass(), "RC2": "not measured"}
     _structural(hermetic_courses_root, "pending", pending, "h1")
     assert any("RC2" in p for p in run.freeze_gate(["pending"], "retrieval-qa", "h1")[0])
-    partial = {k: v for k, v in _all_pass().items() if k not in ("CS15", "CS16", "CS17")}
+    failing = {**_all_pass(), "CS13": "fail"}
+    _structural(hermetic_courses_root, "failing", failing, "h1")
+    assert any("CS13" in p for p in run.freeze_gate(["failing"], "retrieval-qa", "h1")[0])
+    partial = {k: v for k, v in _all_pass().items() if k not in ("CS12", "CS13", "RC5")}
     _structural(hermetic_courses_root, "partial", partial, "h1")
     problems = run.freeze_gate(["partial"], "retrieval-qa", "h1")[0]
     assert sum("no result" in p for p in problems) == 3
     _structural(
-        hermetic_courses_root, "rest", {"CS15": "pass", "CS16": "pass", "CS17": "pass"}, "h1"
+        hermetic_courses_root, "rest", {"CS12": "pass", "CS13": "pass", "RC5": "pass"}, "h1"
     )
     assert run.freeze_gate(["partial", "rest"], "retrieval-qa", "h1")[0] == []
+    # A recorded fail of an excluded check is never set aside.
+    _structural(hermetic_courses_root, "cs16-fail", {**_all_pass(), "CS16": "fail"}, "h1")
+    assert any("CS16" in p for p in run.freeze_gate(["cs16-fail"], "retrieval-qa", "h1")[0])
 
 
 def test_draw_sample_refuses_before_the_freeze_and_outside_the_root(
@@ -678,6 +705,10 @@ def test_draw_sample_records_both_hashes(
     assert drawn["stored_version_hash"] is None and drawn["hashes_agree"] is False
     freeze = json.loads((hermetic_courses_root / "sample" / "freeze.json").read_text())
     assert freeze["structural_runs"] == ["ok"]
+    assert freeze["gate_decision"] == "D-11"
+    assert {e["id"] for e in freeze["not_measured"]} == {"RC4", "CS15", "CS16", "CS17", "CS19"}
+    assert all(e["verdict"] == "not measured" for e in freeze["not_measured"])
+    assert not {e["id"] for e in freeze["not_measured"]} & set(freeze["required_checks"])
     with pytest.raises(run.RunRefused, match="already drawn"):
         run.cmd_draw_sample(
             database, "retrieval-qa", data, structural_runs=["ok"], freeze_hash=digest
