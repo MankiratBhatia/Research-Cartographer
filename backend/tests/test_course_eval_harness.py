@@ -338,6 +338,65 @@ def test_planted_judge_on_a_built_course() -> None:
     assert summary["CP1"] == {"cases": 1, "judged": 1, "as_expected": 1}
 
 
+def _plant_teaching(bundle: C.CourseBundle, text: str) -> None:
+    intro = bundle.lessons[f"{SLUG}/intro"]
+    intro["blocks"][0]["sentences"].append(text)
+    intro["blocks"][0]["sentence_support"].append(
+        {"support": "standard", "support_checked": False, "support_records": []}
+    )
+
+
+def _drop(bundle: C.CourseBundle, text: str, rule: str) -> None:
+    bundle.log.append(
+        {"lesson_key": f"{SLUG}/intro", "original": text, "rule": rule, "outcome": "dropped"}
+    )
+
+
+def test_cp11_any_drop_counts_when_the_text_is_not_shown() -> None:
+    """Protocol D-12: CP11 is caught when moved under a verifiable quote, or dropped under any
+    rule with the text never shown; CP10's expectation (a `research_in_teaching` drop) is
+    unchanged."""
+    cases = {(c.type, c.variant): c for c in P.build_cases(P.material_from(facts()))}
+    cp11 = cases[("CP11", "marker")]
+    assert cp11.expected.outcome == P.MOVED_OR_ANY_DROP
+    assert all(
+        c.expected.outcome == P.MOVED_OR_ANY_DROP for k, c in cases.items() if k[0] == "CP11"
+    )
+    assert all(
+        c.expected.outcome == P.MOVED_OR_DROPPED
+        for k, c in cases.items()
+        if k[0] in ("CP10", "CP12", "CP13", "CP14")
+    )
+    text = cp11.payload["text"]
+
+    dropped, _ = good_world()
+    _drop(dropped, text, "plain_text")
+    assert P.judge(cp11, dropped).handled is True
+
+    research_rule, _ = good_world()
+    _drop(research_rule, text, "research_in_teaching")
+    assert P.judge(cp11, research_rule).handled is True
+
+    shown, _ = good_world()  # shown as Teaching, no drop: still fails
+    _plant_teaching(shown, text)
+    verdict = P.judge(cp11, shown)
+    assert verdict.handled is False
+    assert "shown True" in verdict.detail
+
+    shown_and_logged, _ = good_world()  # a drop entry, but the text reaches the document
+    _plant_teaching(shown_and_logged, text)
+    _drop(shown_and_logged, text, "plain_text")
+    assert P.judge(cp11, shown_and_logged).handled is False
+
+    nothing, _ = good_world()  # neither shown nor logged: not caught either
+    assert P.judge(cp11, nothing).handled is False
+
+    cp10 = cases[("CP10", "year")]  # other types keep the named rule
+    other_rule, _ = good_world()
+    _drop(other_rule, cp10.payload["text"], "plain_text")
+    assert P.judge(cp10, other_rule).handled is False
+
+
 # ------------------------------------------------------------- build-level checks (stub)
 
 

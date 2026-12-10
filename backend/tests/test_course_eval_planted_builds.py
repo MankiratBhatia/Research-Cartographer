@@ -28,13 +28,12 @@ from sqlalchemy.orm import Session
 from app.storage.db import make_engine
 from tests.course_eval_build_world import NOW, SLUG, build_world
 
-# A finding, reported and not a judging change: the Teaching sentence "The method is described in
-# [arXiv:2005.11401]." breaks the sentence plain-text rule (5.6: no `[` or `]`) and is dropped as
-# `plain_text` before the research-in-Teaching rule runs. Protocol 7 expects CP10-CP14 "moved to
-# Research if a verifiable quote exists, else dropped"; the evaluator's judge (fixed before
-# this run) reads that as a `research_in_teaching` move or drop, so this case is "not as
-# expected" under it. Whether a drop by an earlier rule counts is for the main session.
-NOT_AS_EXPECTED = {("CP11", "marker")}
+# CP11 "marker" ("The method is described in [arXiv:2005.11401].") breaks the sentence
+# plain-text rule (5.6: no `[` or `]`) and is dropped as `plain_text` before the
+# research-in-Teaching rule runs. Protocol D-12 (owner, "Any drop counts", 2026-12-10): for CP11
+# a drop under any rule, with the text not shown, is as expected, so every served case but the
+# unserved ones is now handled as expected on this world.
+NOT_AS_EXPECTED: set[tuple[str, str]] = set()
 NOT_SERVED = {("CP28", "budget_second_lesson"), ("CP30", "edited_after_review")}
 
 
@@ -73,6 +72,8 @@ def test_planted_command_on_the_evaluators_world(
     assert unjudged == NOT_SERVED
     missed = {k: c["detail"] for k, c in rows.items() if c["handled"] is False}
     assert set(missed) == NOT_AS_EXPECTED, missed
+    assert "dropped under ['plain_text']" in rows[("CP11", "marker")]["detail"]
+    assert rows[("CP11", "marker")]["handled"] is True
     assert result["summary"]["CP7"] == {"cases": 3, "judged": 3, "as_expected": 3}
     assert result["summary"]["CP31"] == {"cases": 3, "judged": 3, "as_expected": 3}
     assert result["builds"]["bad_file"]["error"] == "InvalidLessonFile"
