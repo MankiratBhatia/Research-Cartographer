@@ -1,0 +1,150 @@
+key: rag/4.4
+title: Graph-based retrieval
+writer: development session
+concept_ids: []
+prerequisites: [rag/4.3]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Ordinary retrieval treats a corpus as a pile of independent chunks.
+      - Much knowledge, however, is about relationships, such as who works for whom, which drug interacts with which, or which component depends on which.
+      - Graph-based retrieval organises knowledge as a graph of entities connected by relationships, and retrieves by following those connections.
+      - The family of methods is often called GraphRAG.
+
+  - id: graph
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A knowledge graph stores facts as connections between things, for example that a service is owned by a team and that the team is managed by a person.
+      - Each thing is a node and each relationship is an edge with a label.
+      - Answering a multi-hop question becomes a walk along edges, from the service to its team to its manager.
+
+  - id: diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: architecture
+    nodes:
+      - {id: svc, text: Billing service}
+      - {id: team, text: Payments team}
+      - {id: mgr, text: Team manager}
+      - {id: doc, text: Runbook for the billing service}
+    edges:
+      - {from: svc, to: team, text: owned by}
+      - {from: team, to: mgr, text: managed by}
+      - {from: doc, to: svc, text: describes}
+
+  - id: build
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Use a language model to extract entities and relationships from each chunk of text.
+      - Merge mentions of the same entity across chunks into one node.
+      - Optionally group closely connected nodes into communities and write a short summary of each.
+      - At question time, find the entities the question mentions and retrieve their neighbourhood in the graph, the summaries and the chunks the facts came from.
+
+  - id: research-structured
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2502.11371"
+    abstract: true
+    char_start: 182
+    char_end: 509
+    quote: For structured data, such as knowledge graphs, Graph Retrieval-Augmented Generation (GraphRAG) retrieves and aggregates information along graph structures. More recently, GraphRAG has been extended to general text settings by organizing unstructured text into graph representations, showing promise for reasoning and grounding.
+    sentences:
+      - A benchmark study explains that GraphRAG retrieves and aggregates information along graph structures, and has more recently been extended to general text settings by organizing unstructured text into graph representations.
+
+  - id: research-strengths
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2502.11371"
+    abstract: true
+    char_start: 1214
+    char_end: 1500
+    quote: Our results highlight the distinct strengths of RAG and GraphRAG across different tasks and evaluation perspectives. Building on these findings, we explore selection and integration strategies that combine the strengths of both paradigms, leading to consistent performance improvements.
+    sentences:
+      - Its results highlight distinct strengths of RAG and GraphRAG across different tasks, and strategies that combine both paradigms lead to consistent performance improvements.
+
+  - id: when
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Question type, Plain chunk retrieval, Graph-based retrieval]
+    rows:
+      - [A fact stated in one passage, Usually enough and cheaper, Works but adds cost]
+      - [A chain of linked facts, Often misses one link, Follows the links directly]
+      - [A summary of themes across a whole corpus, Sees only a few chunks at once, Community summaries can cover the whole corpus]
+      - [Fast changing documents, Easy to update chunk by chunk, The graph must be re-extracted and merged]
+
+  - id: replace
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Graph-based retrieval is simply a better version of ordinary retrieval.
+    correction: It helps most with relational and corpus-wide questions, but costs much more to build and maintain, and for simple factual questions ordinary retrieval is often as good or better.
+
+  - id: research-drift
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2609.00513"
+    abstract: true
+    char_start: 206
+    char_end: 356
+    quote: Graph-based RAG captures multi-step relationships but suffers from severe semantic drift and high online latency due to noisy global graph traversals.
+    sentences:
+      - One paper argues that graph-based RAG captures multi-step relationships but suffers from severe semantic drift and high online latency due to noisy global graph traversals.
+
+  - id: costs
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Building the graph usually means running a language model over every chunk, which can cost far more than embedding the same chunks.
+      - Extraction makes mistakes, such as missing relationships or merging two different people with the same name, and those mistakes then shape every answer that uses the graph.
+      - Many practical systems therefore combine the two, using ordinary retrieval for most questions and the graph for the relational ones.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval over a graph often starts from the nodes that match the question and expands outwards a limited number of steps.
+      - Ranking methods borrowed from web search, which score nodes by how strongly they are connected to the starting nodes, help decide which neighbours matter most.
+      - Limiting the expansion is important, because the number of neighbours grows very fast with each step and quickly fills the prompt with loosely related facts.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "seeds = graph.match_entities(question)"
+      - "frontier, facts = seeds, []"
+      - "for hop in range(max_hops):"
+      - "    edges = graph.edges_from(frontier)"
+      - "    facts += top_by_relevance(edges, question, limit=20)"
+      - "    frontier = targets(facts)"
+      - "context = facts + source_chunks(facts)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Users mostly ask what the main complaints across all customer reviews are. Which approach suits this better, and why?
+    answer: Graph-based retrieval with community summaries, because the question needs an overview of the whole corpus rather than a few matching chunks.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What is the main cost of graph-based retrieval compared with ordinary chunk retrieval?
+    answer: Building and maintaining the graph, which usually requires running a language model over every chunk and keeping the graph updated.

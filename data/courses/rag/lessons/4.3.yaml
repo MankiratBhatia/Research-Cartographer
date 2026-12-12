@@ -1,0 +1,177 @@
+key: rag/4.3
+title: Iterative and adaptive retrieval
+writer: development session
+concept_ids: []
+prerequisites: [rag/4.2]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The basic pipeline retrieves once, with the user's question, and then generates.
+      - That fails in two opposite situations.
+      - Some questions need no retrieval at all, and forcing passages into the prompt can only distract the model.
+      - Other questions need several rounds, because what to look for next only becomes clear after reading the first results.
+      - Adaptive retrieval decides whether, when and what to retrieve, instead of always retrieving once.
+
+  - id: multi-hop
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A question that needs several linked facts is called a multi-hop question.
+      - Asking who manages the team that owns the billing service needs one search to find the team and a second search to find its manager.
+      - A single search with the whole question often finds neither passage well, because neither passage contains all the words.
+
+  - id: loop
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Decide whether the question needs retrieval at all.
+      - If it does, retrieve with the best query you can form.
+      - Read the passages and either answer or decide what is still missing.
+      - Form a new query for the missing piece and retrieve again.
+      - Stop when the answer is complete, when nothing new is found, or when a limit on rounds is reached.
+
+  - id: loop-diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: q, text: Question}
+      - {id: need, text: Is retrieval needed}
+      - {id: ret, text: Retrieve}
+      - {id: read, text: Read and draft}
+      - {id: enough, text: Is the answer complete}
+      - {id: ans, text: Answer}
+    edges:
+      - {from: q, to: need}
+      - {from: need, to: ans, text: "no"}
+      - {from: need, to: ret, text: "yes"}
+      - {from: ret, to: read}
+      - {from: read, to: enough}
+      - {from: enough, to: ret, text: "no, search for the missing piece"}
+      - {from: enough, to: ans, text: "yes"}
+
+  - id: research-fixed
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2310.11511"
+    abstract: true
+    char_start: 333
+    char_end: 569
+    quote: However, indiscriminately retrieving and incorporating a fixed number of retrieved passages, regardless of whether retrieval is necessary, or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation.
+    sentences:
+      - One paper argues that indiscriminately retrieving a fixed number of passages, regardless of whether retrieval is necessary or passages are relevant, diminishes LM versatility or can lead to unhelpful response generation.
+
+  - id: research-selfrag
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2310.11511"
+    abstract: true
+    char_start: 748
+    char_end: 957
+    quote: Our framework trains a single arbitrary LM that adaptively retrieves passages on-demand, and generates and reflects on retrieved passages and its own generations using special tokens, called reflection tokens.
+    short_name: Self-RAG
+    sentences:
+      - Self-RAG trains a single LM that adaptively retrieves passages on-demand and reflects on retrieved passages and its own generations using special tokens, called reflection tokens.
+
+  - id: research-once
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2305.06983"
+    abstract: true
+    char_start: 277
+    char_end: 573
+    quote: Most existing retrieval augmented LMs employ a retrieve-and-generate setup that only retrieves information once based on the input. This is limiting, however, in more general scenarios involving generation of long texts, where continually gathering information throughout generation is essential.
+    sentences:
+      - A paper on active retrieval notes that most retrieval augmented LMs only retrieve information once based on the input, which is limiting for generation of long texts, where continually gathering information throughout generation is essential.
+
+  - id: research-flare
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2305.06983"
+    abstract: true
+    char_start: 752
+    char_end: 1063
+    quote: We propose Forward-Looking Active REtrieval augmented generation (FLARE), a generic method which iteratively uses a prediction of the upcoming sentence to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens.
+    short_name: FLARE
+    sentences:
+      - FLARE iteratively uses a prediction of the upcoming sentence as a query to retrieve relevant documents, and regenerates the sentence if it contains low-confidence tokens.
+
+  - id: signals
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Signal for retrieving, How it works, Weakness]
+    rows:
+      - [A classifier on the question, Predicts whether the question needs outside knowledge, Must be trained and can misjudge unusual questions]
+      - [The model's own confidence, Retrieves when the next words have low probability, Models can be confidently wrong]
+      - [Special tokens learned in training, The model itself emits a request to retrieve, Needs a specially trained model]
+      - [A planner that reads results, An agent decides the next query after each round, Slower and harder to control]
+
+  - id: research-gate
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.13744"
+    abstract: true
+    char_start: 0
+    char_end: 171
+    quote: We propose a statistical proxy framework for retrieval-augmented generation (RAG) that formalizes how language models balance internal predictions with retrieved evidence.
+    sentences:
+      - A theoretical note proposes a statistical proxy framework for RAG that formalizes how language models balance internal predictions with retrieved evidence.
+
+  - id: more-rounds
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: More rounds of retrieval always produce better answers.
+    correction: Each round costs time and money and can pull in passages that drift away from the question, so good systems stop as soon as the answer is complete.
+
+  - id: agents
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - When a language model is allowed to call the search tool itself, as often as it likes, the system is usually called agentic retrieval.
+      - The model writes a query, reads the results, decides whether to search again, and finally writes the answer.
+      - This is flexible and handles complex questions well, but it is slower, harder to predict and harder to test than a fixed pipeline, so limits on the number of steps and careful logging are essential.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "notes = []"
+      - "query = question"
+      - "for round in range(max_rounds):"
+      - "    notes += retrieve(query, top=5)"
+      - "    decision = llm.decide(question, notes)     # answer, or a new query"
+      - "    if decision.ready:"
+      - "        return decision.answer"
+      - "    query = decision.next_query"
+      - "return llm.answer(question, notes)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A user asks which country the founder of a certain company was born in. Why might a single search fail, and what would an iterative system do?
+    answer: The passages about the founder's name and birthplace may be separate, so an iterative system first finds the founder, then searches for that person's birthplace.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Give one reason not to retrieve for every question.
+    answer: Some questions need no outside knowledge, and irrelevant passages can distract the model and add cost.
