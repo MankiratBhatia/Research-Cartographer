@@ -1,6 +1,6 @@
 # Phase 8 learning step A5: the RAG course (record)
 
-Status: **written and built at zero spend; not frozen.** The freeze (protocol 9.2.1, gate narrowed by
+Status: **written, built at zero spend and stored in `data/app.db`; not frozen.** The freeze (protocol 9.2.1, gate narrowed by
 D-11), the real-database build, the sample draw and the owner's reading are separate, approved
 steps (protocol section 23, rows 5 and 6).
 
@@ -67,10 +67,31 @@ Rehearsal `rehearsal-3` (2026-12-12): `python -m eval.course_run structural` on 
   output pinned by `backend/tests/test_course_eval_author_markers.py`; the whole structural run
   takes about 3 minutes.
 
+## Build on `data/app.db` (2026-12-12, approved by the owner)
+
+- Backup first: `data/app.db.backup-2026-12-12-pre-a5`, a byte copy (sha256
+  `1a2cb48a…d83e39bd`, equal to the database before the change; listed in
+  `docs/DEVELOPMENT_MODE.md`).
+- `scripts.curriculum_sync`: 12 concepts inserted, 13 prerequisite edges, 5 linked to map
+  concepts.
+- `scripts.course_build` for each topic (no model request, no job, no network):
+
+  | Topic | Course | Lessons (shared) | Part gaps | Needs review |
+  |---|---|---|---|---|
+  | `rag` | v1 built | 37 (9) | 0 of 14 | 0 |
+  | `transformers` | v1 built | 4 (4) | 12 of 14 | 0 |
+  | `hyperspectral-image-fusion` | v1 built | 1 (1) | 13 of 14 | 0 |
+  | `text-to-motion-diffusion-model` | v1 built | 3 (3) | 12 of 14 | 0 |
+
+  The three other topics reuse the library lessons `rag` stored (37 lesson rows, 1711 claim rows
+  in all). A second `rag` build reused v1 and stored nothing. `pragma integrity_check` is ok and
+  `foreign_key_check` is empty. The earlier primer-format courses are untouched.
+- Run with `DATA_DIR` at this branch's `data/` (curriculum, courses, allow-list) and
+  `CACHE_DIR` at the main checkout's cache; the `.course2.json` files were copied to the main
+  checkout's `data/out/`.
+
 ## What remains (each needs the owner's approval)
 
-1. Back up `data/app.db`, then `make curriculum-sync` and `make course-build TOPIC=<slug>` for the
-   four topics on the real database.
-2. The freeze: `python -m eval.course_run structural` on a registered snapshot, planted errors
+1. The freeze: `python -m eval.course_run structural` on a registered snapshot, planted errors
    (protocol section 7), record the course version hash.
-3. `python -m eval.course_run draw-sample` (once) and the owner's reading against 9.2.
+2. `python -m eval.course_run draw-sample` (once) and the owner's reading against 9.2.
