@@ -146,7 +146,8 @@ from app.learn.retrieve import Candidate
 
 # v2: contract 16, C17 (f) discarded_passage_id, (h) decimal end rule.
 # v3: contract 17, C18: library lessons over the course cap refuse the course.
-VERIFY_VERSION = "verify_v3"
+# v4: metadata records keyed by paper id, arXiv published value is the year (owner, 2026-12-12).
+VERIFY_VERSION = "verify_v4"
 TOP = 5
 COPIED_RUN = 8
 MIN_NAME_CHARS = 3

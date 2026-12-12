@@ -1459,6 +1459,6 @@ def test_library_lessons_at_the_course_cap_leave_no_room_for_topic_quotes(
 def test_verify_lesson_version_names_c18() -> None:
     from app.learn.verify import VERIFY_VERSION, library_cap_excess
 
-    assert VERIFY_VERSION == "verify_v3"
-    assert course_build._versions()["verify"] == "verify_v3"
+    assert VERIFY_VERSION == "verify_v4"
+    assert course_build._versions()["verify"] == "verify_v4"
     assert library_cap_excess({"a": 12, "b": 13, "c": 20}) == ["b", "c"]

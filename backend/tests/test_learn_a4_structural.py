@@ -378,8 +378,7 @@ def test_cs9_labels_support_records_and_footers(built: Any) -> None:
         ("arxiv", "arxiv_licence", "http://creativecommons.org/licenses/by/4.0/"),
     ]
     # Every record is keyed by the paper id, the OpenAlex one too (owner, 2026-12-12).
-    assert len({r.record_key for r in meta.records}) == 1
-    assert all(r.record_key != "" and not r.record_key.startswith("W") for r in meta.records)
+    assert [r.record_key for r in meta.records] == [P1, P1, P1]
 
 
 def test_cs10_zero_spend_lessons_are_not_checked_and_not_flagged_for_the_cap(built: Any) -> None:

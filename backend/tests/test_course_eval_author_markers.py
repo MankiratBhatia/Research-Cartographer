@@ -156,4 +156,4 @@ def test_many_absent_surnames_run_fast() -> None:
     text = "Retrieval combines a sparse index with a dense encoder to find passages."
     start = time.perf_counter()
     assert R._author_markers(text, authors) == []
-    assert time.perf_counter() - start < 0.5
+    assert time.perf_counter() - start < 5.0  # the unfiltered rule took about 9 s

@@ -36,7 +36,7 @@ exempt from the caps.
 - At zero spend no Teaching sentence is checked against a reference (the allow-list has no arXiv
   section and the checker is not run), so every Teaching sentence is "standard, not checked". That
   is reported, not hidden: the checker over A5 is the optional paid step K.
-- `data/app.db` was not changed.
+- These development builds ran on a scratch copy; `data/app.db` was changed only by the approved build below.
 
 ## Structural rehearsal (not the freeze)
 
@@ -50,7 +50,7 @@ Rehearsal `rehearsal-3` (2026-12-12): `python -m eval.course_run structural` on 
   1. **Repeated units across blocks** (lessons 1.4, 2.1, 6.3). CS9 matches `kept` log entries to
      Teaching units by text across a lesson, so a cell or label repeated in two blocks counted
      twice. Fixed in the lessons (wording made unique); repeats inside one block are accepted.
-     The evaluator's text-only matching is noted as a finding; nothing in `eval/` was changed.
+     The evaluator's text-only matching is noted as a finding; the CS9 rule was not changed.
   2. **Metadata records** (9 blocks in 7.1 and 8.2): the application stores the arXiv record's
      `value` as the full `published_at` date and the OpenAlex record's `record_key` as the
      OpenAlex work id; the evaluator reads `value` as the year and `record_key` as the paper id.
@@ -89,6 +89,32 @@ Rehearsal `rehearsal-3` (2026-12-12): `python -m eval.course_run structural` on 
 - Run with `DATA_DIR` at this branch's `data/` (curriculum, courses, allow-list) and
   `CACHE_DIR` at the main checkout's cache; the `.course2.json` files were copied to the main
   checkout's `data/out/`.
+
+## Review findings (2026-12-12)
+
+Both final reviews ran on the branch. The security review passed with notes; the invariant review
+required one change.
+
+- **Verifier version (blocking, fixed).** The metadata change altered shown documents without a
+  new verifier version, so a lesson stored under `verify_v3` before it shared a re-run key with a
+  build after it (confirmed: a scratch rebuild raised `LessonDrift` on `rag/7.1`). The verifier is
+  now `verify_v4`, so nothing built under `verify_v3` is reused. The courses in `data/app.db` were
+  built under `verify_v3` with the new records; rebuilding them under `verify_v4` is pending the owner's approval.
+- **Evaluator independence.** Protocol section 14 says the implementer never edits `eval/**`. The
+  CS6 speed change in `eval/course_rules.py` was made by the evaluator's agent (eval-engineer) at
+  the owner's request ("Yes, speed it up", 2026-12-12), with output pinned identical against the
+  original by a test. It is recorded here as an exception, not a rule change.
+- **Lesson count.** The plan and protocol K count 36 lessons; the course has 37 (28 topic and 9
+  library lessons).
+- **Rendering.** The frontend has no renderer for the A4 lesson blocks yet; that is step A6.
+  Quotes may hold `[` and `]` and are exempt from the sentence rule's markup checks, so the A6
+  renderer must show them as plain React text, as the frontend's trust rules already require.
+- **Teaching beyond the mechanical rules.** A few Teaching sentences state general findings of
+  the field without a citation (for example in 7.1). They carry none of 5.4's markers, so the
+  rules pass them; only the checker (paid step K) or the owner's reading can judge them.
+- Smaller fixes: the lesson 3.8 prompt-building pseudocode now marks where each source begins and
+  ends; the structural test pins `record_key` to the paper id; the author-rule timing test allows
+  5 s instead of 0.5 s.
 
 ## What remains (each needs the owner's approval)
 
