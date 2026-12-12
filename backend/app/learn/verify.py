@@ -1022,7 +1022,8 @@ def _metadata_sentence(name: str, meta: PaperMetadata) -> tuple[str, MetadataRec
                 source="arxiv",
                 record_key=meta.paper_id,
                 field="published_at",
-                value=meta.published_on.isoformat(),
+                # The record's value is what the sentence shows: the year (owner, 2026-12-12).
+                value=str(meta.published_on.year),
                 fetched_on=meta.arxiv_fetched_on,
             ),
         )
@@ -1032,7 +1033,9 @@ def _metadata_sentence(name: str, meta: PaperMetadata) -> tuple[str, MetadataRec
             f"{meta.cited_by_fetched_on.isoformat()}).",
             MetadataRecord(
                 source="openalex",
-                record_key=meta.openalex_id or meta.paper_id,
+                # Every record is keyed by the paper id, whatever its source (owner,
+                # 2026-12-12); the OpenAlex work id stays in paper_external.
+                record_key=meta.paper_id,
                 field="cited_by_count",
                 value=str(meta.cited_by_count),
                 fetched_on=meta.cited_by_fetched_on,
