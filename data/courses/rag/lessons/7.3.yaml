@@ -1,0 +1,155 @@
+key: rag/7.3
+title: Open problems
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/7.2]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval-augmented generation works well enough to be used everywhere, but many basic questions remain open.
+      - This lesson lists the main ones, and the research quotations show how individual papers state their own limitations.
+
+  - id: problems
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Open problem, Why it is hard]
+    rows:
+      - [Trustworthy evaluation, Automatic judges can be unreliable and human review is slow and costly]
+      - [Faithful citations, A model can cite a source it did not actually use]
+      - [Knowing when to stop, Systems must judge whether they have gathered enough information]
+      - [Conflicting sources, Passages may disagree with each other or with the model's own knowledge]
+      - [Reproducibility, Results depend on changing closed models and on unpublished details]
+      - [Documents beyond plain text, Tables and charts and layouts remain hard to retrieve and read]
+      - [Contested questions, Many questions have several legitimate answers rather than one correct one]
+
+  - id: research-eval
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2607.01852"
+    abstract: true
+    char_start: 414
+    char_end: 479
+    quote: RAGAs based faithfulness shows limited reliability in this setup.
+    sentences:
+      - On evaluation, a chunking study finds that RAGAs based faithfulness shows limited reliability in its setup.
+
+  - id: research-citations
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2606.28358"
+    abstract: true
+    char_start: 203
+    char_end: 360
+    quote: However, the faithfulness of these citations -- whether the model genuinely uses a source to generate an answer -- remains a critical, unverified assumption.
+    sentences:
+      - On citations, a study argues that whether the model genuinely uses a source to generate an answer remains a critical, unverified assumption.
+
+  - id: research-stopping
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2604.19899"
+    abstract: true
+    char_start: 157
+    char_end: 264
+    quote: However, these systems struggle to decide when to stop searching once enough information has been gathered.
+    sentences:
+      - On stopping, a reproducibility study notes that multi-retrieval systems struggle to decide when to stop searching once enough information has been gathered.
+
+  - id: research-repro
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2604.19899"
+    abstract: true
+    char_start: 781
+    char_end: 1044
+    quote: Our results confirm MetaRAG's relative improvements over standard RAG and reasoning-based baselines, but also reveal lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details, and unreleased prompts.
+    sentences:
+      - On reproducibility, the same study confirms relative improvements but reveals lower absolute scores than reported, reflecting challenges with closed-source LLM updates, missing implementation details and unreleased prompts.
+
+  - id: research-conflict
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2508.15253"
+    abstract: true
+    char_start: 157
+    char_end: 378
+    quote: However, when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge, known as context-memory conflict.
+    sentences:
+      - On conflicts, one paper notes that when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict, known as context-memory conflict.
+
+  - id: research-visual
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2412.14457"
+    abstract: true
+    char_start: 911
+    char_end: 1084
+    quote: Experimental results demonstrate the effectiveness of VISA for visual source attribution on documents' original look, as well as highlighting the challenges for improvement.
+    sentences:
+      - On documents beyond plain text, the authors of VISA report its effectiveness for visual source attribution while highlighting the challenges for improvement.
+
+  - id: research-opinion
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2604.12138"
+    abstract: true
+    char_start: 162
+    char_end: 359
+    quote: This position paper argues that this creates a factual bias where RAG systems optimize for reducing epistemic uncertainty while ignoring the aleatoric uncertainty, inherent in opinion-rich content.
+    sentences:
+      - On contested questions, a position paper argues that RAG systems have a factual bias, optimizing for reducing epistemic uncertainty while ignoring the aleatoric uncertainty inherent in opinion-rich content.
+
+  - id: research-late
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2504.19754"
+    abstract: true
+    char_start: 1104
+    char_end: 1206
+    quote: In contrast, late chunking offers higher efficiency but tends to sacrifice relevance and completeness.
+    sentences:
+      - On chunking, one study finds that late chunking offers higher efficiency but tends to sacrifice relevance and completeness.
+
+  - id: solved
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Retrieval-augmented generation is a solved problem, and only engineering details remain.
+    correction: Basic questions such as how to evaluate systems reliably, how to make citations faithful and how to handle conflicting sources are still open research problems.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Many of these problems are linked.
+      - Without trustworthy evaluation, it is hard to know whether a new method for citations or conflicts really helps, and without reproducible setups, it is hard to compare methods across papers.
+      - That is why progress on measurement often unlocks progress elsewhere.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Name two open problems of retrieval-augmented generation.
+    answer: Any two of these, trustworthy evaluation, faithful citations, knowing when to stop retrieving, conflicting sources, reproducibility, documents beyond plain text and contested questions.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A paper reports a large gain from a new method, but you cannot reproduce it. Which open problem does this illustrate?
+    answer: Reproducibility, since results depend on changing closed models and on details that papers do not always publish.

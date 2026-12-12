@@ -1,0 +1,116 @@
+key: rag/6.3
+title: Sparse, dense and hybrid retrieval, and chunk retrieval versus graphs
+writer: development session
+concept_ids: [rank-fusion]
+prerequisites: [rag/6.2, rag/4.4, rank-fusion]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - This lesson gathers two comparisons that come up in every design discussion.
+      - The first is which kind of search to use for chunks, keyword, embedding or both.
+      - The second is whether to search chunks at all or to build a graph of entities and relationships.
+
+  - id: retrievers
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Property, Sparse keyword search, Dense embedding search, Hybrid]
+    rows:
+      - [Matches, Exact words, Meaning, Both]
+      - [Rare names and codes, Strong, Weak, Strong]
+      - [Different wording for the same idea, Weak, Strong, Strong]
+      - [Needs training data, "No", Benefits from it, Benefits from it]
+      - [Works in a new specialised field, Usually well, May need adapting, Usually well]
+      - [Explains its matches, Shows the matching words, Hard to explain, Partly]
+      - [Running cost, Low, Moderate, Highest of the three]
+
+  - id: research-sparse-dense
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    passage_id: 4151
+    char_start: 272
+    char_end: 373
+    quote: Conversely, the dense, latent semantic encoding is complementary to sparse representations by design.
+    sentences:
+      - The dense retrieval paper describes dense, latent semantic encoding as complementary to sparse representations by design.
+
+  - id: default
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Because the two kinds of search fail differently, hybrid search is a common and safe default for general document collections.
+      - Pure keyword search remains a fine choice for collections full of codes and exact terms, and pure embedding search for short, conversational content where wording varies a lot.
+      - In every case, a reranker on top of the first stage usually improves the final order more than switching the first stage.
+
+  - id: graphs
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Property, Chunk retrieval, Graph-based retrieval]
+    rows:
+      - [Best questions, Facts stated in a few passages, Chains of relations and corpus-wide themes]
+      - [Building cost, Embedding each chunk, A language model pass over each chunk plus merging]
+      - [Keeping it current, Re-embed changed chunks, Re-extract and merge changed facts]
+      - [Typical failure, Missing one link of a chain, Extraction errors and drifting along loosely related edges]
+
+  - id: research-graph-tradeoff
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2502.11371"
+    abstract: true
+    char_start: 691
+    char_end: 859
+    quote: Consequently, a systematic understanding of the relative strengths, limitations, and trade-offs between RAG and GraphRAG on widely used text benchmarks remains limited.
+    sentences:
+      - A benchmark study notes that a systematic understanding of the relative strengths, limitations and trade-offs between RAG and GraphRAG on widely used text benchmarks remains limited.
+
+  - id: research-graph-robust
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2603.05698"
+    abstract: true
+    char_start: 337
+    char_end: 417
+    quote: However, inconsistent retrieved information can negatively affect LLM responses.
+    sentences:
+      - A comparative study of graph-based retrieval starts from the observation that inconsistent retrieved information can negatively affect LLM responses.
+
+  - id: winner
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: There is one best retrieval method that should be used everywhere.
+    correction: Each method wins on some kinds of questions and collections, so the right choice depends on your data and your questions and should be settled by measurement.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - A middle ground between sparse and dense search is learned sparse retrieval, where a neural model decides which words, including related words that do not appear in the text, should be weighted in a keyword index.
+      - Another middle ground is late interaction, which keeps one vector per token instead of one per passage and matches question tokens to their best passage tokens, giving finer matching than a single vector at a higher storage cost.
+      - Both show that the line between keyword and embedding search is less sharp than the simple comparison suggests.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your collection is technical manuals full of part numbers, and users describe problems in everyday words. Which retrieval would you start with?
+    answer: Hybrid search, because part numbers need keyword matching and everyday descriptions need embedding search.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Most questions to your system are single facts from policy documents that change weekly. Is graph-based retrieval worth its cost here?
+    answer: Probably not, since single facts are handled well by chunk retrieval and weekly changes would make the graph costly to keep current.

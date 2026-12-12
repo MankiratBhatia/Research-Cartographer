@@ -1,0 +1,135 @@
+key: rag/8.2
+title: Further reading and a path onwards
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/7.3]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - You now know how a retrieval-augmented system works, how to build and measure one, and where the research stands.
+      - This last lesson suggests what to read and learn next, depending on where you want to go.
+
+  - id: paths
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [If you want to, Learn more about, Why]
+    rows:
+      - [Build better systems, Information retrieval and evaluation, Most quality gains come from retrieval and measurement]
+      - [Understand the models, Transformers and attention and training, The generator and the embedder are both transformers]
+      - [Work with documents, Document parsing and layout analysis, Real documents are messy and parsing decides what can be found]
+      - [Do research, The papers on the map and their open problems, The map shows where recent work is concentrated]
+      - [Ship to users, Security and privacy and monitoring, Production systems fail in ways demonstrations do not]
+
+  - id: start-meta-survey
+    layer: core
+    label: metadata
+    kind: metadata
+    paper_id: "2312.10997"
+    fields: [published]
+
+  - id: research-survey
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    abstract: true
+    char_start: 782
+    char_end: 932
+    quote: It meticulously scrutinizes the tripartite foundation of RAG frameworks, which includes the retrieval, the generation and the augmentation techniques.
+    sentences:
+      - For a broad overview, a widely used survey scrutinizes the tripartite foundation of RAG frameworks, the retrieval, the generation and the augmentation techniques.
+
+  - id: research-review
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2601.05264"
+    abstract: true
+    char_start: 801
+    char_end: 1017
+    quote: This document is a practical framework for the deployment of resilient, secure, and domain-adaptable RAG systems, synthesizing insights from academic literature, industry reports, and technical implementation guides.
+    sentences:
+      - For engineering practice, a recent review presents itself as a practical framework for the deployment of resilient, secure and domain-adaptable RAG systems.
+
+  - id: research-original
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 671
+    char_end: 857
+    quote: We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation.
+    sentences:
+      - For the origin of the name, the original paper explores a general-purpose fine-tuning recipe for retrieval-augmented generation, models which combine pre-trained parametric and non-parametric memory.
+
+  - id: dpr-meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2004.04906"
+    fields: [published]
+
+  - id: research-dense
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    abstract: true
+    char_start: 194
+    char_end: 407
+    quote: In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dual-encoder framework.
+    sentences:
+      - For dense retrieval, the paper that showed retrieval can be practically implemented using dense representations alone is a good starting point.
+
+  - id: gap-related-topics
+    layer: deeper
+    label: gap
+    kind: gap
+
+  - id: practice
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Build a small system over documents you know well, so you can judge its answers.
+      - Write twenty or thirty test questions with the passages that answer them.
+      - Measure recall and answer quality, then change one component at a time.
+      - Read the failures and classify them with the taxonomy from the debugging lesson.
+      - Read one recent paper from the map in an area where your system struggles.
+
+  - id: reading-papers
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: The newest paper on a technique is always the best one to read first.
+    correction: Newer papers often assume the ideas of older ones, so reading a survey and one or two founding papers first makes the newer work much easier to judge.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - When you read a paper, look for what was compared, on which data, and with what measure.
+      - A gain reported on one benchmark may not hold on your documents, and a method compared only with weak baselines may not beat a well tuned simple system.
+      - The habit of asking how a result would transfer to your own setting is the most useful thing to carry away from this course.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: You want to improve answer quality on your own system. What should you read about first, according to this lesson?
+    answer: Information retrieval and evaluation, since most quality gains come from better retrieval and better measurement.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What three things should you look for when reading a paper's results?
+    answer: What was compared, on which data, and with what measure.

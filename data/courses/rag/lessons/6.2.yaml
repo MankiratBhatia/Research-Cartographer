@@ -1,0 +1,114 @@
+key: rag/6.2
+title: Retrieval versus fine-tuning versus long context
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/6.1, rag/1.3]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The third lesson of the course introduced three ways to give a model knowledge.
+      - With the whole pipeline now understood, this lesson compares them in more depth, as an engineer choosing between them would.
+
+  - id: table
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Concern, Retrieval, Fine-tuning, Long context]
+    rows:
+      - [Adding new facts, Add documents to the index, Train again on new data, Add the text to every prompt]
+      - [Removing a fact, Delete the documents, Hard and uncertain, Stop including the text]
+      - [Citing sources, Natural, Not possible, Possible if the text is labelled]
+      - [Cost per question, Moderate, Low once trained, High for large texts]
+      - [Upfront cost, Building the pipeline, Training runs and data preparation, Almost none]
+      - [Collection size, Very large, Limited by what training can absorb, Limited by the window]
+      - [Teaches style and skills, "No", "Yes", Only through examples in the prompt]
+
+  - id: hybrids
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - In practice the strongest systems mix the approaches.
+      - A model can be fine-tuned to use retrieved passages well, for example to quote them, cite them and refuse when they are insufficient, while retrieval supplies the facts.
+      - Long context windows let a retrieval system send more and longer passages, or whole small documents once retrieval has found them.
+
+  - id: research-finetune
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2510.01600"
+    abstract: true
+    char_start: 718
+    char_end: 849
+    quote: In this paper, we evaluate and compare several RAG fine-tuning strategies, including independent, joint, and two-phase fine-tuning.
+    sentences:
+      - One study compares several RAG fine-tuning strategies, including independent, joint and two-phase fine-tuning.
+
+  - id: research-depends
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2510.01600"
+    abstract: true
+    char_start: 1047
+    char_end: 1264
+    quote: We conclude the optimal fine-tuning strategy to use depends on whether the training dataset includes context labels and whether a grid search over the learning rates for the embedding and generator models is required.
+    sentences:
+      - It concludes that the optimal fine-tuning strategy depends on whether the training dataset includes context labels and whether a grid search over the learning rates for the embedding and generator models is required.
+
+  - id: research-instruct
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2507.05714"
+    abstract: true
+    char_start: 511
+    char_end: 685
+    quote: Even the limited studies that fine-tune RAG generative models often \textit{lack a granular focus on RAG task} or \textit{a deeper utilization of chain-of-thought processes}.
+    sentences:
+      - An instruction-tuning paper argues that the limited studies that fine-tune RAG generative models often lack a granular focus on RAG task or a deeper utilization of chain-of-thought processes.
+
+  - id: long-kills
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: As context windows grow, retrieval will become unnecessary.
+    correction: Larger windows help, but processing a huge context for every question stays slow and costly, models still overlook facts in very long inputs, and most collections are far larger than any window.
+
+  - id: decide
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - If the knowledge fits comfortably in the window and questions are few, try putting it all in the prompt first, since it is the simplest.
+      - If the knowledge is large, changes, must be cited or must respect permissions, use retrieval.
+      - If the problem is style, format or a missing skill, consider fine-tuning, possibly on top of retrieval.
+      - Whatever you choose, compare it with the simplest alternative on your own questions.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - The cost of long context comes from attention, whose work grows quickly with the length of the input.
+      - Engineers reduce it by caching the processed form of a long, fixed prefix, so that many questions about the same document pay for reading it only once.
+      - That caching makes long context attractive for a single large document that many questions are asked about, and much less so for a large, changing collection.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A lawyer wants to ask many questions about one long contract that never changes. Which approach is the simplest reasonable choice?
+    answer: Putting the whole contract in the context, ideally with caching of the processed contract, since it fits and does not change.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A company has millions of support tickets and wants answers that cite them. Which approach fits?
+    answer: Retrieval, because the collection is far too large for any context window and answers must cite their sources.
