@@ -1,0 +1,6 @@
+# The hyperspectral image fusion course outline (learning step A5): shared library lessons only.
+# Written in a development session with an AI assistant (Claude Code). Parts without a lesson
+# show the contract's Part Gap sentence.
+topic: hyperspectral-image-fusion
+parts:
+  p01: [library/vectors-and-similarity]
