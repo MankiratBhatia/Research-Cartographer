@@ -1,0 +1,144 @@
+key: library/vectors-and-similarity
+title: Vectors and similarity
+writer: development session
+concept_ids: [vectors-and-similarity]
+prerequisites: []
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A vector is simply an ordered list of numbers.
+      - You can picture a vector with two numbers as an arrow on a flat map, pointing from the origin to the spot those two numbers name.
+      - Search systems turn pieces of text into vectors so that a computer can measure how close two meanings are by measuring how close two arrows are.
+      - Real systems use hundreds of numbers per vector instead of two, but the geometry works the same way.
+
+  - id: direction
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - For text, the direction an arrow points matters more than its length.
+      - Two arrows that point the same way stand for texts about the same thing, even if one arrow is longer.
+      - Arrows at right angles stand for texts that have nothing in common, and arrows pointing in opposite directions stand for opposites in whatever the numbers measure.
+
+  - id: cosine
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Cosine similarity is the standard way to compare directions.
+      - It gives a value between minus one and one, where one means the same direction, zero means unrelated and minus one means opposite.
+      - Because it ignores length, a short note and a long report about the same subject can still score as very similar.
+
+  - id: cosine-example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The vectors 3, 4 and 4, 3 point in nearly the same direction, and their cosine similarity is 0.96.
+      - The vectors 3, 4 and 6, 8 point in exactly the same direction, so their cosine similarity is 1.0 even though one is twice as long.
+      - The vectors 3, 4 and -4, 3 are at right angles, so their cosine similarity is 0.0.
+    records:
+      - function: cosine
+        inputs: {a: [3, 4], b: [4, 3]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [3, 4], b: [6, 8]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [3, 4], b: [-4, 3]}
+        precision: 2
+
+  - id: playground
+    layer: core
+    label: example
+    kind: widget
+    widget: cosine-playground
+    inputs: {a: [3, 4], b: [4, 3]}
+    sentences:
+      - Move either arrow and watch the cosine similarity change with the angle between them.
+
+  - id: length-matters
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A longer vector means the text is more relevant.
+    correction: Cosine similarity ignores length entirely, so relevance comes from the direction of the vector, not from how long it is.
+
+  - id: dot-norm
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Cosine similarity is built from two simpler operations.
+      - The dot product multiplies the two vectors number by number and adds the results.
+      - The norm, or length, of a vector is the square root of the sum of its squared numbers.
+      - Cosine similarity is the dot product divided by the product of the two lengths, which is what removes the effect of length.
+      - If every vector is first scaled to length one, the dot product and the cosine similarity become the same number, which is why many search systems store vectors that way.
+
+  - id: dot-example
+    layer: deeper
+    label: example
+    kind: example
+    sentences:
+      - For the vectors 3, 4 and 4, 3, the dot product is 24.0 and each vector has length 5.0.
+      - Dividing gives the same cosine similarity of 0.96 as before.
+    records:
+      - function: dot
+        inputs: {a: [3, 4], b: [4, 3]}
+        precision: 1
+      - function: norm
+        inputs: {a: [3, 4]}
+        precision: 1
+      - function: cosine
+        inputs: {a: [3, 4], b: [4, 3]}
+        precision: 2
+
+  - id: steps
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Multiply the first numbers of the two vectors, then the second numbers, and so on.
+      - Add those products to get the dot product.
+      - Compute the length of each vector.
+      - Divide the dot product by the two lengths multiplied together.
+
+  - id: high-dims
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - In hundreds of dimensions, intuition from flat maps starts to fail in useful ways.
+      - Random directions in a high dimensional space are almost always close to right angles with each other, so a cosine similarity well above zero is already meaningful.
+      - That is also why the absolute value of a similarity says little on its own; what matters is how one candidate compares with the others for the same question.
+      - Other distance measures exist, such as straight line distance, and for vectors of length one they rank candidates in the same order as cosine similarity.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def cosine(a, b):"
+      - "    dot = sum(x * y for x, y in zip(a, b))"
+      - "    norm_a = sqrt(sum(x * x for x in a))"
+      - "    norm_b = sqrt(sum(y * y for y in b))"
+      - "    return dot / (norm_a * norm_b)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: One vector is the other multiplied by ten. What is their cosine similarity?
+    answer: One, because multiplying by a positive number changes the length but not the direction.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Every vector in your index has length one. Which cheaper operation gives the same ranking as cosine similarity?
+    answer: The plain dot product, since dividing by two lengths of one changes nothing.

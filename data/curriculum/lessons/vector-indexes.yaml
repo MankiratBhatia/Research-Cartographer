@@ -1,0 +1,128 @@
+key: library/vector-indexes
+title: Vector indexes and approximate nearest-neighbour search
+writer: development session
+concept_ids: [vector-indexes]
+prerequisites: [embeddings]
+blocks:
+  - id: problem
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Comparing a question vector with every stored vector one by one is called exact or brute force search.
+      - It always finds the true closest vectors, and for a few thousand passages it is fast enough.
+      - For millions of passages, comparing against everything for every question becomes too slow and too costly.
+      - A vector index is a data structure that finds very close vectors without looking at all of them.
+
+  - id: approximate
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Most vector indexes are approximate, which means they trade a little accuracy for a lot of speed.
+      - They usually return most of the true nearest neighbours, but occasionally miss one that a full comparison would have found.
+      - This kind of search is called approximate nearest-neighbour search, often shortened to ANN.
+      - A vector database is a storage system built around such an index, with extras such as filtering by metadata and updating vectors over time.
+
+  - id: library-analogy
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Think of finding a book in a huge library.
+      - Brute force means walking past every shelf.
+      - An index is like first going to the right floor and the right section, then searching only those shelves, which is much faster but can miss a book that was shelved in an unexpected place.
+
+  - id: families
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Approach, Main idea, Typical trade-off]
+    rows:
+      - [Flat search, Compare with every vector, Exact but slow for large collections]
+      - [Clustering into lists, Group similar vectors and search only the nearest groups, Fast but can miss neighbours in groups it skips]
+      - [Navigable graphs, Link each vector to near neighbours and walk the links towards the question, Very fast and accurate but uses extra memory]
+      - [Compressed vectors, Store shorter codes that approximate each vector, Saves memory but makes similarities less precise]
+
+  - id: exact-is-better
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: An approximate index makes retrieval worse, so serious systems should always search exactly.
+    correction: The small loss from approximation is usually far smaller than other errors in the system, such as a poor chunk or a weak embedding, and exact search does not scale to large collections.
+
+  - id: graph
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The most widely used index family today builds a graph in which each vector is linked to a handful of its near neighbours.
+      - To answer a question, the search starts at an entry point and repeatedly moves to whichever linked vector is closer to the question vector.
+      - Layered versions keep a few long range links at the top layers for big jumps and many short range links at the bottom for fine adjustment, much like taking a motorway, then main roads, then side streets.
+      - A setting that controls how many candidates the search keeps in view lets engineers trade speed against how often the true nearest neighbours are found.
+
+  - id: graph-steps
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Enter the graph at a fixed starting vector on the top layer.
+      - Move along links to whichever neighbour is closest to the question vector, until no neighbour is closer.
+      - Drop down one layer and continue from the same vector with its denser links.
+      - On the bottom layer, keep a short list of the closest vectors seen and return them.
+
+  - id: graph-diagram
+    layer: deeper
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: top, text: Top layer with few long links}
+      - {id: mid, text: Middle layer}
+      - {id: bottom, text: Bottom layer with every vector}
+      - {id: result, text: Closest vectors found}
+    edges:
+      - {from: top, to: mid, text: big jumps first}
+      - {from: mid, to: bottom, text: finer steps}
+      - {from: bottom, to: result, text: return the best}
+
+  - id: measure
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - The quality of an approximate index is measured by comparing its results with those of exact search on the same questions.
+      - The share of the true nearest neighbours that the index also returns is called its recall, the same word used for retrieval quality in general.
+      - Engineers tune the index until that recall is high enough for their use and the answers come back fast enough.
+      - Filtering is a practical complication, because searching for the nearest vectors among only, say, one customer's documents can break the shortcuts the index relies on.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "current = entry_point"
+      - "for layer in layers_from_top_to_bottom:"
+      - "    improved = True"
+      - "    while improved:"
+      - "        improved = False"
+      - "        for n in neighbours(current, layer):"
+      - "            if similarity(n, query) > similarity(current, query):"
+      - "                current, improved = n, True"
+      - "return best_candidates_near(current)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What does an approximate nearest-neighbour index give up in exchange for speed?
+    answer: A small chance of missing some of the true closest vectors that an exact search would have found.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your vector search is fast but sometimes misses obviously relevant passages. Which kind of setting would you raise first?
+    answer: The setting that makes the search keep more candidates in view, which finds the true neighbours more often at the cost of speed.

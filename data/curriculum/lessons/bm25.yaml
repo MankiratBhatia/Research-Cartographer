@@ -1,0 +1,151 @@
+key: library/bm25
+title: Keyword retrieval with BM25
+writer: development session
+concept_ids: [bm25]
+prerequisites: []
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Keyword retrieval finds documents that contain the words of the question.
+      - BM25 is the classic formula for scoring how well a document matches a set of query words, and it remains a strong baseline that every new retriever is compared against.
+      - It rewards a document for containing the query words, rewards it more when those words are rare in the collection, and stops rewarding repetition after a point.
+      - It needs no training and no neural network, only counts of words.
+
+  - id: three-ideas
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Rarity matters, so a query word that appears in few documents counts for more than one that appears almost everywhere.
+      - Repetition helps but saturates, so the second mention of a word adds less than the first and the tenth adds very little.
+      - Length is accounted for, so a long document does not win just because it has more words in which a match can occur.
+
+  - id: example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Take the query refund damaged and three short documents.
+      - The refund policy for damaged items scores 1.45 because it contains both words.
+      - The shipping policy for international orders scores 0.0 because it contains neither.
+      - How to request a refund scores 0.47 because it contains only one of the two words.
+    records:
+      - function: bm25
+        inputs:
+          query: [refund, damaged]
+          documents:
+            - [refund, policy, for, damaged, items]
+            - [shipping, policy, for, international, orders]
+            - [how, to, request, a, refund]
+        precision: 2
+
+  - id: explorer
+    layer: core
+    label: example
+    kind: widget
+    widget: bm25-explorer
+    inputs:
+      query: [refund, damaged]
+      documents:
+        - [refund, policy, for, damaged, items]
+        - [shipping, policy, for, international, orders]
+        - [how, to, request, a, refund]
+    sentences:
+      - Change the query words and watch how each document's score changes.
+
+  - id: old-means-weak
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: BM25 is an old method that neural retrievers have made obsolete.
+    correction: Keyword scoring is still hard to beat on exact names, codes and rare terms, and many strong systems combine it with embedding search instead of replacing it.
+
+  - id: inverted-index
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - BM25 is fast because of a data structure called an inverted index.
+      - For every word in the collection, the index stores the list of documents that contain it and how often.
+      - To answer a query, the system reads only the lists for the query words instead of scanning every document.
+      - This is the same idea as the index at the back of a book, which points from each word to the pages that use it.
+
+  - id: sparse
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Keyword retrieval is often called sparse retrieval.
+      - If you imagine a vector with one slot for every word in the vocabulary, a document fills in only the few slots for the words it contains and leaves the rest at zero.
+      - Embedding search is called dense retrieval by contrast, because its vectors have a value in every slot.
+
+  - id: dense-sparse-research
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    abstract: true
+    char_start: 0
+    char_end: 193
+    quote: Open-domain question answering relies on efficient passage retrieval to select candidate contexts, where traditional sparse vector space models, such as TF-IDF or BM25, are the de facto method.
+    sentences:
+      - The dense retrieval paper describes sparse vector space models such as TF-IDF or BM25 as the de facto method for selecting candidate contexts in open-domain question answering.
+
+  - id: formula
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - For each query word, BM25 multiplies a rarity weight by a damped count of the word in the document, then adds these parts over the query words.
+      - The rarity weight is an inverse document frequency, which grows as fewer documents contain the word.
+      - The damped count uses a constant usually called k1 that sets how quickly repetition stops helping.
+      - A second constant, usually called b, sets how strongly a document's length relative to the average length lowers its score.
+      - Typical defaults put k1 a little above one and b a little below one, and most systems never change them.
+
+  - id: saturation
+    layer: under_the_hood
+    label: example
+    kind: example
+    sentences:
+      - In a collection of two documents that both contain refund, the one that repeats refund three times scores 0.304 and the other scores 0.182.
+      - Repetition helps, but a word that occurs in every document has a low rarity weight, so neither score is large.
+    records:
+      - function: bm25
+        inputs:
+          query: [refund]
+          documents:
+            - [refund, refund, refund, policy]
+            - [refund, policy, note, extra]
+        precision: 3
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def bm25(query, doc, k1=1.5, b=0.75):"
+      - "    score = 0"
+      - "    for term in query:"
+      - "        tf = doc.count(term)"
+      - "        norm = tf + k1 * (1 - b + b * len(doc) / average_length)"
+      - "        score += idf(term) * tf * (k1 + 1) / norm"
+      - "    return score"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: Two documents are identical except that one mentions a common word like policy and the other a rare word like chargeback. A query contains both words. Which document gains more from its match?
+    answer: The one with the rare word, because BM25 gives rare words a larger weight.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why can keyword search answer a query without reading every document?
+    answer: Because the inverted index lists, for each word, the documents that contain it, so only those lists are read.

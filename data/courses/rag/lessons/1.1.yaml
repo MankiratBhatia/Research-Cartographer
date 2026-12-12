@@ -1,0 +1,123 @@
+key: rag/1.1
+title: Where a model's knowledge comes from
+writer: development session
+concept_ids: [language-models]
+prerequisites: [language-models, tokens-and-context]
+blocks:
+  - id: two-sources
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A language model can draw on two kinds of knowledge when it answers.
+      - The first is the knowledge stored in its parameters during training, which researchers call parametric memory.
+      - The second is whatever text sits in its prompt at the moment it answers, which it can read but does not keep afterwards.
+      - Retrieval-augmented generation is the deliberate use of the second kind, filling the prompt with passages chosen for each question.
+
+  - id: compare
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Property, Knowledge in the parameters, Knowledge in the prompt]
+    rows:
+      - [How it gets there, Absorbed during training, Placed there for this question]
+      - [How to update it, Train the model again, Change the documents]
+      - [Can the model point to a source, "No", "Yes, if the passages are labelled"]
+      - [How much fits, A great deal but fixed at training time, Only what fits in the context window]
+      - [Cost per question, None beyond running the model, Extra time and tokens for searching and reading]
+
+  - id: library-memory
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A good picture is the difference between what an expert remembers and what the expert can look up in an open book.
+      - Memory is fast and always available, but it fades, it cannot be checked easily, and it stops at the day the expert last studied.
+      - An open book is slower to use, but it can be up to date, it can be checked, and it can hold things the expert never learned.
+
+  - id: research-parametric
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 0
+    char_end: 175
+    quote: Large pre-trained language models have been shown to store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks.
+    sentences:
+      - The original retrieval-augmented generation paper starts from the observation that large pre-trained language models store factual knowledge in their parameters.
+
+  - id: research-limits
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 361
+    char_end: 481
+    quote: Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems.
+    sentences:
+      - It names providing provenance for decisions and updating world knowledge as open research problems for such models.
+
+  - id: research-memory
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 671
+    char_end: 857
+    quote: We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which combine pre-trained parametric and non-parametric memory for language generation.
+    sentences:
+      - The paper describes RAG models as combining pre-trained parametric and non-parametric memory for language generation.
+
+  - id: non-parametric
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The term non-parametric memory simply means knowledge that lives outside the parameters, usually as a collection of documents with a search index over it.
+      - Its great practical advantage is that it can be edited without touching the model.
+      - Adding a new policy document, correcting an old one or deleting one that should no longer be used takes effect on the very next question.
+
+  - id: what-moves
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Decide which knowledge changes often or must be cited, and keep that in documents.
+      - Decide which skills the model must have regardless of the documents, such as reading, summarising and following instructions, and rely on the model for those.
+      - Connect the two with a retriever, so each question brings the right documents into the prompt.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Facts in the parameters are not stored as separate records but as patterns spread across many numbers.
+      - A model tends to recall facts that appeared many times in its training text far more reliably than facts that appeared rarely.
+      - That is one reason retrieval helps most with rare, recent or private knowledge, and least with common knowledge the model already handles well.
+      - Researchers have tried to edit individual facts inside the parameters directly, but such edits can spill over to related facts, so retrieval remains the practical way to keep knowledge current.
+
+  - id: misconception
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Once a model has read a document in its prompt, it remembers that document for later conversations.
+    correction: Text in the prompt is read for that answer only; nothing in the parameters changes, so the next conversation starts without it unless the system retrieves it again.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What are the two places a language model can get knowledge from when it answers?
+    answer: Its parameters, filled during training, and the text placed in its prompt for the current question.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A company changes its returns policy every month. Should the policy live in the model's parameters or in retrieved documents?
+    answer: In retrieved documents, because they can be updated immediately without retraining and can be cited.

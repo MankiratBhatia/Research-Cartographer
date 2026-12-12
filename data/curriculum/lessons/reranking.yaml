@@ -1,0 +1,135 @@
+key: library/reranking
+title: Reranking with cross-encoders
+writer: development session
+concept_ids: [reranking]
+prerequisites: [embeddings, bm25]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval usually happens in two stages.
+      - A fast first stage, such as keyword search, embedding search or both, pulls a few dozen candidate passages out of a large collection.
+      - A slower second stage, the reranker, reads each candidate together with the question and puts the candidates in a better order.
+      - Only the top few after reranking are passed to the language model.
+
+  - id: why
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The first stage has to be fast, so it compares a precomputed passage vector or word list with the question and never reads the two together.
+      - A reranker can afford to read the question and the passage side by side, so it can notice whether the passage actually answers the question rather than merely being on the same subject.
+      - Because it only sees a short candidate list, its slowness does not matter much.
+
+  - id: stages
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: corpus, text: Whole collection}
+      - {id: first, text: Fast first stage}
+      - {id: cands, text: A few dozen candidates}
+      - {id: rr, text: Reranker reads question and passage together}
+      - {id: top, text: Best few passages for the prompt}
+    edges:
+      - {from: corpus, to: first}
+      - {from: first, to: cands, text: recall matters here}
+      - {from: cands, to: rr}
+      - {from: rr, to: top, text: precision matters here}
+
+  - id: example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Suppose a reranker gives three candidates the raw scores 3.2, 0.4 and 0.1.
+      - Turned into probabilities with softmax they become about 0.90, 0.05 and 0.04, so the first candidate is clearly the one to keep.
+    records:
+      - function: softmax
+        inputs: {x: [3.2, 0.4, 0.1]}
+        precision: 2
+
+  - id: demo
+    layer: core
+    label: example
+    kind: widget
+    widget: rerank-demo
+    inputs:
+      question: how do I return a damaged item
+      candidates: [shipping times for orders, returning damaged items for a refund, our company history]
+    sentences:
+      - See how reading the question and each passage together moves the passage that answers the question to the top.
+
+  - id: replace
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A good reranker can make up for a weak first stage.
+    correction: A reranker can only reorder what it is given, so a passage the first stage never retrieved can never be reranked into the answer.
+
+  - id: bi-vs-cross
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Model type, How it reads, Speed, Typical use]
+    rows:
+      - [Bi-encoder, Question and passage separately into two vectors, Fast because passage vectors are computed once, First stage retrieval]
+      - [Cross-encoder, Question and passage together in one pass, Slow because every pair needs its own pass, Reranking a short candidate list]
+      - [Language model as judge, Question and passage inside a prompt with instructions, Slowest and most expensive, Reranking when quality matters most]
+
+  - id: cross
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - A cross-encoder is a transformer that takes the question and the passage joined into one input and outputs a single relevance score.
+      - Because attention runs across both texts, every word of the question can be compared with every word of the passage.
+      - That is what makes it more accurate than comparing two separate vectors, and also why it cannot precompute anything before the question arrives.
+
+  - id: steps
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Retrieve a generous candidate list with the fast first stage.
+      - Pair the question with each candidate passage.
+      - Score every pair with the cross-encoder.
+      - Sort by score and keep only as many passages as the prompt budget allows.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Cross-encoders are trained on questions paired with passages labelled relevant or not relevant, often with hard wrong passages taken from a first stage retriever.
+      - The size of the candidate list is a real design choice, since a longer list gives the reranker more chances to find the answer but makes every question slower.
+      - Rerankers can also be distilled, meaning a small fast model is trained to imitate a large slow one, which keeps most of the quality at a fraction of the cost.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "candidates = first_stage(question, top=50)"
+      - "scored = [(cross_encoder(question, p), p) for p in candidates]"
+      - "scored.sort(reverse=True)"
+      - "context = [p for score, p in scored[:5]]"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why is a cross-encoder used only on a short candidate list and not on the whole collection?
+    answer: Because it must read every question and passage pair together, which is far too slow for a whole collection.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: The right passage is never in the reranker's top results. You check and it is not in the first stage list either. What should you fix first?
+    answer: The first stage, because the reranker can only reorder passages it was given.
