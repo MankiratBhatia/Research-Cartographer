@@ -19,10 +19,19 @@ aim at most 300 characters.
 
 **Prerequisites of a usable reply**, in this order:
 
-1. A lesson that exists as a file keeps the file's prerequisites; the reply's are ignored.
-2. A prerequisite that is neither a key of the plan nor a library slug is removed and logged
-   (`unknown_prerequisite`, contract CC1, CP18). The planner is not retried for it.
-3. Every edge that closes a cycle is removed and logged (`outline.break_cycles`, C3).
+1. A lesson that exists as a file keeps the file's prerequisites exactly as written; the
+   reply's are ignored, steps 2 and 3 never change them and nothing is logged for that lesson
+   (C3 and CC1's removals apply to model replies only, C11). So a shared library lesson's
+   document and log never depend on a course's plan (C12, D-3, CS17). A library file's
+   prerequisite whose lesson is neither in the outline nor a file is the stage's `unavailable`
+   plan problem (C12); a topic file's prerequisite that is not in the planned outline is the
+   stage's `InvalidLessonFile` right after planning (C15). Neither is a log entry here.
+2. A prerequisite the MODEL proposed that is neither a key of the plan nor a library slug is
+   removed and logged (`unknown_prerequisite`, contract CC1, CP18). The planner is not retried
+   for it.
+3. Every edge that closes a cycle is removed and logged (`outline.break_cycles`, C3). Every
+   lesson file's edges are `fixed`: kept first and never removed (the files are acyclic, C11,
+   checked at load), so the removed edge is always a model-proposed one.
 4. A prerequisite that comes later in the outline triggers ONE retry (`plan_retry`), with the
    same sheet and a feedback block naming each such edge. If the retry's reply is usable, it is
    used (steps 1 to 3 again) and, if still out of order, deterministically reordered
@@ -320,14 +329,20 @@ def _settle(
     raw = {e.key: e for es in parts.values() for e in es}
     log: list[LogEntry] = []
     prerequisites: dict[str, list[str]] = {}
+    files = {k for k in keys if k in existing}
     for key in keys:
-        wanted = list(existing[key]) if key in existing else list(raw[key].prerequisites)
+        if key in files:  # step 1: as written, never cleaned for this course
+            prerequisites[key] = list(dict.fromkeys(existing[key]))
+            continue
         kept, dropped = drop_unknown_prerequisites(
-            key, list(dict.fromkeys(wanted)), lesson_keys=keys, library_slugs=slugs
+            key,
+            list(dict.fromkeys(raw[key].prerequisites)),
+            lesson_keys=keys,
+            library_slugs=slugs,
         )
         prerequisites[key] = kept
         log.extend(dropped)
-    cleaned, cycles = break_cycles(outline, prerequisites)
+    cleaned, cycles = break_cycles(outline, prerequisites, fixed=files)
     log.extend(cycles)
     later = [
         (p.lesson, p.prerequisite)

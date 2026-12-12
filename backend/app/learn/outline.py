@@ -19,7 +19,9 @@ the expected one and a lesson key listed twice.
   order (by the dependant's outline position, then the prerequisite key); an edge that would
   close a cycle (a self-loop included) is removed and logged (contract section 12, C3: rule
   `prerequisite_cycle`, outcome `dropped`, `original` `"<dependant> -> <prerequisite>"`,
-  `block_id` empty).
+  `block_id` empty). The edges of `fixed` dependants (lesson files, library and topic, whose
+  prerequisites no model proposed) are kept first and never removed; fixed edges that form a
+  cycle on their own raise `ValueError`.
 - **Reorder** (`reorder`, CP17): the lessons are sorted topologically, ties by outline position.
   A prerequisite moves earlier, into the part of its earliest dependant when that part comes
   first; within each part lessons follow the topological order.
@@ -211,15 +213,30 @@ def _node_name(node: str) -> str:
 
 
 def break_cycles(
-    outline: Outline, prerequisites: Mapping[str, Sequence[str]]
+    outline: Outline,
+    prerequisites: Mapping[str, Sequence[str]],
+    *,
+    fixed: Collection[str] = (),
 ) -> tuple[dict[str, list[str]], list[LogEntry]]:
     """Prerequisites with every cycle-closing edge removed, and one `prerequisite_cycle` log
-    entry per removed edge, in the order the edges were tried (module docstring)."""
+    entry per removed edge, in the order the edges were tried (module docstring).
+
+    `fixed` names dependants whose prerequisites are not a model's proposal (lesson files,
+    library and topic: C3's removal applies to planner replies only, C11): their edges are kept
+    first and never removed, so only a model-proposed edge can close a cycle and be removed.
+    Precondition: the fixed edges alone are acyclic (the stage refuses a cycle among written
+    files at load, C11); if they are not, `ValueError` is raised rather than a cyclic graph
+    returned."""
     keys = outline.keys()
     present = set(keys)
-    kept: list[tuple[str, str]] = []
+    edges = _edges(keys, prerequisites)
+    kept: list[tuple[str, str]] = [e for e in edges if e[0] in fixed]
+    if any(a == b for a, b in kept) or find_cycle(keys, kept) is not None:
+        raise ValueError("the fixed prerequisites (lesson files) form a cycle")
     removed: list[tuple[str, str]] = []
-    for edge in _edges(keys, prerequisites):
+    for edge in edges:
+        if edge[0] in fixed:
+            continue
         if edge[0] == edge[1] or find_cycle(keys, [*kept, edge]) is not None:
             removed.append(edge)
         else:

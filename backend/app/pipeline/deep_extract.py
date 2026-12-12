@@ -7,7 +7,8 @@ complete landscape and its stored foundation papers, each with its newest `arxiv
 The passages are sent in stored order (`passages.idx`) with their stored text, never a sanitised
 copy (the prompt copy is made inside `deep_extract`). Typed `DeepExtractNotReady` errors come
 before any job, request or row: the topic is not stored, has no current complete landscape, or
-none of its course papers has stored full text.
+none of its course papers has stored full text. An unpriced deep-extraction model (its ledger
+identity) raises `UnknownModelPrice` at the same point, before any job.
 
 **Cache** (`deep_insights`, `DeepInsightRepository`): keyed by paper, prompt version and model
 (the client's ledger identity, so a fixture or stand-in result never enters the real model's
@@ -70,6 +71,7 @@ from app.extraction.deep import (
 from app.learn.spans import SPAN_RULES_VERSION
 from app.llm.client import LLMClient
 from app.llm.ledger import BudgetPolicy
+from app.llm.pricing import worst_case_usd
 from app.llm.prompts.registry import Prompt, deep_extract_prompt
 from app.llm.providers import Provider
 from app.llm.types import BudgetExhausted, TransportExhausted
@@ -206,8 +208,9 @@ async def deep_extract_topic(
     paper_ids: Sequence[str] | None = None,
 ) -> DeepExtractReport:
     """Deep-extract the topic's course papers (module docstring). `paper_ids` narrows the
-    papers (the order stays by paper id). Raises `DeepExtractNotReady`, `ActiveJobExists` and
-    `LLMConfigError` before any job; during the run an error fails the job and is re-raised."""
+    papers (the order stays by paper id). Raises `DeepExtractNotReady`, `ActiveJobExists`,
+    `LLMConfigError` and `UnknownModelPrice` (an unpriced model) before any job; during the run
+    an error fails the job and is re-raised."""
     started = time.monotonic()
     slug = expand_topic(topic_text).slug
     topic_id, texts = _course_papers(session, slug)
@@ -218,6 +221,8 @@ async def deep_extract_topic(
             raise DeepExtractNotReady(f"topic {slug!r}: none of the papers asked for has text")
     policy = BudgetPolicy.from_settings(settings)  # a missing USD_TO_INR fails before a job
     provider = client_factory(settings)  # a missing key fails before a job
+    # An unpriced model raises `UnknownModelPrice` here, before any job (as `stages.py`).
+    worst_case_usd(provider.ledger_model(settings.deep_extraction_model), 1, 1)
     prompt = deep_extract_prompt()
     session.rollback()  # end the read transaction
 

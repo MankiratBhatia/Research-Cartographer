@@ -11,7 +11,10 @@ relabels or replaces, and logs what it did (contract section 4; never shown or s
    section 12, C2).
 3. `apply_lesson_cap`: at most 3 full-text quotes per paper in the lesson.
 4. `apply_course_cap` (topic lessons only, in outline order): at most 12 per paper in the
-   course, counting the library lessons' quotes first.
+   course, counting the library lessons' quotes first. Before it, `library_cap_excess` (contract
+   17, C18): the papers whose full-text quotes in the course's library lessons together (each
+   lesson already capped at 3) exceed 12. The stage refuses such a course (`LibraryQuoteCap`);
+   a library lesson is never changed by the course cap.
 
 **Scope (contract 5.4).** A library lesson is verified once, in its own scope: its course
 papers are the papers its own Research blocks cite, its short names its own, and nothing is
@@ -141,7 +144,9 @@ from app.learn.blocks import (
 from app.learn.compute import ComputeError, evaluate, flatten_numbers, round_outputs
 from app.learn.retrieve import Candidate
 
-VERIFY_VERSION = "verify_v2"  # v2: contract 16, C17 (f) discarded_passage_id, (h) decimal end rule
+# v2: contract 16, C17 (f) discarded_passage_id, (h) decimal end rule.
+# v3: contract 17, C18: library lessons over the course cap refuse the course.
+VERIFY_VERSION = "verify_v3"
 TOP = 5
 COPIED_RUN = 8
 MIN_NAME_CHARS = 3
@@ -1391,6 +1396,14 @@ def apply_course_cap(
         _apply_cap(lesson, counts, COURSE_QUOTE_CAP)
 
 
+def library_cap_excess(library_counts: Mapping[str, int]) -> list[str]:
+    """Contract 17, C18: the papers (sorted) whose full-text quotes in the course's library
+    lessons together exceed the course cap. No topic lesson can absorb that excess and a library
+    lesson is never changed per course, so the stage refuses the course; nothing is dropped
+    here."""
+    return sorted(pid for pid, n in library_counts.items() if n > COURSE_QUOTE_CAP)
+
+
 __all__ = [
     "Address",
     "CheckOutcome",
@@ -1408,5 +1421,6 @@ __all__ = [
     "claim_problem",
     "copies_wording",
     "declared_short_names",
+    "library_cap_excess",
     "verify_lesson",
 ]

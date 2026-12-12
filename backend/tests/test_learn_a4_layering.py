@@ -3,8 +3,10 @@
 `docs/PHASE_8_LEARNING_A4_PLAN.md` section 3.1: the A4 modules of `app/learn/` import only
 `app.learn.*`, `app.ml.bm25`, `app.config`, Pydantic, PyYAML, NumPy and the standard library:
 never storage, `app.sources`, `app.llm`, a session or the network. `spans.py` imports only the
-standard library. None reads the clock. Checked on the syntax tree. The closed sets are pinned
-equal to the storage enums here, because `app.learn` may not import storage.
+standard library. None reads the clock. The three model-call modules (`planner.py`,
+`writer.py`, `checker.py`) may import `app.llm` too, never storage. Checked on the syntax
+tree. The closed sets are pinned equal to the storage enums here, because `app.learn` may not
+import storage.
 """
 
 from __future__ import annotations
@@ -59,6 +61,36 @@ def test_the_a4_modules_import_only_what_they_may() -> None:
         if bad:
             offenders[name] = bad
     assert offenders == {}
+
+
+# The three `app.learn` modules that may call the model (plan section 3.1): `app.learn.*` and
+# `app.llm.*`, the standard library and Pydantic; never storage, the pipeline or a source.
+MODEL_MODULES = ("planner.py", "writer.py", "checker.py")
+MODEL_ALLOWED_APP = ("app.learn", "app.llm")
+
+
+def test_the_model_call_modules_import_no_storage() -> None:
+    offenders: dict[str, list[str]] = {}
+    for name in MODEL_MODULES:
+        modules = _imports(APP / "learn" / name)
+        assert any(m.startswith("app.llm") for m in modules), name  # the rule is not vacuous
+        bad = []
+        for module in modules:
+            top = module.split(".", 1)[0]
+            if module == "app" or module.startswith("app."):
+                if not module.startswith(MODEL_ALLOWED_APP) or module.startswith("app.storage"):
+                    bad.append(module)
+            elif top not in sys.stdlib_module_names | {"pydantic"}:
+                bad.append(module)
+        if bad:
+            offenders[name] = bad
+    assert offenders == {}
+
+
+def test_the_model_call_modules_state_their_import_rule() -> None:
+    for name in MODEL_MODULES:
+        doc = ast.get_docstring(ast.parse((APP / "learn" / name).read_text(encoding="utf-8")))
+        assert doc and "Dependency rule:" in doc and "app.llm" in doc, name
 
 
 def test_spans_imports_only_the_standard_library() -> None:

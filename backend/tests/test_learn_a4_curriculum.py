@@ -340,6 +340,24 @@ def test_cp16_cycles_in_a_planner_reply_are_broken_then_reordered() -> None:
     assert fixed.keys() == ["r/b", "r/a", "r/e", "r/c", "r/d", "r/f"]
 
 
+def test_fixed_edges_are_never_removed_and_a_fixed_only_cycle_raises() -> None:
+    """C11: lesson-file edges (`fixed`) are kept first; only a model edge closing a cycle is
+    removed. Fixed edges that form a cycle on their own break the precondition: `ValueError`,
+    never a cyclic graph returned."""
+    outline = Outline(topic="rag", parts={"p01": ["rag/missing", "rag/intro"]})
+    prereqs = {"rag/missing": ["rag/intro"], "rag/intro": ["rag/missing"]}
+    cleaned, log = break_cycles(outline, prereqs, fixed={"rag/intro"})
+    assert cleaned == {"rag/missing": [], "rag/intro": ["rag/missing"]}
+    assert [(e.lesson_key, e.original) for e in log] == [
+        ("rag/missing", "rag/missing -> rag/intro")
+    ]
+
+    with pytest.raises(ValueError):
+        break_cycles(outline, prereqs, fixed={"rag/intro", "rag/missing"})
+    with pytest.raises(ValueError):
+        break_cycles(outline, {"rag/intro": ["rag/intro"]}, fixed={"rag/intro"})
+
+
 def test_c3_a_cyclic_library_edge_is_logged_by_concept_slug_and_is_not_a_written_unit() -> None:
     """Contract 12, C3: a library lesson is written as its concept slug; the entry names no
     written unit, so `many_dropped` never counts it."""

@@ -7,7 +7,8 @@ clarifications"): section 12, found while building A4.3 and approved before any 
 version stays `contract_v1`. **Clarified again on 2026-12-07** (owner, "Approve as built"): section
 13, found while building A4.4. **And on 2026-12-08** (owner, "Approve as recommended"): section 14,
 found while building A4.5; and section 15 (owner, "Yes, refuse it"), found while reviewing A4.6. **And on 2026-12-10** (owner, "Approve and build"): section 16 (C17,
-the input and record formats), found while building the A4.E harness.
+the input and record formats), found while building the A4.E harness; and section 17 (C18, library
+quotes and the course cap; "Approve and build"), found by the A4.7 review.
 
 This is the contract `docs/EVALUATION_PROTOCOL_COURSES.md` asks for in its section 3 (CC1 to
 CC8). The implementer builds to it; the evaluator implements every rule here on its own, from this
@@ -853,3 +854,35 @@ A field the rule does not use is null.
 - CV1 for tasks stays "not measured".
 
 No measure, target, check or frozen constant changes.
+
+## 17. Clarification of 2026-12-10 (A4.7 review): library quotes and the course cap
+
+Approved by the owner on 2026-12-10 ("Approve and build"). Found by the A4.7 security review; the
+owner decided the same day that library lessons count toward the 12-per-paper course cap ("Yes,
+count them"), before any scored step and not because of a result. The protocol's deviation log
+(section 22) carries a matching row.
+
+**C18. The course cap holds for the library lessons a course uses (5.2, policy 4.1 and P-2).**
+Section 5.2 already counts a course's library quotes first and drops the excess from topic
+lessons only. It did not say what happens when the library lessons a course uses **together**
+hold more than 12 full-text quotes (Research quotes and shown reference sentences) from one paper:
+no topic lesson can absorb that excess, and dropping a library quote for one course would make the
+lesson differ from course to course (CS17).
+
+Such a course is refused, with a new error:
+
+| Error | When |
+|---|---|
+| `LibraryQuoteCap` (a `CourseBuildError`) | After the course's library lessons are verified (each with its own 3-per-lesson cap), their full-text quotes from one paper together exceed 12 |
+
+- Its detail names the paper and the library lessons that quote it, in outline order.
+- Nothing is stored and no file is written. On the development-session path there is no job; on
+  the model path the job fails, with the requests already sent recorded (as C15).
+- A library lesson is never changed by this rule, so it stays byte-identical in every course
+  (CS17). The fix is to edit the library lesson files.
+- Topic lessons keep 5.2's rule: they start from the library's count and drop their excess in
+  reading order.
+
+The verifier's version becomes `verify_v3`, so no course built under the earlier rule is reused.
+The application's and the evaluator's tests gain this case; CC2's not-ready table is unchanged (the error comes after verification).
+No measure, target or frozen constant changes.

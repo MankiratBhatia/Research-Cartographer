@@ -336,6 +336,64 @@ async def test_a_lesson_file_keeps_its_own_prerequisites() -> None:
     assert outcome.entries["rag/intro"].prerequisites == ("library/vectors",)
 
 
+async def test_a_library_file_keeps_its_prerequisites_as_written_whatever_the_plan() -> None:
+    """C12, D-3: a library lesson file's prerequisite the plan leaves out is not dropped or
+    logged (the stage reports it as unavailable); a library slug or key form is kept as is."""
+    reply = plan_reply({"p05": [("library/bm25", "Keyword search", ["bm25"], [])]})
+    p, _ = planner(Scripted(queue(reply)))
+
+    outcome = await p.plan(
+        sheet(existing={"library/bm25": ["library/cosine-similarity", "vectors"]})
+    )
+
+    assert outcome.entries["library/bm25"].prerequisites == ("library/cosine-similarity", "vectors")
+    assert outcome.log == []
+
+
+async def test_a_cycle_through_a_library_file_drops_the_model_edge_not_the_file_edge() -> None:
+    """The model's library/cosine-similarity (no file, listed first) needs library/bm25, whose
+    file needs library/cosine-similarity: the model-proposed edge is the one removed, so the
+    library file's lesson and log stay the same in every course."""
+    reply = plan_reply(
+        {
+            "p02": [
+                ("library/cosine-similarity", "Cosine", ["cosine-similarity"], ["library/bm25"])
+            ],
+            "p05": [("library/bm25", "Keyword search", ["bm25"], [])],
+        }
+    )
+    p, _ = planner(Scripted(queue(reply, reply)))
+
+    outcome = await p.plan(sheet(existing={"library/bm25": ["library/cosine-similarity"]}))
+
+    assert outcome.entries["library/bm25"].prerequisites == ("library/cosine-similarity",)
+    assert outcome.entries["library/cosine-similarity"].prerequisites == ()
+    assert [(e.lesson_key, e.rule) for e in outcome.log] == [
+        ("library/cosine-similarity", "prerequisite_cycle")
+    ]
+
+
+async def test_a_cycle_through_a_topic_file_drops_the_model_edge_not_the_file_edge() -> None:
+    """C11: the model's rag/missing (no file, listed first) needs rag/intro, whose file needs
+    rag/missing. Only the model-proposed edge is removed and logged; the file keeps its
+    prerequisite as written."""
+    reply = plan_reply(
+        {
+            "p01": [("rag/missing", "Missing", [], ["rag/intro"])],
+            "p02": [("rag/intro", "Intro", [], [])],
+        }
+    )
+    p, _ = planner(Scripted(queue(reply, reply)))
+
+    outcome = await p.plan(sheet(existing={"rag/intro": ["rag/missing"]}))
+
+    assert outcome.entries["rag/intro"].prerequisites == ("rag/missing",)
+    assert outcome.entries["rag/missing"].prerequisites == ()
+    assert [(e.lesson_key, e.original, e.rule) for e in outcome.log] == [
+        ("rag/missing", "rag/missing -> rag/intro", "prerequisite_cycle")
+    ]
+
+
 def test_the_planning_sheet_holds_untrusted_text_as_data() -> None:
     text = render_sheet(
         sheet(

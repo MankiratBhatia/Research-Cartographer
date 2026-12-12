@@ -41,6 +41,7 @@ from app.pipeline.course_build import (
     InvalidOutline,
     InvalidReferenceList,
     LessonDrift,
+    LibraryQuoteCap,
     NoCoursePapers,
     NoLandscape,
     NoOutline,
@@ -545,6 +546,123 @@ def test_reviews_are_volatile_and_filled_on_reload(
     assert again.document.version_hash == first.document.version_hash
 
 
+def test_an_edited_reviewed_lesson_is_a_new_version_with_no_review(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """CP30: an approval belongs to the version reviewed. Editing the reviewed lesson's file
+    gives a new version whose `review` is null; the old version's badge is not carried."""
+    run(stored, db_engine, data)
+    repo = LessonRepository(stored)
+    v1 = repo.get("library/vectors", 1)
+    assert v1 is not None
+    review = repo.add_review(v1, reviewer="owner", reviewed_at=NOW, verdict=ReviewVerdict.APPROVED)
+    stored.commit()
+    path = data / "curriculum" / "lessons" / "vectors.yaml"
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw["title"] = "Vectors and how to compare them"
+    path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+    again = run(stored, db_engine, data)
+
+    assert not again.reused and again.version == 2
+    assert again.lessons_stored == ["library/vectors"]
+    lesson = again.lessons["library/vectors"]
+    assert lesson.version == 2 and lesson.title == "Vectors and how to compare them"
+    assert lesson.review is None and lesson.footer.review_state == "not_reviewed"
+    assert again.document.lessons["library/vectors"].review is None
+    stored.expire_all()
+    loaded = load_course_v2(stored, "rag")
+    assert loaded is not None
+    assert loaded.lessons["library/vectors"].review is None
+    assert loaded.lessons["library/vectors"].footer.review_state == "not_reviewed"
+    on_disk = json.loads(out_path(data).read_text(encoding="utf-8"))
+    assert on_disk["lessons"]["library/vectors"]["review"] is None
+    assert on_disk["course"]["lessons"]["library/vectors"]["review"] is None
+    # The approval stays with version 1 only.
+    v1_reviews = [r for r in repo.reviews(v1.id) if r.verdict is ReviewVerdict.APPROVED]
+    assert [(r.id, r.lesson_version) for r in v1_reviews] == [(review.id, 1)]
+    v2 = repo.get("library/vectors", 2)
+    assert v2 is not None and repo.reviews(v2.id) == []
+
+
+FINDING = "Our retriever outperforms a strong sparse system by 9 points in top-20 accuracy."
+
+
+def _add_moved_lesson(data: Path) -> None:
+    """A topic lesson whose one Teaching sentence states a course paper's finding (contract
+    5.4): it has a verifiable quote in passage 101, so the verifier moves it to Research."""
+    (data / "courses" / "rag" / "lessons" / "finding.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "key": "rag/finding",
+                "title": "What a dense retriever gains",
+                "writer": "development session",
+                "blocks": [
+                    {
+                        "id": "claim",
+                        "layer": "core",
+                        "label": "teaching",
+                        "kind": "prose",
+                        "sentences": [FINDING],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    path = data / "courses" / "rag" / "outline.yaml"
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw["parts"]["p07"].append("rag/finding")
+    path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+
+def test_a_moved_teaching_sentence_is_stored_reloaded_written_and_reused(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """Contract 5.4 through the stage: the Teaching sentence is moved under its quote; the
+    moved Research block is stored (claim and span rows), logged with `moved_to`, reloads to
+    the document built, is what the file holds, and an unchanged re-run reuses it (CS13)."""
+    _add_moved_lesson(data)
+
+    report = run(stored, db_engine, data)
+
+    (entry,) = [e for e in report.verification_log if e.lesson_key == "rag/finding"]
+    assert (entry.rule, entry.outcome, entry.original) == ("research_in_teaching", "moved", FINDING)
+    lesson = report.lessons["rag/finding"]
+    (block,) = [b for b in lesson.blocks if b.id == entry.moved_to]
+    assert block.kind == "research" and block.label == "research"
+    assert block.sentences == [FINDING] and block.passage_id == 101 and block.paper_id == world.P1
+    assert block.quote == FINDING
+    assert not any(b.label == "teaching" and FINDING in b.sentences for b in lesson.blocks)
+    row = stored.scalar(select(Lesson).where(Lesson.key == "rag/finding"))
+    assert row is not None
+    assert any(
+        e["rule"] == "research_in_teaching" and e["moved_to"] == block.id
+        for e in row.verification_log
+    )
+    research = [c for c in row.claims if c.block_id == block.id]
+    assert [(c.label.value, c.text) for c in research] == [("research", FINDING)]
+    assert [(s.method, s.passage_id) for s in research[0].supports] == [(SupportMethod.SPAN, 101)]
+    stored.expire_all()
+    loaded = load_course_v2(stored, "rag")
+    assert loaded is not None
+    assert canonical_bytes(loaded.document, loaded.lessons) == canonical_bytes(
+        report.document, report.lessons
+    )
+    on_disk = json.loads(out_path(data).read_text(encoding="utf-8"))
+    assert on_disk == course_file_object(loaded)
+    assert on_disk["lessons"]["rag/finding"] == loaded.lessons["rag/finding"].model_dump(
+        mode="json"
+    )
+    before = footprint(stored)
+
+    again = run(stored, db_engine, data)
+
+    assert again.reused and again.course_id == report.course_id
+    assert footprint(stored) == before
+    assert lesson_bytes(again.lessons["rag/finding"]) == lesson_bytes(lesson)
+
+
 # ------------------------------------------------------------- library lessons (CS17)
 def _second_topic(session: Session, data: Path) -> None:
     topic = Topic(slug="dense-retrieval", raw_query="dense retrieval", expanded_queries=["dr"])
@@ -703,6 +821,16 @@ NOT_READY: list[tuple[str, Callable[[Path], None], type[CourseNotReady]]] = [
         "library lesson of an unknown concept",
         _write("courses/rag/outline.yaml", "topic: rag\nparts: {p01: [library/hnsw]}\n"),
         InvalidLessonFile,
+    ),
+    (
+        "library key of the wrong shape",
+        _write("courses/rag/outline.yaml", "topic: rag\nparts: {p01: ['library/Bad Key']}\n"),
+        InvalidOutline,
+    ),
+    (
+        "library key with a path",
+        _write("courses/rag/outline.yaml", "topic: rag\nparts: {p01: [library/../vectors]}\n"),
+        InvalidOutline,
     ),
     ("missing lesson file", _remove(Path("courses/rag/lessons/metrics.yaml")), InvalidLessonFile),
     ("unknown field", _edit_lesson("intro.yaml", colour="blue"), InvalidLessonFile),
@@ -1082,6 +1210,20 @@ def test_without_that_part_the_change_would_be_missed(
     assert not again.reused and lesson not in again.lessons_stored, part
 
 
+def test_the_quote_rules_version_is_part_of_the_rerun_key(
+    stored: Session, db_engine: Engine, data: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Contract 16, C17 (h): a course verified under older quote rules is not reused."""
+    first = run(stored, db_engine, data)
+    assert first.lessons and course_build._versions()["spans"] == course_build.SPAN_RULES_VERSION
+    monkeypatch.setattr(course_build, "SPAN_RULES_VERSION", "spans_v0")
+
+    second = run(stored, db_engine, data)
+
+    assert not second.reused and second.version == 2
+    assert set(second.lessons_stored) == set(first.lessons)  # every lesson's key changed too
+
+
 # ----------------------------------------------------------- the file write (security)
 def _partials(data: Path) -> list[Path]:
     return sorted((data / "out").glob("*.partial")) if (data / "out").exists() else []
@@ -1196,3 +1338,127 @@ def test_the_cli_reports_late_failures_in_one_fixed_line(
     captured = capsys.readouterr()
     assert captured.err == getattr(cli, message) + "\n" and captured.out == ""
     assert "Traceback" not in captured.err
+
+
+# ------------------------------------------------ library quotes and the course cap (C18)
+ANGLE = world.PASSAGE_TEXTS[401][2]  # P4's one full-text sentence
+
+
+def _quote_block(n: int, passage_id: int = 401) -> dict[str, Any]:
+    """A Research block quoting the first sentence of `passage_id`, claiming it verbatim."""
+    paper, _, text = world.PASSAGE_TEXTS[passage_id]
+    quote = text.split(". ")[0].rstrip(".") + "."
+    return {
+        "id": f"q{n}",
+        "layer": "deeper",
+        "label": "research",
+        "kind": "research",
+        "paper_id": paper,
+        "passage_id": passage_id,
+        "char_start": 0,
+        "char_end": len(quote),
+        "quote": quote,
+        "sentences": [quote],
+    }
+
+
+def _lesson_quoting(path: Path, key: str, quotes: int, passage_id: int = 401) -> None:
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "key": key,
+                "title": "Angles between vectors",
+                "writer": "development session",
+                "blocks": [
+                    {
+                        "id": "idea",
+                        "layer": "core",
+                        "label": "teaching",
+                        "kind": "prose",
+                        "sentences": ["Two arrows can point in nearly the same way."],
+                    },
+                    *(_quote_block(n, passage_id) for n in range(quotes)),
+                ],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+LIBRARY_QUOTERS = ("cosine-similarity", "chunking", "rank-fusion")
+
+
+def library_quotes(data: Path, *, bm25: int) -> None:
+    """Five library lessons quoting P4: library/vectors once (its file), cosine-similarity,
+    chunking and rank-fusion three times each and library/bm25 `bm25` times (`9 + 1 + bm25`
+    in all, each lesson within its cap of 3), plus a topic lesson rag/angles quoting P4 twice."""
+    lessons = data / "curriculum" / "lessons"
+    for slug in LIBRARY_QUOTERS:
+        _lesson_quoting(lessons / f"{slug}.yaml", f"library/{slug}", 3)
+    raw = yaml.safe_load((lessons / "bm25.yaml").read_text(encoding="utf-8"))
+    raw["blocks"] = [b for b in raw["blocks"] if b["kind"] != "research"] + [
+        _quote_block(n) for n in range(bm25)
+    ]
+    (lessons / "bm25.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    _lesson_quoting(data / "courses" / "rag" / "lessons" / "angles.yaml", "rag/angles", 2)
+    outline = data / "courses" / "rag" / "outline.yaml"
+    raw = yaml.safe_load(outline.read_text(encoding="utf-8"))
+    raw["parts"]["p02"] = [f"library/{s}" for s in LIBRARY_QUOTERS]
+    raw["parts"]["p07"].append("rag/angles")
+    outline.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+
+
+def test_library_lessons_over_the_course_cap_refuse_the_course(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18: the library lessons together quote P4 13 times (none over its own cap of 3): no
+    topic lesson can absorb that, so `LibraryQuoteCap` before anything is stored or written."""
+    library_quotes(data, bm25=3)
+
+    with pytest.raises(LibraryQuoteCap) as raised:
+        run(stored, db_engine, data)
+
+    assert str(raised.value) == (
+        f"paper {world.P4}: 13 full-text quotes (at most 12) in library/vectors, "
+        "library/cosine-similarity, library/chunking, library/rank-fusion, library/bm25"
+    )
+    assert footprint(stored) == (0, 0, 0, 0, 0, 0) and not (data / "out").exists()
+
+
+def test_library_lessons_at_the_course_cap_leave_no_room_for_topic_quotes(
+    stored: Session, db_engine: Engine, data: Path
+) -> None:
+    """C18 and 5.2: exactly 12 library quotes of P4 build; every topic quote of P4 is dropped
+    by `quote_cap` and every library lesson keeps all of its quotes."""
+    library_quotes(data, bm25=2)
+
+    report = run(stored, db_engine, data)
+
+    def quotes(key: str) -> int:
+        return sum(
+            1
+            for b in report.lessons[key].blocks
+            if b.kind == "research" and b.paper_id == world.P4 and b.passage_id == 401
+        )
+
+    library = ["library/vectors", "library/bm25", *(f"library/{s}" for s in LIBRARY_QUOTERS)]
+    assert [quotes(k) for k in library] == [1, 2, 3, 3, 3]
+    assert quotes("rag/angles") == 0
+    capped = [
+        e for e in report.verification_log if e.lesson_key == "rag/angles" and e.rule == "quote_cap"
+    ]
+    assert len(capped) == 2
+    assert not any(
+        e.rule == "quote_cap"
+        for e in report.verification_log
+        if e.lesson_key.startswith("library/")
+    )
+
+
+def test_verify_lesson_version_names_c18() -> None:
+    from app.learn.verify import VERIFY_VERSION, library_cap_excess
+
+    assert VERIFY_VERSION == "verify_v3"
+    assert course_build._versions()["verify"] == "verify_v3"
+    assert library_cap_excess({"a": 12, "b": 13, "c": 20}) == ["b", "c"]

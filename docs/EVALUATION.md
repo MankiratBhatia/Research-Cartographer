@@ -30,7 +30,7 @@ documents are read in the shapes published in `docs/api/openapi.json`.
 | Input files, reply schemas, fixture world, offline embedder (C17 (a)-(e)) | `eval/course_encoder.py` | `test_course_eval_builds.py` |
 | CS1–CS11, CS18 (document checks) | `eval/course_checks.py` | `test_course_eval_checks.py`, `test_course_eval_builds.py` (real build) |
 | RC1–RC5 (rules checked against the recorded retrieval candidates: D-5, C2, C4, C17 (f)) | `eval/course_checks.py` | `test_course_eval_retrieval.py`, `test_course_eval_builds.py` (real build) |
-| CS12–CS17 (build checks), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (CS16), `test_course_eval_builds.py` (CS12–CS15, CS17 on real builds) |
+| CS12–CS17 (build checks), C18's refusal (D-13), the CC1 binding | `eval/course_builds.py` | `test_course_eval_harness.py` (stub of CC1), `test_course_eval_cc1.py` (CS16, every declared not-ready error and C15), `test_course_eval_builds.py` (CS12–CS15, CS17 and C18 on real builds) |
 | Planted-error builder CP1–CP32, self-check, judge | `eval/course_planted.py` | `test_course_eval_harness.py` (planted) |
 | Serving planted cases to the stage (C17 (a)-(e)) | `eval/course_planted_serve.py` | `test_course_eval_planted_builds.py` (the `planted` command on real builds) |
 | Sampler, score sheets, blinding and unblinding, 9.2.5, 9.2.6 and 11.4 rules | `eval/course_sample.py` | `test_course_eval_harness.py` (sample, sheets, recommendation) |
@@ -158,6 +158,16 @@ is listed as a finding. No rule is edited to make the two agree.
   group the arm with the higher Q wins, then the higher A, then the cheaper list price.
   Rounding is not used, because it could split two costs that are ₹0.002 apart.
 
+- **C18, the course cap for library lessons (protocol D-13).** A course whose library lessons
+  together hold more than 12 full-text quotes of one paper is refused with `LibraryQuoteCap`
+  (a `CourseBuildError`, after verification, not a not-ready error): nothing of the course
+  stored, no file; no job without a client, one failed job with one.
+  `course_builds.c18_library_quote_cap` checks that on real builds
+  (`test_course_eval_builds.py`: 13 quotes of one paper across five library lessons are
+  refused with and without a client; 12 build, with every library quote kept). The per-paper
+  caps themselves stay a CS4 diagnostic (`contract_5_2_diagnostics`), whose course count
+  includes library lessons; it counts Research quotes only, not shown reference sentences.
+
 ### Not measured, or not built, and why
 
 - **RC4** (a referenced sentence's support passage is among its candidates) is **not measured**:
@@ -177,6 +187,31 @@ is listed as a finding. No rule is edited to make the two agree.
 - **CS15–CS17 in a command.** They run on real builds in the tests, from the evaluator's own
   world. `structural` does not run them on a development snapshot. CS15 needs a lesson that has
   to be written, CS17 a second topic, and neither is in a snapshot as given.
+- **CS16 cases built** (`test_course_eval_cc1.py`, through CC1, each with no client and with
+  the refusing stand-in unless noted).
+  - Partial worlds: `ReservedTopicSlug` (C16), `NoLandscape`, `NoOutline` (no client only),
+    `NoCoursePapers` and `InvalidReferenceList` (C10). These worlds have no library file, so
+    each case also accepts the other errors whose condition holds (the order among CC2 errors
+    other than C16 is undeclared).
+  - One input broken in the ready world of `tests/course_eval_build_world.py`, with the C17
+    files and formats, each expecting exactly one error and no job, request, row or file:
+    - `InvalidOutline` (C10, C17 (c)): an unknown top-level field, a topic key of the wrong
+      shape (`retrieval-qa/Bad Key`), a library key of the wrong shape (`library/Bad Key`), a
+      key of another topic, a `topic` that is not the slug, an unknown part id, a key listed
+      twice, unparsable YAML;
+    - `InvalidLibrary` (C17 (b)): an unknown kind, a prerequisite cycle, a self-loop, a
+      prerequisite naming no entry, an unknown top-level key, an unknown entry key, a
+      duplicate slug, unparsable YAML;
+    - `InvalidLessonFile`: a cycle among written topic lesson files (C11), a library lesson
+      naming a topic lesson (C12), an unknown key in a lesson file (C17 (d)).
+  - C15, after planning (scripted `plan_v1` reply, no outline file, every other request
+    refused): `InvalidLessonFile`, one failed job, only plan requests sent and each in the
+    ledger, nothing of the course stored, no file. Two prerequisites are planted:
+    `library/ranking` (a library concept the plan leaves out) and `retrieval-qa/missing` (a
+    topic key the plan leaves out). Both pass (see the observation below on the second).
+  - Not built: an outline key of a valid form naming no library concept (C10 fixes the form
+    only), and an outline key with no lesson file in a build with no client (observation
+    below).
 
 ### Observations on the contract text and the stage (findings, no rule changed)
 
@@ -191,6 +226,19 @@ is listed as a finding. No rule is edited to make the two agree.
   does not say which applies with no client. CC2 lists a file that "fails to load", not a
   missing one.
 - **Code lines are stored with no claim rows** (see the CS9 reading above).
+- **C15 with a topic-key prerequisite: resolved in A4.7 by the application (2026-12-10).** A
+  topic lesson file whose prerequisite is `retrieval-qa/missing` (no file, no outline file, a
+  client that would plan) was first refused with `InvalidLessonFile` before planning: no job,
+  no request. C15 checks a file's prerequisites "right after planning" against "a lesson key of
+  the planned outline", and a plan may contain that key as an unwritten lesson, so the
+  evaluator expects the post-planning outcome. The application now checks a topic file's
+  prerequisites on the planned path only after planning, and the case passes CS16. The
+  evaluator's expectation did not change. With `library/ranking` (a library concept the plan
+  omits) the build planned first and failed as C15 says on every run.
+- **`library/Bad Key` in an outline: resolved in A4.7 by the application (2026-12-10).** It
+  raised `InvalidLessonFile` when first run, and now raises `InvalidOutline` (C10, C17 (c)).
+  The evaluator's expectation was written from the contract before either result and did not
+  change.
 - **CP11 "marker": resolved by protocol D-12 (owner, "Any drop counts", 2026-12-10).**
   `[arXiv:2005.11401]` in a Teaching sentence is dropped as `plain_text` (5.6) before the
   research-in-Teaching rule (5.4) runs. The judge as first fixed read protocol 7's "moved to

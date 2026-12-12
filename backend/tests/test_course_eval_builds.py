@@ -14,9 +14,17 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+import pytest
 from eval import course_builds as B
 from eval import course_checks as C
-from eval.course_encoder import PaperSpec, hash_embedder, output_path, seed_world
+from eval.course_encoder import (
+    ConceptEntry,
+    FileEncoder,
+    PaperSpec,
+    hash_embedder,
+    output_path,
+    seed_world,
+)
 from eval.course_providers import (
     CourseRequestLog,
     FaultProvider,
@@ -24,13 +32,22 @@ from eval.course_providers import (
     logging_factory,
     refusing_factory,
 )
-from eval.course_snapshot import Facts, db_state, load_facts
+from eval.course_snapshot import Facts, db_state, load_facts, tree_state
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.storage.db import make_engine
-from tests.course_eval_build_world import NOW, P_A, P_B, P_REF, PAPERS, SLUG, build_world
+from tests.course_eval_build_world import (
+    NOW,
+    P_A,
+    P_B,
+    P_REF,
+    PAPERS,
+    SLUG,
+    build_world,
+    library_lesson,
+)
 
 EMBEDDER = hash_embedder()
 
@@ -294,3 +311,121 @@ def test_scripted_replies_land_where_the_fixture_provider_reads(tmp_path: Path) 
     refused = asyncio.run(provider.send(request(f"check:{SLUG}/other")))
     assert refused.stop_reason == "refusal"
     assert provider.refused == [f"check:check:{SLUG}/other"]
+
+
+# ----------------------------------------------------------------------------- C18
+
+P_QUOTED = "2005.00005"
+GREEK = ("alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa")
+GREEK_MORE = ("lambda", "mu", "nu")
+QUOTED_SENTENCES = tuple(f"Finding {w} holds for the whole corpus." for w in GREEK + GREEK_MORE)
+QUOTED_PAPER = PaperSpec(
+    P_QUOTED,
+    "Thirteen Findings on One Corpus",
+    "Thirteen findings.",
+    ("Barbara Liskov",),
+    passages=QUOTED_SENTENCES,
+    in_map=False,
+)
+CAP_CONCEPTS = ("retrieval", "ranking", "reranking", "fusion", "chunking")
+
+
+def _quoting_block(index: int, passage_id: int) -> dict[str, Any]:
+    quote = QUOTED_SENTENCES[index]
+    return {
+        "id": f"q{index}",
+        "layer": "core",
+        "label": "research",
+        "kind": "research",
+        "paper_id": P_QUOTED,
+        "passage_id": passage_id,
+        "char_start": 0,
+        "char_end": len(quote),
+        "quote": quote,
+        "sentences": [quote],
+    }
+
+
+def _library_quote_world(session: Session, root: Path, quotes: int) -> Path:
+    """Five library lessons quoting one paper `quotes` times in all (3, 3, 3, 3 and the rest;
+    each within the 3-per-lesson cap), a topic lesson that quotes nothing, and an outline
+    placing them all. The paper is outside the map (a library lesson's course papers are the
+    papers it cites: contract 5.4)."""
+    data_dir = root / "data"
+    data_dir.mkdir(parents=True)
+    seeded = seed_world(session, SLUG, PAPERS + (QUOTED_PAPER,))
+    encoder = FileEncoder(data_dir, root / "fixtures")
+    encoder.library([ConceptEntry(slug, slug.title(), "foundation", 1) for slug in CAP_CONCEPTS])
+    encoder.references([P_REF])
+    passages = seeded.passage_ids[P_QUOTED]
+    for n, slug in enumerate(CAP_CONCEPTS):
+        indexes = [i for i in range(3 * n, 3 * n + 3) if i < quotes]
+        encoder.lesson_file(
+            f"library/{slug}",
+            slug.title(),
+            [*library_lesson(), *(_quoting_block(i, passages[i]) for i in indexes)],
+            concept_ids=[slug],
+        )
+    encoder.lesson_file(
+        f"{SLUG}/intro",
+        "How retrieval feeds an answer",
+        library_lesson(),
+        concept_ids=["retrieval"],
+    )
+    encoder.outline(
+        SLUG,
+        {"p02": [f"library/{slug}" for slug in CAP_CONCEPTS], "p04": [f"{SLUG}/intro"]},
+    )
+    return data_dir
+
+
+@pytest.mark.parametrize("with_client", [False, True])
+def test_c18_library_lessons_over_the_course_cap_are_refused(
+    db_engine: Engine, tmp_path: Path, with_client: bool
+) -> None:
+    """C18 (D-13): 13 full-text quotes of one paper across the library lessons a course uses
+    (none over the per-lesson cap) refuse the course with `LibraryQuoteCap`: nothing of the
+    course stored, no file; no job without a client, one failed job with one."""
+    url = str(db_engine.url)
+    log = CourseRequestLog()
+    with Session(db_engine) as session:
+        data_dir = _library_quote_world(session, tmp_path, 13)
+        before, files_before = db_state(session), tree_state(data_dir)
+        factory = logging_factory(refusing_factory(), log) if with_client else None
+        outcome = _build(session, url, data_dir, factory)
+        result = B.c18_library_quote_cap(
+            outcome,
+            before,
+            db_state(session),
+            files_before,
+            tree_state(data_dir),
+            with_client=with_client,
+            new_purposes=[e.purpose for e in log.entries],
+        )
+    assert result.passed, (result.failures, outcome.error)
+
+
+def test_c18_twelve_library_quotes_of_one_paper_build(db_engine: Engine, tmp_path: Path) -> None:
+    """The boundary: 12 quotes of one paper across the library lessons is within the cap, so
+    the same world with one quote fewer builds, and the evaluator's per-paper count (CS4's
+    contract 5.2 diagnostic, which counts library lessons too) records no excess."""
+    url = str(db_engine.url)
+    with Session(db_engine) as session:
+        data_dir = _library_quote_world(session, tmp_path, 12)
+        outcome = _build(session, url, data_dir)
+        assert outcome.error is None, outcome.error
+        facts = load_facts(session, SLUG, data_dir=data_dir)
+        cs4 = next(
+            r
+            for r in C.run_document_checks(_bundle(facts, outcome, data_dir), embedder=EMBEDDER)
+            if r.id == "CS4"
+        )
+    shown = [
+        b
+        for k, lesson in _bundle(facts, outcome, data_dir).lessons.items()
+        if k.startswith("library/")
+        for b in lesson.get("blocks", [])
+        if b.get("kind") == "research" and b.get("paper_id") == P_QUOTED
+    ]
+    assert len(shown) == 12, len(shown)  # every library quote kept: none dropped by the cap
+    assert cs4.counts.get("contract_5_2_diagnostics") == 0, cs4.notes
