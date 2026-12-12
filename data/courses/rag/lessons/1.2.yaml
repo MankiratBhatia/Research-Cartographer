@@ -1,0 +1,154 @@
+key: rag/1.2
+title: Hallucination, stale knowledge and missing sources
+writer: development session
+concept_ids: [hallucination]
+prerequisites: [rag/1.1]
+blocks:
+  - id: three
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Language models used on their own have three problems that matter whenever the answer has to be right.
+      - They sometimes state things that are false, they do not know what happened after their training text was collected, and they cannot show where an answer came from.
+      - Retrieval-augmented generation was invented to reduce all three at once.
+
+  - id: hallucination
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A hallucination is a fluent, confident statement that is false or unsupported.
+      - It happens because the model is built to produce plausible text, and when it does not know an answer, a plausible wrong answer often scores higher than an admission of ignorance.
+      - Invented citations, wrong dates, mixed up names and made up product features are typical examples.
+      - Hallucinations are hard to spot precisely because they read exactly like correct answers.
+
+  - id: stale
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Stale knowledge is the second problem.
+      - A model's knowledge stops at the point its training text was collected, often called its knowledge cutoff.
+      - Ask about anything later, such as a new law, a price change or yesterday's incident, and the model either says it does not know or, worse, answers from old information as if it were current.
+      - Private knowledge has the same problem from a different angle, since a company's internal documents were never in the training text at all.
+
+  - id: sources
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Missing sources is the third problem.
+      - Because knowledge in the parameters is not stored as documents, a model answering from memory cannot honestly point to where a statement came from.
+      - In medicine, law, finance and customer support, an answer that cannot be traced to a source is hard to trust and hard to correct.
+
+  - id: table
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Problem, What it looks like, How retrieval helps]
+    rows:
+      - [Hallucination, A confident answer that is false, The model is told to answer from passages that contain the facts]
+      - [Stale knowledge, An answer that was true once but is not now, The documents can be updated at any time without retraining]
+      - [Private knowledge, No answer or a generic guess about internal matters, Internal documents can be searched like any others]
+      - [Missing sources, No way to check where a claim came from, Each statement can cite the passage it used]
+
+  - id: research-survey
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    abstract: true
+    char_start: 0
+    char_end: 180
+    quote: Large Language Models (LLMs) showcase impressive capabilities but encounter challenges like hallucination, outdated knowledge, and non-transparent, untraceable reasoning processes.
+    sentences:
+      - A survey of the field lists hallucination, outdated knowledge and non-transparent, untraceable reasoning processes as challenges that large language models encounter.
+
+  - id: research-staleness
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2509.21336"
+    abstract: true
+    char_start: 0
+    char_end: 184
+    quote: Retrieval-augmented generation (RAG) has become a dominant paradigm for mitigating knowledge hallucination and staleness in large language models (LLMs) while preserving data security.
+    sentences:
+      - One systems paper describes retrieval-augmented generation as a dominant paradigm for mitigating knowledge hallucination and staleness in large language models.
+
+  - id: research-new-info
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2603.05698"
+    abstract: true
+    char_start: 150
+    char_end: 336
+    quote: This is achieved by providing LLMs with an external source of knowledge, which helps reduce factual hallucinations and enables access to new information not available during pretraining.
+    sentences:
+      - A comparative study says that providing LLMs with an external source of knowledge helps reduce factual hallucinations and enables access to new information not available during pretraining.
+
+  - id: not-cured
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Once a model is given the right documents, it can no longer hallucinate.
+    correction: Retrieval lowers the risk but does not remove it, since the model can still ignore a passage, misread it, mix it with its own memory or invent details the passage does not contain.
+
+  - id: research-still
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3957
+    char_start: 25
+    char_end: 162
+    quote: In generating responses, the model may face the issue of hallucination, where it produces content not supported by the retrieved context.
+    sentences:
+      - The same survey notes that even with retrieval, the model may produce content not supported by the retrieved context, which is still hallucination.
+
+  - id: kinds
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - It helps to separate two kinds of hallucination in a retrieval system.
+      - An answer can contradict the world, which happens when the documents are wrong or the model ignores them.
+      - An answer can also contradict or go beyond the retrieved passages, which is called being unfaithful to the context.
+      - Retrieval mainly attacks the first kind, and the second kind needs its own defences, such as instructions to answer only from the passages, citations and checks after generation.
+
+  - id: defences
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Retrieve passages that actually contain the answer, since nothing downstream can fix a missing fact.
+      - Instruct the model to answer only from the passages and to say so when they do not contain the answer.
+      - Ask for a citation after each claim, so that unsupported claims stand out.
+      - Check the answer against the cited passages, with code, with a second model or with a person.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Training rewards a model for predicting text well, and nothing in that objective rewards saying I do not know.
+      - Later training stages try to teach models to decline when unsure, but the model has no reliable internal signal of which of its memories are accurate.
+      - Retrieval changes the task from recalling a fact to reading it, and reading text that is present in the prompt is something language models do far more reliably than recalling rare facts.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Name the three problems of a language model on its own that retrieval is meant to reduce.
+    answer: Hallucination, stale or missing knowledge, and the lack of sources for its answers.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A retrieval system finds the right passage, yet the answer contains a detail the passage never mentions. What kind of failure is this?
+    answer: The answer is unfaithful to the retrieved context; the model added content of its own, so citations or a check after generation are needed.

@@ -1,0 +1,172 @@
+key: rag/2.2
+title: One question through the whole pipeline
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/2.1, bm25, embeddings, rank-fusion]
+blocks:
+  - id: setup
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - This lesson follows one question through every step of a small system, with numbers you can check.
+      - The corpus is the returns policy of an imaginary online shop.
+      - The question is how a customer gets a refund for a damaged item.
+
+  - id: chunking
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The policy is 2400 words long, and the system cuts it into chunks of 500 words with an overlap of 100.
+      - That gives 6 chunks, the first covering words 0 to 500 and the last covering words 2000 to 2400.
+    records:
+      - function: chunk_spans
+        inputs: {n: 2400, size: 500, overlap: 100}
+        precision: 0
+
+  - id: four-chunks
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Chunk, Text]
+    rows:
+      - [c1, Returns are accepted within thirty days with a receipt]
+      - [c2, Damaged items can be returned for a full refund]
+      - [c3, Shipping is free on orders over fifty euros]
+      - [c4, Refunds are paid to the original card]
+
+  - id: keyword
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Keyword search with the query words refund, damaged and item scores the second chunk at 2.31 and every other chunk at 0.0.
+      - The fourth chunk scores nothing because it says refunds rather than refund, and plain keyword matching treats those as different words.
+    records:
+      - function: bm25
+        inputs:
+          query: [refund, damaged, item]
+          documents:
+            - [returns, are, accepted, within, thirty, days, with, a, receipt]
+            - [damaged, items, can, be, returned, for, a, full, refund]
+            - [shipping, is, free, "on", orders, over, fifty, euros]
+            - [refunds, are, paid, to, the, original, card]
+        precision: 2
+
+  - id: embedding
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Embedding search uses tiny made up vectors for illustration, with the question at 0.6, 0.7 and 0.2.
+      - The fourth chunk at 0.6, 0.5 and 0.2 scores 0.99, the second at 0.7, 0.6 and 0.1 scores 0.98, the first at 0.5, 0.4 and 0.3 scores 0.96, and the third at 0.1, 0.2 and 0.9 scores 0.43.
+      - Embedding search finds the refunds chunk that keyword search missed.
+    records:
+      - function: cosine
+        inputs: {a: [0.6, 0.7, 0.2], b: [0.6, 0.5, 0.2]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [0.6, 0.7, 0.2], b: [0.7, 0.6, 0.1]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [0.6, 0.7, 0.2], b: [0.5, 0.4, 0.3]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [0.6, 0.7, 0.2], b: [0.1, 0.2, 0.9]}
+        precision: 2
+
+  - id: fusion
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Fusing the keyword list, which holds only c2, with the embedding list c4, c2, c1 and c3 gives c2 a score of 0.0325, c4 0.0164, c1 0.0159 and c3 0.0156.
+      - Chunk c2 wins because both retrievers found it, and c4 comes second thanks to the embedding search.
+    records:
+      - function: rrf
+        inputs: {lists: [[c2], [c4, c2, c1, c3]], k: 60}
+        precision: 4
+
+  - id: prompt
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - The system keeps the top two chunks, c2 and c4, because together they answer the question.
+      - It writes a prompt that tells the model to answer only from the numbered sources and to cite them.
+      - It adds the two chunks, each labelled with a source number and the document it came from.
+      - It adds the customer's question at the end.
+
+  - id: answer
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A good answer would say that damaged items can be returned for a full refund, citing source one, and that the refund is paid to the original card, citing source two.
+      - Each claim in that answer can be checked against the chunk it cites.
+      - Notice that neither chunk alone answers the whole question, which is why retrieving more than one chunk matters.
+
+  - id: diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: sequence
+    nodes:
+      - {id: q, text: Question about refunds for damaged items}
+      - {id: kw, text: Keyword search finds c2}
+      - {id: emb, text: Embedding search ranks c4 then c2}
+      - {id: fuse, text: Fusion orders c2 then c4}
+      - {id: prompt, text: Prompt with two labelled sources}
+      - {id: ans, text: Answer citing both sources}
+    edges:
+      - {from: q, to: kw}
+      - {from: q, to: emb}
+      - {from: kw, to: fuse}
+      - {from: emb, to: fuse}
+      - {from: fuse, to: prompt}
+      - {from: prompt, to: ans}
+
+  - id: computed
+    layer: deeper
+    label: computed
+    kind: computed
+    rule: rrf
+    query: splitting documents into chunks for retrieval-augmented generation
+    sentences:
+      - The same fusion method, run by NOVARA over the titles and abstracts of this course's papers, ranks these papers first for a question about chunking.
+
+  - id: lessons
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The small example already shows three lessons that hold for large systems.
+      - Keyword and embedding search catch different chunks, so combining them helps.
+      - The answer often needs several chunks, so the number of chunks kept is a real design choice.
+      - A small wording difference, such as a plural, can decide whether keyword search finds a chunk, which is why real systems reduce words to a common form before indexing them.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Real keyword search does not compare raw words as this example does.
+      - It first lower-cases the text, removes very common words and reduces each word to a stem, so that refund and refunds become the same term.
+      - Real embeddings have hundreds of numbers rather than three, but the comparison is exactly the cosine similarity shown here.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: If the system had kept only the single top chunk, what would the answer have missed?
+    answer: That the refund is paid to the original card, which only chunk c4 says.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: How could keyword search have found chunk c4 as well?
+    answer: By reducing words to their stems when indexing and searching, so that refunds matches refund.
