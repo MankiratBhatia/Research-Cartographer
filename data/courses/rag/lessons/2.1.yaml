@@ -110,11 +110,11 @@ blocks:
     kind: comparison
     header: [Step, Phase, What it mostly costs]
     rows:
-      - [Parsing and chunking, Indexing, Engineering effort and compute once per document]
-      - [Embedding chunks, Indexing, Compute once per chunk and storage for the vectors]
-      - [Search, Question, A few milliseconds to a few hundred depending on the index]
-      - [Reranking, Question, Noticeable time for each candidate passage]
-      - [Generation, Question, Usually the slowest and most expensive step]
+      - [Parsing and chunking, At indexing time, Engineering effort and compute once per document]
+      - [Embedding chunks, At indexing time, Compute once per chunk and storage for the vectors]
+      - [Searching the index, At question time, A few milliseconds to a few hundred depending on the index]
+      - [Reranking, At question time, Noticeable time for each candidate passage]
+      - [Generation, At question time, Usually the slowest and most expensive step]
 
   - id: research-modular
     layer: deeper

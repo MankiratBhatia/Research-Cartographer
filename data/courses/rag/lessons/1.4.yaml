@@ -38,11 +38,11 @@ blocks:
     nodes:
       - {id: corpus, text: Corpus of documents}
       - {id: chunks, text: Chunks}
-      - {id: index, text: Index}
-      - {id: query, text: Query}
-      - {id: retriever, text: Retriever}
-      - {id: context, text: Context}
-      - {id: generator, text: Generator}
+      - {id: index, text: Search index}
+      - {id: query, text: User question}
+      - {id: retriever, text: Retrieval step}
+      - {id: context, text: Context in the prompt}
+      - {id: generator, text: Language model}
       - {id: answer, text: Grounded answer with citations}
     edges:
       - {from: corpus, to: chunks, text: split}

@@ -17,7 +17,7 @@ blocks:
     layer: core
     label: teaching
     kind: comparison
-    header: [Property, Sparse keyword search, Dense embedding search, Hybrid]
+    header: [Retriever property, Sparse keyword search, Dense embedding search, Hybrid]
     rows:
       - [Matches, Exact words, Meaning, Both]
       - [Rare names and codes, Strong, Weak, Strong]
@@ -52,7 +52,7 @@ blocks:
     layer: core
     label: teaching
     kind: comparison
-    header: [Property, Chunk retrieval, Graph-based retrieval]
+    header: [Approach property, Chunk retrieval, Graph-based retrieval]
     rows:
       - [Best questions, Facts stated in a few passages, Chains of relations and corpus-wide themes]
       - [Building cost, Embedding each chunk, A language model pass over each chunk plus merging]
