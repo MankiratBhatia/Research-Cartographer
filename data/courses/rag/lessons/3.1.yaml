@@ -1,0 +1,138 @@
+key: rag/3.1
+title: Parsing documents
+writer: development session
+concept_ids: []
+prerequisites: [rag/2.1]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Parsing turns a stored file, such as a PDF, a web page, a slide deck or a spreadsheet, into clean text that the rest of the pipeline can use.
+      - It is the first step of indexing, and it quietly decides what every later step can see.
+      - A fact that the parser loses, garbles or separates from its heading cannot be found by any retriever, however good.
+
+  - id: hard
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Content, What can go wrong]
+    rows:
+      - [Multi-column pages, Lines from two columns are read across and mixed together]
+      - [Tables, Rows and columns are flattened so values lose their labels]
+      - [Headers and footers, Page numbers and titles repeat inside the running text]
+      - [Images and charts, Information in a figure is lost unless it is described in text]
+      - [Pages photographed or printed to image, There is no text at all until optical character recognition is run]
+      - [Formulas, Symbols turn into unreadable strings or disappear]
+
+  - id: keep-structure
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Good parsing keeps structure, not just words.
+      - Headings tell you what a paragraph is about, so a parser that records the heading path of every paragraph lets later steps add it back as context.
+      - Tables are best kept as tables, or turned into sentences that repeat the column labels, so that a value never loses its meaning.
+      - Metadata such as the document title, author, date and section should be kept alongside the text for filtering and for citations.
+
+  - id: steps
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Detect the file type and choose a parser that understands it.
+      - Extract the text in reading order, running character recognition on pages that are only images.
+      - Detect headings, lists and tables, and keep them as structure.
+      - Remove repeated page furniture such as headers, footers and page numbers.
+      - Record metadata and the heading path of each paragraph.
+      - Inspect a sample of parsed documents by eye before indexing everything.
+
+  - id: research-joint
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2609.31660"
+    abstract: true
+    char_start: 0
+    char_end: 309
+    quote: Retrieval-augmented generation (RAG) pipelines are typically assembled from independently-chosen components -- a document parser, a chunking strategy, and an embedding model -- yet these choices are rarely evaluated jointly, and evaluations that do combine them are usually run on a single document or corpus.
+    sentences:
+      - A study of regulatory documents points out that RAG pipelines are assembled from independently chosen components, a document parser, a chunking strategy and an embedding model, which are rarely evaluated jointly.
+
+  - id: research-interact
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2609.31660"
+    abstract: true
+    char_start: 1039
+    char_end: 1460
+    quote: We find that no single retriever family dominates across documents; parser and chunker choice interact significantly; MPNet-base is a consistent underperformer with a severe failure mode on table-derived questions; and the corpus exhibits a near-saturated evidence-preservation ceiling above 98%, indicating that retrieval differences are driven primarily by ranking quality rather than information loss during ingestion.
+    sentences:
+      - The same study finds that no single retriever family dominates across documents and that parser and chunker choice interact significantly.
+
+  - id: research-layout
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2505.14381"
+    abstract: true
+    char_start: 241
+    char_end: 422
+    quote: Recent research indicates that using VLMs yields better RAG performance, but processing rich documents remains a challenge since a single page contains large amounts of information.
+    sentences:
+      - A layout analysis paper notes that processing rich documents remains a challenge because a single page contains large amounts of information.
+
+  - id: text-is-text
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Text extracted from a PDF is the same as the text a reader sees on the page.
+    correction: A PDF stores positioned characters rather than sentences, so extraction can scramble the reading order, split words and lose tables unless the parser reconstructs the layout.
+
+  - id: layout
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Layout analysis works out where each part of a page sits, for example the title, the body text, a table or a caption, and in which order a person would read them.
+      - Modern layout tools often use vision models that look at the page as an image, much as a person would.
+      - Another approach skips text extraction for difficult pages altogether and retrieves page images directly, letting a model that reads images answer from them.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Web pages bring their own parsing problems, since navigation menus, cookie banners and advertisements are mixed with the content.
+      - Extracting the main content block and dropping boilerplate is a standard step for web sources.
+      - Parsers should be versioned, because changing the parser changes every chunk and so every embedding, and a silent parser upgrade can change retrieval results overnight.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def parse(file):"
+      - "    pages = extract_pages(file)"
+      - "    pages = [ocr(p) if has_no_text(p) else p for p in pages]"
+      - "    blocks = detect_layout(pages)          # titles, paragraphs, tables"
+      - "    blocks = drop_repeated_headers_and_footers(blocks)"
+      - "    return [(b.text, b.heading_path, b.kind) for b in blocks]"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Answers about prices are wrong even though the price list is in the corpus. The prices sit in a table. What would you inspect first?
+    answer: How the table was parsed, since flattening can separate each price from its product and column label.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why record the heading path of every paragraph during parsing?
+    answer: So later steps can add the headings back as context, which tells the retriever and the model what the paragraph is about.

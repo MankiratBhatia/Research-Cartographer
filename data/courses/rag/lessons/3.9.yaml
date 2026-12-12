@@ -1,0 +1,139 @@
+key: rag/3.9
+title: Generating answers with citations
+writer: development session
+concept_ids: []
+prerequisites: [rag/3.8]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A citation links a claim in the answer to the source passage that supports it.
+      - Citations let a reader check the answer, let the system detect unsupported claims, and make clear which parts of an answer came from documents.
+      - They are one of the main reasons organisations choose retrieval over a model answering from memory.
+
+  - id: granularity
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Granularity, Example, How useful to a reader]
+    rows:
+      - [Document, A link to a whole manual, Weak because the reader must search the document]
+      - [Passage, A link to one chunk, Good for most uses]
+      - [Sentence or span, The exact sentence highlighted, Best because the claim can be checked at a glance]
+
+  - id: research-doc-level
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2412.14457"
+    abstract: true
+    char_start: 129
+    char_end: 327
+    quote: However, existing approaches in RAG primarily link generated content to document-level references, making it challenging for users to locate evidence among multiple content-rich retrieved documents.
+    sentences:
+      - A paper on visual attribution observes that existing approaches in RAG primarily link generated content to document-level references, making it challenging for users to locate evidence among multiple content-rich retrieved documents.
+
+  - id: how
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Label every passage in the prompt with a short identifier.
+      - Instruct the model to attach the identifier of the supporting passage to each claim.
+      - Parse the identifiers out of the answer and link them to the stored passages.
+      - Check that every cited identifier exists and, ideally, that the passage really supports the claim.
+
+  - id: trust
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: An answer with a citation after every sentence must be well supported.
+    correction: Models can attach citations to sources that do not support the claim, so citations make checking possible but do not prove anything until someone or something actually checks them.
+
+  - id: research-faithful
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2606.28358"
+    abstract: true
+    char_start: 203
+    char_end: 360
+    quote: However, the faithfulness of these citations -- whether the model genuinely uses a source to generate an answer -- remains a critical, unverified assumption.
+    sentences:
+      - A study of how language models cite argues that the faithfulness of citations, whether the model genuinely uses a source to generate an answer, remains a critical, unverified assumption.
+
+  - id: research-false-security
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2606.28358"
+    abstract: true
+    char_start: 1276
+    char_end: 1467
+    quote: The results reveal a potential disconnect between the model's apparent reasoning and its internal computational pathway, suggesting that inline citations can create a false sense of security.
+    sentences:
+      - The same study suggests that inline citations can create a false sense of security, because of a potential disconnect between the model's apparent reasoning and its internal computational pathway.
+
+  - id: checking
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - There are several ways to check citations after the answer is written.
+      - Code can confirm that each cited identifier exists and that quoted text appears word for word in the passage.
+      - A second model can be asked, for each claim and its cited passage, whether the passage supports the claim, contradicts it or is unrelated.
+      - Claims that fail the check can be removed, marked as unsupported or sent back for a revised answer.
+
+  - id: research-region
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2412.14457"
+    abstract: true
+    char_start: 517
+    char_end: 720
+    quote: Leveraging large vision-language models (VLMs), VISA identifies the evidence and highlights the exact regions that support the generated answers with bounding boxes in the retrieved document screenshots.
+    short_name: VISA
+    sentences:
+      - VISA uses large vision-language models to highlight the exact regions that support a generated answer with bounding boxes in the retrieved document screenshots.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Citations can be produced in two broad ways.
+      - In the first, the model writes citations as it generates, which is simple but relies on the model's honesty about what it used.
+      - In the second, the answer is written first and then each claim is matched to supporting passages afterwards, which is slower but separates writing from attributing.
+      - Researchers measure citation quality with two ideas, citation recall, whether every claim that needs support has a supporting citation, and citation precision, whether every citation actually supports its claim.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "answer = generate(prompt)"
+      - "for claim, source_ids in split_claims_with_citations(answer):"
+      - "    for sid in source_ids:"
+      - "        if sid not in passages:"
+      - "            mark(claim, 'unknown source')"
+      - "        elif judge(claim, passages[sid]) != 'supports':"
+      - "            mark(claim, 'not supported')"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why is a sentence-level citation more useful to a reader than a document-level one?
+    answer: Because the reader can check the claim against one sentence instead of searching a whole document for it.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Every claim in your answers has a citation, but spot checks show some cited passages are unrelated. What would you add to the system?
+    answer: A check after generation that asks, for each claim and its cited passage, whether the passage supports it, and removes or flags claims that fail.
