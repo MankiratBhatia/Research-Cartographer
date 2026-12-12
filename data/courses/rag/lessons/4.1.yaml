@@ -1,0 +1,205 @@
+key: rag/4.1
+title: The original RAG models and Fusion-in-Decoder
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/3.9, embeddings]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The systems described so far treat retrieval and generation as separate parts glued together by a prompt.
+      - The early research systems that gave the field its name went further, training the retriever and the generator together so that each learned to help the other.
+      - Two designs from that period are still the clearest way to understand how a generator can use many passages at once.
+
+  - id: research-intro
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 858
+    char_end: 1054
+    quote: We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever.
+    sentences:
+      - The original RAG models use a pre-trained seq2seq model as parametric memory and a dense vector index of Wikipedia as non-parametric memory, accessed with a pre-trained neural retriever.
+
+  - id: research-joint
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    passage_id: 3875
+    char_start: 951
+    char_end: 1077
+    quote: Like T5 [51] or BART, RAG can be fine-tuned on any seq2seq task, whereby both the generator and retriever are jointly learned.
+    sentences:
+      - Like T5 or BART, RAG can be fine-tuned on any seq2seq task, with the generator and retriever learned jointly.
+
+  - id: two-ways
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - When a generator is given several retrieved passages, it has to decide how to combine them.
+      - One option is to write the whole answer from one passage at a time and then weigh the candidate answers by how relevant each passage was.
+      - Another option is to let every word of the answer draw on whichever passage helps most at that point, so a single answer can combine facts from several passages.
+
+  - id: research-variants
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    passage_id: 3880
+    char_start: 233
+    char_end: 419
+    quote: In one approach, RAG-Sequence, the model uses the same document to predict each target token. The second approach, RAG-Token, can predict each target token based on a different document.
+    sentences:
+      - The paper proposes two variants, RAG-Sequence, which uses the same document to predict each target token, and RAG-Token, which can predict each target token based on a different document.
+
+  - id: research-update
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    passage_id: 3877
+    char_start: 940
+    char_end: 1064
+    quote: Finally, we demonstrate that the non-parametric memory can be replaced to update the models’ knowledge as the world changes.
+    sentences:
+      - The authors demonstrate that the non-parametric memory can be replaced to update the models' knowledge as the world changes.
+
+  - id: fusion
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A second influential design reads each retrieved passage separately and only combines them at the last moment.
+      - An encoder reads the question together with one passage at a time, producing a representation of each pair.
+      - A decoder then attends over all of those representations together while writing the answer.
+      - Because the expensive reading happens one passage at a time, the design can handle many more passages than one long combined input would allow.
+
+  - id: fusion-diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: architecture
+    nodes:
+      - {id: q, text: Question}
+      - {id: p1, text: Question with passage one}
+      - {id: p2, text: Question with passage two}
+      - {id: pn, text: Question with passage n}
+      - {id: enc, text: Encoder reads each pair separately}
+      - {id: dec, text: Decoder attends over all encoded pairs}
+      - {id: ans, text: Answer}
+    edges:
+      - {from: q, to: p1}
+      - {from: q, to: p2}
+      - {from: q, to: pn}
+      - {from: p1, to: enc}
+      - {from: p2, to: enc}
+      - {from: pn, to: enc}
+      - {from: enc, to: dec, text: one representation per pair}
+      - {from: dec, to: ans}
+
+  - id: research-fid-encoder
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2007.01282"
+    passage_id: 16651
+    char_start: 277
+    char_end: 429
+    quote: More precisely, each retrieved passage and its title are concatenated with the question, and processed independently from other passages by the encoder.
+    sentences:
+      - In this design, each retrieved passage and its title are concatenated with the question and processed independently from other passages by the encoder.
+
+  - id: research-fid-decoder
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2007.01282"
+    passage_id: 16651
+    char_start: 536
+    char_end: 764
+    quote: Finally, the decoder performs attention over the concatenation of the resulting representations of all the retrieved passages. The model thus performs evidence fusion in the decoder only, and we refer to it as Fusion-in-Decoder.
+    sentences:
+      - The decoder then performs attention over the resulting representations of all the retrieved passages, so evidence fusion happens in the decoder only, which gives the method its name, Fusion-in-Decoder.
+
+  - id: research-more-passages
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2007.01282"
+    abstract: true
+    char_start: 466
+    char_end: 711
+    quote: Interestingly, we observe that the performance of this method significantly improves when increasing the number of retrieved passages. This is evidence that generative models are good at aggregating and combining evidence from multiple passages.
+    sentences:
+      - The authors observe that performance significantly improves when increasing the number of retrieved passages, which they take as evidence that generative models are good at aggregating and combining evidence from multiple passages.
+
+  - id: research-scale
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2007.01282"
+    passage_id: 16652
+    char_start: 149
+    char_end: 547
+    quote: Processing passages independently in the encoder allows to scale to large number of contexts, as it only performs self attention over one context at a time. This means that the computation time of the model grows linearly with the number of passages, instead of quadratically. On the other hand, processing passages jointly in the decoder allows to better aggregate evidence from multiple passages.
+    sentences:
+      - The paper explains that processing passages independently in the encoder lets computation grow linearly with the number of passages instead of quadratically, while processing them jointly in the decoder allows to better aggregate evidence from multiple passages.
+
+  - id: legacy
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Most systems built today do not train the retriever and generator together.
+      - They use a general purpose language model that was never trained for retrieval and connect it to a retriever through the prompt.
+      - The ideas from these early systems survive in that newer setting, namely separating parametric from non-parametric memory, letting answers draw on many passages, and updating knowledge by editing the index.
+
+  - id: joint-needed
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Retrieval-augmented generation requires training the retriever and the generator together.
+    correction: Joint training was part of the early research systems, but most current systems simply connect a ready made retriever to a ready made language model through the prompt.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - In the jointly trained design, the retrieved passage is treated as a hidden choice that the model never observes directly.
+      - The probability of an answer is computed by averaging over the top passages, each weighted by how likely the retriever thought it was, and training adjusts both parts to make good answers more likely.
+      - Re-embedding every document whenever the retriever changes would be very expensive, so such systems typically train only the question side of the retriever and keep the document vectors fixed.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "passages, weights = retriever.top_k(question, k)"
+      - "# per answer: one full answer per passage, then mix the answers"
+      - "p_answer = sum(w * generator.prob(answer, question, p) for p, w in zip(passages, weights))"
+      - "# per token: mix the passages again for every next token"
+      - "for step in answer_steps:"
+      - "    p_next = sum(w * generator.next_prob(question, p, prefix) for p, w in zip(passages, weights))"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: In the encoder and decoder design described here, where are the passages combined?
+    answer: In the decoder, which attends over the separately encoded passages while it writes the answer.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: Why can reading each passage separately handle more passages than joining them all into one long input?
+    answer: Because attention over one long input grows roughly with the square of its length, while separate reading grows only in proportion to the number of passages.
