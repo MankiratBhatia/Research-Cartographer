@@ -1,6 +1,6 @@
 # Phase 8 learning step A5: the RAG course (record)
 
-Status: **written, stored in `data/app.db` and frozen (2026-12-13); the sample is not yet drawn.** The freeze (protocol 9.2.1, gate narrowed by
+Status: **written, stored in `data/app.db` and frozen and sampled (2026-12-13); the owner's reading is pending.** The freeze (protocol 9.2.1, gate narrowed by
 D-11), the real-database build, the sample draw and the owner's reading are separate, approved
 steps (protocol section 23, rows 5 and 6).
 
@@ -162,6 +162,26 @@ scripted at a known 0.
     are handled as expected (`backend/tests/test_course_eval_planted_builds.py`, CP31 3 of 3).
     Recorded as an evaluator finding; nothing was changed.
 
-## What remains (each needs the owner's approval)
+## The sample draw (2026-12-13, approved by the owner)
 
-1. `python -m eval.course_run draw-sample --database data/eval/courses/structural/freeze-1/a/course.db --data-dir … --topic rag --structural-run freeze-1 --freeze-hash 386c2338…` (once), then the owner reads and scores the 6 lessons against protocol 9.2. A5 is accepted only with no central error.
+`python -m eval.course_run draw-sample` ran once, from the structural run's database
+(`structural/freeze-1/a/course.db`), with the gate checked (D-11): every required check passed;
+RC4, CS15–CS17 and CS19 are recorded as not measured in `sample/freeze.json`. The evaluator's hash
+and the drawn course's stored `version_hash` agree (`386c2338…`).
+
+- Seed `20261205:sample:386c23381e94b03175eb573299424a2b2b4f37d29a92e97e0ec763d5148e206f`; 37
+  eligible lessons, none excluded as about-only.
+- **Drawn:** `rag/1.2`, `library/tokens-and-context`, `library/vector-indexes`, `rag/5.3`,
+  `library/embeddings`, `rag/5.1`: 18 lesson-layers, 10 Research claims, no Teaching·referenced
+  sentence (none is checked at zero spend, so CT3 has nothing to compare).
+- Files: `data/eval/courses/sample/draw.json`, `freeze.json` and the pre-filled `scores.csv`
+  (copied to the main checkout). A reading copy of the six lessons as stored, with every block's
+  label, is `data/eval/courses/sample-reading/reading.html` in the main checkout; it is not part
+  of the sample and changes nothing.
+
+## What remains
+
+1. The owner reads the six lessons and fills `data/eval/courses/sample/scores.csv` (protocol
+   9.2.3–9.2.4: four scores per unit, `yes`/`no`/`unsure` per Research claim, one row per error).
+2. `python -m eval.course_run complete-sheet` (once) records the sheet's sha256; then the report
+   of 9.2.5 and 9.2.6, and A5's acceptance under 9.2.7 (no central error).
