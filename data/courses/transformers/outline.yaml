@@ -1,0 +1,7 @@
+# The transformers course outline (learning step A5): shared library lessons only so far.
+# Written in a development session with an AI assistant (Claude Code). Parts without a lesson
+# show the contract's Part Gap sentence.
+topic: transformers
+parts:
+  p01: [library/language-models, library/tokens-and-context, library/vectors-and-similarity]
+  p05: [library/embeddings]

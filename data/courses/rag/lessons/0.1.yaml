@@ -1,0 +1,64 @@
+key: rag/0.1
+title: How this course works
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: []
+blocks:
+  - id: what
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval-augmented generation, usually shortened to RAG, is a way of letting a language model answer from documents you choose instead of only from what it memorised during training.
+      - When a question arrives, the system first searches a collection for passages that look relevant, then gives those passages to the model together with the question.
+      - The model writes its answer from that material and can say which passage each part of the answer came from.
+      - This course explains why the idea exists, how every part of such a system works, how to measure and debug one, and where the research is heading.
+
+  - id: map
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - The first module covers what you need before you start, namely language models, tokens and context windows, and vectors.
+      - The next modules explain the problem retrieval solves and walk through the pipeline step by step.
+      - The components module takes every part of the pipeline in turn, from parsing documents to writing answers with citations.
+      - Later modules cover advanced techniques, worked builds, evaluation, comparisons with other approaches, the history of the field and its open problems.
+
+  - id: about-labels
+    layer: core
+    label: about
+    kind: prose
+    sentences:
+      - Every block in this course carries a label that tells you what kind of knowledge it holds.
+      - Teaching blocks explain established ideas in plain words, the way a textbook would, and never report a particular paper's results.
+      - Research blocks show a short quotation from a stored paper and a claim that restates it, and the claim may not add anything the quotation does not say.
+      - Example blocks show worked numbers that NOVARA computes with code, so every number in them can be recomputed.
+      - Metadata blocks state facts taken from a paper's record, such as its year of publication.
+      - A gap block marks a point where no stored source supports a statement, so the lesson leaves it out instead of guessing.
+
+  - id: about-layers
+    layer: core
+    label: about
+    kind: prose
+    sentences:
+      - Each lesson has three layers.
+      - The core layer is the path for a first reading.
+      - The deeper layer adds detail, trade-offs and comparisons for readers who want to go further.
+      - The under the hood layer shows the mechanics, often with short pseudocode.
+      - You can read only the core layers and still follow the whole course.
+
+  - id: about-honesty
+    layer: deeper
+    label: about
+    kind: prose
+    sentences:
+      - This course was drafted in development sessions with an AI assistant and checked by NOVARA's code, which verifies every quotation against the stored paper and every computed number against its formula.
+      - The code cannot judge whether a Teaching sentence is true, so Teaching sentences are marked as standard knowledge that no reference has checked yet.
+      - Lessons marked as reviewed have been read by a person; others have not.
+
+  - id: check-1
+    layer: core
+    label: about
+    kind: prose
+    sentences:
+      - Short questions at the end of each lesson let you test yourself, and the answer is shown when you ask for it.

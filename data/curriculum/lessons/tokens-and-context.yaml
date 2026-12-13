@@ -1,0 +1,150 @@
+key: library/tokens-and-context
+title: Tokens, prompts and context windows
+writer: development session
+concept_ids: [tokens-and-context]
+prerequisites: [language-models]
+blocks:
+  - id: tokens
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A language model does not read letters or whole words; it reads tokens.
+      - A token is a short piece of text, often a whole common word, a part of a longer word, a space plus a word, or a punctuation mark.
+      - A rare word such as a product code may be split into several tokens, while a common word is usually a single token.
+      - Before the model sees anything, a component called the tokenizer cuts the text into tokens and turns each one into a number from a fixed vocabulary.
+
+  - id: prompt
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The prompt is all the text the model is given before it starts writing.
+      - In a chat assistant, the prompt usually holds hidden instructions from the application, the conversation so far and the newest question.
+      - The model treats the whole prompt as one long text to continue, so every word in it can influence the answer.
+      - "This is the key idea behind retrieval: if you put useful documents into the prompt, the model can use them while it writes."
+
+  - id: window
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The context window is the largest number of tokens a model can take into account at once, counting both the prompt and the answer it writes.
+      - Anything outside the window does not exist for the model.
+      - Windows have grown a great deal, but they are still finite, and filling them has costs.
+      - Longer prompts take longer to process, usually cost more money, and can make it harder for the model to notice the one sentence that matters.
+
+  - id: window-diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: architecture
+    nodes:
+      - {id: sys, text: Instructions from the application}
+      - {id: docs, text: Documents placed in the prompt}
+      - {id: chat, text: Conversation so far and the question}
+      - {id: answer, text: The answer being written}
+      - {id: win, text: Context window}
+    edges:
+      - {from: sys, to: win, text: uses part of}
+      - {from: docs, to: win, text: uses part of}
+      - {from: chat, to: win, text: uses part of}
+      - {from: answer, to: win, text: uses the rest of}
+
+  - id: budget
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Start from the size of the model's context window.
+      - Subtract the tokens of the fixed instructions.
+      - Subtract the tokens of the question and any conversation you keep.
+      - Keep back enough room for the longest answer you expect.
+      - What is left is the budget for retrieved documents.
+
+  - id: budget-example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Imagine a document of 1000 tokens cut into pieces of 300 tokens that overlap by 50.
+      - That gives 4 pieces, starting at token 0, 250, 500 and 750, so a budget for only two pieces must leave half of them out.
+    records:
+      - function: chunk_spans
+        inputs: {n: 1000, size: 300, overlap: 50}
+        precision: 0
+
+  - id: more-is-better
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Since the context window is large, the best strategy is to paste in every document you have.
+    correction: Extra text costs time and money and can bury the passage that answers the question, so choosing the right few passages usually beats sending everything.
+
+  - id: why-tokens
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Tokenizers are built by finding pieces of text that occur often in a large sample of writing.
+      - A popular method starts from single characters and repeatedly merges the most frequent neighbouring pair into a new vocabulary entry.
+      - The result is a vocabulary that covers common words in one piece and can still spell out any rare word from smaller pieces.
+      - Languages and scripts that were rare in the sample usually need more tokens for the same meaning, which makes them slower and more expensive to process.
+
+  - id: position
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Models do not use every part of a long prompt equally well.
+      - Information near the start and the end of the prompt is often used more reliably than information buried in the middle.
+      - For retrieval systems this means that the order of the retrieved passages, and how many of them you send, can change the answer.
+
+  - id: cost
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Choice, What you gain, What you pay]
+    rows:
+      - [Send fewer passages, Faster and cheaper answers, Higher risk that the needed fact is missing]
+      - [Send more passages, Higher chance the fact is present, More cost and more distracting text]
+      - [Send shorter passages, More distinct sources fit in the budget, Each passage carries less surrounding context]
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Inside the model, each token position holds a vector, and attention lets every position look at the positions before it.
+      - The work attention does grows quickly with the length of the text, because every position is compared with every earlier one.
+      - That growth is the main reason long contexts are costly and why engineers have invented many tricks to stretch the window.
+      - The model also needs to know where each token sits, so position information is added to the vectors, and a model only handles positions it was trained or adapted to handle.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "budget = window - count(instructions) - count(question) - reserve_for_answer"
+      - "chosen = []"
+      - "for passage in ranked_passages:"
+      - "    if count(passage) <= budget:"
+      - "        chosen.append(passage)"
+      - "        budget = budget - count(passage)"
+      - "prompt = instructions + join(chosen) + question"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What does the context window limit?
+    answer: The total number of tokens the model can take into account at once, including both the prompt and the answer it writes.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your prompt instructions and question already fill most of the window. What happens to the room left for retrieved documents?
+    answer: It shrinks, so fewer or shorter passages fit, and the system has to choose them more carefully.

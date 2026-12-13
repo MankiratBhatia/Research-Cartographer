@@ -1,0 +1,211 @@
+key: rag/7.1
+title: How the field evolved
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/4.1, rag/4.3]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval-augmented generation grew out of two older fields, information retrieval, which finds documents, and question answering, which reads them to answer questions.
+      - Its history can be told as a series of eras, each one adding a new idea on top of the last.
+      - The dates in this lesson come from the papers' records, shown in the metadata blocks.
+
+  - id: eras
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: timeline
+    nodes:
+      - {id: e1, text: Keyword search with a reading model}
+      - {id: e2, text: Learned dense retrievers}
+      - {id: e3, text: Retrieval and generation trained together}
+      - {id: e4, text: Retrieval for general chat assistants}
+      - {id: e5, text: Adaptive retrieval and evaluation frameworks}
+      - {id: e6, text: Graphs and agents and many specialised variants}
+    edges:
+      - {from: e1, to: e2}
+      - {from: e2, to: e3}
+      - {from: e3, to: e4}
+      - {from: e4, to: e5}
+      - {from: e5, to: e6}
+
+  - id: era1
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - In the first era, open domain question answering systems used keyword search to find candidate passages, then a separate reading model extracted an answer span from them.
+      - Keyword search was fast and dependable, but it missed passages that used different words from the question.
+
+  - id: dpr-meta
+    layer: core
+    label: metadata
+    kind: metadata
+    paper_id: "2004.04906"
+    fields: [published]
+
+  - id: research-dpr
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    abstract: true
+    char_start: 408
+    char_end: 705
+    quote: When evaluated on a wide range of open-domain QA datasets, our dense retriever outperforms a strong Lucene-BM25 system largely by 9%-19% absolute in terms of top-20 passage retrieval accuracy, and helps our end-to-end QA system establish new state-of-the-art on multiple open-domain QA benchmarks.
+    sentences:
+      - The dense retrieval paper reports that its dense retriever outperforms a strong Lucene-BM25 system by 9%-19% absolute in top-20 passage retrieval accuracy on a wide range of open-domain QA datasets.
+
+  - id: era2
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The second era brought learned dense retrievers, which embedded questions and passages with neural networks and matched them by meaning.
+      - They showed that retrieval by meaning could beat strong keyword baselines when trained on question and passage pairs.
+
+  - id: rag-meta
+    layer: core
+    label: metadata
+    kind: metadata
+    paper_id: "2005.11401"
+    fields: [published]
+
+  - id: research-rag
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 1465
+    char_end: 1630
+    quote: For language generation tasks, we find that RAG models generate more specific, diverse and factual language than a state-of-the-art parametric-only seq2seq baseline.
+    sentences:
+      - The paper that named the approach finds that RAG models generate more specific, diverse and factual language than a state-of-the-art parametric-only seq2seq baseline.
+
+  - id: era3
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - In the third era, retrieval was joined to text generation rather than span extraction, and the name retrieval-augmented generation appeared.
+      - Retriever and generator were trained together, and readers that fused many passages showed that generators can combine evidence from several sources.
+
+  - id: fid-meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2007.01282"
+    fields: [published]
+
+  - id: era4
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The fourth era began when large chat assistants became widely used.
+      - Retrieval was no longer trained into the model but connected to it through the prompt, which made it easy for any organisation to build a system on its own documents.
+      - This is the era that made the approach an everyday engineering technique.
+
+  - id: survey-meta
+    layer: core
+    label: metadata
+    kind: metadata
+    paper_id: "2312.10997"
+    fields: [published]
+
+  - id: research-survey
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    abstract: true
+    char_start: 616
+    char_end: 781
+    quote: This comprehensive review paper offers a detailed examination of the progression of RAG paradigms, encompassing the Naive RAG, the Advanced RAG, and the Modular RAG.
+    sentences:
+      - A widely used survey describes the progression of RAG paradigms as Naive RAG, Advanced RAG and Modular RAG.
+
+  - id: era5
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The fifth era asked when and how much to retrieve, and how to tell whether a system works.
+      - Models learned to decide for themselves when to retrieve and to critique their own drafts, and frameworks appeared that measure faithfulness and relevance without hand written answers.
+
+  - id: selfrag-meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2310.11511"
+    fields: [published]
+
+  - id: ragas-meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2309.15217"
+    fields: [published]
+
+  - id: era6
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The most recent era is one of variety.
+      - Graph-based retrieval, multimodal retrieval, agents that search repeatedly, and many variants specialised for medicine, finance, law and education appear side by side, along with studies that test earlier claims.
+
+  - id: graph-meta
+    layer: deeper
+    label: metadata
+    kind: metadata
+    paper_id: "2502.11371"
+    fields: [published, cited_by]
+
+  - id: research-fragmented
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.05264"
+    abstract: true
+    char_start: 404
+    char_end: 623
+    quote: Research and engineering practices have been fragmented as a result of the increasing diversity of RAG methodologies, which encompasses a variety of fusion mechanisms, retrieval strategies, and orchestration approaches.
+    sentences:
+      - A recent review argues that research and engineering practices have been fragmented as a result of the increasing diversity of RAG methodologies.
+
+  - id: linear
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Each new era replaced the one before it.
+    correction: Most ideas were kept and combined, so a modern system may use keyword search from the first era, dense retrieval from the second and fused readers from the third, all at once.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - The history shows a steady movement of work from training time to question time.
+      - Early systems trained retrievers and readers for one task, while current systems assemble general components and adjust them through prompts, configuration and data.
+      - That shift made systems easier to build and change, at the price of less tight coupling between retrieval and generation, which some research directions are now trying to restore.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What changed when retrieval moved from being trained into the model to being connected through the prompt?
+    answer: Any organisation could connect a general language model to its own documents without training, which made the approach an everyday engineering technique.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What did learned dense retrievers add to the earlier keyword based systems?
+    answer: Matching by meaning, so passages that use different words from the question could still be found.

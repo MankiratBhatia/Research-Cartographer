@@ -1,0 +1,127 @@
+key: rag/1.3
+title: Three ways to give a model knowledge
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/1.2]
+blocks:
+  - id: three
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - There are three broad ways to make a language model answer questions about knowledge it does not already have.
+      - You can train it further on that knowledge, which is called fine-tuning.
+      - You can put all of the knowledge into the prompt every time, relying on a long context window.
+      - Or you can search the knowledge for each question and put only the relevant passages into the prompt, which is retrieval-augmented generation.
+
+  - id: compare
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Approach, Good at, Weak at]
+    rows:
+      - [Fine-tuning, Teaching a style or a skill and specialised vocabulary, Adding facts reliably and updating them later]
+      - [Whole collection in the prompt, Small collections where everything fits, Cost and speed for every question and large collections that do not fit]
+      - [Retrieval for each question, Large or changing collections and answers that must cite sources, Questions whose answer is spread across many documents]
+
+  - id: fine-tuning
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Fine-tuning changes the model's parameters, so the new knowledge becomes part of its memory.
+      - It is excellent for teaching a format, a tone or a narrow skill.
+      - It is a poor way to add facts, because the model may still blend them with older knowledge, cannot cite them and must be trained again whenever they change.
+
+  - id: long-context
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Putting everything in the prompt is the simplest approach and works well when the whole collection fits comfortably.
+      - Every question then pays to process the whole collection again, and models can overlook a relevant sentence buried among thousands of irrelevant ones.
+      - Most real collections, such as a company's documents or a library of papers, are far too large to fit at all.
+
+  - id: retrieval
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval sends only the few passages that look relevant, so each question stays cheap and the collection can be almost any size.
+      - The documents can change at any moment, and the answer can cite the passages it used.
+      - Its weakness is the search itself, since if the search misses the right passage, the model never sees it.
+
+  - id: research-cost
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2509.21336"
+    abstract: true
+    char_start: 185
+    char_end: 386
+    quote: By retrieving relevant evidence from private, domain-specific corpora and injecting it into carefully engineered prompts, RAG delivers trustworthy responses without the prohibitive cost of fine-tuning.
+    sentences:
+      - A systems paper argues that retrieving evidence from private, domain-specific corpora into carefully engineered prompts lets RAG deliver trustworthy responses without the prohibitive cost of fine-tuning.
+
+  - id: combine
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The approaches are not rivals so much as tools for different parts of the problem.
+      - A common pattern fine-tunes a model to follow the house style and to use retrieved passages well, while retrieval supplies the facts.
+      - Long context windows also help retrieval, because they allow more and longer passages per question.
+
+  - id: research-finetune-rag
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2510.01600"
+    abstract: true
+    char_start: 526
+    char_end: 717
+    quote: Both the embedding and generator models can be fine-tuned to increase performance of a RAG pipeline on a new task, but multiple fine-tuning strategies exist with different costs and benefits.
+    sentences:
+      - A study of fine-tuning for retrieval notes that both the embedding and generator models of a RAG pipeline can be fine-tuned for a new task, with several strategies that have different costs and benefits.
+
+  - id: decide
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Ask whether the knowledge changes often or must be cited, and if so, prefer retrieval.
+      - Ask whether the whole collection fits easily in the context window and whether the cost per question is acceptable, and if so, the simplest choice may be to send everything.
+      - Ask whether the problem is really a missing skill or style rather than missing facts, and if so, consider fine-tuning.
+      - Measure the chosen approach on real questions before committing to it.
+
+  - id: replace
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Fine-tuning a model on your documents is the best way to make it answer questions about them.
+    correction: Fine-tuning teaches patterns more than facts, cannot cite and must be repeated whenever the documents change, so retrieval is usually the better first choice for factual questions.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - During fine-tuning, new facts compete with everything already stored in the parameters, and a fact seen only a few times is often not recalled reliably afterwards.
+      - Training on new facts can also make a model more willing to answer confidently beyond what it knows, which increases hallucination.
+      - Retrieval avoids this by never asking the model to memorise the facts at all, only to read them.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A support team's product manuals change every week and answers must link to the manual page. Which approach fits best?
+    answer: Retrieval, because the manuals can be updated without retraining and each answer can cite the passage it used.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: You need a model to always answer in your company's formal tone and fixed layout. Which approach fits best?
+    answer: Fine-tuning, or careful instructions, because this is a matter of style and format rather than of facts.

@@ -1,0 +1,165 @@
+key: rag/5.1
+title: Build one, a system over a policy handbook
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/2.2, rag/3.2, rank-fusion, reranking, retrieval-metrics]
+blocks:
+  - id: brief
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - This lesson walks through building a small question answering system for an imaginary company's staff handbook, the way an engineer would do it in practice.
+      - The handbook covers leave, expenses, travel and equipment, and employees should get short answers with a link to the right section.
+      - The point is the method, build the simplest version, measure it, find out why it fails, and change one thing at a time.
+
+  - id: plan
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Parse the handbook, keeping each section heading with its text.
+      - Chunk it with a recursive splitter at a moderate size with a small overlap, and put the section heading at the start of every chunk.
+      - Embed the chunks and store them in a vector index with their section names.
+      - Write a prompt that asks for a short answer from the numbered sources only, with a citation after each claim.
+      - Write a small test set of real questions, each with the chunk that answers it.
+      - Measure, read the failures, and improve.
+
+  - id: chunks
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The handbook is 12000 words long, and chunks of 400 words with an overlap of 50 give 35 chunks.
+    records:
+      - function: chunk_spans
+        inputs: {n: 12000, size: 400, overlap: 50}
+        precision: 0
+
+  - id: baseline
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - The first test question asks how many days of leave carry over, and embedding search ranks chunks h4, h9 and h2, with the answer in h2, so recall at 3 is 1.0 but the reciprocal rank is only 0.33.
+      - The second asks whether a phone bill counts as an expense, and embedding search returns h7, h3 and h8 while the answer is in h12, so recall at 3 is 0.0.
+      - The third asks about travel insurance, the answer spans h5 and h6, and embedding search returns h5, h6 and h1, so recall at 3 is 1.0.
+    records:
+      - function: recall_at_k
+        inputs: {ranking: [h4, h9, h2], relevant: [h2], k: 3}
+        precision: 2
+      - function: reciprocal_rank
+        inputs: {ranking: [h4, h9, h2], relevant: [h2]}
+        precision: 2
+      - function: recall_at_k
+        inputs: {ranking: [h7, h3, h8], relevant: [h12], k: 3}
+        precision: 2
+      - function: recall_at_k
+        inputs: {ranking: [h5, h6, h1], relevant: [h5, h6], k: 3}
+        precision: 2
+
+  - id: diagnose
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Reading the failed question explains it at once.
+      - The handbook calls a phone bill a mobile allowance, a phrase the question never uses, and the embedding of the question lands near general expense chunks instead.
+      - The answer chunk does contain the exact words phone bill in a list of examples, which keyword search would catch.
+      - So the next change is to add keyword search and fuse the two lists.
+
+  - id: hybrid
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - For the second question, keyword search returns h12 and h3, and fusing it with the embedding list h7, h3 and h8 gives the order h3, h12, h7 and h8.
+      - The answer chunk is now in the top three, so recall at 3 rises to 1.0, but it sits second, so the reciprocal rank is 0.5.
+    records:
+      - function: rrf
+        inputs: {lists: [[h12, h3], [h7, h3, h8]], k: 60}
+        precision: 4
+      - function: recall_at_k
+        inputs: {ranking: [h3, h12, h7, h8], relevant: [h12], k: 3}
+        precision: 2
+      - function: reciprocal_rank
+        inputs: {ranking: [h3, h12, h7, h8], relevant: [h12]}
+        precision: 2
+
+  - id: rerank
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - A cross-encoder reranker reads the question with each candidate and moves h12 to the top, giving the order h12, h3 and h7 and a reciprocal rank of 1.0.
+    records:
+      - function: reciprocal_rank
+        inputs: {ranking: [h12, h3, h7], relevant: [h12]}
+        precision: 2
+
+  - id: lessons
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Three habits from this walk through carry over to every real project.
+      - Measure before changing anything, because without a baseline you cannot tell whether a change helped.
+      - Read the failures, because the reason a question fails usually points straight at the fix.
+      - Change one thing at a time, so that each improvement, or each regression, can be traced to its cause.
+
+  - id: small-test
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A test set needs thousands of questions before it is worth building.
+    correction: Even a few dozen real questions with their answer passages reveal most early failures, and the set can grow as the system is used.
+
+  - id: next-steps
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Observation, Likely cause, Change to try]
+    rows:
+      - [Right chunk never retrieved, Vocabulary mismatch or a chunk cut badly, Add keyword search or fix the chunking]
+      - [Right chunk retrieved but ranked low, First stage scores are noisy, Add a reranker]
+      - [Right chunk in the prompt but answer wrong, The model ignored or misread it, Improve the prompt or reduce distracting passages]
+      - [Answers mix up policies for different countries, Similar chunks from different sections, Add metadata such as country and filter on it]
+
+  - id: production
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Before real employees use the system, a few more pieces are needed.
+      - The index must be updated when the handbook changes, and old chunks must be deleted, not only new ones added.
+      - Some sections may be restricted to managers, so retrieval must respect each user's permissions.
+      - Questions, answers and the passages used should be logged, so that failures reported by users can be traced and added to the test set.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "test_set = load_questions_with_answer_chunks()"
+      - "for config in [embedding_only, hybrid, hybrid_plus_rerank]:"
+      - "    scores = []"
+      - "    for question, relevant in test_set:"
+      - "        ranking = config.retrieve(question)"
+      - "        scores.append((recall_at_k(ranking, relevant, k), reciprocal_rank(ranking, relevant)))"
+      - "    report(config, average(scores))"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Recall is now high, but the right chunk is often third or fourth and the model sometimes misses it. What would you try next?
+    answer: A reranker, which moves the best chunk to the top, or sending fewer but better ordered chunks to the model.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: After a handbook update, answers still quote an old rule. What is the most likely cause?
+    answer: The old chunks were not deleted from the index when the new version was added, so both versions are being retrieved.

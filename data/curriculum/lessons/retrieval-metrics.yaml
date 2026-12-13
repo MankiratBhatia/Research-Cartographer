@@ -1,0 +1,150 @@
+key: library/retrieval-metrics
+title: Measuring retrieval
+writer: development session
+concept_ids: [retrieval-metrics]
+prerequisites: [bm25]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - To improve a retriever you need to measure it, and measuring needs a test set.
+      - A retrieval test set is a list of questions, each with the passages a person judged relevant to it.
+      - You run every question through the retriever and compare its ranked list with the relevant passages.
+      - Different metrics answer different questions about that comparison, so most teams report several.
+
+  - id: metrics
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Metric, Question it answers, When it matters]
+    rows:
+      - [Recall at k, What share of the relevant passages appear in the top k, When the generator needs every relevant passage]
+      - [Precision at k, What share of the top k passages are relevant, When irrelevant passages would distract the generator]
+      - [Reciprocal rank, How high is the first relevant passage, When one good passage is enough]
+      - [Normalised discounted cumulative gain, How well the whole order puts relevant passages near the top, When the order of results matters]
+
+  - id: worked
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - A retriever returns d3, d7, d1, d9 and d4 for a question whose relevant passages are d1, d4 and d8.
+      - Recall at 3 is 0.33 because only d1 of the three relevant passages is in the top three, and recall at 5 is 0.67 because d4 joins it.
+      - Precision at 3 is 0.33 and precision at 5 is 0.4.
+      - The first relevant passage is in third place, so the reciprocal rank is 0.33.
+      - Normalised discounted cumulative gain at 5 is 0.42, which shows that the relevant passages sit low in the list.
+    records:
+      - function: recall_at_k
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 3}
+        precision: 2
+      - function: recall_at_k
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 5}
+        precision: 2
+      - function: precision_at_k
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 3}
+        precision: 2
+      - function: precision_at_k
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 5}
+        precision: 2
+      - function: reciprocal_rank
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8]}
+        precision: 2
+      - function: ndcg_at_k
+        inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 5}
+        precision: 2
+
+  - id: reorder
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - If the same retriever had returned d1, d4, d3, d7 and d9 instead, normalised discounted cumulative gain at 5 would rise to 0.77, because the same relevant passages now sit at the top.
+    records:
+      - function: ndcg_at_k
+        inputs: {ranking: [d1, d4, d3, d7, d9], relevant: [d1, d4, d8], k: 5}
+        precision: 2
+
+  - id: calculator
+    layer: core
+    label: example
+    kind: widget
+    widget: metrics-calculator
+    inputs: {ranking: [d3, d7, d1, d9, d4], relevant: [d1, d4, d8], k: 5}
+    sentences:
+      - Mark passages as relevant or not and watch every metric update.
+
+  - id: one-number
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: One metric is enough to know whether a retriever is good.
+    correction: Each metric rewards something different, so a retriever can look strong on reciprocal rank while still missing passages the answer needs, which only recall would reveal.
+
+  - id: average
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Every metric above is computed per question and then averaged over the test set.
+      - The average of reciprocal rank over many questions is called mean reciprocal rank.
+      - Averages hide differences, so it is worth looking at the questions where a retriever does worst, which often reveal a missing document or a chunk cut in the wrong place.
+
+  - id: labels
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The quality of the measurement depends on the relevance labels.
+      - If people only labelled the passages that one retriever found, a new retriever that finds different relevant passages will be unfairly marked wrong.
+      - Larger test sets judged by several people give more trustworthy comparisons, and small differences between two retrievers on a small test set may be due to chance.
+
+  - id: steps
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Collect real questions that your users ask, or write realistic ones.
+      - For each question, find and label the passages that answer it.
+      - Run each retriever you want to compare on every question.
+      - Compute the metrics per question and average them.
+      - Read the failures, not only the averages.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Discounted cumulative gain adds a gain for each relevant passage, divided by a discount that grows with the logarithm of its position.
+      - Dividing by the best possible value for that question, where all relevant passages come first, gives the normalised version between zero and one.
+      - The logarithmic discount means that moving a relevant passage from second to first place matters much more than moving it from twentieth to nineteenth.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def recall_at_k(ranking, relevant, k):"
+      - "    return len(set(ranking[:k]) & set(relevant)) / len(relevant)"
+      - "def reciprocal_rank(ranking, relevant):"
+      - "    for position, doc in enumerate(ranking, start=1):"
+      - "        if doc in relevant:"
+      - "            return 1 / position"
+      - "    return 0"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your generator needs facts from several passages to answer each question. Which metric should you watch most closely?
+    answer: Recall at k, because the answer fails whenever a needed passage is missing from the top k.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: Moving a relevant passage from fifth place to first, without changing which passages are returned, changes which metrics?
+    answer: Reciprocal rank and discounted cumulative gain change, while recall and precision at five stay the same.

@@ -1,0 +1,171 @@
+key: rag/2.1
+title: The pipeline end to end
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/1.3, rag/1.4]
+blocks:
+  - id: overview
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A retrieval-augmented generation system runs in two phases.
+      - The indexing phase prepares the documents once, before any question is asked.
+      - The question phase runs every time a user asks something, and it must be fast because the user is waiting.
+      - Almost every design decision in this course belongs to one of these two phases.
+
+  - id: indexing
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Collect the documents that the system should be able to answer from.
+      - Parse each document into clean text, keeping useful structure such as headings and tables.
+      - Split the text into chunks small enough to search and to place in a prompt.
+      - Embed each chunk with an embedding model, and record its words for keyword search.
+      - Store the chunks, their vectors and their metadata, such as source and date, in an index.
+
+  - id: question
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Receive the user's question, and optionally rewrite it into a better search query.
+      - Search the index for the most relevant chunks, using embeddings, keywords or both.
+      - Optionally rerank the candidates with a slower, more accurate model and keep the best few.
+      - Build a prompt from instructions, the chosen chunks with their source labels, and the question.
+      - Generate the answer with the language model, asking it to cite the chunks it used.
+      - Return the answer with its citations, and optionally check that each claim is supported.
+
+  - id: diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: architecture
+    nodes:
+      - {id: docs, text: Documents}
+      - {id: parse, text: Parse}
+      - {id: chunk, text: Chunk}
+      - {id: embed, text: Embed and record words}
+      - {id: index, text: Index}
+      - {id: q, text: Question}
+      - {id: search, text: Search}
+      - {id: rerank, text: Rerank}
+      - {id: prompt, text: Build prompt}
+      - {id: gen, text: Generate with citations}
+    edges:
+      - {from: docs, to: parse, text: indexing phase}
+      - {from: parse, to: chunk}
+      - {from: chunk, to: embed}
+      - {from: embed, to: index}
+      - {from: q, to: search, text: question phase}
+      - {from: index, to: search}
+      - {from: search, to: rerank}
+      - {from: rerank, to: prompt}
+      - {from: prompt, to: gen}
+
+  - id: research-paradigm
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3963
+    char_start: 55
+    char_end: 139
+    quote: "(Left) Naive RAG mainly consists of three parts: indexing, retrieval and generation."
+    sentences:
+      - In a survey's overview figure, the simplest form, called Naive RAG, consists of three parts, namely indexing, retrieval and generation.
+
+  - id: weakest
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The pipeline is a chain, and a chain is only as strong as its weakest link.
+      - If parsing scrambles a table, no embedding can recover it; if chunking separates a fact from its subject, retrieval may fetch half an answer; if retrieval misses the passage, the model cannot use it.
+      - This is why debugging a retrieval system usually starts at the beginning of the chain, not at the language model.
+
+  - id: model-is-everything
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: The quality of a retrieval system depends mainly on which language model writes the answers.
+    correction: The generator matters, but most failures in practice come from earlier steps such as parsing, chunking and retrieval, which decide what the model gets to read.
+
+  - id: research-advanced
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3963
+    char_start: 140
+    char_end: 325
+    quote: (Middle) Advanced RAG proposes multiple optimization strategies around pre-retrieval and post-retrieval, with a process similar to the Naive RAG, still following a chain-like structure.
+    sentences:
+      - The same figure describes Advanced RAG as adding optimization strategies around pre-retrieval and post-retrieval while still following a chain-like structure similar to Naive RAG.
+
+  - id: where-time
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Step, Phase, What it mostly costs]
+    rows:
+      - [Parsing and chunking, At indexing time, Engineering effort and compute once per document]
+      - [Embedding chunks, At indexing time, Compute once per chunk and storage for the vectors]
+      - [Searching the index, At question time, A few milliseconds to a few hundred depending on the index]
+      - [Reranking, At question time, Noticeable time for each candidate passage]
+      - [Generation, At question time, Usually the slowest and most expensive step]
+
+  - id: research-modular
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3966
+    char_start: 0
+    char_end: 125
+    quote: Modular RAG offers remarkable adaptability by allowing module substitution or reconfiguration to address specific challenges.
+    sentences:
+      - The survey presents Modular RAG as offering adaptability by allowing module substitution or reconfiguration to address specific challenges.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - In a real deployment the two phases are usually separate programs.
+      - An indexing job watches the document sources, processes new or changed documents and updates the index, often on a schedule.
+      - A query service answers questions, reading from the index but never writing to it.
+      - Keeping them separate means a slow or failing indexing run never slows down answers, but it also means answers can lag behind the newest documents until the next indexing run.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "# indexing phase, once per document"
+      - "for doc in documents:"
+      - "    for chunk in split(parse(doc)):"
+      - "        index.add(chunk, vector=embed(chunk), source=doc.id)"
+      - "# question phase, once per question"
+      - "def answer(question):"
+      - "    candidates = index.search(question, top=30)"
+      - "    best = rerank(question, candidates)[:5]"
+      - "    prompt = build_prompt(instructions, best, question)"
+      - "    return generate(prompt)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Which steps happen at indexing time and which at question time?
+    answer: Parsing, chunking, embedding and storing happen at indexing time; searching, reranking, building the prompt and generating happen at question time.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Answers are correct but users complain that they take too long. Which steps would you look at first?
+    answer: The question time steps, especially generation and reranking, since indexing time work does not slow down answers.

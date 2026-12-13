@@ -496,6 +496,12 @@ def _author_markers(text: str, authors: Iterable[str]) -> list[Marker]:
     found: list[Marker] = []
     names = sorted({a for a in authors if a.strip()})
     lasts = sorted({a.split()[-1] for a in names})
+    # Speed only, same output: every pattern below holds its name literally and is matched
+    # case-sensitively on the raw text, so a name that is not a substring of `text` cannot
+    # match. Filtering keeps the sorted order, so markers come out in the same order.
+    # Pinned against the unfiltered version by tests/test_course_eval_author_markers.py.
+    names = [name for name in names if name in text]
+    lasts = [last for last in lasts if last in text]
     for name in names:
         if has_whole_word(name, text):
             found.append(Marker(6, name))

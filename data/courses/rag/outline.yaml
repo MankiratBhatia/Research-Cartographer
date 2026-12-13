@@ -1,0 +1,29 @@
+# The RAG course outline (learning step A5; A1 section 7.1, the 14-part spine).
+# Written in a development session with an AI assistant (Claude Code). Keys are `library/<slug>`
+# (a shared lesson in data/curriculum/lessons/) or `rag/<id>` (data/courses/rag/lessons/<id>.yaml).
+# A listed lesson with no file shows the contract's "not written yet" sentence (CS18).
+topic: rag
+parts:
+  p01: [rag/0.1, library/language-models, library/tokens-and-context, library/vectors-and-similarity]
+  p02: [rag/1.4]
+  p03: [rag/1.1, rag/1.2, rag/1.3]
+  p04: [rag/2.1, rag/2.2]
+  p05:
+    - rag/3.1
+    - rag/3.2
+    - library/embeddings
+    - library/vector-indexes
+    - library/bm25
+    - library/rank-fusion
+    - library/reranking
+    - rag/3.8
+    - rag/3.9
+  p06: [rag/4.1, rag/4.5]
+  p07: [rag/5.1, library/retrieval-metrics, rag/5.2, rag/5.3]
+  p08: [rag/4.2, rag/4.3, rag/4.4, rag/4.6]
+  p09: [rag/6.1]
+  p10: [rag/7.1, rag/7.2]
+  p11: [rag/6.2, rag/6.3]
+  p12: [rag/7.3]
+  p13: [rag/8.1]
+  p14: [rag/8.2]

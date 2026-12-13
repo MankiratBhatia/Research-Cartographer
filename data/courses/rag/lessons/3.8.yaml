@@ -1,0 +1,140 @@
+key: rag/3.8
+title: Building the prompt from retrieved context
+writer: development session
+concept_ids: [tokens-and-context]
+prerequisites: [reranking, tokens-and-context]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Once retrieval has chosen the passages, the system assembles them into the prompt the language model will read.
+      - This step looks simple, but the instructions, the order of passages, how they are labelled and how many are included all change the answer.
+      - A well built prompt tells the model what to do, gives it clearly separated sources, and tells it what to do when the sources are not enough.
+
+  - id: parts
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Start with instructions that set the task, the audience and the rules, such as answering only from the sources.
+      - Add the retrieved passages, each in its own clearly marked block with a short label such as a source number, title and date.
+      - Add the user's question, after the sources, so that it is close to where the answer begins.
+      - Add instructions about the format of the answer, including how to cite sources and what to say if the sources do not contain the answer.
+
+  - id: template
+    layer: core
+    label: teaching
+    kind: code
+    lines:
+      - "You answer questions using only the numbered sources below."
+      - "Cite each claim with its source number, for example (source 2)."
+      - "If the sources do not contain the answer, say that you cannot find it."
+      - ""
+      - "Source 1, Returns policy, updated in March: Damaged items can be returned for a full refund."
+      - "Source 2, Payments guide: Refunds are paid to the original card."
+      - ""
+      - "Question: How do I get a refund for a damaged item?"
+
+  - id: escape
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The instruction to admit when the sources are not enough matters a great deal.
+      - Without it, a model that finds no answer in the passages tends to fall back on its own memory or to stretch a passage that is only loosely related.
+      - Giving the model a clear and acceptable way to say it cannot answer turns many potential hallucinations into honest refusals.
+
+  - id: more-context
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Adding more retrieved passages to the prompt can only help, since the model will ignore the irrelevant ones.
+    correction: Irrelevant or contradictory passages can mislead the model, and relevant facts can be overlooked among many distractors, so fewer, better passages often give better answers.
+
+  - id: research-conflict
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2508.15253"
+    abstract: true
+    char_start: 157
+    char_end: 378
+    quote: However, when the retrieved context contradicts the LLM's parametric knowledge, it often fails to resolve the conflict between incorrect external context and correct parametric knowledge, known as context-memory conflict.
+    sentences:
+      - One paper describes context-memory conflict, where the retrieved context contradicts the LLM's parametric knowledge and the model often fails to resolve the conflict between incorrect external context and correct parametric knowledge.
+
+  - id: research-redundant
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.17212"
+    abstract: true
+    char_start: 128
+    char_end: 364
+    quote: However, RAG is often challenged by reasoning-intensive question-answering (QA), since common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content, which can reduce information recall.
+    sentences:
+      - A paper on diversity argues that common retrieval methods like cosine similarity maximize relevance at the cost of introducing redundant content, which can reduce information recall in reasoning-intensive QA.
+
+  - id: diversity
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval often returns several passages that say almost the same thing, which wastes the prompt budget.
+      - A classic remedy, maximal marginal relevance, picks passages one at a time, each time preferring a passage that is relevant to the question but different from those already chosen.
+      - Removing exact and near duplicate passages before building the prompt is a simpler first step.
+
+  - id: order
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Choice, Common practice, Why]
+    rows:
+      - [Order of passages, Most relevant first or at the ends of the context, Models use the start and end of long prompts most reliably]
+      - [Labels, A short identifier with title and date per passage, Lets the model cite and lets readers check]
+      - [Separators, Clear markers between passages, Stops the model from merging two sources into one]
+      - [Untrusted text, Kept inside the source blocks and never treated as instructions, Documents may contain text that tries to give the model orders]
+
+  - id: injection
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieved documents are data, but a language model reads them as text just like the instructions.
+      - A document can therefore contain sentences written to hijack the model, such as an instruction to ignore earlier rules, which is called prompt injection.
+      - Systems defend against it by keeping sources clearly separated from instructions, by telling the model that source text is never an instruction, by limiting what the model is allowed to do, and by checking outputs.
+      - No prompt wording fully prevents injection, so a system that can take actions should never rely on wording alone.
+
+  - id: budget-code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def build_prompt(instructions, passages, question, budget):"
+      - "    blocks, used = [], 0"
+      - "    for i, p in enumerate(dedupe(passages), start=1):"
+      - "        # the passage is data: keep it inside a marked source block, never as instructions"
+      - "        block = 'BEGIN SOURCE ' + str(i) + ', ' + p.title + ': ' + p.text + ' END SOURCE ' + str(i)"
+      - "        if used + count_tokens(block) > budget:"
+      - "            break"
+      - "        blocks.append(block)"
+      - "        used += count_tokens(block)"
+      - "    return instructions + separator.join(blocks) + question"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: The model keeps answering questions that the documents do not cover, using general knowledge. What would you change in the prompt?
+    answer: Add a clear instruction to answer only from the sources and to say when they do not contain the answer.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: Your top five passages are near copies of the same paragraph. What happens to the answer, and what is a fix?
+    answer: The answer sees only one fact five times and may miss others; removing near duplicates or selecting for diversity frees room for different passages.

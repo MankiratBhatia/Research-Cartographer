@@ -1,0 +1,160 @@
+key: rag/7.2
+title: The themes of current research
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/7.1]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The research map that accompanies this course groups the recent papers NOVARA selected into themes by how similar their content is.
+      - This lesson walks through the main directions those papers take, with a short quotation from each, so you can open the map and recognise what you see.
+      - The groupings are made by code, and their labels are automatic summaries rather than an expert's categories.
+
+  - id: themes
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Direction, The question it asks]
+    rows:
+      - [Better retrieval and context, How to find and assemble better passages for the model]
+      - [Using retrieved knowledge well, How to make the model weigh and combine passages and its own knowledge]
+      - [Documents and chunking, "How to parse, split and describe documents so the right piece is found"]
+      - [Structure and graphs, How to use relationships between facts]
+      - [Other modalities, How to retrieve and reason over images and page layouts]
+      - [Evaluation and practice, How to measure systems and what practitioners need]
+
+  - id: research-diversity
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2601.17212"
+    abstract: true
+    char_start: 592
+    char_end: 758
+    quote: DF-RAG builds upon the Maximal Marginal Relevance framework to select information chunks that are both relevant to the query and maximally dissimilar from each other.
+    short_name: DF-RAG
+    sentences:
+      - On retrieval and context, DF-RAG builds upon the Maximal Marginal Relevance framework to select information chunks that are both relevant to the query and maximally dissimilar from each other.
+
+  - id: research-anchor
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2406.13249"
+    abstract: true
+    char_start: 1131
+    char_end: 1271
+    quote: Our analysis reveals that retrieval information serves as an anchor to aid LLMs in the generation process, thereby filling the semantic gap.
+    sentences:
+      - On using retrieved knowledge, one paper's analysis reveals that retrieval information serves as an anchor to aid LLMs in the generation process.
+
+  - id: research-contextual
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2510.24402"
+    abstract: true
+    char_start: 627
+    char_end: 820
+    quote: Our results reveal that while a powerful reranker is essential for precision, the most significant performance gains come from embedding chunk metadata directly with text ("contextual chunks").
+    sentences:
+      - On documents and chunking, a study of financial question answering reports that while a powerful reranker is essential for precision, the most significant performance gains come from embedding chunk metadata directly with text.
+
+  - id: research-graph
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2502.11371"
+    abstract: true
+    char_start: 1331
+    char_end: 1500
+    quote: Building on these findings, we explore selection and integration strategies that combine the strengths of both paradigms, leading to consistent performance improvements.
+    sentences:
+      - On structure and graphs, a benchmark study explores selection and integration strategies that combine the strengths of both paradigms, leading to consistent performance improvements.
+
+  - id: research-multimodal
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2504.08748"
+    abstract: true
+    char_start: 611
+    char_end: 737
+    quote: Recent studies show MRAG outperforms traditional RAG, especially in scenarios requiring both visual and textual understanding.
+    sentences:
+      - On other modalities, a survey states that recent studies show MRAG outperforms traditional RAG, especially in scenarios requiring both visual and textual understanding.
+
+  - id: research-practice
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2508.14066"
+    abstract: true
+    char_start: 226
+    char_end: 367
+    quote: While industry adoption of RAG is now beginning, there is a significant lack of research on its practical application in industrial contexts.
+    sentences:
+      - On practice, an interview study notes that while industry adoption of RAG is now beginning, there is a significant lack of research on its practical application in industrial contexts.
+
+  - id: computed-chunking
+    layer: deeper
+    label: computed
+    kind: computed
+    rule: rrf
+    query: knowledge graph retrieval for multi-hop questions
+    sentences:
+      - NOVARA ranks the course's papers against a question about graph-based retrieval, using the fused keyword and embedding ranking.
+
+  - id: computed-eval
+    layer: deeper
+    label: computed
+    kind: computed
+    rule: rrf
+    query: evaluating faithfulness and citations of generated answers
+    sentences:
+      - The same ranking for a question about evaluating answers and citations.
+
+  - id: map-not-field
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: The research map shows every important paper in the field.
+    correction: The map shows a selection of papers found by a search and ranked by code, so important work outside that search, and older classic papers, can be missing from it.
+
+  - id: reading
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Open the map and pick the theme closest to your interest.
+      - Read the abstracts of two or three papers in it, starting with the most central one.
+      - Note the problem each paper says it solves, the method it proposes and the limitation it admits.
+      - Follow the links between papers to see which ideas build on which.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - The map's themes come from clustering the papers' embeddings, so two papers land together when their titles and abstracts are similar, not because an expert judged them related.
+      - Clustering can separate papers that share an idea but use different vocabulary, and join papers that share vocabulary but differ in substance.
+      - Treat the themes as a starting point for exploration rather than a definitive classification.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: How are the themes on the research map formed?
+    answer: By code that clusters the papers by the similarity of their titles and abstracts, with automatic labels.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: You cannot find a classic paper you know on the map. Does that mean it is unimportant?
+    answer: No; the map shows a selection from one search ranked by code, so important papers can be missing.

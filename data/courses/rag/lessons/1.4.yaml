@@ -1,0 +1,122 @@
+key: rag/1.4
+title: The vocabulary of retrieval-augmented generation
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [language-models, vectors-and-similarity]
+blocks:
+  - id: intro
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A handful of words come up again and again in this course, and each has a precise meaning.
+      - Learning them now makes every later lesson easier to read.
+
+  - id: terms
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Term, Meaning]
+    rows:
+      - [Corpus, The whole collection of documents the system can search]
+      - [Document, One item in the corpus such as a web page or a manual or a paper]
+      - [Chunk or passage, A piece of a document small enough to be searched and placed in a prompt]
+      - [Index, A data structure built over the chunks so they can be searched quickly]
+      - [Query, The text used to search the index which is often the user's question]
+      - [Retriever, The component that takes a query and returns the most relevant chunks]
+      - [Reranker, An optional component that reorders the retrieved chunks more carefully]
+      - [Generator, The language model that writes the answer from the question and the chunks]
+      - [Context, The retrieved chunks as they are placed in the generator's prompt]
+      - [Grounding, Tying an answer to the context so that each claim is supported by it]
+      - [Citation, A pointer from a claim in the answer to the chunk that supports it]
+
+  - id: flow
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: corpus, text: Corpus of documents}
+      - {id: chunks, text: Chunks}
+      - {id: index, text: Search index}
+      - {id: query, text: User question}
+      - {id: retriever, text: Retrieval step}
+      - {id: context, text: Context in the prompt}
+      - {id: generator, text: Language model}
+      - {id: answer, text: Grounded answer with citations}
+    edges:
+      - {from: corpus, to: chunks, text: split}
+      - {from: chunks, to: index, text: build}
+      - {from: query, to: retriever}
+      - {from: index, to: retriever, text: search}
+      - {from: retriever, to: context, text: top chunks}
+      - {from: context, to: generator}
+      - {from: query, to: generator}
+      - {from: generator, to: answer}
+
+  - id: research-paradigm
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3951
+    char_start: 143
+    char_end: 301
+    quote: The Naive RAG follows a traditional process that includes indexing, retrieval, and generation, which is also characterized as a “Retrieve-Read” framework [7].
+    sentences:
+      - A survey of the field describes the basic process as indexing, retrieval and generation, also characterised as a Retrieve-Read framework.
+
+  - id: research-components
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2005.11401"
+    abstract: true
+    char_start: 858
+    char_end: 1054
+    quote: We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever.
+    sentences:
+      - The original paper pairs a pre-trained seq2seq model as parametric memory with a dense vector index of Wikipedia as non-parametric memory, accessed with a pre-trained neural retriever.
+
+  - id: confusions
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Some words are used loosely, so it helps to know the common confusions.
+      - People often say document when they mean chunk, and the difference matters because the system searches chunks, not whole documents.
+      - Query and question are usually the same text, but advanced systems rewrite the question into one or more queries before searching.
+      - Context sometimes means the retrieved chunks and sometimes the whole prompt, so it is worth checking which is meant.
+
+  - id: grounded-true
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A grounded answer is a correct answer.
+    correction: Grounded means supported by the retrieved context, so if the context is wrong or out of date, a perfectly grounded answer is wrong too.
+
+  - id: phases
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Engineers split the work into two phases with very different costs.
+      - Indexing time is when documents are parsed, chunked, embedded and stored, and it runs once per document, ahead of any question.
+      - Question time is when a query is searched, the context is assembled and the answer is generated, and it runs for every question while a user waits.
+      - Moving work from question time to indexing time is one of the most common ways to make a system faster.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What is the difference between the retriever and the generator?
+    answer: The retriever finds relevant chunks for a query, and the generator is the language model that writes the answer from them.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: An answer cites a chunk for every claim, but the chunk itself is out of date. Is the answer grounded, and is it correct?
+    answer: It is grounded, because each claim is supported by its context, but it is not correct, because the context is out of date.

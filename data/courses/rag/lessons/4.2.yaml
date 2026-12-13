@@ -1,0 +1,132 @@
+key: rag/4.2
+title: Query transformation
+writer: development session
+concept_ids: []
+prerequisites: [rag/5.3, embeddings]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Users rarely phrase questions the way documents phrase answers.
+      - A question may be vague, use different words from the documents, refer back to an earlier turn of the conversation, or bundle several questions into one.
+      - Query transformation rewrites the user's question into one or more better search queries before retrieval, usually with a language model.
+
+  - id: techniques
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Technique, What it does, Helps when]
+    rows:
+      - [Rewriting, Turns the question into a clear standalone search query, The question is vague or depends on earlier conversation]
+      - [Multiple queries, Writes several differently worded queries and fuses their results, The documents may use any of several phrasings]
+      - [Decomposition, Splits a complex question into simpler sub-questions, The answer needs facts about several things]
+      - [Step back question, Asks a more general question alongside the original, Specific questions need background principles]
+      - [Hypothetical answer, Writes a guess at the answer and searches with it, Answers look very different from questions]
+
+  - id: conversation
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Conversations make rewriting essential.
+      - If a user first asks about the expenses policy and then asks what about taxis, the second question means nothing to a search engine on its own.
+      - Rewriting it into a standalone query such as whether taxi fares can be claimed as expenses lets retrieval find the right passage.
+
+  - id: research-hypothetical
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3997
+    char_start: 147
+    char_end: 230
+    quote: HyDE [11] construct hypothetical documents (assumed answers to the original query).
+    sentences:
+      - The survey describes HyDE as constructing hypothetical documents, which are assumed answers to the original query.
+
+  - id: research-stepback
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3997
+    char_start: 355
+    char_end: 494
+    quote: Using the Step-back Prompting method [10], the original query is abstracted to generate a high-level concept question (step-back question).
+    sentences:
+      - In the Step-back Prompting method, the original query is abstracted to generate a high-level concept question, called a step-back question.
+
+  - id: research-fusion
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.05264"
+    passage_id: 3122
+    char_start: 0
+    char_end: 210
+    quote: RAG-Fusion is a paradigm shift from single-query retrieval to multi-perspective information collection, which is accomplished by employing sophisticated query rewriting and rank fusion methodologies [17], [48].
+    sentences:
+      - A review of RAG engineering describes RAG-Fusion as a shift from single-query retrieval to multi-perspective information collection, using query rewriting and rank fusion.
+
+  - id: hypothetical
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Searching with a hypothetical answer sounds strange, since the guess may be wrong.
+      - It works because a wrong guess is still written in the style and vocabulary of an answer, so its embedding often lands closer to real answer passages than the short question does.
+      - The guess is used only to search and is never shown to the user.
+
+  - id: steps
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Send the conversation and the newest question to a language model with instructions to write one or more search queries.
+      - Run retrieval for each query.
+      - Fuse the result lists, for example with reciprocal rank fusion.
+      - Build the prompt from the fused passages and the original question, not the rewritten one.
+
+  - id: always
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Rewriting every query with a language model always improves retrieval.
+    correction: Rewriting adds time and cost and can drift away from what the user meant, so it pays off mainly for vague, conversational or complex questions and should be measured like any other change.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Query transformation adds a language model call before retrieval, so it adds delay to every question.
+      - Systems often use a small, fast model for it, or run it only when a cheap check suggests the question needs it.
+      - Decomposition can be planned up front, or done step by step, where the answer to one sub-question shapes the next query, which leads into the adaptive methods of the next lesson.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "queries = llm('Write three different search queries for: ' + standalone(question, history))"
+      - "lists = [retrieve(q, top=20) for q in queries]"
+      - "passages = rrf(lists)[:5]"
+      - "answer = generate(build_prompt(passages, question))"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: In a chat, a user asks about parental leave and then asks and for fathers. Retrieval returns nothing useful for the second message. What would you add?
+    answer: A rewriting step that turns the follow up into a standalone query, such as parental leave for fathers, before searching.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why can searching with a hypothetical answer find better passages than searching with the question?
+    answer: Because the hypothetical answer is written like real answers, so its embedding lies closer to answer passages, even if its facts are wrong.

@@ -38,6 +38,11 @@ documents are read in the shapes published in `docs/api/openapi.json`.
 | Courses ledger, `data/eval/courses/spend.json` | `eval/course_ledger.py` | `test_course_eval_harness.py` (ledger) |
 | Commands | `eval/course_run.py` | `test_course_eval_harness.py` (commands), `test_course_eval_planted_builds.py` |
 
+Performance note (CS6 and the planted material): the author rule of 5.4 item 6 skips names that
+are not a substring of the sentence before running its patterns, with identical output (same
+markers, order and duplicates), pinned against the unfiltered version by
+`test_course_eval_author_markers.py`. It is a speed change only; no rule changed.
+
 ### Commands
 
 `python -m eval.course_run ledger|register|structural|planted|draw-sample|complete-sheet|scirex-sample`.

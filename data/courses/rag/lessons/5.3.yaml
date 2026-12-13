@@ -1,0 +1,155 @@
+key: rag/5.3
+title: Debugging, a failure taxonomy
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/5.2]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - When a retrieval system gives a bad answer, the first job is to find which stage failed.
+      - A useful habit is to inspect three things for every failed question, the passages retrieved, the prompt actually sent, and the answer.
+      - With those in front of you, almost every failure falls into one of a small number of types.
+
+  - id: taxonomy
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Failure, What you see, Where to fix it]
+    rows:
+      - [Missing content, The answer is not in the corpus at all, Add documents or let the system say it cannot answer]
+      - [Missed retrieval, The answer is in the corpus but not in the retrieved passages, Chunking or retrieval or query rewriting]
+      - [Ranked too low, The answer passage was retrieved but cut before the prompt, Reranking or a larger prompt budget]
+      - [Lost in the context, The passage is in the prompt but the answer ignores it, Fewer passages and better ordering and clearer instructions]
+      - [Wrong extraction, The answer misreads or mixes up the passage, Prompt wording or a stronger model]
+      - [Unfaithful answer, The answer adds claims the passages do not support, Instructions and citations and a check after generation]
+      - [Wrong format, The answer is right but incomplete or badly structured, Output instructions and examples]
+
+  - id: order
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Check whether the corpus contains the answer at all.
+      - Check whether the answer passage appears anywhere in the retrieved candidates.
+      - Check whether it survived reranking and reached the prompt.
+      - Check whether the answer uses it correctly and cites it.
+      - Fix the earliest stage that failed, then test again, because later problems often disappear once an earlier one is fixed.
+
+  - id: flow
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: q, text: Failed question}
+      - {id: corpus, text: Is the answer in the corpus}
+      - {id: retrieved, text: Is it among the retrieved candidates}
+      - {id: prompt, text: Did it reach the prompt}
+      - {id: used, text: Did the answer use it correctly}
+      - {id: fix-docs, text: Add documents or allow refusal}
+      - {id: fix-ret, text: Fix chunking or retrieval}
+      - {id: fix-rank, text: Fix reranking or budget}
+      - {id: fix-gen, text: Fix prompt or model}
+    edges:
+      - {from: q, to: corpus}
+      - {from: corpus, to: fix-docs, text: "no"}
+      - {from: corpus, to: retrieved, text: "yes"}
+      - {from: retrieved, to: fix-ret, text: "no"}
+      - {from: retrieved, to: prompt, text: "yes"}
+      - {from: prompt, to: fix-rank, text: "no"}
+      - {from: prompt, to: used, text: "yes"}
+      - {from: used, to: fix-gen, text: "no"}
+
+  - id: research-retrieval
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3956
+    char_start: 0
+    char_end: 185
+    quote: Retrieval Challenges. The retrieval phase often struggles with precision and recall, leading to the selection of misaligned or irrelevant chunks, and the missing of crucial information.
+    sentences:
+      - A survey of the field notes that the retrieval phase often struggles with precision and recall, selecting misaligned or irrelevant chunks and missing crucial information.
+
+  - id: research-redundancy
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3958
+    char_start: 157
+    char_end: 292
+    quote: The process may also encounter redundancy when similar information is retrieved from multiple sources, leading to repetitive responses.
+    sentences:
+      - The survey also describes redundancy when similar information is retrieved from multiple sources, leading to repetitive responses.
+
+  - id: blame-model
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: When a retrieval system answers wrongly, switching to a bigger language model is the natural fix.
+    correction: Most failures happen before the model sees anything, in the corpus, chunking or retrieval, and no model can answer from a passage it never received.
+
+  - id: tools
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Good debugging needs good records.
+      - Log each question with the retrieved passage ids and scores, the final prompt, the answer and any citations.
+      - Keep the failed questions in a growing regression set, so that a later change cannot silently break something that was fixed.
+      - Look at failures by type over time, since a rise in one type often points to a specific change, such as a new document source with poor parsing.
+
+  - id: research-gap
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2312.10997"
+    passage_id: 3958
+    char_start: 425
+    char_end: 551
+    quote: Facing complex issues, a single retrieval based on the original query may not suffice to acquire adequate context information.
+    sentences:
+      - It adds that, facing complex issues, a single retrieval based on the original query may not suffice to acquire adequate context information.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Some failures are hard to see because the answer looks reasonable.
+      - Questions that require combining several documents often get a partial answer from the first document found, which reads as complete.
+      - Questions whose wording assumes something false can get a confident answer that accepts the false assumption.
+      - Testing with such tricky questions on purpose, alongside ordinary ones, reveals weaknesses that ordinary questions hide.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def diagnose(question, gold_chunk, trace):"
+      - "    if gold_chunk is None: return 'missing content'"
+      - "    if gold_chunk not in trace.candidates: return 'missed retrieval'"
+      - "    if gold_chunk not in trace.prompt_chunks: return 'ranked too low'"
+      - "    if not supports(trace.answer, gold_chunk): return 'not used or misread'"
+      - "    return 'check format and citations'"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: The correct passage is in the candidate list at position fifteen, but only the top five reach the prompt. Which failure type is this, and what fixes it?
+    answer: Ranked too low; a reranker or a larger prompt budget would let the passage reach the model.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why fix the earliest failing stage first?
+    answer: Because later stages depend on earlier ones, and fixing an early failure often removes the later symptoms.

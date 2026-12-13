@@ -1,0 +1,114 @@
+key: rag/6.1
+title: What retrieval-augmented generation is good and bad at
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/5.3]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval-augmented generation is the default way to connect language models to an organisation's knowledge, but it is not a universal answer.
+      - Knowing where it shines and where it struggles saves a great deal of wasted effort.
+
+  - id: good
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - It is good at answering factual questions whose answer is stated in one or a few passages.
+      - It is good at keeping answers current, because updating the documents updates the answers.
+      - It is good at private knowledge, because internal documents can be searched without training a model on them.
+      - It is good at traceability, because answers can cite the passages they used.
+      - It is good at controlling access, because retrieval can filter documents by who is asking.
+
+  - id: bad
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - It struggles when the answer requires combining many documents, such as counting or comparing across a whole corpus.
+      - It struggles when the right passage is hard to find with the user's wording.
+      - It struggles when documents contradict each other or are out of date, since it faithfully repeats whatever it retrieves.
+      - It struggles with questions that need reasoning beyond the passages, such as calculations or judgements the documents do not make.
+      - It adds moving parts, each of which must be built, tested and maintained.
+
+  - id: research-enterprise
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2406.04369"
+    abstract: true
+    char_start: 143
+    char_end: 262
+    quote: However, implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration.
+    sentences:
+      - A position paper on enterprise use argues that implementing RAG in enterprises poses challenges around data security, accuracy, scalability and integration.
+
+  - id: research-opinions
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2604.12138"
+    abstract: true
+    char_start: 0
+    char_end: 161
+    quote: Retrieval-Augmented Generation (RAG) systems are built on an unexamined assumption - that queries have correct answers and retrieval should converge toward them.
+    sentences:
+      - Another position paper argues that RAG systems are built on an unexamined assumption, that queries have correct answers and retrieval should converge toward them.
+
+  - id: research-calibration
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2411.08891"
+    abstract: true
+    char_start: 527
+    char_end: 716
+    quote: However, previous RAG methods focus only on retrieving documents most relevant to the input query, without specifically aiming to ensure that the human user's decisions are well-calibrated.
+    sentences:
+      - A paper on decision making points out that previous RAG methods focus only on retrieving documents most relevant to the input query, without aiming to ensure that the human user's decisions are well-calibrated.
+
+  - id: risks
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Risk, Why it happens, Mitigation]
+    rows:
+      - [Confident answers from weak evidence, The model writes fluently whatever it is given, Allow refusals and show sources]
+      - [One sided answers on contested topics, Retrieval favours passages that look most similar to the question, Retrieve for diversity and present several views]
+      - [Leaking restricted information, Retrieval ignores who is asking, Filter by permissions before retrieval]
+      - [Malicious instructions inside documents, The model reads documents as text, Separate data from instructions and limit what the model can do]
+
+  - id: cure-all
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Adding retrieval makes a language model reliable.
+    correction: Retrieval moves the main risk from the model's memory to the search and the documents, so reliability depends on good retrieval, good documents and checks on the answer.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Questions that aggregate over a corpus, such as how many contracts mention a clause, are better served by extracting structured data once and querying it like a database.
+      - A good system routes such questions away from passage retrieval altogether, for example to a database query or a search with filters and counts.
+      - Recognising which kind of question has arrived is therefore part of the design, not an afterthought.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A manager asks how many of last year's incident reports mention a database outage. Is passage retrieval a good fit?
+    answer: Not on its own, since retrieval returns a few passages rather than counting across all reports; extracting structured fields or using a filtered search with counts is a better fit.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Name two strengths of retrieval-augmented generation over a model answering from memory.
+    answer: Any two of these, current answers from updated documents, access to private knowledge, citations to sources, and access control by filtering documents.

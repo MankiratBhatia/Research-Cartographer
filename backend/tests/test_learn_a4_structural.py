@@ -373,10 +373,12 @@ def test_cs9_labels_support_records_and_footers(built: Any) -> None:
         "Licence: CC BY 4.0.",
     ]
     assert [(r.source, r.field, r.value) for r in meta.records] == [
-        ("arxiv", "published_at", "2024-01-02"),
+        ("arxiv", "published_at", "2024"),
         ("openalex", "cited_by_count", "42"),
         ("arxiv", "arxiv_licence", "http://creativecommons.org/licenses/by/4.0/"),
     ]
+    # Every record is keyed by the paper id, the OpenAlex one too (owner, 2026-12-12).
+    assert [r.record_key for r in meta.records] == [P1, P1, P1]
 
 
 def test_cs10_zero_spend_lessons_are_not_checked_and_not_flagged_for_the_cap(built: Any) -> None:

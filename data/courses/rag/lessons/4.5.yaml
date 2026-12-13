@@ -1,0 +1,103 @@
+key: rag/4.5
+title: Retrieval inside the model
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/4.1, vector-indexes]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Most retrieval systems retrieve once, before generation, and pass the passages in through the prompt.
+      - A different line of research builds retrieval into the model itself, so that retrieval is part of how the network is trained or how it computes each prediction.
+      - This lesson is advanced and optional, and it explains the ideas rather than any particular system.
+
+  - id: pretraining
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - One idea is to use retrieval during pretraining, not only when answering questions.
+      - While learning to fill in hidden words of a text, the model is allowed to retrieve related documents from a large collection and read them.
+      - Because a retrieved document that helps fill in the blank makes the prediction better, training gradually teaches the retriever which documents are useful.
+      - The result is a model that has learned to look things up as part of how it reads.
+
+  - id: chunks
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Another idea is to retrieve repeatedly while generating.
+      - The text being written is split into short pieces, and for each piece the model retrieves neighbouring passages from a very large database using the text written so far.
+      - A special attention layer inside the network then lets the model read those neighbours while predicting the next piece.
+      - Such designs aim to let a smaller network perform like a larger one by relying on the database for knowledge instead of storing it all in parameters.
+
+  - id: compare
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Design, When retrieval happens, How passages reach the model, What must be trained]
+    rows:
+      - [Retrieve then prompt, Once before generation, As text in the prompt, Nothing beyond the usual components]
+      - [Retrieval during pretraining, Throughout training and at answer time, Through the model's own reading step, The retriever and the language model together]
+      - [Retrieval in the layers, Repeatedly during generation, Through dedicated attention layers, A model architecture built for it]
+
+  - id: tradeoffs
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Building retrieval into the model can make retrieval and reading fit each other better than a prompt ever can.
+      - The cost is flexibility, since the model must be trained with retrieval in mind and cannot simply be swapped for a newer general purpose model.
+      - Keeping a huge retrieval database aligned with a changing model is also an engineering burden.
+      - These are the main reasons most practical systems still prefer retrieving once and prompting, while the built in designs remain important research directions.
+
+  - id: gap-results
+    layer: deeper
+    label: gap
+    kind: gap
+
+  - id: index-in-training
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Training with retrieval has a chicken and egg problem.
+      - As the retriever improves, the vectors of every document in the collection should change too, but re-embedding a whole collection at every training step is far too slow.
+      - Systems therefore refresh the document index only every so often and accept that it is slightly stale between refreshes.
+      - Designs that retrieve inside the layers often avoid the problem by using a frozen retriever whose vectors never change.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "for piece_index in range(number_of_pieces):"
+      - "    neighbours = database.nearest(embed(text_so_far[-piece_length:]), k)"
+      - "    hidden = layers(text_so_far)"
+      - "    hidden = cross_attend(hidden, encode(neighbours))"
+      - "    text_so_far += predict_next_piece(hidden)"
+
+  - id: same-thing
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Every model that uses retrieval does it by placing passages in its prompt.
+    correction: Placing passages in the prompt is the most common approach, but some models retrieve during training or inside their layers, where passages never appear in a prompt at all.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: What is the main practical drawback of building retrieval into the model itself?
+    answer: The model must be trained for it, so it cannot simply be replaced by a newer general purpose model.
+
+  - id: check-2
+    layer: under_the_hood
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why do systems that train with retrieval refresh their document index only occasionally?
+    answer: Because re-embedding the whole collection every time the retriever changes would be far too slow.

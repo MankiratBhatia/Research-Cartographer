@@ -1,0 +1,192 @@
+key: rag/3.2
+title: Chunking
+writer: development session
+concept_ids: [chunking]
+prerequisites: [rag/3.1, tokens-and-context]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Chunking splits parsed documents into pieces, called chunks, that are searched and placed in prompts one by one.
+      - Whole documents are usually too long to embed well and too long to fit many of them in a prompt, so the system works with chunks instead.
+      - The size and the boundaries of chunks shape what retrieval can find and what the model gets to read.
+
+  - id: tradeoff
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Chunk size, Advantage, Disadvantage]
+    rows:
+      - [Small, Each chunk is about one thing so it matches a precise question well, A fact can be cut off from the subject or condition it depends on]
+      - [Large, Each chunk carries its surrounding context, The vector blurs several ideas and fewer chunks fit in the prompt]
+
+  - id: overlap
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Overlap repeats the end of one chunk at the start of the next.
+      - It reduces the chance that a sentence or an idea is cut in half at a boundary.
+      - It costs extra storage and can return near duplicate chunks for the same question.
+
+  - id: overlap-example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - A document of 1000 words cut into chunks of 300 words with an overlap of 50 gives 4 chunks.
+      - They cover words 0 to 300, 250 to 550, 500 to 800 and 750 to 1000.
+    records:
+      - function: chunk_spans
+        inputs: {n: 1000, size: 300, overlap: 50}
+        precision: 0
+
+  - id: splitter
+    layer: core
+    label: example
+    kind: widget
+    widget: chunk-splitter
+    inputs: {n: 1000, size: 300, overlap: 50}
+    sentences:
+      - Change the chunk size and the overlap and watch how the chunks cover the document.
+
+  - id: strategies
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Strategy, How it splits, Good for]
+    rows:
+      - [Fixed size, Every chunk has the same number of tokens or words, Simple uniform text and a quick first baseline]
+      - [Recursive, Tries paragraph breaks first then sentences then words until pieces are small enough, Most prose because it respects natural boundaries]
+      - [Structure based, Follows headings and sections and keeps tables whole, Manuals and reports and papers with clear structure]
+      - [Semantic, Starts a new chunk where the meaning of consecutive sentences shifts, Text without reliable structure]
+
+  - id: research-fragment
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2504.19754"
+    abstract: true
+    char_start: 314
+    char_end: 564
+    quote: Traditional methods address this by chunking external documents into smaller, fixed-size segments. While this approach alleviates input limitations, it often fragments context, resulting in incomplete retrieval and diminished coherence in generation.
+    sentences:
+      - A study of advanced chunking notes that fixed-size segments alleviate input limitations but often fragment context, resulting in incomplete retrieval and diminished coherence in generation.
+
+  - id: research-cluster
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2607.01852"
+    abstract: true
+    char_start: 623
+    char_end: 716
+    quote: Under the tested configuration, cluster-based chunking did not outperform simpler strategies.
+    sentences:
+      - A study on academic texts reports that, under the tested configuration, cluster-based chunking did not outperform simpler strategies.
+
+  - id: fancier
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A more sophisticated chunking method always gives better retrieval.
+    correction: Results depend on the documents and the questions, and simple fixed size or recursive chunking is often hard to beat, so any new method should be measured on your own data.
+
+  - id: context
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Several techniques try to keep the benefits of small chunks without losing context.
+      - One adds the document title and heading path to the start of every chunk before embedding it.
+      - Another uses a language model to write a short sentence situating each chunk within its document and prepends that sentence, which is called contextual retrieval.
+      - A third, called late chunking, embeds the whole document first and only then splits the token vectors into chunks, so each chunk's vector has seen the text around it.
+      - Yet another retrieves small chunks for precision but passes their larger parent section to the model.
+
+  - id: research-late
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2504.19754"
+    abstract: true
+    char_start: 965
+    char_end: 1206
+    quote: Our results indicate that contextual retrieval preserves semantic coherence more effectively but requires greater computational resources. In contrast, late chunking offers higher efficiency but tends to sacrifice relevance and completeness.
+    sentences:
+      - The same study finds that contextual retrieval preserves semantic coherence more effectively but requires greater computational resources, while late chunking offers higher efficiency but tends to sacrifice relevance and completeness.
+
+  - id: research-metadata
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.11863"
+    abstract: true
+    char_start: 164
+    char_end: 323
+    quote: In structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish between documents with overlapping language.
+    sentences:
+      - A study of metadata in retrieval notes that in structured and repetitive corpora such as regulatory filings, chunk similarity alone often fails to distinguish documents with overlapping language.
+
+  - id: research-prefix
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2601.11863"
+    abstract: true
+    char_start: 832
+    char_end: 1055
+    quote: Across multiple retrieval metrics and question types, we find that prefixing and unified embeddings consistently outperform plain-text baselines, with the unified at times exceeding prefixing while being easier to maintain.
+    sentences:
+      - It finds that prefixing metadata and unified embeddings consistently outperform plain-text baselines across multiple retrieval metrics and question types.
+
+  - id: choose
+    layer: deeper
+    label: teaching
+    kind: steps
+    sentences:
+      - Start with recursive chunking at a moderate size, with a small overlap.
+      - Add the document title and section headings to each chunk.
+      - Build a small test set of real questions with the passages that answer them.
+      - Try a few sizes and strategies and compare retrieval on that test set.
+      - Read the chunks that failed, since they usually show whether facts were cut off or diluted.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Chunk sizes are best measured in tokens, because both the embedding model and the generator count tokens.
+      - An embedding model reads only up to a fixed number of tokens, so a chunk longer than that is silently cut before it is embedded and its tail can never be found.
+      - Each chunk should keep a pointer to its document and its position, so the system can cite it, show neighbouring text and delete it when the document changes.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def recursive_split(text, max_tokens, separators):"
+      - "    if count_tokens(text) <= max_tokens or not separators:"
+      - "        return [text]"
+      - "    pieces = text.split(separators[0])"
+      - "    chunks = []"
+      - "    for piece in merge_small_neighbours(pieces, max_tokens):"
+      - "        chunks += recursive_split(piece, max_tokens, separators[1:])"
+      - "    return chunks"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: A policy says in one sentence that refunds are possible, and two sentences later that this applies only within thirty days. With very small chunks, what can go wrong?
+    answer: The two sentences may land in different chunks, so the model may retrieve the promise of a refund without the time limit.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your corpus is hundreds of near identical contracts that differ only in the client's name. Chunks from the wrong contract keep being retrieved. What could help?
+    answer: Adding metadata such as the client name and contract title to each chunk, or filtering by it, so that similar text from different documents can be told apart.

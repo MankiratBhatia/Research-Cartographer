@@ -1,0 +1,161 @@
+key: library/embeddings
+title: Embeddings and embedding models
+writer: development session
+concept_ids: [embeddings]
+prerequisites: [vectors-and-similarity, language-models]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - An embedding is a vector that stands for the meaning of a piece of text.
+      - An embedding model is a neural network trained so that texts with similar meanings get vectors that point in similar directions.
+      - Once every passage in a collection has an embedding, finding passages about a question becomes a geometry problem.
+      - You embed the question with the same model, then look for the passage vectors with the highest cosine similarity to it.
+
+  - id: why
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The great strength of embeddings is that they match meaning rather than exact words.
+      - A question about how to get money back can find a passage about refunds even though the two share no important word.
+      - Keyword search would miss that passage unless the right word happened to appear in both.
+
+  - id: example-vectors
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Imagine tiny three number embeddings, with a question at 0.8, 0.3 and 0.1.
+      - A passage about refunds at 0.7, 0.4 and 0.2 has a cosine similarity of 0.98 with the question.
+      - A passage about shipping times at 0.1, 0.2 and 0.9 scores only 0.29, so the refund passage is retrieved first.
+    records:
+      - function: cosine
+        inputs: {a: [0.8, 0.3, 0.1], b: [0.7, 0.4, 0.2]}
+        precision: 2
+      - function: cosine
+        inputs: {a: [0.8, 0.3, 0.1], b: [0.1, 0.2, 0.9]}
+        precision: 2
+
+  - id: steps
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Before any question arrives, run every passage through the embedding model and store its vector.
+      - When a question arrives, run it through the same embedding model.
+      - Compare the question vector with the stored passage vectors.
+      - Return the passages whose vectors are most similar.
+
+  - id: flow
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: passages, text: Passages}
+      - {id: model, text: Embedding model}
+      - {id: store, text: Stored passage vectors}
+      - {id: question, text: Question}
+      - {id: qvec, text: Question vector}
+      - {id: best, text: Most similar passages}
+    edges:
+      - {from: passages, to: model, text: embed once}
+      - {from: model, to: store}
+      - {from: question, to: model, text: embed per question}
+      - {from: model, to: qvec}
+      - {from: qvec, to: best, text: compare with stored vectors}
+      - {from: store, to: best}
+
+  - id: same-model
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Any two embedding models can be mixed, as long as both produce vectors.
+    correction: Each model arranges meaning in its own space, so a question must be embedded with the same model as the passages, or the similarities mean nothing.
+
+  - id: research-example
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    passage_id: 4151
+    char_start: 507
+    char_end: 892
+    quote: Consider the question “Who is the bad guy in lord of the rings?”, which can be answered from the context “Sala Baker is best known for portraying the villain Sauron in the Lord of the Rings trilogy.” A term-based system would have difficulty retrieving such a context, while a dense retrieval system would be able to better match “bad guy” with “villain” and fetch the correct context.
+    sentences:
+      - The dense retrieval paper illustrates the point with a question about the bad guy in the Lord of the Rings, answered by a passage that names the villain Sauron.
+      - It argues that a term-based system would have difficulty retrieving that passage, while a dense retrieval system would better match bad guy with villain.
+
+  - id: training
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Embedding models for search are usually trained on pairs of a question and a passage that answers it.
+      - Training pulls the vectors of each matching pair together and pushes apart the vectors of passages that do not answer the question.
+      - The passages used as wrong answers matter a great deal; hard wrong answers that look relevant but are not teach the model the finest distinctions.
+      - Some models use separate networks for questions and passages, an arrangement called a dual encoder or bi-encoder, while others share one network for both.
+
+  - id: limits
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Situation, Why embeddings can struggle]
+    rows:
+      - [Rare names and product codes, The model may never have learned a useful meaning for them]
+      - [Exact numbers and dates, Nearby values can look almost identical in the vector space]
+      - [Text from a specialised field, A general model may place different technical terms too close together]
+      - [Very long passages, One vector has to summarise many ideas at once]
+
+  - id: dense-research
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2004.04906"
+    abstract: true
+    char_start: 194
+    char_end: 407
+    quote: In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dual-encoder framework.
+    sentences:
+      - The dense retrieval paper shows that retrieval can be practically implemented with dense representations alone, learning embeddings from a small number of questions and passages with a simple dual-encoder framework.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Inside an embedding model, the text is tokenised and passed through transformer layers, exactly as in a language model.
+      - The model then pools the vectors of all token positions into one vector, for example by averaging them or by taking the vector of a special first token.
+      - That pooled vector is usually scaled to length one, so that a dot product equals the cosine similarity.
+      - A typical embedding has a few hundred to a few thousand numbers, and a longer vector can hold finer distinctions but costs more to store and compare.
+      - Most embedding models read only a limited number of tokens, and text beyond that limit is cut off before it is embedded, which is one reason documents are split into chunks first.
+
+  - id: contrastive-code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "for question, good_passage, other_passages in training_batches:"
+      - "    q = embed(question)"
+      - "    scores = [dot(q, embed(p)) for p in [good_passage] + other_passages]"
+      - "    loss = -log(softmax(scores)[0])     # make the good passage win"
+      - "    update(model, loss)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Your passages were embedded with one model and your questions with a different one. What will retrieval return?
+    answer: Mostly unrelated passages, because the two models place meaning in different vector spaces and their similarities cannot be compared.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: A user searches for an exact part number that appears in only one manual. Is an embedding search alone a safe choice?
+    answer: Not on its own; rare codes are a known weakness of embeddings, so keyword search is a useful partner for this kind of query.

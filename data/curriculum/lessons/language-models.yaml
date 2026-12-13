@@ -1,0 +1,155 @@
+key: library/language-models
+title: Language models in one lesson
+writer: development session
+concept_ids: [language-models]
+prerequisites: []
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A language model is a program that, given some text, predicts what text is likely to come next.
+      - It does this one small piece at a time, adding each predicted piece to the text and then predicting again.
+      - Repeating that loop is how a model writes a whole answer, an email or a program from a short request.
+      - Everything the model seems to know comes from the patterns it absorbed while being trained on a very large collection of text.
+
+  - id: analogy
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A useful picture is a very well read autocomplete.
+      - Your phone suggests the next word from a few recent words, while a large language model weighs the whole passage it has been given.
+      - Because it has seen so much writing, its continuations can follow instructions, keep a tone and carry an argument across many paragraphs.
+
+  - id: loop
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - The model reads the text it has been given, called the prompt.
+      - It scores every piece of text it knows as a possible next piece.
+      - It picks one piece, usually one of the highest scoring ones.
+      - It appends that piece to the text.
+      - It repeats from the first step until it produces a stop signal or reaches a length limit.
+
+  - id: loop-diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: prompt, text: Text so far}
+      - {id: model, text: Language model}
+      - {id: scores, text: Scores for every possible next piece}
+      - {id: pick, text: Pick one piece}
+    edges:
+      - {from: prompt, to: model, text: read}
+      - {from: model, to: scores, text: predict}
+      - {from: scores, to: pick, text: choose}
+      - {from: pick, to: prompt, text: append and repeat}
+
+  - id: knows
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The knowledge a model uses is stored in its parameters, the millions or billions of numbers adjusted during training.
+      - Nobody writes facts into those numbers directly; they settle into values that make the training text more predictable.
+      - This is why researchers call it parametric knowledge, knowledge held in the parameters themselves.
+      - Two consequences follow, and the rest of a retrieval course builds on both.
+      - First, the model only knows what was in its training text, up to the moment that text was collected.
+      - Second, it cannot point to where a piece of knowledge came from, because the knowledge is spread across the parameters rather than kept as documents.
+
+  - id: fluent-not-true
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: If a language model states something fluently and confidently, it must have looked the fact up.
+    correction: A model produces the most plausible continuation of the text, and a plausible sentence can be false; fluency tells you about the writing, not about the truth.
+
+  - id: training
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Training usually happens in stages.
+      - In pretraining, the model reads a huge amount of general text and learns to predict the next piece, which teaches it grammar, facts and styles of reasoning as side effects.
+      - In instruction tuning, it is trained further on examples of requests paired with good answers, so that it responds helpfully instead of merely continuing text.
+      - Many models then go through a preference stage, where people or other models compare answers and the model is nudged towards the preferred ones.
+      - None of these stages connects the model to a live source of facts; they only change its parameters.
+
+  - id: sampling
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - The step that picks the next piece is called decoding.
+      - Always taking the single highest scoring piece is called greedy decoding and gives the same output every time.
+      - Sampling instead draws a piece at random in proportion to the scores, which gives more varied text.
+      - A setting called temperature sharpens or flattens the scores before sampling, so a low temperature behaves almost greedily and a high one takes more chances.
+
+  - id: softmax-example
+    layer: deeper
+    label: example
+    kind: example
+    sentences:
+      - Suppose the model gives raw scores of 2, 1 and 0.5 to three candidate next words.
+      - Softmax turns those scores into probabilities of about 0.63, 0.23 and 0.14, which add up to one.
+    records:
+      - function: softmax
+        inputs: {x: [2, 1, 0.5]}
+        precision: 2
+
+  - id: architecture
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Almost every current language model is a transformer, a neural network built from repeated layers of attention and small feed-forward networks.
+      - Each piece of text is first turned into a vector, a list of numbers, and each layer updates every vector using information from the others.
+      - Attention is the step that lets one position look at every earlier position and decide how much each one matters for the prediction.
+      - After the last layer, the vector at the final position is turned into one score per possible next piece.
+      - A softmax function then turns those scores into probabilities that add up to one.
+
+  - id: attention-example
+    layer: under_the_hood
+    label: example
+    kind: example
+    sentences:
+      - Here a query vector of 1 and 0 is compared with three key vectors, 1 and 0, 0 and 1, and 1 and 1.
+      - Scaled dot products followed by softmax give attention weights of about 0.40, 0.20 and 0.40, so the first and third positions get the most attention.
+    records:
+      - function: attention_weights
+        inputs: {q: [1, 0], K: [[1, 0], [0, 1], [1, 1]]}
+        precision: 2
+
+  - id: pseudocode
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "text = prompt"
+      - "while not finished(text):"
+      - "    scores = model(text)            # one score per possible next piece"
+      - "    probs = softmax(scores / temperature)"
+      - "    piece = sample(probs)"
+      - "    text = text + piece"
+      - "return text"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Where does a language model keep the knowledge it uses when it answers without any documents?
+    answer: In its parameters, the numbers set during training, which is why it is called parametric knowledge.
+
+  - id: check-2
+    layer: deeper
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: You ask the same model the same question twice with greedy decoding. Will the answers differ?
+    answer: No; greedy decoding always takes the highest scoring piece, so the same input gives the same output.

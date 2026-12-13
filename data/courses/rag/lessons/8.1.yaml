@@ -1,0 +1,143 @@
+key: rag/8.1
+title: Where retrieval-augmented generation is used, and what practitioners report
+writer: development session
+concept_ids: [retrieval-augmented-generation]
+prerequisites: [rag/6.1]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Retrieval-augmented generation is used wherever people need answers from a body of documents too large or too changeable to memorise.
+      - The common pattern is the same everywhere, but each domain adds its own demands on accuracy, citations, privacy and document types.
+
+  - id: uses
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Domain, Typical use, Special demand]
+    rows:
+      - [Customer support, Answering questions from manuals and past tickets, Current answers and a clear hand-over to a person]
+      - [Internal knowledge, Searching policies and wikis and reports, Respecting who may see which document]
+      - [Law, Finding and summarising relevant clauses and cases, Exact citations and no invented sources]
+      - [Medicine, Answering from guidelines and literature, Very high accuracy and up to date sources]
+      - [Finance, Questions over long structured filings, Precise numbers and tables]
+      - [Education, Generating questions and explanations from course material, Content that matches the curriculum]
+      - [Research, Navigating and summarising papers, Faithful summaries and links to the papers]
+
+  - id: research-industry
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2508.14066"
+    abstract: true
+    char_start: 819
+    char_end: 1249
+    quote: Our main findings show that current RAG applications are mostly limited to domain-specific QA tasks, with systems still in prototype stages; industry requirements focus primarily on data protection, security, and quality, while issues such as ethics, bias, and scalability receive less attention; data preprocessing remains a key challenge, and system evaluation is predominantly conducted by humans rather than automated methods.
+    sentences:
+      - An interview study with industry practitioners finds that current RAG applications are mostly limited to domain-specific QA tasks, with systems still in prototype stages.
+      - It also finds that data preprocessing remains a key challenge and that system evaluation is predominantly conducted by humans rather than automated methods.
+
+  - id: research-finance
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2510.24402"
+    abstract: true
+    char_start: 0
+    char_end: 140
+    quote: Retrieval-Augmented Generation (RAG) struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced.
+    sentences:
+      - In finance, one study notes that RAG struggles on long, structured financial filings where relevant evidence is sparse and cross-referenced.
+
+  - id: research-medicine
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2601.16503"
+    abstract: true
+    char_start: 0
+    char_end: 177
+    quote: While Retrieval-Augmented Generation (RAG) has been swiftly adopted in scientific and clinical QA systems, a comprehensive evaluation benchmark in the medical domain is lacking.
+    sentences:
+      - In medicine, a benchmark paper observes that RAG has been swiftly adopted in scientific and clinical QA systems, while a comprehensive evaluation benchmark in the medical domain is lacking.
+
+  - id: research-education
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2501.17397"
+    abstract: true
+    char_start: 180
+    char_end: 275
+    quote: Current automated question generation methods often generate questions that are out of context.
+    sentences:
+      - In education, one paper notes that current automated question generation methods often generate questions that are out of context.
+
+  - id: research-literature
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2412.15404"
+    abstract: true
+    char_start: 397
+    char_end: 733
+    quote: The AI-powered application integrates advanced techniques, including the GeneRation Of BIbliographic Data (GROBID) technique for extracting bibliographic information, fine-tuned embedding models, semantic chunking, and an abstract-first retrieval method, to significantly improve the relevance and accuracy of the retrieved information.
+    sentences:
+      - For research literature, one application combines techniques including GROBID for extracting bibliographic information, fine-tuned embedding models, semantic chunking and an abstract-first retrieval method.
+
+  - id: research-enterprise
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2406.04369"
+    abstract: true
+    char_start: 143
+    char_end: 262
+    quote: However, implementing RAG in enterprises poses challenges around data security, accuracy, scalability, and integration.
+    sentences:
+      - A position paper argues that implementing RAG in enterprises poses challenges around data security, accuracy, scalability and integration.
+
+  - id: lessons
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Start with a narrow, well defined set of questions and documents rather than everything at once.
+      - Invest in parsing and cleaning the documents, which is usually where most of the effort goes.
+      - Build an evaluation set early and involve the people who will use the answers.
+      - Design for privacy and permissions from the start, not as an afterthought.
+      - Show sources with every answer and make it easy for users to report wrong ones.
+
+  - id: demo
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A demonstration that answers a few questions well is close to a finished product.
+    correction: Demonstrations hide the hard parts, such as messy documents, permissions, updates, evaluation and rare but costly errors, which is why many systems stay at the prototype stage.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Production systems add several layers that research prototypes rarely show.
+      - These include connectors that keep the index in sync with document sources, access control checked at retrieval time, caching of frequent questions, monitoring of cost and delay, and logs that let a team audit any answer later.
+      - Each layer is ordinary software engineering, but together they often take more effort than the retrieval and generation themselves.
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: A bank wants answers from long annual reports full of tables. Which part of the pipeline deserves the most attention first?
+    answer: Parsing and chunking, so that tables and their labels survive and the right sections can be found.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why do many retrieval systems stay at the prototype stage?
+    answer: Because production needs reliable document processing, permissions, updates, evaluation and monitoring, which demonstrations usually skip.

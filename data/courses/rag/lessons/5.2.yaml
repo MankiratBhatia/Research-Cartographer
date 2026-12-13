@@ -1,0 +1,157 @@
+key: rag/5.2
+title: Measuring retrieval-augmented generation
+writer: development session
+concept_ids: [retrieval-metrics]
+prerequisites: [retrieval-metrics, rag/5.1]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - A retrieval-augmented system can fail in its search, in its answer or in both, so it needs to be measured in more than one way.
+      - The shared library lesson on measuring retrieval covered the search side, with metrics such as recall and reciprocal rank.
+      - This lesson covers the answer side, asking whether the answer is supported by its passages, whether it answers the question, and whether it is correct.
+
+  - id: dimensions
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Dimension, Question it asks, Needs a reference answer]
+    rows:
+      - [Context relevance, Are the retrieved passages focused on the question, "No"]
+      - [Faithfulness, Is every statement in the answer supported by the passages, "No"]
+      - [Answer relevance, Does the answer address the question that was asked, "No"]
+      - [Answer correctness, Does the answer agree with a known correct answer, "Yes"]
+      - [Citation quality, Do the citations point to passages that support their claims, "No"]
+
+  - id: research-dimensions
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2309.15217"
+    abstract: true
+    char_start: 429
+    char_end: 727
+    quote: "Evaluating RAG architectures is, however, challenging because there are several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages in a faithful way, or the quality of the generation itself."
+    sentences:
+      - An evaluation framework paper explains that evaluating RAG architectures is challenging because of several dimensions, the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit them in a faithful way, and the quality of the generation itself.
+
+  - id: research-faithfulness
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2309.15217"
+    passage_id: 16619
+    char_start: 457
+    char_end: 552
+    quote: First, Faithfulness refers to the idea that the answer should be grounded in the given context.
+    short_name: Ragas
+    sentences:
+      - In Ragas, Faithfulness refers to the idea that the answer should be grounded in the given context.
+
+  - id: faithfulness
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Split the answer into short, separate statements.
+      - For each statement, check whether the retrieved passages support it.
+      - Divide the number of supported statements by the number of statements.
+
+  - id: faithfulness-example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - An answer is split into statements s1, s2, s3 and s4, and the passages support s1, s2 and s4.
+      - Counting the supported share of all 4 statements, the same calculation as precision at 4, gives a faithfulness of 0.75.
+    records:
+      - function: precision_at_k
+        inputs: {ranking: [s1, s2, s3, s4], relevant: [s1, s2, s4], k: 4}
+        precision: 2
+
+  - id: research-judge
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2309.15217"
+    passage_id: 16621
+    char_start: 144
+    char_end: 236
+    quote: To estimate faithfulness, we first use an LLM to extract a set of statements, $S(a_{s}(q))$.
+    sentences:
+      - To estimate faithfulness, the framework first uses an LLM to extract a set of statements from the answer.
+
+  - id: judges
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Most answer metrics are computed by asking a language model to act as a judge, for example to split an answer into statements or to decide whether a passage supports a statement.
+      - Model judges make evaluation cheap and fast, but they are themselves fallible, can prefer longer or more confident answers and can disagree with people.
+      - Before trusting a model judge, compare its verdicts with careful human judgements on a sample of your own data.
+
+  - id: research-reliability
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2607.01852"
+    abstract: true
+    char_start: 414
+    char_end: 479
+    quote: RAGAs based faithfulness shows limited reliability in this setup.
+    sentences:
+      - A chunking study reports that RAGAs based faithfulness shows limited reliability in its setup.
+
+  - id: judge-truth
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: A high score from an automatic judge proves the answers are correct.
+    correction: A judge measures what it was asked to measure and can be wrong; faithfulness, for example, says only that the answer matches its passages, which may themselves be wrong.
+
+  - id: offline-online
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Kind of evaluation, When, What it tells you]
+    rows:
+      - [Offline test set, Before each change is released, Whether the change helped on known questions]
+      - [Human review of samples, Regularly, Errors that automatic metrics miss]
+      - [User feedback, Continuously in use, Which real questions fail]
+      - [Monitoring, Continuously in use, Changes in behaviour such as more refusals or slower answers]
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Answer relevance can be estimated without a reference answer by asking a model to write questions that the answer would fit, then measuring how similar those questions are to the real one.
+      - Answer correctness needs reference answers, which are costly to write but give the most direct signal.
+      - Whatever the metric, report it with the size of the test set, because a difference of a few questions on a small set may be chance.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "statements = judge.split_into_statements(answer)"
+      - "supported = [s for s in statements if judge.supports(passages, s)]"
+      - "faithfulness = len(supported) / len(statements)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Answers have high faithfulness but users say they are often wrong. Where would you look?
+    answer: At the retrieved passages and the documents, since a faithful answer repeats its passages, so wrong passages or outdated documents produce faithful but wrong answers.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Which of the answer metrics in this lesson needs a known correct answer for each question?
+    answer: Answer correctness; the others compare the answer with the question or the passages.

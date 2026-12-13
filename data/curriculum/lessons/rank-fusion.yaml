@@ -1,0 +1,151 @@
+key: library/rank-fusion
+title: Hybrid retrieval and rank fusion
+writer: development session
+concept_ids: [rank-fusion]
+prerequisites: [bm25, vector-indexes]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Keyword search and embedding search fail in different ways.
+      - Keyword search misses passages that say the same thing in other words, while embedding search can miss exact names, codes and rare terms.
+      - Hybrid retrieval runs both and combines their results, so that each covers the other's blind spots.
+      - The combining step is called fusion, and the simplest robust way to do it works on ranks instead of scores.
+
+  - id: why-ranks
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - The two retrievers produce scores on completely different scales.
+      - A keyword score might be any positive number, while a cosine similarity sits between minus one and one.
+      - Adding such scores directly lets whichever scale happens to be larger dominate, so fusion methods either rescale the scores carefully or ignore them and use positions in each list.
+
+  - id: rrf
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Reciprocal rank fusion gives each passage a small credit from every list it appears in.
+      - The credit is one divided by a constant plus the passage's position in that list, so the top of a list earns the most and the credit shrinks gently down the list.
+      - A passage that appears fairly high in both lists can beat one that is first in one list and absent from the other.
+      - The constant is usually set to 60, which keeps any single list from dominating.
+
+  - id: rrf-example
+    layer: core
+    label: example
+    kind: example
+    sentences:
+      - Keyword search returns d1, d2 and d3, and embedding search returns d3, d1 and d4.
+      - With the usual constant of 60, the fused scores are 0.0325 for d1, 0.0323 for d3, 0.0161 for d2 and 0.0159 for d4.
+      - Passages d1 and d3 come first because both retrievers found them.
+    records:
+      - function: rrf
+        inputs: {lists: [[d1, d2, d3], [d3, d1, d4]], k: 60}
+        precision: 4
+
+  - id: fusion-widget
+    layer: core
+    label: example
+    kind: widget
+    widget: rank-fusion
+    inputs: {lists: [[d1, d2, d3], [d3, d1, d4]], k: 60}
+    sentences:
+      - Drag passages up and down either list and watch the fused order change.
+
+  - id: steps
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Run the question through keyword search and keep its top results.
+      - Run the same question through embedding search and keep its top results.
+      - For every passage in either list, add up its reciprocal rank credits.
+      - Sort the passages by their total credit and keep the best ones.
+
+  - id: diagram
+    layer: core
+    label: teaching
+    kind: diagram
+    diagram_type: flow
+    nodes:
+      - {id: q, text: Question}
+      - {id: kw, text: Keyword search}
+      - {id: emb, text: Embedding search}
+      - {id: fuse, text: Rank fusion}
+      - {id: out, text: One combined list}
+    edges:
+      - {from: q, to: kw}
+      - {from: q, to: emb}
+      - {from: kw, to: fuse, text: ranked list}
+      - {from: emb, to: fuse, text: ranked list}
+      - {from: fuse, to: out}
+
+  - id: always-better
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Hybrid retrieval is always better than either retriever alone.
+    correction: It usually helps, but if one retriever is much weaker on your data it can pull poor passages into the list, so the combination should be measured on your own questions.
+
+  - id: alternatives
+    layer: deeper
+    label: teaching
+    kind: comparison
+    header: [Fusion method, How it combines, Main caution]
+    rows:
+      - [Reciprocal rank fusion, Adds credits based on positions, Ignores how confident each retriever was]
+      - [Weighted score sum, Rescales each score and adds them with weights, The weights must be tuned on real questions]
+      - [Interleaving, Alternates picks from the two lists, Treats both retrievers as equally good]
+
+  - id: constant
+    layer: deeper
+    label: example
+    kind: example
+    sentences:
+      - The constant shapes the result.
+      - With a constant of 1, the same two lists give d1 a score of 0.833 and d3 a score of 0.75, so the gap between the top positions is far larger than with the usual constant.
+    records:
+      - function: rrf
+        inputs: {lists: [[d1, d2, d3], [d3, d1, d4]], k: 1}
+        precision: 3
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Reciprocal rank fusion is popular because it needs no training data and no knowledge of how either retriever scores passages.
+      - It came from the field of combining the result lists of several search engines, long before retrieval for language models.
+      - Its weakness is the same as its strength, since it throws away the scores and so cannot tell a confident first place from a lucky one.
+      - Many systems therefore fuse cheaply first and then let a slower, more accurate reranker decide the final order.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "def rrf(lists, k=60):"
+      - "    scores = {}"
+      - "    for ranked in lists:"
+      - "        for position, doc in enumerate(ranked, start=1):"
+      - "            scores[doc] = scores.get(doc, 0) + 1 / (k + position)"
+      - "    return sorted(scores, key=scores.get, reverse=True)"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: predict
+    question: A passage is ranked first by keyword search but does not appear in the embedding list. Another is second in both lists. Which wins under reciprocal rank fusion with the usual constant?
+    answer: The one that is second in both lists, because two moderate credits add up to more than one top credit.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why does reciprocal rank fusion use positions instead of the retrievers' scores?
+    answer: Because the two retrievers score on different scales, and positions can be compared without rescaling anything.

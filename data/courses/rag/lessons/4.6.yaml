@@ -1,0 +1,126 @@
+key: rag/4.6
+title: Multimodal retrieval-augmented generation
+writer: development session
+concept_ids: []
+prerequisites: [rag/3.1, embeddings]
+blocks:
+  - id: idea
+    layer: core
+    label: teaching
+    kind: prose
+    sentences:
+      - Many documents carry meaning that is not in their text, in charts, diagrams, photographs, slides, scanned forms and videos.
+      - Multimodal retrieval-augmented generation retrieves and reasons over these other kinds of content, called modalities, alongside text.
+      - It relies on models that can read images as well as words, often called vision language models.
+
+  - id: approaches
+    layer: core
+    label: teaching
+    kind: comparison
+    header: [Approach, How it works, Trade-off]
+    rows:
+      - [Convert to text, Describe every image or chart in words and index the descriptions, Simple but the description may miss what a question asks about]
+      - [Shared embedding space, Embed images and text with a model that places both in one vector space, Searches images directly but the vectors capture less detail than a careful description]
+      - [Page images, Store each page as an image and retrieve whole pages, Keeps layout and charts intact but needs a model that reads page images]
+
+  - id: research-mrag
+    layer: core
+    label: research
+    kind: research
+    paper_id: "2504.08748"
+    abstract: true
+    char_start: 0
+    char_end: 259
+    quote: Multimodal Retrieval-Augmented Generation (MRAG) enhances large language models (LLMs) by integrating multimodal data (text, images, videos) into retrieval and generation processes, overcoming the limitations of text-only Retrieval-Augmented Generation (RAG).
+    sentences:
+      - A survey of the area describes Multimodal Retrieval-Augmented Generation as integrating multimodal data, such as text, images and videos, into retrieval and generation, overcoming the limitations of text-only RAG.
+
+  - id: pipeline
+    layer: core
+    label: teaching
+    kind: steps
+    sentences:
+      - Detect images, tables, charts and page regions during parsing.
+      - Index them, either as text descriptions, as image embeddings, or as page images.
+      - At question time, retrieve the most relevant items of every kind.
+      - Pass text passages and images together to a model that can read both.
+      - Cite the page, region or image that supports each claim.
+
+  - id: research-rich
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2505.14381"
+    abstract: true
+    char_start: 241
+    char_end: 422
+    quote: Recent research indicates that using VLMs yields better RAG performance, but processing rich documents remains a challenge since a single page contains large amounts of information.
+    sentences:
+      - A layout analysis paper reports research indicating that using VLMs yields better RAG performance, while noting that processing rich documents remains a challenge.
+
+  - id: research-adaptive
+    layer: deeper
+    label: research
+    kind: research
+    paper_id: "2410.11321"
+    abstract: true
+    char_start: 522
+    char_end: 719
+    quote: SAM-RAG not only dynamically filters relevant documents based on the input query, including image captions when needed, but also verifies the quality of both the retrieved documents and the output.
+    short_name: SAM-RAG
+    sentences:
+      - SAM-RAG dynamically filters relevant documents based on the input query, including image captions when needed, and verifies the quality of both the retrieved documents and the output.
+
+  - id: hard
+    layer: deeper
+    label: teaching
+    kind: prose
+    sentences:
+      - Multimodal systems inherit every difficulty of text retrieval and add new ones.
+      - Images take many more tokens to process than text, so fewer of them fit in a prompt and each question costs more.
+      - Charts and tables invite precise numerical questions, and models that read images can still misread small values.
+      - Evaluation is harder too, since judging whether an answer is supported may mean checking a region of an image rather than a sentence.
+
+  - id: text-is-enough
+    layer: core
+    label: teaching
+    kind: misconception
+    belief: Turning every image into a caption is enough to make a document fully searchable.
+    correction: A caption keeps only what its writer thought important, so questions about details of a chart or diagram can still fail unless the image itself can be retrieved and read.
+
+  - id: under
+    layer: under_the_hood
+    label: teaching
+    kind: prose
+    sentences:
+      - Shared embedding spaces are trained on huge numbers of images paired with captions, pulling each image towards its caption and away from others.
+      - A text query can then be compared directly with image vectors, using the same cosine similarity as text search.
+      - Retrieving page images works in a similar way, with models trained to match questions to screenshots of the pages that answer them, sometimes with many vectors per page so that small regions can be matched.
+
+  - id: code
+    layer: under_the_hood
+    label: teaching
+    kind: code
+    lines:
+      - "for page in document.pages:"
+      - "    index.add(page_image_vector(page), payload=page)"
+      - "    for region in detect_regions(page):"
+      - "        index.add(text_vector(describe(region)), payload=region)"
+      - "hits = index.search(text_vector(question), top=5)"
+      - "answer = vision_language_model(question, [h.payload for h in hits])"
+
+  - id: check-1
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: apply
+    question: Users ask about values shown only in bar charts inside slide decks. Which approach would you try first?
+    answer: Retrieving page or chart images and passing them to a model that reads images, since text extraction alone loses the chart values.
+
+  - id: check-2
+    layer: core
+    label: teaching
+    kind: check
+    check_kind: recall
+    question: Why do multimodal prompts usually hold fewer retrieved items than text prompts?
+    answer: Because images take many more tokens to process than text, so they use up the context budget faster.

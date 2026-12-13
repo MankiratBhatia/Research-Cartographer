@@ -1,0 +1,99 @@
+# The global concept library (learning step A5; plan section 29, A4 plan section 4.1).
+#
+# Written in development sessions with an AI assistant (Claude Code). Every course shares these
+# entries; a concept with a file in data/curriculum/lessons/<slug>.yaml has a shared library
+# lesson that every course using it shows byte for byte the same (protocol CS17).
+#
+# Fields: slug, label, aliases, kind (foundation, technique, architecture, evaluation,
+# application), level (1 beginner, 2 intermediate, 3 advanced), prerequisites (slugs; the graph
+# must stay acyclic) and link_terms (Phase 5 concept labels the stage may link the entry to).
+# Nothing here is exempt from the research-in-Teaching rule (contract 5.4).
+concepts:
+  - slug: language-models
+    label: Language models
+    aliases: [language model, LLM, large language model]
+    kind: foundation
+    level: 1
+    link_terms: [large language models, language models]
+
+  - slug: tokens-and-context
+    label: Tokens, prompts and context windows
+    aliases: [tokens, context window, prompt]
+    kind: foundation
+    level: 1
+    prerequisites: [language-models]
+
+  - slug: vectors-and-similarity
+    label: Vectors and similarity
+    aliases: [vectors, cosine similarity, dot product]
+    kind: foundation
+    level: 1
+
+  - slug: embeddings
+    label: Embeddings and embedding models
+    aliases: [embedding, text embedding, embedding model]
+    kind: foundation
+    level: 1
+    prerequisites: [vectors-and-similarity, language-models]
+    link_terms: [embeddings, dense retrieval]
+
+  - slug: vector-indexes
+    label: Vector indexes and approximate nearest-neighbour search
+    aliases: [vector index, vector database, nearest-neighbour search, ANN]
+    kind: technique
+    level: 2
+    prerequisites: [embeddings]
+
+  - slug: bm25
+    label: Keyword retrieval with BM25
+    aliases: [BM25, keyword search, sparse retrieval]
+    kind: technique
+    level: 1
+    link_terms: [BM25, sparse retrieval]
+
+  - slug: rank-fusion
+    label: Hybrid retrieval and rank fusion
+    aliases: [hybrid retrieval, hybrid search, reciprocal rank fusion, RRF]
+    kind: technique
+    level: 2
+    prerequisites: [bm25, vector-indexes]
+    link_terms: [hybrid retrieval, reciprocal rank fusion]
+
+  - slug: reranking
+    label: Reranking with cross-encoders
+    aliases: [reranker, cross-encoder, re-ranking]
+    kind: technique
+    level: 2
+    prerequisites: [embeddings, bm25]
+    link_terms: [reranking]
+
+  - slug: retrieval-metrics
+    label: Measuring retrieval
+    aliases: [recall at k, precision at k, MRR, nDCG]
+    kind: evaluation
+    level: 2
+    prerequisites: [bm25]
+
+  # Concepts a course teaches in its own lessons; no shared library lesson yet.
+  - slug: hallucination
+    label: Hallucination
+    aliases: [hallucinations, confabulation]
+    kind: foundation
+    level: 1
+    prerequisites: [language-models]
+    link_terms: [hallucination]
+
+  - slug: chunking
+    label: Chunking
+    aliases: [chunk, text splitting]
+    kind: technique
+    level: 1
+    link_terms: [chunking]
+
+  - slug: retrieval-augmented-generation
+    label: Retrieval-augmented generation
+    aliases: [RAG, retrieval augmented generation]
+    kind: application
+    level: 1
+    prerequisites: [language-models, tokens-and-context, embeddings]
+    link_terms: [retrieval-augmented generation]
