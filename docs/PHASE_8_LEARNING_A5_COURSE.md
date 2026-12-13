@@ -1,6 +1,6 @@
 # Phase 8 learning step A5: the RAG course (record)
 
-Status: **written, built at zero spend and stored in `data/app.db`; not frozen.** The freeze (protocol 9.2.1, gate narrowed by
+Status: **written, stored in `data/app.db` and frozen (2026-12-13); the sample is not yet drawn.** The freeze (protocol 9.2.1, gate narrowed by
 D-11), the real-database build, the sample draw and the owner's reading are separate, approved
 steps (protocol section 23, rows 5 and 6).
 
@@ -126,8 +126,42 @@ required one change.
   ends; the structural test pins `record_key` to the paper id; the author-rule timing test allows
   5 s instead of 0.5 s.
 
+## The freeze (2026-12-13, approved by the owner)
+
+Run on `main` at `2a519fd` (PR #34 merged), zero spend, no network, everything under
+`data/eval/courses/` (copied to the main checkout's `data/eval/courses/` as well). `USD_TO_INR=1`
+was set only because the commands price the per-job cap in INR; every request was refused or
+scripted at a known 0.
+
+- **Snapshot.** `freeze/snapshot.db`, a byte copy of `data/app.db` after the `verify_v4` rebuild,
+  registered by `eval.course_run register`: sha256
+  `7c56991a61f11b5e75f6da0ab5b2d2c4464d31f0377f9b13fdd9855cc8b5d9f9`. The data folder
+  `freeze/data/` is this branch's `data/curriculum/`, `data/courses/rag/` and
+  `data/reference_sources.yaml`.
+- **Structural (`structural/freeze-1`).** Every check the gate requires passes: CS1–CS14, CS18,
+  RC1–RC3, RC5. RC4 not measured (D-10); CS15–CS17 and CS19 are outside the structural run (D-11).
+- **Course version hash (the freeze hash).** The evaluator's hash of the course its structural
+  run built: **`386c23381e94b03175eb573299424a2b2b4f37d29a92e97e0ec763d5148e206f`** (37 lessons),
+  equal in both builds (CS12). The course stored in `data/app.db` (course row 14, v2, development
+  path) has `version_hash` `365ed193a38c110d666a81f40da0b79839b8e2ef618162e0d2641804d82b0a20`,
+  which the evaluator's rule reproduces. The two differ only in version numbers: the structural
+  run builds with the refusing stand-in client, its inputs name that provider, so the stage
+  stores the lessons as v3; all 37 lesson documents and verification logs are otherwise
+  identical. The draw uses the freeze hash, from the structural run's database.
+- **Planted errors (`planted/freeze-1`, protocol section 7, Diagnostic).** 32 types, 53 cases,
+  49 judged, **46 handled as expected**; the self-check found no failure.
+  - Not served, with the evaluator's reasons: CP28 `budget_second_lesson` (the contract fixes no
+    per-job budget setting) and CP30 (needs a stored review record).
+  - Not judged: CP26 and CP27 (their planted passage text is not stored in the RAG material).
+  - Not as expected: CP24 `not_allow_listed`, CP31 `contradicts` and CP31 `does_not_support`.
+    RAG has no allow-listed reference passages (A3 closed without Wikipedia), so reference
+    retrieval returns no candidate (`reference_candidates: []`) and the scripted checker
+    verdicts name no passage; each sentence stays Teaching·standard. These cases cannot be
+    planted on this material as section 7 describes them; the harness still counted them as
+    judged. On the evaluator's own fixture world, which has reference passages, the same types
+    are handled as expected (`backend/tests/test_course_eval_planted_builds.py`, CP31 3 of 3).
+    Recorded as an evaluator finding; nothing was changed.
+
 ## What remains (each needs the owner's approval)
 
-1. The freeze: `python -m eval.course_run structural` on a registered snapshot, planted errors
-   (protocol section 7), record the course version hash.
-2. `python -m eval.course_run draw-sample` (once) and the owner's reading against 9.2.
+1. `python -m eval.course_run draw-sample --database data/eval/courses/structural/freeze-1/a/course.db --data-dir … --topic rag --structural-run freeze-1 --freeze-hash 386c2338…` (once), then the owner reads and scores the 6 lessons against protocol 9.2. A5 is accepted only with no central error.
