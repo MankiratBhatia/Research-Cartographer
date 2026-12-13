@@ -90,6 +90,16 @@ Rehearsal `rehearsal-3` (2026-12-12): `python -m eval.course_run structural` on 
   `CACHE_DIR` at the main checkout's cache; the `.course2.json` files were copied to the main
   checkout's `data/out/`.
 
+### Rebuild under `verify_v4` (2026-12-13, approved by the owner)
+
+- Backup first: `data/app.db.backup-2026-12-13-pre-a5-v4`, a byte copy (sha256 `de4a89b4…3c18e0f4`).
+- `scripts.course_build` for the four topics: each is now course **v2**, current, built under
+  `verify_v4` with no model request, job or network. `rag` stored its 37 lessons as v2; the other
+  three reuse the library lessons. Lesson rows: 74 (the v1 lessons stay as history).
+- A second `rag` build reused v2 and stored nothing; `integrity_check` ok, `foreign_key_check`
+  empty. Stored metadata records now read, for example, `arxiv / 2502.11371 / 2025` and
+  `openalex / 2502.11371 / 166`.
+
 ## Review findings (2026-12-12)
 
 Both final reviews ran on the branch. The security review passed with notes; the invariant review
@@ -99,7 +109,7 @@ required one change.
   new verifier version, so a lesson stored under `verify_v3` before it shared a re-run key with a
   build after it (confirmed: a scratch rebuild raised `LessonDrift` on `rag/7.1`). The verifier is
   now `verify_v4`, so nothing built under `verify_v3` is reused. The courses in `data/app.db` were
-  built under `verify_v3` with the new records; rebuilding them under `verify_v4` is pending the owner's approval.
+  built under `verify_v3` with the new records and were rebuilt under `verify_v4` on 2026-12-13 (see the build section).
 - **Evaluator independence.** Protocol section 14 says the implementer never edits `eval/**`. The
   CS6 speed change in `eval/course_rules.py` was made by the evaluator's agent (eval-engineer) at
   the owner's request ("Yes, speed it up", 2026-12-12), with output pinned identical against the
