@@ -1,8 +1,24 @@
 # Evaluation harnesses
 
 This file describes how the evaluation harnesses are organised. The pre-registrations are the
-protocols (`docs/EVALUATION_PROTOCOL.md`, `_PHASE_5`, `_PHASE_6`, `_COURSES`). Results are in
-the closeout documents. This file reports no figures.
+protocols (`docs/EVALUATION_PROTOCOL.md`, `_PHASE_5`, `_PHASE_6`, `_COURSES`, `_COURSES_V2`).
+Results are in the closeout documents. This file reports no figures.
+
+## Courses under Teaching Standard v2 (protocol `docs/EVALUATION_PROTOCOL_COURSES_V2.md`)
+
+- **Pre-registration:** 2026-12-14, commit `9d597f1` (branch `phase-8-a5-freeze`), approved by
+  the owner, including the owner's decisions recorded in its section 22.
+- **Protocol** `docs/EVALUATION_PROTOCOL_COURSES_V2.md`: sha256
+  `2fd55167dd7e414984be0f04c3efeda3c53ccb7bb71e79a6b8663b964a09c31d`.
+- **Standard it is registered against**, revision 3,
+  `docs/PHASE_8_LEARNING_TEACHING_STANDARD_V2_PROPOSAL.md`: sha256
+  `94189851b8666bf1a059c84e8a425747f2892ddf50c508cfe4a96619bcec85c5`.
+- From now on every change to the protocol is a dated row in its deviation log (section 25), made
+  before any v2 scoring and never because of a result.
+- **No v2 harness exists yet.** The registers, checks TS1 to TS22, the re-read v1 gate, the
+  planted cases and the sealing, draw and reading-copy harness are built at checkpoint V2-4c
+  (protocol section 23); their command names will be recorded here then. The v1 harness below is
+  unchanged and is not the v2 evaluator. No v2 figure exists.
 
 ## Courses (protocol `docs/EVALUATION_PROTOCOL_COURSES.md`, step 3; built in A4.E)
 
