@@ -179,9 +179,66 @@ and the drawn course's stored `version_hash` agree (`386c2338…`).
   label, is `data/eval/courses/sample-reading/reading.html` in the main checkout; it is not part
   of the sample and changes nothing.
 
-## What remains
+## The v1 baseline (2026-12-15): not accepted
 
-1. The owner reads the six lessons and fills `data/eval/courses/sample/scores.csv` (protocol
-   9.2.3–9.2.4: four scores per unit, `yes`/`no`/`unsure` per Research claim, one row per error).
-2. `python -m eval.course_run complete-sheet` (once) records the sheet's sha256; then the report
-   of 9.2.5 and 9.2.6, and A5's acceptance under 9.2.7 (no central error).
+**v1 baseline: AI-assisted owner assessment (Diagnostic).** One reader, with self-reported "some"
+familiarity with RAG, assessed six randomly drawn lessons (18 lesson-layers) of the frozen A5
+course with AI assistance. This is not an unaided or independent human evaluation, and no external
+sources were checked.
+
+The assessment recorded 21 errors: 10 central and 11 detail. Fifteen were omissions. At least one
+central error was recorded in 5 of the 6 lessons, so the course **does not meet its acceptance
+criterion** (protocol 9.2.7). Both factual errors were details.
+
+Mean scores out of 4 over 18 lesson-layers were: accurate 2.89, complete 2.39, clear 3.72,
+correctly labelled 3.56. All 10 Research claims were judged to be stated by their quotes as shown;
+the original papers were not checked.
+
+These figures describe the six lessons read. The protocol's 95% upper bound on lessons with a
+central error, as judged by this reader, is 36 of 37. That is simply 37 minus the one sampled
+lesson with none, so it says almost nothing about the 31 lessons not read. The bound does not cover
+errors of judgement. The figures are a descriptive baseline for Teaching Standard v2, not a
+controlled comparison.
+
+### Errors by type and severity
+
+| Type | Central | Detail | Total |
+|---|---|---|---|
+| Omission | 8 | 7 | 15 |
+| Unclear | 1 | 1 | 2 |
+| Mislabel | 1 | 1 | 2 |
+| Factual error in Teaching | 0 | 2 | 2 |
+| Research claim not supported by its quote | 0 | 0 | 0 |
+| **Total** | **10** | **11** | **21** |
+
+Central errors by lesson: `library/vector-indexes` 3, `library/tokens-and-context` 2,
+`library/embeddings` 2, `rag/5.1` 2, `rag/5.3` 1, `rag/1.2` 0.
+
+### Scores
+
+Each cell is accurate / complete / clear / labelled.
+
+| Lesson | Core | Deeper | Under the hood |
+|---|---|---|---|
+| `rag/1.2` | 3/3/4/3 | 3/3/4/4 | 3/2/3/4 |
+| `library/tokens-and-context` | 3/3/4/4 | 3/2/4/2 | 3/2/3/4 |
+| `library/vector-indexes` | 3/3/4/4 | 2/2/3/3 | 3/2/3/4 |
+| `rag/5.3` | 3/3/4/2 | 3/2/4/3 | 3/2/4/4 |
+| `library/embeddings` | 3/3/4/4 | 2/2/4/3 | 3/2/4/4 |
+| `rag/5.1` | 3/3/4/4 | 3/2/4/4 | 3/2/3/4 |
+
+### Record
+
+- **Units:** 18 read, 0 absent. **Sentences:** 155 in the prose, steps, example and Research
+  blocks read; tables, diagrams, checks, misconceptions and code are not counted as sentences.
+  **CT4:** 10 `yes`, 0 `no`, 0 `unsure`. **CT3:** nothing to compare
+  (no Teaching·referenced sentence).
+- **How the judgements were made** (deviation D-14, protocol section 22): AI tools advised and the
+  reader made every final judgement. The reader had already seen a development-session assessment
+  of these lessons. A development session entered the sheet from chat.
+- **Score sheet:** declared complete once, 2026-12-15T11:39:23Z, sha256
+  `1a3eee09c1d4125fa38e7ef3f0307788c649d16df8ef990bd10d956f87319a03`
+  (`data/eval/courses/sample/scores.csv`, gitignored). D-14 was committed first (`c899f1c`).
+- **Not measured:** RC4, CS15 to CS17 and CS19 (D-11).
+- The frozen course and its sample are unchanged. The findings feed Teaching Standard v2; these
+  lessons are not corrected and re-scored under this sample.
