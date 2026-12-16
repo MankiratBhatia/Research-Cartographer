@@ -1,0 +1,103 @@
+{
+  "version": "lexicons_v1",
+  "hedge": {
+    "entries": [
+      "usually",
+      "often",
+      "typically",
+      "most",
+      "many",
+      "commonly",
+      "widely",
+      "generally",
+      "rarely",
+      "always",
+      "never",
+      "far",
+      "much better",
+      "dominant",
+      "standard",
+      "state of the art",
+      "best"
+    ],
+    "excluded_phrases": [
+      "at most",
+      "the most similar",
+      "k most similar",
+      "most frequent pair",
+      "how many",
+      "how far",
+      "so far",
+      "standard deviation",
+      "standard error",
+      "standard library",
+      "best first search",
+      "one to many",
+      "many to one",
+      "many to many"
+    ]
+  },
+  "research_reporting": {
+    "entries": [
+      "shows",
+      "showed",
+      "found",
+      "finds",
+      "reports",
+      "reported",
+      "demonstrated",
+      "studies",
+      "a study",
+      "papers",
+      "researchers",
+      "later work",
+      "prior work",
+      "the literature",
+      "evidence suggests"
+    ],
+    "excluded_phrases": []
+  },
+  "verbs": {
+    "core": {
+      "describe": "Describe",
+      "identify": "Identify",
+      "explain_plain": "Explain",
+      "trace": "Trace",
+      "compute": "Compute",
+      "choose": "Choose"
+    },
+    "deeper": {
+      "explain_why": "Explain why",
+      "compare": "Compare",
+      "apply": "Apply",
+      "diagnose": "Diagnose",
+      "predict": "Predict",
+      "configure": "Configure"
+    },
+    "under_the_hood": {
+      "derive": "Derive",
+      "prove": "Prove",
+      "analyse_complexity": "Analyse",
+      "implement": "Implement",
+      "critique": "Critique",
+      "design_experiment": "Design"
+    }
+  },
+  "banned_verbs": [
+    "understand",
+    "know",
+    "be familiar with"
+  ],
+  "standard_functions": [
+    "len",
+    "sort",
+    "exp",
+    "log",
+    "sqrt",
+    "max",
+    "min",
+    "sum",
+    "range",
+    "zip"
+  ]
+}

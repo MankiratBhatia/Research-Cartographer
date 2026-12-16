@@ -31,7 +31,7 @@ Quoted words are the provider's own.
 4. **Be a polite client.**
    - One shared rate limiter per host, below each provider's stated limit.
    - Responses are cached.
-   - No crawling beyond the papers a topic actually uses.
+   - No crawling beyond the papers a topic actually uses and the reviewed library-reference list (P-3).
    - Stop when a provider refuses.
 5. **Fetched text is untrusted input.**
    - Full text and reference pages are a larger surface for prompt injection than abstracts.
@@ -50,8 +50,8 @@ Quoted words are the provider's own.
 |---|---|---|---|---|
 | **arXiv metadata and abstracts** (API) | Titles, abstracts, authors, ids, dates, categories | `export.arxiv.org` API through the existing ingestion client: at most one request every 3 s, one connection | **CC0.** Under arXiv's terms, metadata "includes fields such as title, abstract, authors, identifiers, and classification terms" | In use since Phase 1 |
 | **arXiv per-paper licence** (OAI-PMH) | The `<license>` field of each paper NOVARA stores full text for | `oaipmh.arxiv.org/oai` (`GetRecord`, `metadataPrefix=arXiv`), same limiter as the API | CC0 (metadata) | New. **Known:** 2504.19754 returned `http://creativecommons.org/licenses/by/4.0/` |
-| **arXiv full text** (HTML) | Section structure, paragraphs, figure and table captions, reference list | `export.arxiv.org/html/<id>v<version>`, never `arxiv.org`, same limiter. arXiv asks harvesters to "use the dedicated site `export.arxiv.org`". **Known:** this host returned the HTML of 2504.19754 and 2005.11401v4 on 2026-12-05. | Each paper's own licence, recorded per paper (section 3) | New. Only for papers a topic selects, plus its foundations; capped per topic (section 5) |
-| **OpenAlex** | Reference lists, citation counts, ids, and metadata for works not on arXiv | `api.openalex.org` with no key: about 1 request per second, batched lookups, cached | **CC0** ("Every record is released under a CC0 public-domain license"); "Attribution is welcome but not required" | New; replaces the Semantic Scholar enrichment of plan 7.5 (a recorded deviation) |
+| **arXiv full text** (HTML) | Section structure, paragraphs, figure and table captions, reference list | `export.arxiv.org/html/<id>v<version>`, never `arxiv.org`, same limiter. arXiv asks harvesters to "use the dedicated site `export.arxiv.org`". **Known:** this host returned the HTML of 2504.19754 and 2005.11401v4 on 2026-12-05. | Each paper's own licence, recorded per paper (section 3) | New. Only for papers a topic selects, plus its foundations; capped per topic (section 5). P-3: also the library-reference papers of section 5 |
+| **OpenAlex** | Reference lists, citation counts, ids, and metadata for works not on arXiv (as credit records: section 4.4, P-4) | `api.openalex.org` with no key: about 1 request per second, batched lookups, cached | **CC0** ("Every record is released under a CC0 public-domain license"); "Attribution is welcome but not required" | New; replaces the Semantic Scholar enrichment of plan 7.5 (a recorded deviation) |
 | **Wikipedia** | Articles on established fundamentals, at a **pinned revision**, used as Teaching references | The MediaWiki Action API on `en.wikipedia.org` (the revision id, then the HTML of that fixed revision) with an informative User-Agent that includes contact information, as Wikimedia's policy requires | **CC BY-SA 4.0** (co-licensed under the GFDL): attribution and share-alike when text is reused | New. An allow-listed set of articles, reviewed by the owner (`data/reference_sources.yaml`, built in A3) |
 | **Survey papers on arXiv** | As for any arXiv paper | As above | Per paper | New use of an existing source |
 | **Open textbooks**, for example *Dive into Deep Learning* | Teaching references | Downloaded once from the published repository release, never crawled | Text CC BY-SA 4.0 and code under an MIT-style licence, per the repository's `LICENSE` and `LICENSE-SAMPLECODE` files. **Still to confirm:** which edition and repository NOVARA uses, before it is added | **Not yet allowed** |
@@ -76,7 +76,7 @@ under CC0 with no key.
 | Full text, **CC BY-NC-SA / CC BY-NC-ND** | Same as the default licence | Same |
 | Full text, **CC BY / CC BY-SA / CC0** | Same quote rule for now; the licence is recorded so the rule could be relaxed later with the owner's approval | Same |
 | Wikipedia, at a pinned revision | The article title, revision, link and the licence notice "CC BY-SA 4.0"; at most one quoted sentence per reference shown | Copied article text presented as NOVARA's own |
-| OpenAlex records | Citation counts, years, venues, titles, with the source and date ("OpenAlex, 2026-12-05") | — |
+| OpenAlex records | Citation counts, years, venues, titles, with the source and date ("OpenAlex, 2026-12-05"). P-4: for a credit record, also authors and the work id, with the source and no date | A credit record's abstract (P-4) |
 
 ## 4. Rules for quoting and for NOVARA's own wording
 
@@ -123,6 +123,24 @@ It may also show one quoted sentence.
 - The same rule applies to full-text passages of papers: Teaching text never reuses a paper's
   sentences. Anything taken from a paper is a Research quote.
 
+### 4.4 Credit records for works not on arXiv (P-4)
+
+Some names a course teaches were introduced in a work that is not on arXiv (BM25 is an example). A
+lesson may then credit a **bibliographic record** instead of a paper.
+
+- **What is stored:** the OpenAlex work id, title, authors, year, venue, the abstract if OpenAlex
+  gives one, and the fetch date. Nothing else of the work is fetched or stored.
+- **What may be shown:** title, authors, year, venue, the source and the work id, always with the
+  words "Not on arXiv". **Never shown:** the abstract. It is used only to check that the work contains
+  the credited name. OpenAlex releases its records under CC0, but an abstract's text may belong to its
+  publisher, so NOVARA does the narrower thing.
+- **What it may support:** a credit, a metadata line or a dated line. It is never quoted, never a
+  Research source and never a Teaching reference.
+- **Scope:** a list the owner reviews (`data/curriculum/credit_records.yaml`), at most **30 records**. Each entry states
+  the names it may be credited for.
+- **Fetching:** the existing OpenAlex rules of section 5, only for `reviewed: true` entries, after a
+  dry run and the owner's approval of that run.
+
 ## 5. Fetching rules
 
 | Rule | Value |
@@ -130,7 +148,7 @@ It may also show one quoted sentence.
 | Hosts | `export.arxiv.org` and `oaipmh.arxiv.org` (never `arxiv.org` for automated requests); `api.openalex.org`; the MediaWiki Action API on `en.wikipedia.org` |
 | Rate | arXiv: at most one request every 3 s on one connection for every arXiv host together (the existing `RateLimiter`, `ARXIV_MIN_INTERVAL_SECONDS` ≥ 3). OpenAlex: at most 1 request per second; the no-key limit is 10 per second, with a free daily usage budget. Wikimedia: at most 1 request per second. |
 | User-Agent | `research-cartographer/<version> (<contact>)` when the owner has set a contact; `<contact>` is `mailto:<address>` or a project URL. arXiv keeps its existing setting and form (`ARXIV_CONTACT_EMAIL`, sent as `mailto:`). **Wikimedia requires contact information**, so Wikipedia fetching is refused while its contact setting is blank. |
-| Scope | Only papers on a topic's map plus its foundations, **at most 60 papers per topic** for full text. Never the whole arXiv corpus: arXiv asks "Please do not attempt to download the complete corpus programmatically". |
+| Scope | Only papers on a topic's map plus its foundations, **at most 60 papers per topic** for full text. P-3: besides these, **library-reference papers**: at most 30 papers in all, shared by every course and outside each topic's 60, only from a list the owner reviews (`data/curriculum/reference_papers.yaml`), fetched only after a dry run and the owner's approval of that run. Every other rule of this policy applies to them unchanged: host, rate, licence, quotes only, the per-paper quote caps of 4.1, storage and removal. Never the whole arXiv corpus: arXiv asks "Please do not attempt to download the complete corpus programmatically". |
 | Caching | Raw responses are cached under `data/cache/` (gitignored): full text for 90 days; OpenAlex for 7 days, as plan 7.5 says; Wikipedia keyed by revision, so it never goes stale. A second run sends no request for cached items. |
 | Failures | Back off on 5xx and timeouts, as in Phase 1. **For the new fetchers (arXiv HTML, OAI-PMH, OpenAlex, Wikipedia), a 403 or 429 stops that host for the run.** arXiv says that "rapid-fire requests ... after access has been denied" are treated as an attack. The existing arXiv API client (search, and A3's id lookups through it) keeps its Phase 1 rule: a 429 waits 30, 60 and 120 s before giving up, and a 403 stops it. A missing HTML version ("a small percentage of papers will not have an HTML version") is recorded, and the paper stays abstract-only. PDF fallback is a later, separately approved step. |
 | Tests | Never touch the network (the existing autouse socket block). Parser tests use (a) recorded HTML of one **CC BY 4.0** paper, 2504.19754, kept with its attribution and licence, and (b) small hand-written LaTeXML-shaped fixtures. Full text under the default arXiv licence is never committed to the repository. Wikipedia tests use hand-written MediaWiki-shaped responses only; no recorded article text (CC BY-SA) is committed. |
@@ -148,7 +166,7 @@ It may also show one quoted sentence.
 - **Removal:** if an author or provider asks for a document to be removed, its full text, passages
   and embeddings are deleted. Research claims that quoted it are **dropped**. One comes back
   only if re-verification finds a span for it in the paper's abstract. The change is noted in the
-  course coverage statement.
+  course coverage statement. The same holds for a credit record: its stored abstract is deleted on request.
 - Backups of `data/app.db` contain stored full text, so they get the same "private, never served"
   rule.
 
@@ -219,3 +237,5 @@ What was not confirmed:
 | 2026-12-06 | S-2 settled: no Wikimedia contact, so Wikipedia stays off; A3 closed without reference articles. Turning it on later needs a contact in `.env`, the owner's review of `data/reference_sources.yaml` and a new row here. | Owner, "Close A3 without Wikipedia", 2026-12-06 |
 | 2026-12-07 | **P-1:** section 7, item 2: `sanitise()` applies to prompt copies only; display strings are shown as stored and dropped when they break the plain-text rule (course contract `contract_v1`, section 5.6) | Owner, "Approve as recommended" (A4-2), 2026-12-07 |
 | 2026-12-07 | **P-2:** sections 4.2 and 4.3: allow-listed arXiv papers with stored full text may be Teaching reference sources (A4-3, option a); the list needs the owner's review before use | Owner, "Approve as recommended" (A4-3), 2026-12-07 |
+| 2026-12-15 | **P-3:** sections 1 (item 4), 2 and 5, Scope: library-reference papers, at most 30, outside the per-topic cap of 60, existing source, licence and quote rules kept (owner decision B4; `contract_v2` section 8.5). Being on the list does not make a paper a Teaching reference (P-2 still governs that). It approves no fetch | Owner, "Approve and commit", 2026-12-15 (agreed in principle 2026-12-14, B4) |
+| 2026-12-15 | **P-4:** sections 2, 3, 4.4 and 6: bibliographic records from OpenAlex, at most 30, as credit targets for names whose introducing work is not on arXiv; abstract never shown (owner decision C3; `contract_v2` section 8.4). It approves no fetch | Owner, "Approve and commit", 2026-12-15 (option chosen 2026-12-14, C3) |
